@@ -1,4 +1,4 @@
-import { FilterTags } from "@/auth/login/components/FilterTags";
+import { FilterTags } from "@/components/FilterTags";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "react-router";
