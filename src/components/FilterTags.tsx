@@ -10,7 +10,7 @@ interface Props {
 
 export function FilterTags({ tag, color, active, onClick }: Props) {
   const baseStyles =
-    "cursor-pointer transition-all duration-200 hover:scale-105";
+    "cursor-pointer transition-all duration-200";
 
   const variants = {
     blue: active
