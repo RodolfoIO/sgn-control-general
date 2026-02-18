@@ -1,11 +1,11 @@
-import type { Ticket } from "@/interfaces/ticket.interface";
+import type { TicketResponse } from "@/interfaces/ticket.response";
 
-export const getTicketsAction = async (): Promise<Ticket[]> => {
+export const getTicketsAction = async (): Promise<TicketResponse[]> => {
 
     try {
         const url = new URL(import.meta.env.VITE_TICKETS_API);
         
-        const response = await fetch(url.toString());
+        let response = await fetch(url.toString());
     
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);

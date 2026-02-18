@@ -20,4 +20,5 @@ export interface Ticket {
     tiempo_abierto:        number;
     anio:                  number;
     mes:                   string;
+    subgerencia:           string;
 }

@@ -1,11 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card"
 import {
   ClipboardList,
-  Clock,
   CheckCircle2,
-  TrendingUp,
   ShieldAlert,
-  MessageCircle,
 } from "lucide-react"
 
 interface KPIProps {
