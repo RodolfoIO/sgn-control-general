@@ -20,7 +20,7 @@ import type { User } from "@/interfaces/user.interface"
 const items = [
   {
     title: "Accesos",
-    url: "#",
+    url: "/home",
     icon: Home,
   },
   {
