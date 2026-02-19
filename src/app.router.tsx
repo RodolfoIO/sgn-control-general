@@ -25,6 +25,10 @@ export const appRouter = createBrowserRouter([
             {
                 path: "tickets",
                 element: <TicketsPage />
+            },
+            {
+                path: "instalaciones",
+                element: <PublicPage />
             }
         ]
     }

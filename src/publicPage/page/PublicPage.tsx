@@ -1,7 +1,7 @@
 import { FilterTags } from "@/components/FilterTags";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { getFacilitiesAction } from "../actions/getFacilities.action";
 import { useEffect, useState } from "react";
 import type { Facility } from "@/interfaces/facilities.response";
@@ -9,6 +9,7 @@ import { LoaderModal } from "@/components/loader";
 import { FacilitiesTable } from "../components/FacilitiesTable";
 
 export const PublicPage = () => {
+  const { pathname } = useLocation()
   const [data, setData] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
   // const [search, setSearch] = useState("");
@@ -96,11 +97,14 @@ const totalFacilities = data.length;
             <h1 className="text-3xl">Directorio de Instalaciones Deportivas</h1>
             <h2 className="text-xl">Subgerencia de Gestion Nacional</h2>
           </div>
-          <div className="items-center">
-            <Link to={"/login"}>
-              <Button>Iniciar sesion</Button>
-            </Link>
-          </div>
+          {
+            pathname === "/" && (<div className="items-center">
+              <Link to={"/login"}>
+                <Button>Iniciar sesion</Button>
+              </Link>
+              </div>)
+          }
+          
         </div>
         <div className="grid grid-cols-3 gap-4 m-4">
           <Card>

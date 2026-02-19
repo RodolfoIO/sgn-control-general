@@ -1,4 +1,4 @@
-import { Calendar, Home, Inbox } from "lucide-react"
+import { ArmchairIcon, BuildingIcon, LinkIcon, PiggyBankIcon, PlaneTakeoff, ShoppingCartIcon, TicketIcon, UsersIcon } from "lucide-react"
 
 import {
   Sidebar,
@@ -21,17 +21,42 @@ const items = [
   {
     title: "Accesos",
     url: "/home",
-    icon: Home,
+    icon: LinkIcon,
   },
   {
     title: "Tickets",
     url: "/home/tickets",
-    icon: Inbox,
+    icon: TicketIcon,
+  },
+  {
+    title: "Instalaciones",
+    url: "/home/instalaciones",
+    icon: BuildingIcon,
   },
   {
     title: "Requisiciones",
     url: "#",
-    icon: Calendar,
+    icon: ShoppingCartIcon,
+  },
+  {
+    title: "Presupuesto",
+    url: "#",
+    icon: PiggyBankIcon,
+  },
+  {
+    title: "Viaticos",
+    url: "#",
+    icon: PlaneTakeoff,
+  },
+  {
+    title: "Personal",
+    url: "#",
+    icon: UsersIcon,
+  },
+  {
+    title: "Inventarios",
+    url: "#",
+    icon: ArmchairIcon,
   },
 ]
 
