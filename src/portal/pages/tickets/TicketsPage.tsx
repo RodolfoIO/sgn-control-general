@@ -15,6 +15,8 @@ import { DonutChart } from "@/components/CustomDonutChart";
 import { dataParse } from "@/helpers/ticketDataParse";
 import { BarChart } from "@/components/CustomBarChart";
 import { RadarChart } from "@/components/CustomRadarChart";
+import { HorizontalBarChart } from "@/components/HorizontalBarChart";
+import { groupedByAgent } from "@/helpers/groupByAgent";
 
 export const TicketsPage = () => {
   const [data, setData] = useState<Ticket[]>([]);
@@ -35,6 +37,9 @@ export const TicketsPage = () => {
   const filteredData =
     selectedYear === "all" ? data : data.filter((t) => t.anio === selectedYear);
   const groupedData = groupByDepartament(
+    filteredData.filter((t) => t.estado === "Abierto"),
+  );
+  const groupedDataByAgent = groupedByAgent(
     filteredData.filter((t) => t.estado === "Abierto"),
   );
   const groupedByRegion = Object.values(
@@ -155,6 +160,7 @@ export const TicketsPage = () => {
       </div>
       <div className="grid grid-cols-3 gap-4">
         <RadarChart data={groupedByRegion} />
+        <HorizontalBarChart data={groupedDataByAgent} />
       </div>
       <LoaderModal open={loading} />
     </>

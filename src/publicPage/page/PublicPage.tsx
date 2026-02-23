@@ -12,7 +12,6 @@ export const PublicPage = () => {
   const { pathname } = useLocation()
   const [data, setData] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
-  // const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
     region: [] as string[],
     departamento: [] as string[],
@@ -171,7 +170,7 @@ const totalFacilities = data.length;
           <FacilitiesTable data={filteredData} />
         </div>
       </div>
-      <LoaderModal open={loading} message="Sincronizando..." />
+      <LoaderModal open={loading} message="Cargando informacion..." />
     </>
   );
 };
