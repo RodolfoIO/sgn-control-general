@@ -89,7 +89,7 @@ export function RadarChart({ data }: Props) {
   };
 
   return (
-    <Card className="mt-4 h-120 p-4 col-span-2">
+    <Card className="mt-4 h-120 p-4 lg:col-span-2">
       <Radar data={chartData} options={options} />
     </Card>
   );

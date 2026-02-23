@@ -42,7 +42,7 @@ import { Card } from "./ui/card";
       responsive: true,
       plugins: {
         legend: {
-          position: "right" as const,
+          position: "bottom" as const,
         },
       },
       datalabels: {
@@ -62,7 +62,7 @@ import { Card } from "./ui/card";
     };
   
     return <>
-    <Card className="mt-4 h-100 items-center col-span-2">
+    <Card className="mt-4 h-100 items-center lg:col-span-2">
 
     <Doughnut data={chartData} options={options} />
     </Card>

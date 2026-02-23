@@ -1,4 +1,15 @@
-import { ArmchairIcon, BuildingIcon, LinkIcon, PiggyBankIcon, PlaneTakeoff, ShoppingCartIcon, TicketIcon, UsersIcon } from "lucide-react"
+import {
+  ArmchairIcon,
+  BuildingIcon,
+  LinkIcon,
+  Menu,
+  MenuIcon,
+  PiggyBankIcon,
+  PlaneTakeoff,
+  ShoppingCartIcon,
+  TicketIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -11,10 +22,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
-import { Link } from "react-router"
-import { UserAvatar } from "./UserAvatar"
-import type { User } from "@/interfaces/user.interface"
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { Link } from "react-router";
+import { UserAvatar } from "./UserAvatar";
+import type { User } from "@/interfaces/user.interface";
+import { Button } from "./ui/button";
 
 // Menu items.
 const items = [
@@ -58,21 +71,34 @@ const items = [
     url: "#",
     icon: ArmchairIcon,
   },
-]
+];
 
 export const AdminSidebar = () => {
-  const user:Partial<User>= {
+  const user: Partial<User> = {
     nombres: "Rodolfo",
     apellidos: "izaguirre",
     correo: "sgn.cdag@gmail.com",
     avatar: "/LOGO-CDAG.png",
-  }
+  };
+  const { toggleSidebar } = useSidebar();
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <div className="flex h-18 items-center justify-center border-b border-gray-200">
+    <Sidebar collapsible="offcanvas">
+      <SidebarHeader className="border-b border-gray-200 px-4 py-3">
+        <div className="flex items-center gap-3">
+          {/* Toggle siempre visible */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleSidebar}
+            className="fixed top-4 left-4 z-50"
+          >
+            <MenuIcon className="w-5 h-5" />
+          </Button>
 
-        <h1 className="text-2xl text-center">Subgerencia de Gestion Nacional</h1>
+          {/* Título */}
+          <h1 className="text-lg font-semibold truncate">
+            Subgerencia de Gestión Nacional
+          </h1>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -83,7 +109,7 @@ export const AdminSidebar = () => {
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url}>
+                    <Link to={item.url} onClick={toggleSidebar}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
@@ -98,5 +124,5 @@ export const AdminSidebar = () => {
         <UserAvatar user={user} />
       </SidebarFooter>
     </Sidebar>
-  )
-}
+  );
+};

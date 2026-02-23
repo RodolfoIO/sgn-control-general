@@ -105,7 +105,7 @@ const totalFacilities = data.length;
           }
           
         </div>
-        <div className="grid grid-cols-3 gap-4 m-4">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 m-4">
           <Card>
             <CardHeader>Regiones</CardHeader>
             <CardContent className="flex flex-wrap gap-3">

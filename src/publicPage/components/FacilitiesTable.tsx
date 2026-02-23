@@ -52,7 +52,7 @@ import type { Facility } from "@/interfaces/facilities.response";
     });
     return (
       <div>
-        <div className="overflow-hidden rounded-md border border-gray-200">
+        <div className="overflow-scroll rounded-md border border-gray-200">
           <table className="w-full border-separate border-spacing-0">
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
