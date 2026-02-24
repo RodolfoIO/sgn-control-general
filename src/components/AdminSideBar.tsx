@@ -2,8 +2,6 @@ import {
   ArmchairIcon,
   BuildingIcon,
   LinkIcon,
-  Menu,
-  MenuIcon,
   PiggyBankIcon,
   PlaneTakeoff,
   ShoppingCartIcon,
@@ -27,7 +25,6 @@ import {
 import { Link } from "react-router";
 import { UserAvatar } from "./UserAvatar";
 import type { User } from "@/interfaces/user.interface";
-import { Button } from "./ui/button";
 
 // Menu items.
 const items = [
