@@ -1,11 +1,11 @@
-import { createBrowserRouter } from "react-router";
+import { createHashRouter } from "react-router";
 import { PublicPage } from "./publicPage/page/PublicPage";
 import { LoginPage } from "./auth/login/page/LoginPage";
 import { LayoutPage } from "./portal/layout/LayoutPage";
 import { HomePage } from "./portal/pages/home/HomePage";
 import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 
-export const appRouter = createBrowserRouter([
+export const appRouter = createHashRouter([
     {
         path: "/",
         element: <PublicPage />,

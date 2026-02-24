@@ -80,26 +80,15 @@ export const AdminSidebar = () => {
     correo: "sgn.cdag@gmail.com",
     avatar: "/LOGO-CDAG.png",
   };
-  const { toggleSidebar } = useSidebar();
+  const { open } = useSidebar();
   return (
-    <Sidebar collapsible="offcanvas">
-      <SidebarHeader className="border-b border-gray-200 px-4 py-3">
-        <div className="flex items-center gap-3">
-          {/* Toggle siempre visible */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className="fixed top-4 left-4 z-50"
-          >
-            <MenuIcon className="w-5 h-5" />
-          </Button>
-
-          {/* Título */}
-          <h1 className="text-lg font-semibold truncate">
-            Subgerencia de Gestión Nacional
-          </h1>
-        </div>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-gray-200 px-4 py-3 h-20 flex items-center justify-center">
+        <h1 className="text-lg font-semibold text-center">
+          {
+            open ? "Subgerencia de Gestión Nacional" : "SGN"
+          }
+        </h1>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -109,7 +98,7 @@ export const AdminSidebar = () => {
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url} onClick={toggleSidebar}>
+                    <Link to={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
