@@ -25,7 +25,7 @@ interface KPIProps {
 export function KPICards({ metrics }: KPIProps) {
   const kpis = [
     {
-      label: "Total Tickets",
+      label: "Presupuesto asignado ",
       value: metrics.total,
       icon: ClipboardList,
       description: "Tickets registrados",

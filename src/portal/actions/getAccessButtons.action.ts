@@ -8,6 +8,8 @@ export const getAccessButtonsAction = async (): Promise<Acceso[]> => {
     
     const response = await fetch(url.toString());
 
+    
+
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

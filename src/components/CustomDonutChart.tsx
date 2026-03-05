@@ -10,17 +10,17 @@ import { Card } from "./ui/card";
   ChartJS.register(ArcElement, Tooltip, Legend);
   
   interface DataItem {
-    departamento: string;
-    cantidad: number;
-  }
-  
-  interface Props {
-    data: DataItem[];
-  }
+      subgerencia: string;
+      cantidad: number;
+    }
+    
+    interface Props {
+      data: DataItem[];
+    }
   
   export function DonutChart({ data }: Props) {
     const chartData = {
-      labels: data.map((item) => item.departamento),
+      labels: data.map((item) => item.subgerencia),
       datasets: [
         {
           data: data.map((item) => item.cantidad),
@@ -62,7 +62,7 @@ import { Card } from "./ui/card";
     };
   
     return <>
-    <Card className="mt-4 h-100 items-center lg:col-span-2">
+    <Card className="mt-4 h-100 items-center lg:col-span-1">
 
     <Doughnut data={chartData} options={options} />
     </Card>

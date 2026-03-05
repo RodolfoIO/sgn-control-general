@@ -24,7 +24,7 @@ ChartJS.register(
   import { Bar } from "react-chartjs-2";
   import { Card } from "./ui/card";
   interface DataItem {
-    subgerencia: string;
+    departamento: string;
     cantidad: number;
   }
   
@@ -32,14 +32,21 @@ ChartJS.register(
     data: DataItem[];
   }
   
+  
   export function BarChart({ data }: Props) {
     const chartData = {
-      labels: ["Subgerencia de Gestión Nacional", "Subgerencia de Infraestructura"],
+      labels: data.map((item) => item.departamento),
       datasets: [
         {
           label: "Tickets",
           data: data.map((item) => item.cantidad),
-          backgroundColor: ["#3b82f6","#10b981"],
+          backgroundColor: ["#3b82f6",
+            "#10b981",
+            "#f59e0b",
+            "#ef4444",
+            "#8b5cf6",
+            "#14b8a6",
+            "#ec4899"],
           borderWidth: 1,
         },
       ],
@@ -66,7 +73,7 @@ ChartJS.register(
     };
   
     return (
-      <Card className="mt-4 h-100 p-4 col-span-1">
+      <Card className="mt-4 h-100 p-4 col-span-2">
         <Bar data={chartData} options={options} />
       </Card>
     );

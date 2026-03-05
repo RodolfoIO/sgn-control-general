@@ -4,8 +4,7 @@ export const getFacilitiesAction = async (): Promise<Facility[]> => {
   try {
     const url = new URL(import.meta.env.VITE_GOOGLE_API);
 
-    url.searchParams.append("action", "list");
-    url.searchParams.append("sheet", "instalaciones");
+    url.searchParams.append("info", "instalaciones");
     
     const response = await fetch(url.toString());
 
