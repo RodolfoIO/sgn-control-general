@@ -14,7 +14,7 @@ export const getFacilitiesAction = async (): Promise<Facility[]> => {
 
     return await response.json();
   } catch (error) {
-    console.error("Error fetching clients:", error);
+    console.error("Error fetching facilities:", error);
     throw error;
   }
 };
