@@ -1,4 +1,4 @@
-import type { Vale, ValeInsumo } from "@/interfaces/budgetInfo.interface";
+import type { Vale, ValeInsumo } from "@/interfaces/vale.interface";
 import type { ValesResponse } from "@/interfaces/budgetInfo.response";
 import { parseCurrency } from "./parseCurrency";
 

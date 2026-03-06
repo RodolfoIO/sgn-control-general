@@ -1,5 +1,5 @@
 import { valeParse } from "@/helpers/valesParse";
-import type { Vale } from "@/interfaces/budgetInfo.interface";
+import type { Vale } from "@/interfaces/vale.interface";
 import type { ValesResponse } from "@/interfaces/budgetInfo.response";
 
 export const getVales = async (): Promise<Vale[]> => {

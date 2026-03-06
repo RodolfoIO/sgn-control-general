@@ -1,3 +1,6 @@
+import type { Requisition } from "./requisition.interface";
+import type { Vale } from "./vale.interface";
+
 export interface BudgetInfo {
   presupuestoAsignado: PresupuestoAsignado[];
   trasladoFondos: TrasladoFondo[];
@@ -12,69 +15,8 @@ export interface BudgetInfo {
   viaticos: Viatico[];
   gastos: Gasto[];
 }
-export interface RequisitionItem {
-  descripcion: string;
-  tipoPedido: string;
-  cantidad: number;
-  codigoInsumo?: string;
-  codigoPresentacion?: string;
 
-  costoEstimado: number;
-  costoReal: number | null;
 
-  proveedor: string | null;
-  ordenCompra: string | null;
-}
-export interface Requisition {
-  anio: number;
-  accion: string;
-  noGlobal: number;
-  correlativo: string | null;
-
-  solicitante: string;
-  aprobadoPor: string;
-  estadoPedido: string;
-
-  fechaRequisicion: Date;
-  fechaIngresoACompras: Date | null;
-
-  justificacion: string;
-  historialCompras: string;
-  observaciones: string;
-
-  multianual: boolean;
-
-  estatusCompras: string | null;
-
-  items: RequisitionItem[];
-
-  totalEstimado: number;
-  totalReal: number | null;
-}
-export interface ValeInsumo {
-  descripcion: string;
-  codigoInsumo?: string;
-  codigoPresentacion?: string;
-  cantidad: number;
-  costoEstimado: number;
-  costoReal: number | null;
-}
-export interface Vale {
-  accion: string;
-  correlativo: string;
-  justificacion: string;
-  subgerente: string;
-  descripcionGeneral: string;
-  anio: number;
-  solicitante: string;
-  estadoVale: string;
-  fechaVale: Date;
-
-  insumos: ValeInsumo[];
-
-  totalEstimado: number;
-  totalReal: number | null;
-}
 export interface Viatico {
   anio: number;
   unidad: string;

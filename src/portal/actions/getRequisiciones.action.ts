@@ -1,5 +1,5 @@
+import type { Requisition } from "@/interfaces/requisition.interface";
 import { requisitionParse } from "@/helpers/requisitionParse";
-import type { Requisition } from "@/interfaces/budgetInfo.interface";
 import type { RequisitionResponse } from "@/interfaces/budgetInfo.response";
 
 export const getRequisiciones = async (): Promise<Requisition[]> => {

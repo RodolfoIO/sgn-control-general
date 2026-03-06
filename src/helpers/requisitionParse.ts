@@ -1,4 +1,7 @@
-import type { Requisition, RequisitionItem } from "@/interfaces/budgetInfo.interface";
+import type {
+  Requisition,
+  RequisitionItem,
+} from "@/interfaces/requisition.interface";
 import type { RequisitionResponse } from "@/interfaces/budgetInfo.response";
 import { parseCurrency } from "./parseCurrency";
 
@@ -11,11 +14,11 @@ export function requisitionParse(
         ? `${item.Correlativo}-${item.Año}`
         : `NO-CORR-${item.No_Global}-${item.Año}`;
 
-        const costoEstimado = parseCurrency(item.Total_Costo_Estimado);
+      const costoEstimado = parseCurrency(item.Total_Costo_Estimado);
 
-        const costoReal = item.Total_Costo_Real
-          ? parseCurrency(item.Total_Costo_Real)
-          : null;
+      const costoReal = item.Total_Costo_Real
+        ? parseCurrency(item.Total_Costo_Real)
+        : null;
 
       const requisitionItem: RequisitionItem = {
         descripcion: item.Descripcion_Bien_Servicio,
