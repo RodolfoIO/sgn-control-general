@@ -75,7 +75,7 @@ export function KPICards({ metrics }: KPIProps) {
   ]
 
   return (
-    <div className="grid gap-3 grid-cols-3 lg:grid-cols-3">
+    <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
       {kpis.map((kpi) => (
         <Card key={kpi.label} className="border-border/50 bg-card py-0">
           <CardContent className="flex flex-col gap-2 p-4">
