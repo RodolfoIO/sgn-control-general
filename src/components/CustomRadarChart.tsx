@@ -30,7 +30,6 @@ import {
   );
 
   import { Radar } from "react-chartjs-2";
-import { Card } from "./ui/card";
 
 interface DataItem {
   region: string;
@@ -89,8 +88,6 @@ export function RadarChart({ data }: Props) {
   };
 
   return (
-    <Card className="mt-4 h-120 p-4 lg:col-span-2">
       <Radar data={chartData} options={options} />
-    </Card>
   );
 }

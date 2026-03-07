@@ -22,7 +22,6 @@ ChartJS.register(
 );
   
   import { Bar } from "react-chartjs-2";
-  import { Card } from "./ui/card";
   interface DataItem {
     departamento: string;
     cantidad: number;
@@ -73,9 +72,7 @@ ChartJS.register(
     };
   
     return (
-      <Card className="mt-4 h-100 p-4 col-span-2">
         <Bar data={chartData} options={options} />
-      </Card>
     );
   }
   

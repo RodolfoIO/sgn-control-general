@@ -17,6 +17,8 @@ import { BarChart } from "@/components/CustomBarChart";
 import { RadarChart } from "@/components/CustomRadarChart";
 import { HorizontalBarChart } from "@/components/HorizontalBarChart";
 import { groupedByAgent } from "@/helpers/groupByAgent";
+import { Card } from "@/components/ui/card";
+import { AgentTable } from "@/components/AgentTable";
 
 export const TicketsPage = () => {
   const [data, setData] = useState<Ticket[]>([]);
@@ -119,7 +121,6 @@ export const TicketsPage = () => {
       ).toFixed(2),
     ),
   };
-
   const barChartData = Object.entries({
     sgn: metrics.sgnabiertos,
     sgi: metrics.sgiAbiertos,
@@ -130,6 +131,7 @@ export const TicketsPage = () => {
 
   return (
     <>
+      .
       <div className="mb-4 w-45 bg-white p-2 rounded-md flex items-center justify-end gap-2">
         <Select
           value={selectedYear === "all" ? "all" : selectedYear.toString()}
@@ -152,16 +154,31 @@ export const TicketsPage = () => {
           </SelectContent>
         </Select>
       </div>
-
       <KPICards metrics={metrics} />
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <DonutChart data={barChartData} />
-        <BarChart data={groupedData} />
+        <Card className="mt-4 h-100 items-center col-span-2 md:col-span-2 lg:col-span-1">
+          <DonutChart data={barChartData} />
+        </Card>
+
+        <Card className="mt-4 h-100 p-4 col-span-2">
+          <BarChart data={groupedData} />
+        </Card>
       </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <RadarChart data={groupedByRegion} />
-        <HorizontalBarChart data={groupedDataByAgent} />
+        <Card className="mt-4 h-120 p-4 col-span-2 md:col-span-2 lg:col-span-1">
+          <RadarChart data={groupedByRegion} />
+        </Card>
+        <Card className="mt-4 h-120 p-4 col-span-2">
+          <HorizontalBarChart data={groupedDataByAgent} />
+        </Card>
       </div>
+      {groupedDataByAgent.map((agent) => (
+  <AgentTable
+    key={agent.agente}
+    agente={agent.agente}
+    tickets={agent.tickets}
+  />
+))}
       <LoaderModal open={loading} />
     </>
   );

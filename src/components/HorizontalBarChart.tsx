@@ -9,7 +9,6 @@ import {
   } from "chart.js";
   
   import { Bar } from "react-chartjs-2";
-  import { Card } from "./ui/card";
   
   ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
   
@@ -71,8 +70,6 @@ import {
     };
   
     return (
-      <Card className="mt-4 h-120 p-4">
         <Bar data={chartData} options={options} />
-      </Card>
     );
   }
