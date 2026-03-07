@@ -69,7 +69,7 @@ import {
           {agente}
         </h2>
   
-        <div className="overflow-auto rounded-md border border-gray-200">
+        <div className="overflow-scroll rounded-md border border-gray-200">
           <table className="w-full border-separate border-spacing-0 table-fixed">
   
             <thead>
