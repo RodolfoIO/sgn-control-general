@@ -1,63 +1,107 @@
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  ClipboardList,
-  TrendingUp,
-  ShieldCheckIcon,
-} from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card";
+import { formatCurrency } from "@/helpers/parseCurrency";
+import { ClipboardList, TrendingUp, ShieldCheckIcon, MessageCircle, ShieldAlert } from "lucide-react";
+
+interface ItemMetrics {
+  cantidad: number;
+  monto: number;
+}
+
+interface GastosMetrics {
+  cantidadTotal: number;
+  montoTotal: number;
+  cajasChicas: ItemMetrics;
+  serviciosBasicos: ItemMetrics;
+  anulado: ItemMetrics;
+  sub18: ItemMetrics;
+  multianual: ItemMetrics;
+  convenios: ItemMetrics;
+  totalCodificado: number;
+}
+
+interface ViaticosMetrics {
+  cantidadTotal: number;
+  montoTotal: number;
+  liquidado: ItemMetrics;
+  anulado: ItemMetrics;
+  enProceso: ItemMetrics;
+  totalCodificado: number;
+}
+
+export interface ValeMetrics {
+  cantidadTotal: number;
+  montoTotal: number;
+  liquidado: ItemMetrics;
+  anulado: ItemMetrics;
+  enEspera: ItemMetrics;
+  totalCodificado: number;
+}
+export interface RequisitionMetrics {
+  cantidadTotal: number;
+  montoTotal: number;
+  rechazadas: ItemMetrics;
+  enProceso: ItemMetrics;
+  enAprobacion: ItemMetrics;
+  finalizadas: ItemMetrics;
+  totalCodificado: number;
+}
 
 interface KPIProps {
   metrics: {
     totalPresupuesto: number;
     totalTraslado: number;
-    totalRequisiciones: number;
-    totalVales: number;
-    totalViaticos: number;
-  }
-  year: number
+    infoRequisiciones: RequisitionMetrics;
+    infoVales: ValeMetrics;
+    infoViaticos: ViaticosMetrics;
+    infoGastos: GastosMetrics;
+  };
+  year: number;
 }
 
 export function BudgetKPICards({ metrics, year }: KPIProps) {
+  const totalCodificado = metrics.infoRequisiciones.totalCodificado + metrics.infoVales.totalCodificado + metrics.infoViaticos.totalCodificado + metrics.infoGastos.totalCodificado;
+  const totalDisponible = metrics.totalPresupuesto - metrics.totalTraslado;
   const kpis = [
     {
       label: `Presupuesto asignado ${year}`,
-      value: metrics.totalPresupuesto.toLocaleString("es-GT", { style: "currency", currency: "GTQ" }),
+      value: formatCurrency(metrics.totalPresupuesto),
       icon: ClipboardList,
       description: "Presupuesto asignado",
-      accent: "text-foreground",
+      accent: "text-green-500",
       bg: "bg-secondary",
     },
     {
       label: "Total traslados",
-      value: metrics.totalTraslado.toLocaleString("es-GT", { style: "currency", currency: "GTQ" }),
+      value: formatCurrency(metrics.totalTraslado),
       icon: TrendingUp,
       description: "Total traslados de fondos",
-      accent: "text-primary",
+      accent: "text-orange-400",
       bg: "bg-primary/10",
     },
     {
       label: "Total disponible",
-      value: `${(metrics.totalPresupuesto - metrics.totalTraslado).toLocaleString("es-GT", { style: "currency", currency: "GTQ" })}`,
+      value: formatCurrency(totalDisponible),
       icon: ShieldCheckIcon,
       description: "Presupuesto disponible",
-      accent: "text-chart-2",
+      accent: "text-green-500",
       bg: "bg-chart-2/10",
     },
-    // {
-    //   label: "Tasa Respuesta",
-    //   value: `${metrics.tasaRespuesta}%`,
-    //   icon: MessageCircle,
-    //   description: "Tickets respondidos",
-    //   accent: "text-chart-3",
-    //   bg: "bg-chart-3/10",
-    // },
-    // {
-    //   label: "Abiertos",
-    //   value: metrics.abiertos,
-    //   icon: ShieldAlert,
-    //   description: "En proceso",
-    //   accent: "text-orange-400",
-    //   bg: "bg-chart-3/10",
-    // },
+    {
+      label: "Total codificado",
+      value: formatCurrency(totalCodificado),
+      icon: MessageCircle,
+      description: "Total codificado",
+      accent: "text-orange-400",
+      bg: "bg-chart-3/10",
+    },
+    {
+      label: "Saldo",
+      value: formatCurrency(totalDisponible- totalCodificado),
+      icon: ShieldAlert,
+      description: "Saldo disponible después de codificar",
+      accent: "text-green-500",
+      bg: "bg-chart-3/10",
+    },
     // {
     //   label: "Resueltos",
     //   value: metrics.resueltos,
@@ -66,7 +110,7 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
     //   accent: "text-green-400",
     //   bg: "bg-primary/10",
     // },
-  ]
+  ];
 
   return (
     <div className="grid gap-3 grid-cols-3 lg:grid-cols-3">
@@ -91,5 +135,5 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
         </Card>
       ))}
     </div>
-  )
+  );
 }

@@ -1,22 +1,21 @@
 import type { BudgetInfoResponse } from "@/interfaces/budgetInfo.response";
 import type { BudgetInfo } from "@/interfaces/budgetInfo.interface";
-import { requisitionParse } from "./requisitionParse";
-import { valeParse } from "./valesParse";
 
-export function budgetParse(budgetInfo: BudgetInfoResponse): BudgetInfo {
-  const {
-    informacionPresupuestaria,
-    requisiciones,
-    vales,
-    viaticos,
-    gastos,
-  } = budgetInfo;
+export function budgetParse(budgetInfo?: BudgetInfoResponse): BudgetInfo {
 
+  if (!budgetInfo) {
+    return {
+      presupuestoAsignado: [],
+      trasladoFondos: [],
+      estadoRequisiciones: [],
+      categoriaGastos: [],
+      estadoVales: [],
+      estadoViaticos: [],
+    };
+  }
   return {
-    requisiciones: requisitionParse(requisiciones),
-    vales: valeParse(vales),
     presupuestoAsignado:
-      informacionPresupuestaria.presupuestoAsignado.map((item) => ({
+      budgetInfo.presupuestoAsignado.map((item) => ({
         documento: item.documento,
         fecha: new Date(item.fecha),
         anio: item.año,
@@ -26,7 +25,7 @@ export function budgetParse(budgetInfo: BudgetInfoResponse): BudgetInfo {
       })),
 
     trasladoFondos:
-      informacionPresupuestaria.trasladoFondos.map((item) => ({
+      budgetInfo.trasladoFondos.map((item) => ({
         traslado: item.traslado,
         fecha: new Date(item.fecha),
         anio: new Date(item.fecha).getFullYear(),
@@ -35,35 +34,18 @@ export function budgetParse(budgetInfo: BudgetInfoResponse): BudgetInfo {
       })),
 
     estadoRequisiciones:
-      informacionPresupuestaria.estadoRequisiciones,
+      budgetInfo.estadoRequisiciones,
 
     categoriaGastos:
-      informacionPresupuestaria.categoriaGastos,
+      budgetInfo.categoriaGastos,
 
     estadoVales:
-      informacionPresupuestaria.estadoVales,
+      budgetInfo.estadoVales,
 
     estadoViaticos:
-      informacionPresupuestaria.estadoViaticos,
+      budgetInfo.estadoViaticos,
       
-    viaticos: viaticos.map((item) => ({
-      anio: item.Año_Solicitud,
-      unidad: item.Unidad,
-      solicitante: item.Solicitante,
-      estado: item.Estado,
-      totalViaticos: +item.costo_viatico,
-      fechaInicio: new Date(item.fecha_ini),
-      fechaFin: new Date(item.fecha_fin),
-    })),
-    gastos: gastos.map((item) => ({
-      anio: item.anio_solicitud,
-      unidad: item.Unidad,
-      descripcion: item.descripcion,
-      totalGasto: parseFloat(
-        item.Total_Gasto.replace(/[^0-9.-]+/g, "")
-      ),
-      estadoPedido: item.Estado_Pedido,
-      fechaGasto: new Date(item.fecha_gasto),
-    })),
+    
+    
   };
 }

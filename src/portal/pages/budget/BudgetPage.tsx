@@ -13,12 +13,29 @@ import { useEffect, useMemo, useState } from "react";
 // import { HorizontalBarChart } from "@/components/HorizontalBarChart";
 import { BudgetKPICards } from "@/components/BudgetKPICards";
 import { getBudgetAction } from "@/portal/actions/getBudget.action";
-import { budgetParse } from "@/helpers/budgetParse";
 import type { BudgetInfo } from "@/interfaces/budgetInfo.interface";
 import { getRequisiciones } from "@/portal/actions/getRequisiciones.action";
 import { getVales } from "@/portal/actions/getVales.action";
+import { formatCurrency } from "@/helpers/parseCurrency";
+import type { Gasto } from "@/interfaces/gastos.interface";
+import type { Viatico } from "@/interfaces/viatico.interface";
+import type { Vale } from "@/interfaces/vale.interface";
+import type { Requisition } from "@/interfaces/requisition.interface";
+import { getViaticos } from "@/portal/actions/getViaticos.action";
+import { getGastos } from "@/portal/actions/getGastos.action";
+import { getRequisitionMetrics } from "@/helpers/getRequisitionMetrics";
+import { getValeMetrics } from "@/helpers/getValeMetrics";
+import { getViaticosMetrics } from "@/helpers/getViaticosMetrics";
+import { getGastosMetrics } from "@/helpers/getGastosMetrics";
 
-export const defaultBudgetInfo: BudgetInfo = {
+export interface BudgetPageData extends BudgetInfo {
+  requisiciones: Requisition[];
+  vales: Vale[];
+  viaticos: Viatico[];
+  gastos: Gasto[];
+}
+
+export const defaultBudgetInfo: BudgetPageData = {
   presupuestoAsignado: [],
   trasladoFondos: [],
   estadoRequisiciones: [],
@@ -32,49 +49,57 @@ export const defaultBudgetInfo: BudgetInfo = {
 };
 
 export const BudgetPage = () => {
-  const [data, setData] = useState<BudgetInfo>(defaultBudgetInfo);
+  const [data, setData] = useState<BudgetPageData>(defaultBudgetInfo);
   const [loading, setLoading] = useState(true);
   const currentYear = new Date().getFullYear();
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
 
-useEffect(() => {
-  const loadData = async () => {
-    try {
-      const budgetInfo = await getBudgetAction();
-      const parsedBudget = budgetParse(budgetInfo);
+        const budgetRes = await getBudgetAction();
 
-      const reqRes = await getRequisiciones();
-      const valRes = await getVales();
+        const [reqRes, valRes, viaRes, gasRes] = await Promise.all([
+          getRequisiciones(budgetRes.estadoRequisiciones),
+          getVales(budgetRes.estadoVales),
+          getViaticos(budgetRes.estadoViaticos),
+          getGastos(budgetRes.categoriaGastos),
+        ]);
 
-      setData({
-        ...parsedBudget,
-        requisiciones: reqRes,
-        vales: valRes,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+        setData({
+          ...budgetRes,
+          requisiciones: reqRes ?? [],
+          vales: valRes ?? [],
+          viaticos: viaRes ?? [],
+          gastos: gasRes ?? [],
+        });
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  loadData();
-}, []);
+    loadData();
+  }, []);
 
   const years = useMemo(() => {
     if (!data) return [];
-  
+
     return Array.from(
-      new Set(data.presupuestoAsignado.map(item => item.anio))
+      new Set(data.presupuestoAsignado.map((item) => item.anio)),
     ).sort((a, b) => b - a);
   }, [data]);
 
-  function groupByYear(data: BudgetInfo): Record<number, BudgetInfo> {
-    const grouped: Record<number, BudgetInfo> = {};
-  
+  function groupByYear(data: BudgetPageData): Record<number, BudgetPageData> {
+    const grouped: Record<number, BudgetPageData> = {};
+
     // 1️⃣ Obtener todos los años únicos de las entidades que tienen `anio`
     const years = new Set<number>();
-  
+
     [
       ...data.presupuestoAsignado,
       ...data.trasladoFondos,
@@ -85,46 +110,54 @@ useEffect(() => {
     ].forEach((item) => {
       years.add(item.anio);
     });
-  
+
     // 2️⃣ Crear estructura por cada año
     years.forEach((year) => {
       grouped[year] = {
-        presupuestoAsignado: data.presupuestoAsignado.filter((i) => i.anio === year),
+        presupuestoAsignado: data.presupuestoAsignado.filter(
+          (i) => i.anio === year,
+        ),
         trasladoFondos: data.trasladoFondos.filter((i) => i.anio === year),
-        estadoRequisiciones: data.estadoRequisiciones, // no tiene año
-        categoriaGastos: data.categoriaGastos, // no tiene año
-        estadoVales: data.estadoVales, // no tiene año
-        estadoViaticos: data.estadoViaticos, // no tiene año
-  
+        estadoRequisiciones: data.estadoRequisiciones,
+        categoriaGastos: data.categoriaGastos,
+        estadoVales: data.estadoVales,
+        estadoViaticos: data.estadoViaticos,
+
         requisiciones: data.requisiciones.filter((i) => i.anio === year),
         vales: data.vales.filter((i) => i.anio === year),
         viaticos: data.viaticos.filter((i) => i.anio === year),
         gastos: data.gastos.filter((i) => i.anio === year),
       };
     });
-  
+
     return grouped;
   }
 
-  const grouped = groupByYear(data);
+  const grouped = useMemo(() => groupByYear(data), [data]);
   const metrics = useMemo(() => {
     const filteredData = grouped[selectedYear] ?? defaultBudgetInfo;
-  
+
     return {
       totalPresupuesto: filteredData.presupuestoAsignado.reduce(
         (sum, item) => sum + item.presupuesto,
-        0
+        0,
       ),
+
       totalTraslado: filteredData.trasladoFondos.reduce(
         (sum, item) => sum + item.monto,
-        0
+        0,
       ),
-      totalRequisiciones: filteredData.requisiciones.length,
-      totalVales: filteredData.vales.length,
-      totalViaticos: filteredData.viaticos.length,
+
+      infoRequisiciones: getRequisitionMetrics(filteredData.requisiciones),
+
+      infoVales: getValeMetrics(filteredData.vales),
+
+      infoViaticos: getViaticosMetrics(filteredData.viaticos),
+
+      infoGastos: getGastosMetrics(filteredData.gastos),
     };
-  }, [data, selectedYear]);
-console.log(grouped)
+  }, [grouped, selectedYear]);
+  console.log(metrics);
   return (
     <>
       <div className="mb-4 w-45 bg-white p-2 rounded-md flex items-center justify-end gap-2">
@@ -147,22 +180,23 @@ console.log(grouped)
       </div>
 
       <BudgetKPICards metrics={metrics} year={selectedYear} />
-      {/* <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <BarChart data={barChartData} />
-        <DonutChart data={groupedData} />
-      </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <RadarChart data={groupedByRegion} />
-        <HorizontalBarChart data={groupedDataByAgent} />
-      </div> */}
+
       <br />
-      {`Requisiciones (${grouped[selectedYear]?.requisiciones.length ?? 0})`}
+      {`Gastos ${formatCurrency(metrics.infoGastos.totalCodificado) ?? 0}`}
+      <br />
+      {`(Cajas chicas ${formatCurrency(metrics.infoGastos.cajasChicas.monto) ?? 0} codificados ${metrics.infoGastos.cajasChicas.cantidad} total ${metrics.infoGastos.cajasChicas.cantidad} ) (Servicios básicos ${formatCurrency(metrics.infoGastos.serviciosBasicos.monto) ?? 0} codificados ${metrics.infoGastos.serviciosBasicos.cantidad} total ${metrics.infoGastos.serviciosBasicos.cantidad} ) (Subgrupo 18 ${formatCurrency(metrics.infoGastos.sub18.monto) ?? 0} codificados ${metrics.infoGastos.sub18.cantidad} total ${metrics.infoGastos.sub18.cantidad} ) (Multianual ${formatCurrency(metrics.infoGastos.multianual.monto) ?? 0} codificados ${metrics.infoGastos.multianual.cantidad} total ${metrics.infoGastos.multianual.cantidad} ) (Convenios CIDEQ ${formatCurrency(metrics.infoGastos.convenios.monto) ?? 0}`}
       <hr />
-      {`Vales (${grouped[selectedYear]?.vales.length ?? 0})`}
+      {`Requisiciones ${formatCurrency(metrics.infoRequisiciones.totalCodificado) ?? 0}`}
+      <br />
+      {`(En proceso ${formatCurrency(metrics.infoRequisiciones.enProceso.monto) ?? 0} codificadas ${metrics.infoRequisiciones.enProceso.cantidad} total ${metrics.infoRequisiciones.enProceso.cantidad} ) (En aprobacion ${formatCurrency(metrics.infoRequisiciones.enAprobacion.monto) ?? 0} codificadas ${metrics.infoRequisiciones.enAprobacion.cantidad} total ${metrics.infoRequisiciones.enAprobacion.cantidad} ) (Finalizadas ${formatCurrency(metrics.infoRequisiciones.finalizadas.monto) ?? 0} codificadas ${metrics.infoRequisiciones.finalizadas.cantidad} total ${metrics.infoRequisiciones.finalizadas.cantidad} ) (Rechazadas ${formatCurrency(metrics.infoRequisiciones.rechazadas.monto) ?? 0}`}
       <hr />
-      {`Viáticos (${grouped[selectedYear]?.viaticos.length ?? 0})`}
+      {`Vales ${formatCurrency(metrics.infoVales.totalCodificado) ?? 0} codificados ${metrics.infoVales.liquidado.cantidad} `}
+      <br />
+      {`(En espera ${formatCurrency(metrics.infoVales.enEspera.monto) ?? 0} codificados ${metrics.infoVales.enEspera.cantidad} total ${metrics.infoVales.enEspera.monto} ) (Liquidado ${formatCurrency(metrics.infoVales.liquidado.monto) ?? 0} codificados ${metrics.infoVales.liquidado.cantidad} total ${metrics.infoVales.liquidado.cantidad} ) (Anulado ${formatCurrency(metrics.infoVales.anulado.monto) ?? 0} codificados ${metrics.infoVales.anulado.cantidad} total ${metrics.infoVales.anulado.cantidad} )`}
       <hr />
-      {`Gastos (${grouped[selectedYear]?.gastos.length ?? 0})`}
+      {`Viáticos ${formatCurrency(metrics.infoViaticos.totalCodificado) ?? 0} codificados ${metrics.infoViaticos.liquidado.cantidad} `}
+      <br />
+      {`(En proceso ${formatCurrency(metrics.infoViaticos.enProceso.monto) ?? 0} codificados ${metrics.infoViaticos.enProceso.cantidad} total ${metrics.infoViaticos.enProceso.cantidad} ) (Liquidado ${formatCurrency(metrics.infoViaticos.liquidado.monto) ?? 0} codificados ${metrics.infoViaticos.liquidado.cantidad} total ${metrics.infoViaticos.liquidado.cantidad} ) (Anulado ${formatCurrency(metrics.infoViaticos.anulado.monto) ?? 0} codificados ${metrics.infoViaticos.anulado.cantidad} total ${metrics.infoViaticos.anulado.cantidad} )`}
       <hr />
       <LoaderModal open={loading} />
     </>

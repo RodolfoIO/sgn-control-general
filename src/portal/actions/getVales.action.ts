@@ -1,8 +1,9 @@
 import { valeParse } from "@/helpers/valesParse";
+import type { EstadoVale } from "@/interfaces/budgetInfo.interface";
 import type { Vale } from "@/interfaces/vale.interface";
-import type { ValesResponse } from "@/interfaces/budgetInfo.response";
+import type { ValesResponse } from "@/interfaces/vale.response";
 
-export const getVales = async (): Promise<Vale[]> => {
+export const getVales = async (estados:EstadoVale[]): Promise<Vale[]> => {
   const res = await fetch(import.meta.env.VITE_VALES_API);
 
   if (!res.ok) {
@@ -11,5 +12,5 @@ export const getVales = async (): Promise<Vale[]> => {
 
   const data = (await res.json()) as ValesResponse[];
 
-  return valeParse(data);
+  return valeParse(data,estados);
 };

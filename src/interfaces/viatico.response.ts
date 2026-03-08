@@ -1,0 +1,30 @@
+export interface ViaticosResponse {
+    Accion:           string;
+    Año_Solicitud:    number;
+    Unidad:           string;
+    fecha_ing:        Date;
+    No_Global:        number;
+    no_solicitud:     number;
+    Solicitante:      null | string;
+    Jefe_Director:    string;
+    Subgerente:       string;
+    sueldo_base:      number;
+    Correo:           string;
+    telefono:         string;
+    nit:              string;
+    justificacion:    string;
+    destino:          string;
+    fecha_ini:        Date;
+    fecha_fin:        Date;
+    hora_ini:         number;
+    hora_fin:         number;
+    utiliza_vehiculo: number;
+    Kilometraje:      number;
+    Pasajes:          number;
+    cuota_diaria:     number;
+    Estado:           string;
+    costo_estimado:   number;
+    costo_viatico:    number;
+    usuario_ing:      string;
+    Total_viaticos:   number;
+}

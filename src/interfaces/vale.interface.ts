@@ -21,4 +21,5 @@ export interface ValeInsumo {
   
     totalEstimado: number;
     totalReal: number | null;
+    estado_general: string;
   }

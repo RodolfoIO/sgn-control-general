@@ -2,11 +2,13 @@ import type {
   Requisition,
   RequisitionItem,
 } from "@/interfaces/requisition.interface";
-import type { RequisitionResponse } from "@/interfaces/budgetInfo.response";
+import type { RequisitionResponse } from "@/interfaces/requisition.response";
 import { parseCurrency } from "./parseCurrency";
+import type { EstadoRequisiciones } from "@/interfaces/budgetInfo.response";
 
 export function requisitionParse(
   requisitionRes: RequisitionResponse[],
+  estados: EstadoRequisiciones[],
 ): Requisition[] {
   const grouped = requisitionRes.reduce<Record<string, Requisition>>(
     (acc, item) => {
@@ -69,6 +71,9 @@ export function requisitionParse(
           items: [],
           totalEstimado: 0,
           totalReal: 0,
+          estadoGeneral: estados.find(
+            (e) => e.estado_pedido.trim() === item.Estado_Pedido.trim(),
+          )?.estado_general ?? "Desconocido",
         };
       }
 

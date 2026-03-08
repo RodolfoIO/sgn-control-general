@@ -1,8 +1,9 @@
 import type { Vale, ValeInsumo } from "@/interfaces/vale.interface";
-import type { ValesResponse } from "@/interfaces/budgetInfo.response";
+import type { ValesResponse } from "@/interfaces/vale.response";
 import { parseCurrency } from "./parseCurrency";
+import type { EstadoVale } from "@/interfaces/budgetInfo.interface";
 
-export function valeParse(valesInfo: ValesResponse[]): Vale[] {
+export function valeParse(valesInfo: ValesResponse[],estados: EstadoVale[]): Vale[] {
   const grouped = valesInfo.reduce<Record<string, Vale>>((acc, item) => {
     const correlativo = `${item.no_solicitud}-${item.anio_solicitud}`;
 
@@ -39,6 +40,7 @@ export function valeParse(valesInfo: ValesResponse[]): Vale[] {
         insumos: [],
         totalEstimado: 0,
         totalReal: 0,
+        estado_general: estados.find(e => e.estado_vale === item.Estado_Vale.trim())?.estado_general || 'Desconocido',
       };
     }
 

@@ -36,4 +36,6 @@ export interface RequisitionItem {
   
     totalEstimado: number;
     totalReal: number | null;
+
+    estadoGeneral: string;
   }

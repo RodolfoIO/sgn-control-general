@@ -1,6 +1,3 @@
-import type { Requisition } from "./requisition.interface";
-import type { Vale } from "./vale.interface";
-
 export interface BudgetInfo {
   presupuestoAsignado: PresupuestoAsignado[];
   trasladoFondos: TrasladoFondo[];
@@ -8,31 +5,6 @@ export interface BudgetInfo {
   categoriaGastos: CategoriaGasto[];
   estadoVales: EstadoVale[];
   estadoViaticos: EstadoViatico[];
-
-  // 🔥 Nuevas APIs externas
-  requisiciones: Requisition[];
-  vales: Vale[];
-  viaticos: Viatico[];
-  gastos: Gasto[];
-}
-
-
-export interface Viatico {
-  anio: number;
-  unidad: string;
-  solicitante: string | null;
-  estado: string;
-  totalViaticos: number;
-  fechaInicio: Date;
-  fechaFin: Date;
-}
-export interface Gasto {
-  anio: number;
-  unidad: string;
-  descripcion: string;
-  totalGasto: number;
-  estadoPedido: string;
-  fechaGasto: Date;
 }
 
 export interface PresupuestoAsignado {
