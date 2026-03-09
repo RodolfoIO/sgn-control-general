@@ -79,7 +79,7 @@ export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
       <h2 className="text-xl font-bold mb-3">{agente}</h2>
 
       <div className="overflow-x-scroll rounded-md border border-gray-200">
-        <table className="w-full border-separate border-spacing-0">
+        <table className="border-separate border-spacing-0">
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
