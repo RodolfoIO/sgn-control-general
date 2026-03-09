@@ -5,6 +5,7 @@ export interface BudgetInfo {
   categoriaGastos: CategoriaGasto[];
   estadoVales: EstadoVale[];
   estadoViaticos: EstadoViatico[];
+  compromisosPresupuestarios: CompromisosPresupuestarios[];
 }
 
 export interface PresupuestoAsignado {
@@ -40,4 +41,10 @@ export interface EstadoVale {
 export interface EstadoViatico {
   estado_viatico: string;
   estado_general: string;
+}
+
+export interface CompromisosPresupuestarios {
+  anio: number;
+  compromiso: string;
+  monto: number;
 }

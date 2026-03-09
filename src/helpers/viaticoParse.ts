@@ -14,7 +14,7 @@ export function viaticoParse(viaticosInfo: ViaticosResponse[],estados:EstadoViat
         solicitante: item.Solicitante,
         estado: item.Estado,
         totalViaticos: +item.Total_viaticos,
-        costoViaticos: +item.costo_viatico,
+        costoViaticos: +item.costo_viatico+item.Pasajes,
         fechaCreacion: new Date(item.fecha_ing),
         fechaInicio: new Date(item.fecha_ini),
         fechaFin: new Date(item.fecha_fin),

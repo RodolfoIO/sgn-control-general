@@ -11,6 +11,7 @@ export function budgetParse(budgetInfo?: BudgetInfoResponse): BudgetInfo {
       categoriaGastos: [],
       estadoVales: [],
       estadoViaticos: [],
+      compromisosPresupuestarios: [],
     };
   }
   return {
@@ -45,7 +46,7 @@ export function budgetParse(budgetInfo?: BudgetInfoResponse): BudgetInfo {
     estadoViaticos:
       budgetInfo.estadoViaticos,
       
-    
+    compromisosPresupuestarios: budgetInfo.compromisosPresupuestarios,
     
   };
 }

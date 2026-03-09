@@ -1,6 +1,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/helpers/parseCurrency";
-import { ClipboardList, TrendingUp, ShieldCheckIcon, MessageCircle, ShieldAlert } from "lucide-react";
+import {
+  ClipboardList,
+  TrendingUp,
+  ShieldCheckIcon,
+  MessageCircle,
+  ShieldAlert,
+} from "lucide-react";
 
 interface ItemMetrics {
   cantidad: number;
@@ -54,13 +60,23 @@ interface KPIProps {
     infoVales: ValeMetrics;
     infoViaticos: ViaticosMetrics;
     infoGastos: GastosMetrics;
+    infoCompromisos: number;
   };
   year: number;
 }
 
 export function BudgetKPICards({ metrics, year }: KPIProps) {
-  const totalCodificado = metrics.infoRequisiciones.totalCodificado + metrics.infoVales.totalCodificado + metrics.infoViaticos.totalCodificado + metrics.infoGastos.totalCodificado;
+  const totalCodificado =
+    metrics.infoRequisiciones.totalCodificado +
+    metrics.infoVales.totalCodificado +
+    metrics.infoViaticos.totalCodificado +
+    metrics.infoGastos.totalCodificado;
   const totalDisponible = metrics.totalPresupuesto - metrics.totalTraslado;
+  const totalComprometido =
+    metrics.infoCompromisos -
+    metrics.infoGastos.cajasChicas.monto -
+    metrics.infoGastos.serviciosBasicos.monto -
+    metrics.infoViaticos.liquidado.monto;
   const kpis = [
     {
       label: `Presupuesto asignado ${year}`,
@@ -96,20 +112,20 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
     },
     {
       label: "Saldo",
-      value: formatCurrency(totalDisponible- totalCodificado),
+      value: formatCurrency(totalDisponible - totalCodificado),
       icon: ShieldAlert,
       description: "Saldo disponible después de codificar",
       accent: "text-green-500",
       bg: "bg-chart-3/10",
     },
-    // {
-    //   label: "Resueltos",
-    //   value: metrics.resueltos,
-    //   icon: CheckCircle2,
-    //   description: "Finalizados",
-    //   accent: "text-green-400",
-    //   bg: "bg-primary/10",
-    // },
+    {
+      label: "Compromisos presupuestarios",
+      value: formatCurrency(totalComprometido),
+      icon: ShieldCheckIcon,
+      description: "Total compromisos presupuestarios",
+      accent: "text-blue-500",
+      bg: "bg-chart-4/10",
+    },
   ];
 
   return (

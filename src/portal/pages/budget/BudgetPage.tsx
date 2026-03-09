@@ -46,6 +46,7 @@ export const defaultBudgetInfo: BudgetPageData = {
   vales: [],
   viaticos: [],
   gastos: [],
+  compromisosPresupuestarios: [],
 };
 
 export const BudgetPage = () => {
@@ -122,6 +123,7 @@ export const BudgetPage = () => {
         categoriaGastos: data.categoriaGastos,
         estadoVales: data.estadoVales,
         estadoViaticos: data.estadoViaticos,
+        compromisosPresupuestarios: data.compromisosPresupuestarios?.filter((i) => i.anio === year),
 
         requisiciones: data.requisiciones.filter((i) => i.anio === year),
         vales: data.vales.filter((i) => i.anio === year),
@@ -155,6 +157,11 @@ export const BudgetPage = () => {
       infoViaticos: getViaticosMetrics(filteredData.viaticos),
 
       infoGastos: getGastosMetrics(filteredData.gastos),
+
+      infoCompromisos: filteredData.compromisosPresupuestarios?.reduce(
+        (sum, item) => sum + item.monto,
+        0,
+      ),
     };
   }, [grouped, selectedYear]);
   console.log(metrics);
