@@ -164,7 +164,6 @@ export const BudgetPage = () => {
       ),
     };
   }, [grouped, selectedYear]);
-  console.log(metrics);
   return (
     <>
       <div className="mb-4 w-45 bg-white p-2 rounded-md flex items-center justify-end gap-2">
@@ -191,19 +190,19 @@ export const BudgetPage = () => {
       <br />
       {`Gastos ${formatCurrency(metrics.infoGastos.totalCodificado) ?? 0}`}
       <br />
-      {`(Cajas chicas ${formatCurrency(metrics.infoGastos.cajasChicas.monto) ?? 0} codificados ${metrics.infoGastos.cajasChicas.cantidad} total ${metrics.infoGastos.cajasChicas.cantidad} ) (Servicios básicos ${formatCurrency(metrics.infoGastos.serviciosBasicos.monto) ?? 0} codificados ${metrics.infoGastos.serviciosBasicos.cantidad} total ${metrics.infoGastos.serviciosBasicos.cantidad} ) (Subgrupo 18 ${formatCurrency(metrics.infoGastos.sub18.monto) ?? 0} codificados ${metrics.infoGastos.sub18.cantidad} total ${metrics.infoGastos.sub18.cantidad} ) (Multianual ${formatCurrency(metrics.infoGastos.multianual.monto) ?? 0} codificados ${metrics.infoGastos.multianual.cantidad} total ${metrics.infoGastos.multianual.cantidad} ) (Convenios CIDEQ ${formatCurrency(metrics.infoGastos.convenios.monto) ?? 0}`}
+      {`(Cajas chicas ${formatCurrency(metrics.infoGastos.cajasChicas.monto) ?? 0}) (Servicios básicos ${formatCurrency(metrics.infoGastos.serviciosBasicos.monto) ?? 0}) (Subgrupo 18 ${formatCurrency(metrics.infoGastos.sub18.monto) ?? 0}) (Multianual ${formatCurrency(metrics.infoGastos.multianual.monto) ?? 0}) (Convenios CIDEQ ${formatCurrency(metrics.infoGastos.convenios.monto) ?? 0})`}
       <hr />
       {`Requisiciones ${formatCurrency(metrics.infoRequisiciones.totalCodificado) ?? 0}`}
       <br />
-      {`(En proceso ${formatCurrency(metrics.infoRequisiciones.enProceso.monto) ?? 0} codificadas ${metrics.infoRequisiciones.enProceso.cantidad} total ${metrics.infoRequisiciones.enProceso.cantidad} ) (En aprobacion ${formatCurrency(metrics.infoRequisiciones.enAprobacion.monto) ?? 0} codificadas ${metrics.infoRequisiciones.enAprobacion.cantidad} total ${metrics.infoRequisiciones.enAprobacion.cantidad} ) (Finalizadas ${formatCurrency(metrics.infoRequisiciones.finalizadas.monto) ?? 0} codificadas ${metrics.infoRequisiciones.finalizadas.cantidad} total ${metrics.infoRequisiciones.finalizadas.cantidad} ) (Rechazadas ${formatCurrency(metrics.infoRequisiciones.rechazadas.monto) ?? 0}`}
+      {`(En proceso ${formatCurrency(metrics.infoRequisiciones.enProceso.monto) ?? 0}) (En aprobacion ${formatCurrency(metrics.infoRequisiciones.enAprobacion.monto) ?? 0}) (Finalizadas ${formatCurrency(metrics.infoRequisiciones.finalizadas.monto) ?? 0}) (Rechazadas ${formatCurrency(metrics.infoRequisiciones.rechazadas.monto) ?? 0})`}
       <hr />
-      {`Vales ${formatCurrency(metrics.infoVales.totalCodificado) ?? 0} codificados ${metrics.infoVales.liquidado.cantidad} `}
+      {`Vales ${formatCurrency(metrics.infoVales.totalCodificado) ?? 0}`}
       <br />
-      {`(En espera ${formatCurrency(metrics.infoVales.enEspera.monto) ?? 0} codificados ${metrics.infoVales.enEspera.cantidad} total ${metrics.infoVales.enEspera.monto} ) (Liquidado ${formatCurrency(metrics.infoVales.liquidado.monto) ?? 0} codificados ${metrics.infoVales.liquidado.cantidad} total ${metrics.infoVales.liquidado.cantidad} ) (Anulado ${formatCurrency(metrics.infoVales.anulado.monto) ?? 0} codificados ${metrics.infoVales.anulado.cantidad} total ${metrics.infoVales.anulado.cantidad} )`}
+      {`(En espera ${formatCurrency(metrics.infoVales.enEspera.monto) ?? 0}) (Liquidado ${formatCurrency(metrics.infoVales.liquidado.monto) ?? 0}) (Anulado ${formatCurrency(metrics.infoVales.anulado.monto) ?? 0})`}
       <hr />
-      {`Viáticos ${formatCurrency(metrics.infoViaticos.totalCodificado) ?? 0} codificados ${metrics.infoViaticos.liquidado.cantidad} `}
+      {`Viáticos ${formatCurrency(metrics.infoViaticos.totalCodificado) ?? 0}`}
       <br />
-      {`(En proceso ${formatCurrency(metrics.infoViaticos.enProceso.monto) ?? 0} codificados ${metrics.infoViaticos.enProceso.cantidad} total ${metrics.infoViaticos.enProceso.cantidad} ) (Liquidado ${formatCurrency(metrics.infoViaticos.liquidado.monto) ?? 0} codificados ${metrics.infoViaticos.liquidado.cantidad} total ${metrics.infoViaticos.liquidado.cantidad} ) (Anulado ${formatCurrency(metrics.infoViaticos.anulado.monto) ?? 0} codificados ${metrics.infoViaticos.anulado.cantidad} total ${metrics.infoViaticos.anulado.cantidad} )`}
+      {`(En proceso ${formatCurrency(metrics.infoViaticos.enProceso.monto) ?? 0}) (Liquidado ${formatCurrency(metrics.infoViaticos.liquidado.monto) ?? 0}) (Anulado ${formatCurrency(metrics.infoViaticos.anulado.monto) ?? 0})`}
       <hr />
       <LoaderModal open={loading} />
     </>

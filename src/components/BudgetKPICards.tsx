@@ -149,7 +149,7 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
                 <kpi.icon className={`h-3.5 w-3.5 ${kpi.accent}`} />
               </div>
             </div>
-            <div className={`text-4xl font-bold tracking-tight ${kpi.accent}`}>
+            <div className={`text-2xl md:text-4xl font-bold tracking-tight ${kpi.accent}`}>
               {kpi.value}
             </div>
             <p className="text-[16px] text-muted-foreground leading-tight">

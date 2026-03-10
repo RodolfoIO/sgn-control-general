@@ -16,7 +16,7 @@ import { dataParse } from "@/helpers/ticketDataParse";
 import { BarChart } from "@/components/CustomBarChart";
 import { RadarChart } from "@/components/CustomRadarChart";
 import { HorizontalBarChart } from "@/components/HorizontalBarChart";
-import { groupedByAgent } from "@/helpers/groupByAgent";
+import { groupByAgent } from "@/helpers/groupByAgent";
 import { Card } from "@/components/ui/card";
 import { AgentTable } from "@/components/AgentTable";
 
@@ -41,7 +41,7 @@ export const TicketsPage = () => {
   const groupedData = groupByDepartament(
     filteredData.filter((t) => t.estado === "Abierto"),
   );
-  const groupedDataByAgent = groupedByAgent(
+  const groupedDataByAgent = groupByAgent(
     filteredData.filter((t) => t.estado === "Abierto"),
   );
   const groupedByRegion = Object.values(
@@ -172,13 +172,15 @@ export const TicketsPage = () => {
           <HorizontalBarChart data={groupedDataByAgent} />
         </Card>
       </div>
-      {groupedDataByAgent.map((agent) => (
-  <AgentTable
-    key={agent.agente}
-    agente={agent.agente}
-    tickets={agent.tickets}
-  />
-))}
+      <div className="space-y-10">
+        {groupedDataByAgent.map((agent) => (
+          <AgentTable
+            key={agent.agente}
+            agente={agent.agente}
+            tickets={agent.tickets}
+          />
+        ))}
+      </div>
       <LoaderModal open={loading} />
     </>
   );

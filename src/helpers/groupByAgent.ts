@@ -1,9 +1,12 @@
 import type { Ticket } from "@/interfaces/ticket.interface";
 
-export function groupedByAgent(tickets: Ticket[]) {
+export function groupByAgent(tickets: Ticket[]) {
   const grouped = Object.values(
     tickets.reduce((acc, ticket) => {
-      const agente = ticket.agente_asignado || "Sin asignar";
+      let agente = ticket.agente_asignado || "Sin asignar";
+      if (ticket.departamento_asignado === "Directores Regionales" && ticket.equipo_asignado === "Administración - SGN") {
+        agente = "Administración - SGN";
+      }
 
       if (!acc[agente]) {
         acc[agente] = {
