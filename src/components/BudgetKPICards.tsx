@@ -5,7 +5,6 @@ import {
   TrendingUp,
   ShieldCheckIcon,
   MessageCircle,
-  ShieldAlert,
 } from "lucide-react";
 
 interface ItemMetrics {
