@@ -4,7 +4,7 @@ import type {
 } from "@/interfaces/requisition.interface";
 import type { RequisitionResponse } from "@/interfaces/requisition.response";
 import { parseCurrency } from "./parseCurrency";
-import type { EstadoRequisiciones } from "@/interfaces/budgetInfo.response";
+import type { EstadoRequisiciones } from "@/interfaces/budgetInfo.interface";
 
 export function requisitionParse(
   requisitionRes: RequisitionResponse[],

@@ -79,7 +79,7 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
     metrics.infoViaticos.liquidado.monto;
   const kpis = [
     {
-      label: `Presupuesto asignado ${year}`,
+      label: `Techo presupuestario asignado ${year}`,
       value: formatCurrency(metrics.totalPresupuesto),
       icon: ClipboardList,
       description: "Presupuesto asignado",
@@ -95,7 +95,7 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
       bg: "bg-primary/10",
     },
     {
-      label: "Total disponible",
+      label: "Techo disponible",
       value: formatCurrency(totalDisponible),
       icon: ShieldCheckIcon,
       description: "Presupuesto disponible",
@@ -110,20 +110,20 @@ export function BudgetKPICards({ metrics, year }: KPIProps) {
       accent: "text-orange-400",
       bg: "bg-chart-3/10",
     },
+    // {
+    //   label: "Saldo",
+    //   value: formatCurrency(totalDisponible - totalCodificado),
+    //   icon: ShieldAlert,
+    //   description: "Saldo disponible después de codificar",
+    //   accent: "text-green-500",
+    //   bg: "bg-chart-3/10",
+    // },
     {
-      label: "Saldo",
-      value: formatCurrency(totalDisponible - totalCodificado),
-      icon: ShieldAlert,
-      description: "Saldo disponible después de codificar",
-      accent: "text-green-500",
-      bg: "bg-chart-3/10",
-    },
-    {
-      label: "Compromisos presupuestarios",
+      label: `Reservado por compromisos ${year}`,
       value: formatCurrency(totalComprometido),
       icon: ShieldCheckIcon,
-      description: "Total compromisos presupuestarios",
-      accent: "text-orange-500",
+      description: "Total compromisos",
+      accent: "text-purple-400",
       bg: "bg-chart-4/10",
     },
     {
