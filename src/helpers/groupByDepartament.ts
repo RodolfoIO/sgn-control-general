@@ -1,6 +1,6 @@
 import type { Ticket } from "@/interfaces/ticket.interface";
 
-export function groupByDepartament(tickets: Ticket[]) {
+export function groupByDepartment(tickets: Ticket[]) {
   const grouped = tickets.reduce(
     (acc, ticket) => {
       let depto = ticket.departamento_asignado || "Sin asignar";

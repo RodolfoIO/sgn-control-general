@@ -26,7 +26,6 @@ export const BudgetPage = () => {
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const grouped = useMemo(() => {
     if (!data) return {};
-    console.log(data)
     return groupByYear(data);
   }, [data]);
 

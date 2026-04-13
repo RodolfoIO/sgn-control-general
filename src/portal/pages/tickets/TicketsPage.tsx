@@ -1,4 +1,3 @@
-import { groupByDepartament } from "@/helpers/groupByDepartament";
 import { KPICards } from "@/components/KPICards";
 import { LoaderModal } from "@/components/loader";
 import {
@@ -8,126 +7,60 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Ticket } from "@/interfaces/ticket.interface";
-import { getTicketsAction } from "@/portal/actions/getTickets.action";
-import { useEffect, useState } from "react";
 import { DonutChart } from "@/components/CustomDonutChart";
-import { dataParse } from "@/helpers/ticketDataParse";
 import { BarChart } from "@/components/CustomBarChart";
 import { RadarChart } from "@/components/CustomRadarChart";
 import { HorizontalBarChart } from "@/components/HorizontalBarChart";
-import { groupByAgent } from "@/helpers/groupByAgent";
 import { Card } from "@/components/ui/card";
 import { AgentTable } from "@/components/AgentTable";
+import { useTickets } from "@/hooks/useTickets";
+import { useEffect } from "react";
 
 export const TicketsPage = () => {
-  const [data, setData] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const currentYear = new Date().getFullYear();
-
-  const [selectedYear, setSelectedYear] = useState<number | "all">(currentYear);
+  const {
+    loadingTickets,
+    ticketMetrics,
+    setSelectedYear,
+    selectedYear,
+    ticketYears,
+  } = useTickets();
 
   useEffect(() => {
-    const loadTickets = async () => {
-      const tickets = await getTicketsAction();
-      const parsedTickets = tickets.map((t) => dataParse(t));
-      setData(parsedTickets);
-      setLoading(false);
-    };
-    loadTickets();
-  }, []);
-  const filteredData =
-    selectedYear === "all" ? data : data.filter((t) => t.anio === selectedYear);
-  const groupedData = groupByDepartament(
-    filteredData.filter((t) => t.estado === "Abierto"),
-  );
-  const groupedDataByAgent = groupByAgent(
-    filteredData.filter((t) => t.estado === "Abierto"),
-  );
-  const groupedByRegion = Object.values(
-    filteredData
-      .filter((t) => t.estado === "Abierto")
-      .reduce(
-        (acc, ticket) => {
-          if (!acc[ticket.region]) {
-            acc[ticket.region] = {
-              region: ticket.region,
-              cantidad: 0,
-            };
-          }
-          acc[ticket.region].cantidad += 1;
-          return acc;
-        },
-        {} as Record<string, { region: string; cantidad: number }>,
-      ),
-  ).sort((a, b) => a.region.localeCompare(b.region));
+      if (ticketYears.length && selectedYear === null) {
+        setSelectedYear(ticketYears[0]);
+      }
+    }, [ticketYears, selectedYear]);
 
-  const years = Array.from(
-    new Set(data.map((t) => t.anio).filter(Boolean)),
-  ).sort((a, b) => b - a);
-  const metrics = {
-    total: filteredData.length,
-    abiertos: filteredData.filter((t) => t.estado === "Abierto").length,
-    enProgreso: filteredData.filter((t) => t.estado === "En Progreso").length,
-    resueltos: filteredData.filter((t) => t.estado === "Cerrado").length,
-    pendientes: filteredData.filter((t) => t.estado === "Pendiente").length,
-    atrasados: filteredData.filter((t) => t.estado === "Atrasado").length,
-    respondidos: filteredData.filter((t) => t.con_respuesta === "Sí").length,
-    reabiertos: filteredData.filter((t) => t.estado === "Reabierto").length,
+  // const selectedMetrics = ticketMetrics.find(
+  //   (t) => t.anio === selectedYear,
+  // ) ?? {
+  //   anio: 0,
+  //   data: {
+  //     total: 0,
+  //     abiertos: 0,
+  //     cerrados: 0,
+  //     sgnAbiertos: 0,
+  //     sgnResueltos: 0,
+  //     sgiAbiertos: 0,
+  //     sgiResueltos: 0,
+  //     tiempoTotal: 0,
+  //     groupedDataByDepartment: [],
+  //     groupedDataByAgent: [],
+  //     groupedDataByRegion: {},
+  //   },
+  // };
+  const donutData = [
+    {
+      subgerencia: "Subgerencia de Gestión Nacional",
+      cantidad: ticketMetrics.sgnAbiertos ?? 0,
+    },
+    {
+      subgerencia: "Subgerencia de Infraestructura",
+      cantidad: ticketMetrics.sgiAbiertos ?? 0,
+    },
+  ];
 
-    sgnabiertos: filteredData.filter(
-      (t) =>
-        t.subgerencia === "Subgerencia de Gestión Nacional" &&
-        t.estado === "Abierto",
-    ).length,
-    sgnresueltos: filteredData.filter(
-      (t) =>
-        t.subgerencia === "Subgerencia de Gestión Nacional" &&
-        t.estado === "Cerrado",
-    ).length,
-    sgiAbiertos: filteredData.filter(
-      (t) =>
-        t.subgerencia === "Subgerencia de Infraestructura" &&
-        t.estado === "Abierto",
-    ).length,
-    sgiResueltos: filteredData.filter(
-      (t) =>
-        t.subgerencia === "Subgerencia de Infraestructura" &&
-        t.estado === "Cerrado",
-    ).length,
-
-    tasaResolucion: `${(
-      (filteredData.filter((t) => t.estado === "Cerrado").length /
-        (filteredData.length || 1)) *
-      100
-    ).toFixed(2)}%`,
-
-    tasaRespuesta: `${(
-      (filteredData.filter((t) => t.con_respuesta === "Sí").length /
-        (filteredData.length || 1)) *
-      100
-    ).toFixed(2)}%`,
-
-    tasaAtraso: `${(
-      (filteredData.filter((t) => t.estado === "Atrasado").length /
-        (filteredData.length || 1)) *
-      100
-    ).toFixed(2)}%`,
-
-    tiempoPromedioDias: Number(
-      (
-        filteredData.reduce((sum, ticket) => sum + ticket.tiempo_abierto, 0) /
-        (filteredData.length || 1)
-      ).toFixed(2),
-    ),
-  };
-  const barChartData = Object.entries({
-    sgn: metrics.sgnabiertos,
-    sgi: metrics.sgiAbiertos,
-  }).map(([subgerencia, cantidad]) => ({
-    subgerencia,
-    cantidad,
-  }));
+  const regionData = ticketMetrics.groupedDataByRegion;
 
   return (
     <>
@@ -146,7 +79,7 @@ export const TicketsPage = () => {
           <SelectContent>
             <SelectItem value="all">Todos los años</SelectItem>
 
-            {years.map((year) => (
+            {ticketYears.map((year) => (
               <SelectItem key={year} value={year.toString()}>
                 {year}
               </SelectItem>
@@ -154,26 +87,26 @@ export const TicketsPage = () => {
           </SelectContent>
         </Select>
       </div>
-      <KPICards metrics={metrics} />
+      <KPICards metrics={ticketMetrics} />
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card className="mt-4 h-100 items-center col-span-2 md:col-span-2 lg:col-span-1">
-          <DonutChart data={barChartData} />
+          <DonutChart data={donutData} />
         </Card>
 
         <Card className="mt-4 h-100 p-4 col-span-2">
-          <BarChart data={groupedData} />
+          <BarChart data={ticketMetrics.groupedDataByDepartment} />
         </Card>
       </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card className="mt-4 h-120 p-4 col-span-2 md:col-span-2 lg:col-span-1">
-          <RadarChart data={groupedByRegion} />
+          <RadarChart data={regionData} />
         </Card>
         <Card className="mt-4 h-120 p-4 col-span-2">
-          <HorizontalBarChart data={groupedDataByAgent} />
+          <HorizontalBarChart data={ticketMetrics.groupedDataByAgent} />
         </Card>
       </div>
       <div className="space-y-10">
-        {groupedDataByAgent.map((agent) => (
+        {ticketMetrics.groupedDataByAgent.map((agent) => (
           <AgentTable
             key={agent.agente}
             agente={agent.agente}
@@ -181,7 +114,7 @@ export const TicketsPage = () => {
           />
         ))}
       </div>
-      <LoaderModal open={loading} />
+      <LoaderModal open={loadingTickets} />
     </>
   );
 };

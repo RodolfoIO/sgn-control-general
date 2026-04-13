@@ -2,16 +2,14 @@ import { FilterTags } from "@/components/FilterTags";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link, useLocation } from "react-router";
-import { getFacilitiesAction } from "../actions/getFacilities.action";
-import { useEffect, useState } from "react";
-import type { Facility } from "@/interfaces/facilities.response";
+import { useState } from "react";
 import { LoaderModal } from "@/components/loader";
 import { FacilitiesTable } from "../components/FacilitiesTable";
+import { useFacilities } from "@/hooks/useFacilities";
 
 export const PublicPage = () => {
   const { pathname } = useLocation()
-  const [data, setData] = useState<Facility[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {facilitiesData, loading} = useFacilities();
   const [filters, setFilters] = useState({
     region: [] as string[],
     departamento: [] as string[],
@@ -30,7 +28,7 @@ export const PublicPage = () => {
       };
     });
   }
-  const filteredData = data.filter((item) => {
+  const filteredData = facilitiesData.filter((item) => {
     return (
       (!filters.region.length || filters.region.includes(item.region)) &&
       (!filters.departamento.length ||
@@ -43,15 +41,6 @@ export const PublicPage = () => {
         ))
     );
   });
-
-  useEffect(() => {
-    const loadFacilities = async () => {
-      const facilities = await getFacilitiesAction();
-      setData(facilities);
-      setLoading(false);
-    };
-    loadFacilities();
-  }, []);
 
   function getUniqueValues<T, K extends keyof T>(
     data: T[],
@@ -74,18 +63,18 @@ export const PublicPage = () => {
 
     return [...new Set(values.map((v) => String(v)))];
   }
-const totalFacilities = data.length;
+const totalFacilities = facilitiesData.length;
   function orderItems(items: string[]) {
     return items.sort((a, b) =>
       String(a).localeCompare(String(b), "es", { sensitivity: "base" }),
     );
   }
 
-  const regiones = getUniqueValues(data, "region");
-  const departamentos = orderItems(getUniqueValues(data, "departamento"));
-  const tiposInstalacion = getUniqueValues(data, "tipo_instalacion");
+  const regiones = getUniqueValues(facilitiesData, "region");
+  const departamentos = orderItems(getUniqueValues(facilitiesData, "departamento"));
+  const tiposInstalacion = getUniqueValues(facilitiesData, "tipo_instalacion");
   const areasDeportivas = orderItems(
-    getUniqueValues(data, "area_deportiva", { splitByComma: true }),
+    getUniqueValues(facilitiesData, "area_deportiva", { splitByComma: true }),
   );
 
   return (

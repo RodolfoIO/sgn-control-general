@@ -1,25 +1,11 @@
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  ClipboardList,
-  CheckCircle2,
-  ShieldAlert,
-} from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card";
+import type { TicketMetrics } from "@/helpers/getTicketMetrics";
+import { ClipboardList, CheckCircle2, ShieldAlert } from "lucide-react";
+
+type MetricsData = TicketMetrics["data"];
 
 interface KPIProps {
-  metrics: {
-    total: number
-    abiertos: number
-    enProgreso: number
-    resueltos: number
-    pendientes: number
-    atrasados: number
-    respondidos: number
-    reabiertos: number
-    tasaResolucion: string
-    tasaRespuesta: string
-    tasaAtraso: string
-    tiempoPromedioDias: number
-  }
+  metrics: MetricsData
 }
 
 export function KPICards({ metrics }: KPIProps) {
@@ -32,30 +18,6 @@ export function KPICards({ metrics }: KPIProps) {
       accent: "text-foreground",
       bg: "bg-secondary",
     },
-    // {
-    //   label: "Tasa Resolución",
-    //   value: `${metrics.tasaResolucion}%`,
-    //   icon: TrendingUp,
-    //   description: "Del total resueltos",
-    //   accent: "text-primary",
-    //   bg: "bg-primary/10",
-    // },
-    // {
-    //   label: "Tiempo Promedio",
-    //   value: `${metrics.tiempoPromedioDias}d`,
-    //   icon: Clock,
-    //   description: "Días para resolver",
-    //   accent: "text-chart-2",
-    //   bg: "bg-chart-2/10",
-    // },
-    // {
-    //   label: "Tasa Respuesta",
-    //   value: `${metrics.tasaRespuesta}%`,
-    //   icon: MessageCircle,
-    //   description: "Tickets respondidos",
-    //   accent: "text-chart-3",
-    //   bg: "bg-chart-3/10",
-    // },
     {
       label: "Abiertos",
       value: metrics.abiertos,
@@ -66,13 +28,13 @@ export function KPICards({ metrics }: KPIProps) {
     },
     {
       label: "Resueltos",
-      value: metrics.resueltos,
+      value: metrics.cerrados,
       icon: CheckCircle2,
       description: "Finalizados",
       accent: "text-green-400",
       bg: "bg-primary/10",
     },
-  ]
+  ];
 
   return (
     <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
@@ -97,5 +59,5 @@ export function KPICards({ metrics }: KPIProps) {
         </Card>
       ))}
     </div>
-  )
+  );
 }

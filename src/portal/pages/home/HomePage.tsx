@@ -1,7 +1,7 @@
 import { LoaderModal } from "@/components/loader";
 import { Input } from "@/components/ui/input";
-import { getAccessButtonsAction } from "@/portal/actions/getAccessButtons.action";
-import { useEffect, useMemo, useState } from "react";
+import { useAccessInfo } from "@/hooks/useAccessInfo";
+import { useMemo, useState } from "react";
 
 interface Acceso {
   id: number;
@@ -14,30 +14,19 @@ interface Acceso {
 }
 
 export function HomePage() {
-  const [data, setData] = useState<Acceso[]>([]);
+  const {accessData, loading} = useAccessInfo();
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchButtons = async () => {
-      const buttons = await getAccessButtonsAction();
-      setData(buttons);
-      setLoading(false);
-    };
-
-    fetchButtons();
-  }, []);
 
   // 🔹 Agrupar por coordinación
   const grouped = useMemo(() => {
-    return data.reduce<Record<string, Acceso[]>>((acc, item) => {
+    return accessData.reduce<Record<string, Acceso[]>>((acc, item) => {
       if (!acc[item.coordinacion]) {
         acc[item.coordinacion] = [];
       }
       acc[item.coordinacion].push(item);
       return acc;
     }, {});
-  }, [data]);
+  }, [accessData]);
 
   // 🔹 Filtrado
   const filteredGroups = useMemo(() => {

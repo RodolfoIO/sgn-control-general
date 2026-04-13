@@ -10,12 +10,30 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Link } from "react-router";
+import { useRef } from "react";
+import { supabase } from "@/supabase/client";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const email = useRef<HTMLInputElement>(null);
+  const password = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    e.preventDefault();
+    // Aquí puedes agregar la lógica para manejar el inicio de sesión
+    const {data, error} = await supabase.auth.signInWithPassword({
+      email: email.current?.value ?? "",
+      password: password.current?.value ?? "",
+    });
+    if (error) {
+      console.error("Error al iniciar sesión:", error);
+    } else {
+      console.log("Inicio de sesión exitoso:", data);
+    }
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -34,6 +52,7 @@ export function LoginForm({
               <Field>
                 <FieldLabel htmlFor="email">Correo</FieldLabel>
                 <Input
+                ref={email}
                   id="email"
                   type="email"
                   placeholder="ejemplo@gmail.com"
@@ -50,12 +69,12 @@ export function LoginForm({
                     Olvidaste tu contraseña?
                   </a>
                 </div>
-                <Input id="password" type="password" required />
+                <Input ref={password} id="password" type="password" required />
               </Field>
               <Field>
-                <Link to={"/home"}>
-                  <Button type="submit">Iniciar sesion</Button>
-                </Link>
+                  <Button type="submit" onClick={handleSubmit}>
+                    Iniciar sesion
+                  </Button>
               </Field>
             </FieldGroup>
           </form>

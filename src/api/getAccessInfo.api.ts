@@ -1,6 +1,6 @@
 import type { Acceso } from "@/interfaces/buttonAccess.interface";
 
-export const getAccessButtonsAction = async (): Promise<Acceso[]> => {
+export const fetchAccessInfo = async (): Promise<Acceso[]> => {
   try {
     const url = new URL(import.meta.env.VITE_ACCESOS_API);
 
