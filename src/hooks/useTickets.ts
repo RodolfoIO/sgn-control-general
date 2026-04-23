@@ -48,8 +48,8 @@ export const useTickets = () => {
     ticketYears: years,
     selectedYear,
     setSelectedYear,
-    ticketMetrics: selectedMetrics, // 👈 ahora ya viene filtrado
-    metricsByYear, // opcional si quieres gráficos comparativos
+    ticketMetrics: selectedMetrics,
+    metricsByYear,
     emptyMetrics,
   };
 };
