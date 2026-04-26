@@ -1,3 +1,5 @@
+// components/AgentTable.tsx
+
 import {
   createColumnHelper,
   flexRender,
@@ -5,71 +7,63 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-export interface TicketAsignado {
-  ticket_numero: string;
-  descripcion: string;
-  fecha_creacion: Date;
-  dias_abiertos: number;
-  instalacion_deportiva: string;
+export interface TicketTabla {
+  id: string;
+  asunto: string;
+  fechaCreacion: Date;
+  diasHabiles: number;
+  organizacion: string;
 }
 
 interface AgentTableProps {
   agente: string;
-  tickets: TicketAsignado[];
+  tickets: TicketTabla[];
 }
 
-const columnHelper = createColumnHelper<TicketAsignado>();
+const columnHelper = createColumnHelper<TicketTabla>();
 
 const columns = [
-  columnHelper.accessor("ticket_numero", {
-    header: () => <span>Ticket</span>,
+  columnHelper.accessor("id", {
+    header: "Ticket",
     cell: (info) => {
       const ticket = info.getValue();
       const ticketId = ticket.replace(/^0+/, "");
-  
+
       return (
         <a
           href={`https://app.cdag.org.gt:21888/seguimientosgn/scp/tickets.php?id=${ticketId}`}
-          className="text-blue-600 font-medium"
           target="_blank"
           rel="noopener noreferrer"
+          className="text-blue-600 font-medium"
         >
           {ticket}
         </a>
       );
-    }
+    },
   }),
 
-  columnHelper.accessor("descripcion", {
-    header: () => <span>Descripción</span>,
-    cell: (info) => info.getValue(),
+  columnHelper.accessor("asunto", {
+    header: "Asunto",
   }),
 
-  columnHelper.accessor("instalacion_deportiva", {
-    header: () => <span>Instalación</span>,
-    cell: (info) => info.getValue(),
+  columnHelper.accessor("organizacion", {
+    header: "Organización",
   }),
 
-  columnHelper.accessor("fecha_creacion", {
-    header: () => <span>Fecha creación</span>,
-    cell: (info) => new Date(info.getValue()).toLocaleDateString("es-GT"),
+  columnHelper.accessor("fechaCreacion", {
+    header: "Fecha",
+    cell: (info) =>
+      new Date(info.getValue()).toLocaleDateString("es-GT"),
   }),
 
-  columnHelper.accessor("dias_abiertos", {
-    header: () => <span>Días abiertos</span>,
-    cell: (info) => info.getValue(),
+  columnHelper.accessor("diasHabiles", {
+    header: "Días abiertos",
   }),
 ];
 
 export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
-  const sortedTickets = [...tickets].sort(
-    (a, b) =>
-      new Date(a.fecha_creacion).getTime() -
-      new Date(b.fecha_creacion).getTime(),
-  );
-
   const table = useReactTable({
-    data: sortedTickets,
+    data: tickets,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
@@ -78,30 +72,17 @@ export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
     <div className="my-10">
       <h2 className="text-xl font-bold mb-3">{agente}</h2>
 
-      <div className="overflow-x-auto rounded-md border border-gray-200 shadow-sm">
-      <table className="border-separate border-spacing-0 min-w-225 w-full">
+      <div className="overflow-x-auto rounded-md border">
+        <table className="min-w-full">
           <thead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className="bg-slate-500 text-white p-3 text-left whitespace-nowrap"
-                    style={{
-                      width:
-                        header.id === "ticket_numero"
-                          ? "10%"
-                          : (header.id === "descripcion"||header.id === "instalacion_deportiva")
-                          ? "35%"
-                          : "18%",
-                    }}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+            {table.getHeaderGroups().map((hg) => (
+              <tr key={hg.id}>
+                {hg.headers.map((header) => (
+                  <th key={header.id} className="bg-slate-500 text-white p-3">
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
                   </th>
                 ))}
               </tr>
@@ -112,19 +93,11 @@ export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id} className="hover:bg-slate-100">
                 {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className="p-3 border-b border-gray-200 whitespace-nowrap"
-                    style={{
-                      width:
-                        cell.column.id === "ticket_numero"
-                          ? "10%"
-                          : ( cell.column.id === "descripcion"||cell.column.id === "instalacion_deportiva")
-                          ? "35%"
-                          : "18%",
-                    }}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  <td key={cell.id} className="p-3 border-b">
+                    {flexRender(
+                      cell.column.columnDef.cell,
+                      cell.getContext()
+                    )}
                   </td>
                 ))}
               </tr>

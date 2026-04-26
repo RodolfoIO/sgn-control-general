@@ -74,6 +74,6 @@ import {
     };
   
     return (
-        <Bar data={chartData} options={options} />
+        <Bar data={chartData} options={options} redraw />
     );
   }

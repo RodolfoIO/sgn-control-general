@@ -53,7 +53,7 @@ export function DonutChart({ data }: Props) {
 
   return (
     <>
-      <Doughnut data={chartData} options={options} />
+      <Doughnut data={chartData} options={options} redraw />
     </>
   );
 }

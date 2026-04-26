@@ -1,38 +1,10 @@
-import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    ArcElement,
-    RadialLinearScale,
-    PointElement,
-    LineElement,
-    Filler,
-    Tooltip,
-    Legend,
-    type ChartOptions,
-  } from "chart.js";
-  
-  import ChartDataLabels from "chartjs-plugin-datalabels";
-  
-  ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    ArcElement,
-    RadialLinearScale,
-    PointElement,
-    LineElement,
-    Filler,
-    Tooltip,
-    Legend,
-    ChartDataLabels
-  );
+// components/RadarChart.tsx
 
-  import { Radar } from "react-chartjs-2";
+import { Radar } from "react-chartjs-2";
+import type { ChartOptions } from "chart.js";
 
 interface DataItem {
-  region: string;
+  nombre: string;
   cantidad: number;
 }
 
@@ -42,16 +14,15 @@ interface Props {
 
 export function RadarChart({ data }: Props) {
   const chartData = {
-    labels: data.map((item) => item.region),
+    labels: data.map((item) => item.nombre),
     datasets: [
       {
-        label: "Tickets por región",
+        label: "Tickets",
         data: data.map((item) => item.cantidad),
         backgroundColor: "rgba(59, 130, 246, 0.2)",
         borderColor: "#3b82f6",
         borderWidth: 2,
         pointBackgroundColor: "#3b82f6",
-        pointBorderWidth: 14,
       },
     ],
   };
@@ -60,34 +31,9 @@ export function RadarChart({ data }: Props) {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: {
-        display: false,
-      },
-      datalabels: {
-        color: "#000",
-        font: {
-          weight: "bold",
-        },
-        formatter: (value: number) => value,
-      },
-    },
-    scales: {
-      r: {
-        beginAtZero: true,
-        ticks: {
-          color: "#ffffff", // opcional si usas fondo oscuro
-          backdropColor: "transparent", // quita fondo gris
-          
-          font: {
-            size: 14, // 🔥 aumenta aquí (14, 16, 18, 20...)
-            weight: "bold",
-          },
-        },
-      },
+      legend: { display: false },
     },
   };
 
-  return (
-      <Radar data={chartData} options={options} />
-  );
+  return <Radar data={chartData} options={options} redraw />;
 }

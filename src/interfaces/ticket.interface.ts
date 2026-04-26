@@ -1,24 +1,28 @@
+export type EstadoTicket = "Abierto" | "Cerrado" | "Respondido";
+export type Subgerencia =
+  | "Subgerencia General de Infraestructura"
+  | "Subgerencia de Gestión Nacional";
+
 export interface Ticket {
-    ticket_numero:         string;
-    fecha_creacion:        Date;
-    asunto:                string;
-    nombre_creador:        string;
-    correo_creador:        string;
-    prioridad:             string;
-    departamento_asignado: string;
-    region:                string;
-    estado:                string;
-    actualizado:           Date;
-    fecha_cierre:          Date | null;
-    con_respuesta:         string;
-    agente_asignado:       string;
-    equipo_asignado:       string | null;
-    cantidad_respuestas:   number;
-    numero_reaperturas:    number;
-    numero_adjuntos:       number;
-    instalacion_deportiva: string;
-    tiempo_abierto:        number;
-    anio:                  number;
-    mes:                   string;
-    subgerencia:           string;
+  id: string;
+  fechaCreacion: Date;
+  asunto: string;
+  de: string;
+  correo: string;
+  prioridad: string;
+
+  departamento: string;
+  temaAyuda: string;
+  equipo: string | null;
+
+  subgerencia: Subgerencia;
+
+  fuente: string;
+  estado: EstadoTicket;
+
+  fechaActualizacion: Date;
+  fechaCierre: Date | null;
+
+  agente: string;
+  organizacion: string;
 }
