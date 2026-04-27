@@ -1,17 +1,22 @@
+// components/KPICards.tsx
+
 import { Card, CardContent } from "@/components/ui/card";
-import type { TicketMetrics } from "@/helpers/getTicketMetrics";
 import { ClipboardList, CheckCircle2, ShieldAlert } from "lucide-react";
 
-type MetricsData = TicketMetrics["data"];
+interface MetricsData {
+  total: number;
+  abiertos: number;
+  cerrados: number;
+}
 
 interface KPIProps {
-  metrics: MetricsData
+  metrics: MetricsData;
 }
 
 export function KPICards({ metrics }: KPIProps) {
   const kpis = [
     {
-      label: "Ticket generados",
+      label: "Tickets generados",
       value: metrics.total,
       icon: ClipboardList,
       description: "Registrados",
@@ -37,7 +42,7 @@ export function KPICards({ metrics }: KPIProps) {
   ];
 
   return (
-    <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
+    <div className="grid gap-3 grid-cols-1 md:grid-cols-3 mb-6">
       {kpis.map((kpi) => (
         <Card key={kpi.label} className="border-border/50 bg-card py-0">
           <CardContent className="flex flex-col gap-2 p-4">
@@ -45,14 +50,17 @@ export function KPICards({ metrics }: KPIProps) {
               <span className="text-lg font-medium text-muted-foreground">
                 {kpi.label}
               </span>
+
               <div className={`rounded-md p-1.5 ${kpi.bg}`}>
                 <kpi.icon className={`h-3.5 w-3.5 ${kpi.accent}`} />
               </div>
             </div>
-            <div className={`text-4xl font-bold tracking-tight ${kpi.accent}`}>
+
+            <div className={`text-4xl font-bold ${kpi.accent}`}>
               {kpi.value}
             </div>
-            <p className="text-[16px] text-muted-foreground leading-tight">
+
+            <p className="text-[16px] text-muted-foreground">
               {kpi.description}
             </p>
           </CardContent>

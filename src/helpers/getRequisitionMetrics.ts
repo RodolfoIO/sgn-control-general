@@ -1,8 +1,6 @@
 import type { Requisition } from "@/interfaces/requisition.interface";
-import { groupBy } from "@/helpers/groupBy";
 
 export function getRequisitionMetrics(requisiciones: Requisition[]) {
-  const grouped = groupBy(requisiciones, (item) => item.estadoGeneral);
 
   const getMetrics = (items: Requisition[] = []) => ({
     cantidad: items.length,
@@ -12,10 +10,10 @@ export function getRequisitionMetrics(requisiciones: Requisition[]) {
     ),
   });
 
-  const rechazadas = getMetrics(grouped["Rechazada/Anulada"]);
-  const enProceso = getMetrics(grouped["En proceso"]);
-  const enAprobacion = getMetrics(grouped["Aprobación"]);
-  const finalizadas = getMetrics(grouped["Finalizada"]);
+  const rechazadas = getMetrics( requisiciones.filter((item) => item.estadoGeneral === "Rechazada/Anulada"));
+  const enProceso = getMetrics(requisiciones.filter((item) => item.estadoGeneral === "En proceso"));
+  const enAprobacion = getMetrics(requisiciones.filter((item) => item.estadoGeneral === "Aprobación"));
+  const finalizadas = getMetrics(requisiciones.filter((item) => item.estadoGeneral === "Finalizada"));
 
   return {
     cantidadTotal: requisiciones.length,

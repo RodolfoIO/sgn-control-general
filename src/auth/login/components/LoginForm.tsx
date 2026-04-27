@@ -12,6 +12,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useRef } from "react";
 import { supabase } from "@/supabase/client";
+import { useNavigate } from "react-router";
 
 export function LoginForm({
   className,
@@ -19,6 +20,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const email = useRef<HTMLInputElement>(null);
   const password = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     e.preventDefault();
@@ -32,6 +34,7 @@ export function LoginForm({
     } else {
       console.log("Inicio de sesión exitoso:", data);
     }
+navigate("/home");
   };
 
   return (

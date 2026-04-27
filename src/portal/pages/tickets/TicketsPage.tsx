@@ -1,3 +1,5 @@
+import { useMemo, useEffect } from "react";
+
 import { KPICards } from "@/components/KPICards";
 import { LoaderModal } from "@/components/loader";
 import {
@@ -7,69 +9,112 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { DonutChart } from "@/components/CustomDonutChart";
-import { BarChart } from "@/components/CustomBarChart";
-import { RadarChart } from "@/components/CustomRadarChart";
-import { HorizontalBarChart } from "@/components/HorizontalBarChart";
 import { Card } from "@/components/ui/card";
 import { AgentTable } from "@/components/AgentTable";
-import { useTickets } from "@/hooks/useTickets";
-import { useEffect } from "react";
+
+import { useTicketStore } from "@/store/ticket.store";
+import {
+  obtenerAniosDisponibles,
+  filtrarPorAnio,
+} from "@/features/tickets/selectors/tickets.selectors";
+import { useTicketsQuery } from "@/queries/useTicketsQuery";
+import {
+  obtenerMetricas,
+  ticketsPorAgente,
+  ticketsPorDepartamento,
+  ticketsPorSubgerencia,
+  ticketsPorTema,
+} from "@/features/tickets/helpers/metricas";
+import { recordAArray } from "@/features/tickets/helpers/transformaciones";
+import { ticketsAbiertosPorAgente } from "@/features/tickets/helpers/ticketsPorAgenteTabla";
+import { CustomChart } from "@/components/CustomChart";
 
 export const TicketsPage = () => {
-  const {
-    loadingTickets,
-    ticketMetrics,
-    setSelectedYear,
-    selectedYear,
-    ticketYears,
-  } = useTickets();
+  const { data: tickets = [], isLoading } = useTicketsQuery();
+
+  const { anio, setAnio } = useTicketStore();
+
+  const aniosDisponibles = useMemo(
+    () => obtenerAniosDisponibles(tickets),
+    [tickets],
+  );
 
   useEffect(() => {
-      if (ticketYears.length && selectedYear === null) {
-        setSelectedYear(ticketYears[0]);
-      }
-    }, [ticketYears, selectedYear]);
+    if (aniosDisponibles.length && anio === "todos") {
+      setAnio(aniosDisponibles[0]);
+    }
+  }, [aniosDisponibles]);
 
-  // const selectedMetrics = ticketMetrics.find(
-  //   (t) => t.anio === selectedYear,
-  // ) ?? {
-  //   anio: 0,
-  //   data: {
-  //     total: 0,
-  //     abiertos: 0,
-  //     cerrados: 0,
-  //     sgnAbiertos: 0,
-  //     sgnResueltos: 0,
-  //     sgiAbiertos: 0,
-  //     sgiResueltos: 0,
-  //     tiempoTotal: 0,
-  //     groupedDataByDepartment: [],
-  //     groupedDataByAgent: [],
-  //     groupedDataByRegion: {},
-  //   },
-  // };
-  const donutData = [
-    {
-      subgerencia: "Subgerencia de Gestión Nacional",
-      cantidad: ticketMetrics.sgnAbiertos ?? 0,
-    },
-    {
-      subgerencia: "Subgerencia de Infraestructura",
-      cantidad: ticketMetrics.sgiAbiertos ?? 0,
-    },
-  ];
+  // filtrar tickets
+  const ticketsFiltrados = useMemo(
+    () => filtrarPorAnio(tickets, anio),
+    [tickets, anio],
+  );
 
-  const regionData = ticketMetrics.groupedDataByRegion;
+  // métricas base
+  const metricas = useMemo(
+    () => obtenerMetricas(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+
+  // agrupaciones
+  const dataSubgerencia = useMemo(
+    () => ticketsPorSubgerencia(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+
+  const dataDepartamento = useMemo(
+    () => ticketsPorDepartamento(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+
+  const dataAgente = useMemo(
+    () => ticketsPorAgente(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+  const dataTema = useMemo(
+    () => ticketsPorTema(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+  const radarData = useMemo(() => {
+    return recordAArray(dataTema).sort((a, b) =>
+      a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
+    );
+  }, [dataTema]);
+
+  const tablaAgentes = useMemo(
+    () => ticketsAbiertosPorAgente(ticketsFiltrados),
+    [ticketsFiltrados],
+  );
+
+  // transformar para charts
+  const donutData = Object.entries(dataSubgerencia).map(
+    ([subgerencia, cantidad]) => ({
+      subgerencia,
+      cantidad,
+    }),
+  );
+
+  const barDepartamento = Object.entries(dataDepartamento).map(
+    ([departamento, cantidad]) => ({
+      departamento,
+      cantidad,
+    }),
+  );
+
+  const barAgente = Object.entries(dataAgente).map(([agente, cantidad]) => ({
+    agente,
+    cantidad,
+  }));
 
   return (
     <>
-      .
+      {/* 🔽 Select de año */}
       <div className="mb-4 w-45 bg-white p-2 rounded-md flex items-center justify-end gap-2">
         <Select
-          value={selectedYear === "all" ? "all" : selectedYear.toString()}
+          value={anio === "todos" ? "todos" : anio.toString()}
           onValueChange={(value) =>
-            setSelectedYear(value === "all" ? "all" : Number(value))
+            setAnio(value === "todos" ? "todos" : Number(value))
           }
         >
           <SelectTrigger className="w-45">
@@ -77,9 +122,9 @@ export const TicketsPage = () => {
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">Todos los años</SelectItem>
+            <SelectItem value="todos">Todos los años</SelectItem>
 
-            {ticketYears.map((year) => (
+            {aniosDisponibles.map((year) => (
               <SelectItem key={year} value={year.toString()}>
                 {year}
               </SelectItem>
@@ -87,34 +132,79 @@ export const TicketsPage = () => {
           </SelectContent>
         </Select>
       </div>
-      <KPICards metrics={ticketMetrics} />
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="mt-4 h-100 items-center col-span-2 md:col-span-2 lg:col-span-1">
-          <DonutChart data={donutData} />
+
+      {/* KPIs */}
+      <KPICards metrics={metricas} />
+
+      {/* Gráficos */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <Card className="p-4 col-span-1">
+          <h3 className="text-lg font-semibold mb-4">
+            Tickets por Subgerencia
+          </h3>
+          <div className="h-64">
+            <CustomChart
+              type="doughnut"
+              data={donutData}
+              labelKey="subgerencia"
+              valueKey="cantidad"
+            />
+          </div>
         </Card>
 
-        <Card className="mt-4 h-100 p-4 col-span-2">
-          <BarChart data={ticketMetrics.groupedDataByDepartment} />
+        <Card className="p-4 col-span-3">
+          <h3 className="text-lg font-semibold mb-4">
+            Tickets por Departamento
+          </h3>
+          <div className="h-64">
+            <CustomChart
+              type="bar"
+              data={barDepartamento}
+              labelKey="departamento"
+              valueKey="cantidad"
+            />
+          </div>
+        </Card>
+
+        <Card className="p-4 md:col-span-2">
+          <h3 className="text-lg font-semibold mb-4">Tickets por Region</h3>
+          <div className="h-100">
+            <CustomChart
+              type="radar"
+              data={radarData}
+              labelKey="nombre"
+              valueKey="cantidad"
+              title="Tickets creados"
+            />
+          </div>
+        </Card>
+
+        <Card className="p-4 md:col-span-2">
+          <h3 className="text-lg font-semibold mb-4">Tickets por Agente</h3>
+          <div className="h-100">
+            <CustomChart
+              type="horizontalBar"
+              data={barAgente}
+              labelKey="agente"
+              valueKey="cantidad"
+            />
+          </div>
         </Card>
       </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="mt-4 h-120 p-4 col-span-2 md:col-span-2 lg:col-span-1">
-          <RadarChart data={regionData} />
-        </Card>
-        <Card className="mt-4 h-120 p-4 col-span-2">
-          <HorizontalBarChart data={ticketMetrics.groupedDataByAgent} />
-        </Card>
-      </div>
+
+      {/* Tablas */}
       <div className="space-y-10">
-        {ticketMetrics.groupedDataByAgent.map((agent) => (
+        {tablaAgentes.map((grupo) => (
           <AgentTable
-            key={agent.agente}
-            agente={agent.agente}
-            tickets={agent.tickets}
+            key={grupo.agente}
+            agente={grupo.agente}
+            tickets={grupo.tickets}
           />
         ))}
       </div>
-      <LoaderModal open={loadingTickets} />
+
+      {/* ⏳ Loader */}
+      <LoaderModal open={isLoading} />
     </>
   );
 };
