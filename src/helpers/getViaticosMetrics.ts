@@ -1,16 +1,14 @@
-import { groupBy } from "./groupBy";
 import type { Viatico } from "@/interfaces/viatico.interface";
 
 export function getViaticosMetrics(viaticos: Viatico[]) {
-  const grouped = groupBy(viaticos, (item) => item.estado_general);
 
   const getMetrics = (items: Viatico[] = []) => ({
     cantidad: items.length,
     monto: items.reduce((sum, item) => sum + item.costoViaticos, 0),
   });
-  const liquidado = getMetrics(grouped["Liquidado"]);
-  const anulado = getMetrics(grouped["Anulado"]);
-  const enProceso = getMetrics(grouped["En proceso"]);
+  const liquidado = getMetrics(viaticos.filter((item) => item.estado_general === "Liquidado"));
+  const anulado = getMetrics(viaticos.filter((item) => item.estado_general === "Anulado"));
+  const enProceso = getMetrics(viaticos.filter((item) => item.estado_general === "En proceso"));
   return {
     cantidadTotal: viaticos.length,
     montoTotal: viaticos.reduce((sum, item) => sum + item.costoViaticos, 0),
