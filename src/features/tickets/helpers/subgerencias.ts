@@ -1,4 +1,4 @@
-import { DEPARTAMENTOS_INFRAESTRUCTURA } from "../tickets/constants/subgerencias";
+import { DEPARTAMENTOS_INFRAESTRUCTURA } from "../constants/subgerencias";
 
 export const obtenerSubgerencia = (departamento: string) => {
   const dep = (departamento || "").trim().toLowerCase();

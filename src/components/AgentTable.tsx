@@ -24,7 +24,7 @@ const columnHelper = createColumnHelper<TicketTabla>();
 
 const columns = [
   columnHelper.accessor("id", {
-    header: "Ticket",
+    header: () => <div className="w-[120px]">Ticket</div>,
     cell: (info) => {
       const ticket = info.getValue();
       const ticketId = ticket.replace(/^0+/, "");
@@ -34,7 +34,7 @@ const columns = [
           href={`https://app.cdag.org.gt:21888/seguimientosgn/scp/tickets.php?id=${ticketId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 font-medium"
+          className="text-blue-600 font-medium truncate block"
         >
           {ticket}
         </a>
@@ -43,21 +43,37 @@ const columns = [
   }),
 
   columnHelper.accessor("asunto", {
-    header: "Asunto",
+    header: () => <div className="w-75">Asunto</div>,
+    cell: (info) => (
+      <div className="truncate" title={info.getValue()}>
+        {info.getValue()}
+      </div>
+    ),
   }),
 
   columnHelper.accessor("organizacion", {
-    header: "Organización",
+    header: () => <div className="w-62.5">Instalación Deportiva</div>,
+    cell: (info) => (
+      <div className="truncate" title={info.getValue()}>
+        {info.getValue()}
+      </div>
+    ),
   }),
 
   columnHelper.accessor("fechaCreacion", {
-    header: "Fecha",
-    cell: (info) =>
-      new Date(info.getValue()).toLocaleDateString("es-GT"),
+    header: () => <div className="w-40">Fecha de creación</div>,
+    cell: (info) => (
+      <div>
+        {new Date(info.getValue()).toLocaleDateString("es-GT")}
+      </div>
+    ),
   }),
 
   columnHelper.accessor("diasHabiles", {
-    header: "Días abiertos",
+    header: () => <div className="w-30 text-center">Días abierto</div>,
+    cell: (info) => (
+      <div className="text-center">{info.getValue()}</div>
+    ),
   }),
 ];
 
@@ -69,16 +85,19 @@ export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
   });
 
   return (
-    <div className="my-10">
-      <h2 className="text-xl font-bold mb-3">{agente}</h2>
+    <div className="my-8">
+      <h2 className="text-lg font-semibold mb-3">{agente}</h2>
 
       <div className="overflow-x-auto rounded-md border">
-        <table className="min-w-full">
+        <table className="min-w-full table-fixed text-sm">
           <thead>
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((header) => (
-                  <th key={header.id} className="bg-slate-500 text-white p-3">
+                  <th
+                    key={header.id}
+                    className="bg-slate-600 text-white p-2 text-left"
+                  >
                     {flexRender(
                       header.column.columnDef.header,
                       header.getContext()
@@ -91,9 +110,15 @@ export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
 
           <tbody>
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="hover:bg-slate-100">
+              <tr
+                key={row.id}
+                className="hover:bg-slate-100 transition-colors"
+              >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="p-3 border-b">
+                  <td
+                    key={cell.id}
+                    className="p-2 border-b align-top"
+                  >
                     {flexRender(
                       cell.column.columnDef.cell,
                       cell.getContext()

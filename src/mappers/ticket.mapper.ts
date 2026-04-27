@@ -1,5 +1,5 @@
-import { normalizarTexto } from "@/features/helpers/normalizacion";
-import { obtenerSubgerencia } from "@/features/helpers/subgerencias";
+import { normalizarTexto } from "@/features/tickets/helpers/normalizacion";
+import { obtenerSubgerencia } from "@/features/tickets/helpers/subgerencias";
 import type { Ticket } from "@/interfaces/ticket.interface";
 import type { TicketResponse } from "@/interfaces/ticket.response";
 
