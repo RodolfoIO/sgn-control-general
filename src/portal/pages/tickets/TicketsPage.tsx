@@ -81,7 +81,6 @@ export const TicketsPage = () => {
       a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
     );
   }, [dataTema]);
-
   const tablaAgentes = useMemo(
     () => ticketsAbiertosPorAgente(ticketsFiltrados),
     [ticketsFiltrados],
@@ -101,11 +100,16 @@ export const TicketsPage = () => {
       cantidad,
     }),
   );
+  const orderedBarDepartamento = [...barDepartamento].sort((a, b) =>
+    b.cantidad - a.cantidad
+  );
 
   const barAgente = Object.entries(dataAgente).map(([agente, cantidad]) => ({
     agente,
     cantidad,
   }));
+
+  const orderedBarAgente = [...barAgente].sort((a, b) => b.cantidad - a.cantidad);
 
   return (
     <>
@@ -159,7 +163,7 @@ export const TicketsPage = () => {
           <div className="h-64">
             <CustomChart
               type="bar"
-              data={barDepartamento}
+              data={orderedBarDepartamento}
               labelKey="departamento"
               valueKey="cantidad"
             />
@@ -184,7 +188,7 @@ export const TicketsPage = () => {
           <div className="h-100">
             <CustomChart
               type="horizontalBar"
-              data={barAgente}
+              data={orderedBarAgente}
               labelKey="agente"
               valueKey="cantidad"
             />
