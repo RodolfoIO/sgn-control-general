@@ -1,10 +1,9 @@
 export interface Acceso {
-    id: number;
-    label: string;
-    link: string;
+    id: string;
+    created_at: Date;
+    nombre: string;
+    enlace: string;
     coordinacion: string;
-    tags: string[];
-    acceso_directores: boolean;
-    acceso_administradores: boolean;
+    etiquetas: string[];
   }
   

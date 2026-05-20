@@ -1,20 +1,13 @@
 import type { Acceso } from "@/interfaces/buttonAccess.interface";
+import { supabase } from "@/supabase/client";
 
 export const fetchAccessInfo = async (): Promise<Acceso[]> => {
   try {
-    const url = new URL(import.meta.env.VITE_ACCESOS_API);
-
-    url.searchParams.append("action", "botones");
-    
-    const response = await fetch(url.toString());
-
-    
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    const { data, error } = await supabase.from("accesos").select("*");
+    if (error) {
+      throw error;
     }
-
-    return await response.json();
+    return data;
   } catch (error) {
     console.error("Error fetching buttons:", error);
     throw error;

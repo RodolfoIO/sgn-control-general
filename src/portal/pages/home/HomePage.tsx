@@ -4,13 +4,11 @@ import { useAccessInfo } from "@/hooks/useAccessInfo";
 import { useMemo, useState } from "react";
 
 interface Acceso {
-  id: number;
-  label: string;
-  link: string;
+  id: string;
+  nombre: string;
+  enlace: string;
   coordinacion: string;
-  tags: string[];
-  acceso_directores: boolean;
-  acceso_administradores: boolean;
+  etiquetas: string[];
 }
 
 export function HomePage() {
@@ -36,10 +34,10 @@ export function HomePage() {
 
     Object.entries(grouped).forEach(([coord, items]) => {
       const filtrados = items.filter((item) => {
-        const tagsString = item.tags.join(" ").toLowerCase();
+        const tagsString = item.etiquetas.join(" ").toLowerCase();
 
         return (
-          item.label.toLowerCase().includes(texto) || tagsString.includes(texto)
+          item.nombre.toLowerCase().includes(texto) || tagsString.includes(texto)
         );
       });
 
@@ -84,12 +82,12 @@ export function HomePage() {
               {items.map((item) => (
                 <a
                   key={item.id}
-                  href={item.link}
+                  href={item.enlace}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center bg-[#1F3361] text-white p-4 rounded-lg text-center text-sm shadow-md transition-all duration-200 hover:bg-[#15264A] hover:-translate-y-1"
                 >
-                  {item.label}
+                  {item.nombre}
                 </a>
               ))}
             </div>
