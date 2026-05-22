@@ -1,14 +1,15 @@
 import type { Facility } from "@/interfaces/facilities.response";
+import { supabase } from "@/supabase/client";
 
 export const fetchFacilities = async (): Promise<Facility[]> => {
-    const googleUrl = new URL(import.meta.env.VITE_GOOGLE_API);
-    googleUrl.searchParams.append("info", "instalaciones");
-  
-    const res = await fetch(googleUrl);
-  
-    if (!res.ok) {
+    const { data = [], error } = await supabase
+      .from('vw_instalaciones_deportivas')
+      .select('*')
+
+    if (error) {
+      console.error("Error fetching facilities from Supabase:", error);
       throw new Error("Error fetching facilities");
     }
-  
-    return res.json();
+
+    return data as Facility[];
   };

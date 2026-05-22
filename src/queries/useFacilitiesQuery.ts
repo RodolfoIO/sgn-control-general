@@ -5,6 +5,6 @@ export const useFacilitiesQuery = () => {
   return useQuery({
     queryKey: ["facilities"],
     queryFn: fetchFacilities,
-    staleTime: 1000 * 60 * 60,
+    staleTime: 1000 * 60 * 3600,
   });
 };

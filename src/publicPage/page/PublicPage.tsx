@@ -16,6 +16,7 @@ export const PublicPage = () => {
     tipo_instalacion: [] as string[],
     area_deportiva: [] as string[],
   });
+  console.log("facilitiesData", facilitiesData);
   function toggleFilter<K extends keyof typeof filters>(key: K, value: string) {
     setFilters((prev) => {
       const exists = prev[key].includes(value);
@@ -37,7 +38,7 @@ export const PublicPage = () => {
         filters.tipo_instalacion.includes(item.tipo_instalacion)) &&
       (!filters.area_deportiva.length ||
         filters.area_deportiva.some((area) =>
-          item.area_deportiva?.includes(area),
+          item.areas_deportivas?.includes(area),
         ))
     );
   });
@@ -74,7 +75,7 @@ const totalFacilities = facilitiesData.length;
   const departamentos = orderItems(getUniqueValues(facilitiesData, "departamento"));
   const tiposInstalacion = getUniqueValues(facilitiesData, "tipo_instalacion");
   const areasDeportivas = orderItems(
-    getUniqueValues(facilitiesData, "area_deportiva", { splitByComma: true }),
+    getUniqueValues(facilitiesData, "areas_deportivas", { splitByComma: true }),
   );
 
   return (
