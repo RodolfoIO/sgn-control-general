@@ -45,6 +45,8 @@ export const TicketsPage = () => {
     }
   }, [aniosDisponibles]);
 
+  //TODO: extraer lógica de filtrado, métricas y agrupaciones a un hook personalizado
+
   // filtrar tickets
   const ticketsFiltrados = useMemo(
     () => filtrarPorAnio(tickets, anio),

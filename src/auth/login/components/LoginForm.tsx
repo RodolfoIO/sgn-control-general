@@ -1,5 +1,9 @@
-import { cn } from "@/lib/utils";
+import { useRef, useState } from "react";
+import { supabase } from "@/supabase/client";
+import { useNavigate } from "react-router";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Card,
   CardAction,
@@ -9,10 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { useRef } from "react";
-import { supabase } from "@/supabase/client";
-import { useNavigate } from "react-router";
 
 export function LoginForm({
   className,
@@ -22,19 +22,28 @@ export function LoginForm({
   const password = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Aquí puedes agregar la lógica para manejar el inicio de sesión
-    const {data, error} = await supabase.auth.signInWithPassword({
+
+    setLoading(true);
+    setErrorMsg("");
+
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.current?.value ?? "",
       password: password.current?.value ?? "",
     });
+
+    setLoading(false);
+
     if (error) {
-      console.error("Error al iniciar sesión:", error);
-    } else {
-      console.log("Inicio de sesión exitoso:", data);
+      setErrorMsg(error.message);
+      return;
     }
-navigate("/home");
+
+    navigate("/home");
   };
 
   return (
@@ -50,15 +59,15 @@ navigate("/home");
           </CardAction>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmit}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Correo</FieldLabel>
                 <Input
-                ref={email}
+                  ref={email}
                   id="email"
                   type="email"
-                  placeholder="ejemplo@gmail.com"
+                  placeholder="ejemplo@cdag.com.gt"
                   required
                 />
               </Field>
@@ -74,10 +83,12 @@ navigate("/home");
                 </div>
                 <Input ref={password} id="password" type="password" required />
               </Field>
+
+              {errorMsg && <p className="text-red-500 text-sm">{errorMsg}</p>}
               <Field>
-                  <Button type="submit" onClick={handleSubmit}>
-                    Iniciar sesion
-                  </Button>
+                <Button disabled={loading} type="submit">
+                  {loading ? "Ingresando..." : "Iniciar sesión"}
+                </Button>
               </Field>
             </FieldGroup>
           </form>

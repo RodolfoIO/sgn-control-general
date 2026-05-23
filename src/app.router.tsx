@@ -5,36 +5,46 @@ import { LayoutPage } from "./portal/layout/LayoutPage";
 import { HomePage } from "./portal/pages/home/HomePage";
 import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 import { BudgetPage } from "./portal/pages/budget/BudgetPage";
+import { PublicRoute } from "./auth/PublicRouter";
+import { ProtectedRoute } from "./auth/ProtectedRoute";
 
 export const appRouter = createHashRouter([
-    {
-        path: "/",
+  {
+    path: "/",
+    element: <PublicPage />,
+  },
+  {
+    path: "/login",
+    element: (
+      <PublicRoute>
+        <LoginPage />
+      </PublicRoute>
+    ),
+  },
+  {
+    path: "/home",
+    element: (
+      <ProtectedRoute>
+        <LayoutPage />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: "tickets",
+        element: <TicketsPage />,
+      },
+      {
+        path: "instalaciones",
         element: <PublicPage />,
-    },
-    {
-        path: "/login",
-        element: <LoginPage />
-    },
-    {
-        path: "/home",
-        element: <LayoutPage />,
-        children: [
-            {
-                index: true,
-                element: <HomePage />
-            },
-            {
-                path: "tickets",
-                element: <TicketsPage />
-            },
-            {
-                path: "instalaciones",
-                element: <PublicPage />
-            },
-            {
-                path: "presupuesto",
-                element: <BudgetPage />
-            }
-        ]
-    }
-])
+      },
+      {
+        path: "presupuesto",
+        element: <BudgetPage />,
+      },
+    ],
+  },
+]);

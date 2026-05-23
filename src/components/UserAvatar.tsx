@@ -12,7 +12,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import type { User } from "@/interfaces/user.interface";
+import { supabase } from "@/supabase/client";
 import { EllipsisVerticalIcon, LogOutIcon } from "lucide-react";
+import { useNavigate } from "react-router";
 
 interface Props {
   user: Partial<User>;
@@ -22,6 +24,19 @@ export function UserAvatar({ user }: Props) {
   const { nombres, apellidos, avatar, correo } = user;
   const nombreCompleto = `${nombres} ${apellidos}`
   const { isMobile } = useSidebar();
+
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    // Implementar lógica de cierre de sesión aquí
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Error al cerrar sesión:", error.message);
+    } else {
+      // Redirigir al usuario a la página de inicio de sesión u otra página pública
+      navigate("/");
+    }
+  }
 
   return (
     <SidebarMenu>
@@ -51,7 +66,7 @@ export function UserAvatar({ user }: Props) {
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOutIcon />
               Log out
             </DropdownMenuItem>
