@@ -21,11 +21,16 @@ export interface GrupoAgente {
 export const ticketsAbiertosPorAgente = (
   tickets: Ticket[]
 ): GrupoAgente[] => {
-  // 1️⃣ Agrupar
   const agrupado = tickets.reduce((acc, t) => {
     if (t.estado === "Cerrado") return acc;
 
-    const agente = t.agente || "Sin asignar";
+    // Regla especial
+    const agente =
+      t.departamento ===
+        "Directores Regionales" &&
+      t.equipo === "Administración - SGN"
+        ? "Administración - SGN"
+        : t.agente || "Sin asignar";
 
     if (!acc[agente]) acc[agente] = [];
 
@@ -41,7 +46,7 @@ export const ticketsAbiertosPorAgente = (
     return acc;
   }, {} as Record<string, TicketTabla[]>);
 
-  // 2️⃣ Convertir a array + ordenar tickets internos
+  // Convertir a array + ordenar tickets internos
   const grupos: GrupoAgente[] = Object.entries(agrupado).map(
     ([agente, tickets]) => {
       const ordenados = tickets.sort(
@@ -56,16 +61,16 @@ export const ticketsAbiertosPorAgente = (
     }
   );
 
-  // 3️⃣ Ordenar agentes
+  // Ordenar grupos
   return grupos.sort((a, b) => {
     const esSGN = (s: string) =>
       s === "Subgerencia de Gestión Nacional";
 
-    // 🥇 Prioridad SGN
+    // Prioridad SGN
     if (esSGN(a.subgerencia) && !esSGN(b.subgerencia)) return -1;
     if (!esSGN(a.subgerencia) && esSGN(b.subgerencia)) return 1;
 
-    // 🥈 Luego por cantidad de tickets
+    // Luego por cantidad de tickets
     return b.tickets.length - a.tickets.length;
   });
 };
