@@ -25,6 +25,7 @@ import {
 import { Link } from "react-router";
 import { UserAvatar } from "./UserAvatar";
 import { useAuthStore } from "@/store/auth.store";
+import { useMemo } from "react";
 
 // Menu items.
 const items = [
@@ -47,32 +48,64 @@ const items = [
     title: "Requisiciones",
     url: "#",
     icon: ShoppingCartIcon,
+    roles: ["coordinador"],
+    areas: ["finaciera", "infraestructura", "administrativa", "piscinas"],
   },
   {
     title: "Presupuesto",
     url: "/home/presupuesto",
     icon: PiggyBankIcon,
+    roles: ["coordinador"],
+    areas: ["finaciera", "infraestructura", "administrativa", "piscinas"],
   },
   {
     title: "Viaticos",
     url: "#",
     icon: PlaneTakeoff,
+    roles: ["coordinador", "director"],
+    areas: ["finaciera", "infraestructura", "administrativa", "piscinas", "direccion regional"],
   },
   {
     title: "Personal",
     url: "#",
     icon: UsersIcon,
+    roles: ["coordinador","auxiliar"],
+    areas: ["desarrollo humano"],
   },
   {
     title: "Inventarios",
     url: "#",
     icon: ArmchairIcon,
+    roles: ["coordinador","auxiliar"],
+    areas: ["finaciera"],
   },
 ];
 
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
   const { open } = useSidebar();
+  const allowedItems = useMemo(() => {
+    return items.filter((item) => {
+      // Si no tiene restricciones => visible para todos
+      if (!item.roles && !item.areas) return true;
+  
+      // Si no hay usuario => no mostrar
+      if (!user) return false;
+  
+      // validar rol
+      const hasRole = item.roles
+        ? item.roles.includes(user.rol)
+        : true;
+  
+      // validar área
+      const hasArea = item.areas
+        ? item.areas.includes(user.area)
+        : true;
+  
+      // Debe cumplir ambos
+      return hasRole && hasArea;
+    });
+  }, [user]);
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-gray-200 px-4 py-3 h-20 flex items-center justify-center">
@@ -87,7 +120,7 @@ export const AdminSidebar = () => {
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {allowedItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link to={item.url}>
