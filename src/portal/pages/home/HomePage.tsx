@@ -28,13 +28,20 @@ export function HomePage() {
   const authorizedAccess = useMemo(() => {
     if (!user) return [];
 
+    // Si es héroe -> acceso total
+    if (user.rol === "heroe") {
+      return accessData;
+    }
+
     return accessData.filter((item) => {
       const roleAuthorized =
-        !item.roles_autorizados || item.roles_autorizados.length === 0 ||
+        !item.roles_autorizados ||
+        item.roles_autorizados.length === 0 ||
         item.roles_autorizados.includes(user.rol);
 
       const areaAuthorized =
-        !item.areas_autorizadas || item.areas_autorizadas.length === 0 ||
+        !item.areas_autorizadas ||
+        item.areas_autorizadas.length === 0 ||
         item.areas_autorizadas.includes(user.area);
 
       return roleAuthorized && areaAuthorized;
@@ -91,12 +98,10 @@ export function HomePage() {
 
   return (
     <div className="p-6">
-      {/* Título */}
       <h1 className="text-center text-2xl font-bold text-[#1F3361] mb-8">
         Accesos a controles internos de la Subgerencia de Gestión Nacional
       </h1>
 
-      {/* Buscador */}
       <div className="flex justify-center mb-10">
         <Input
           type="text"
@@ -107,7 +112,6 @@ export function HomePage() {
         />
       </div>
 
-      {/* Estado vacío */}
       {!loading && !hasAccess && (
         <div className="max-w-5xl mx-auto bg-white rounded-xl p-10 shadow-md text-center">
           <p className="text-gray-500">
@@ -116,7 +120,6 @@ export function HomePage() {
         </div>
       )}
 
-      {/* Secciones */}
       <div className="space-y-8">
         {Object.entries(filteredGroups).map(([coord, items]) => (
           <div
