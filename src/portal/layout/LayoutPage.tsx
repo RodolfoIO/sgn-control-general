@@ -1,9 +1,11 @@
+import { useAuthInitializer } from "@/auth/AuthInitializer"
 import { AdminHeader } from "@/components/AdminHeader"
 import { AdminSidebar } from "@/components/AdminSideBar"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { Outlet, useLocation } from "react-router"
 
 export const LayoutPage = () => {
+  useAuthInitializer();
   const { pathname } = useLocation()
   return (
     <>

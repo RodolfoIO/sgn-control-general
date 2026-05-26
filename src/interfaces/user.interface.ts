@@ -1,5 +1,5 @@
 export interface User {
-  id: number;
+  id: string;
   nombres: string;
   apellidos: string;
   correo: string;
