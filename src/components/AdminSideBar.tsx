@@ -84,28 +84,35 @@ const items = [
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
   const { open } = useSidebar();
+
   const allowedItems = useMemo(() => {
+    // Si es héroe → acceso total
+    if (user?.rol === "heroe") {
+      return items;
+    }
+
     return items.filter((item) => {
       // Si no tiene restricciones => visible para todos
       if (!item.roles && !item.areas) return true;
-  
+
       // Si no hay usuario => no mostrar
       if (!user) return false;
-  
+
       // validar rol
       const hasRole = item.roles
         ? item.roles.includes(user.rol)
         : true;
-  
+
       // validar área
       const hasArea = item.areas
         ? item.areas.includes(user.area)
         : true;
-  
+
       // Debe cumplir ambos
       return hasRole && hasArea;
     });
   }, [user]);
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-gray-200 px-4 py-3 h-20 flex items-center justify-center">
