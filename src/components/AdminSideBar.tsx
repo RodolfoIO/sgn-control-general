@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Link } from "react-router";
 import { UserAvatar } from "./UserAvatar";
-import type { User } from "@/interfaces/user.interface";
+import { useAuthStore } from "@/store/auth.store";
 
 // Menu items.
 const items = [
@@ -71,12 +71,7 @@ const items = [
 ];
 
 export const AdminSidebar = () => {
-  const user: Partial<User> = {
-    nombres: "Rodolfo",
-    apellidos: "izaguirre",
-    correo: "sgn.cdag@gmail.com",
-    avatar: "/LOGO-CDAG.png",
-  };
+  const user = useAuthStore((state) => state.user);
   const { open } = useSidebar();
   return (
     <Sidebar collapsible="icon">
@@ -107,7 +102,7 @@ export const AdminSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <UserAvatar user={user} />
+      {user && <UserAvatar user={user} />}
       </SidebarFooter>
     </Sidebar>
   );

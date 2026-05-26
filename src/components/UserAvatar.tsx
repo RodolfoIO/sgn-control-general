@@ -68,7 +68,7 @@ export function UserAvatar({ user }: Props) {
           >
             <DropdownMenuItem onClick={handleLogout}>
               <LogOutIcon />
-              Log out
+              Cerrar sesión
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

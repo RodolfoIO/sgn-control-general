@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { useAuthStore } from "@/store/auth.store";
 
 export function LoginForm({
   className,
@@ -21,29 +22,66 @@ export function LoginForm({
   const email = useRef<HTMLInputElement>(null);
   const password = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const setUser = useAuthStore((state) => state.setUser);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
+  
     setLoading(true);
     setErrorMsg("");
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.current?.value ?? "",
-      password: password.current?.value ?? "",
-    });
-
-    setLoading(false);
-
-    if (error) {
-      setErrorMsg(error.message);
-      return;
+  
+    try {
+      // 1. Login
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.current?.value ?? "",
+        password: password.current?.value ?? "",
+      });
+  
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+  
+      const authUser = data.user;
+  
+      if (!authUser) {
+        setErrorMsg("No se pudo obtener el usuario.");
+        return;
+      }
+  
+      // 2. Buscar perfil
+      const { data: perfil, error: perfilError } = await supabase
+        .from("vw_perfil")
+        .select("*")
+        .eq("user_id", authUser.id)
+        .single();
+  
+      if (perfilError) {
+        setErrorMsg("No se pudo cargar el perfil.");
+        return;
+      }
+  
+      // 3. Guardar en Zustand
+      setUser({
+        id: authUser.id,
+        correo: authUser.email ?? "",
+        nombres: perfil.nombres,
+        apellidos: perfil.apellidos,
+        rol: perfil.rol,
+        area: perfil.area,
+        avatar: perfil.avatar ?? "/LOGO-CDAG.png",
+      });
+  
+      // 4. Redirigir
+      navigate("/home");
+    } catch (error) {
+      setErrorMsg("Ocurrió un error inesperado.");
+    } finally {
+      setLoading(false);
     }
-
-    navigate("/home");
   };
 
   return (
