@@ -28,7 +28,7 @@ export const useAuthInitializer = () => {
         apellidos: perfil.apellidos,
         rol: perfil.rol,
         area: perfil.area,
-        avatar: perfil.avatar,
+        avatar: perfil.avatar ?? "/LOGO-CDAG.png",
       });
     };
 

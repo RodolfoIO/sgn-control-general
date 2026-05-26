@@ -29,7 +29,11 @@ export const useAuthStore = create<AuthState>()(
 
       setLoading: (loading) => set({ loading }),
 
-      logout: () => set({ user: null }),
+      logout: () =>
+        set({
+          user: null,
+          loading: false,
+        }),
     }),
     {
       name: "auth-storage",

@@ -16,7 +16,6 @@ export const PublicPage = () => {
     tipo_instalacion: [] as string[],
     area_deportiva: [] as string[],
   });
-  console.log("facilitiesData", facilitiesData);
   function toggleFilter<K extends keyof typeof filters>(key: K, value: string) {
     setFilters((prev) => {
       const exists = prev[key].includes(value);

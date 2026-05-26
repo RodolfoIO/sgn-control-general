@@ -15,6 +15,7 @@ import type { User } from "@/interfaces/user.interface";
 import { supabase } from "@/supabase/client";
 import { EllipsisVerticalIcon, LogOutIcon } from "lucide-react";
 import { useNavigate } from "react-router";
+import { useAuthStore } from "@/store/auth.store";
 
 interface Props {
   user: Partial<User>;
@@ -22,21 +23,33 @@ interface Props {
 
 export function UserAvatar({ user }: Props) {
   const { nombres, apellidos, avatar, correo } = user;
-  const nombreCompleto = `${nombres} ${apellidos}`
+  const nombreCompleto = `${nombres} ${apellidos}`;
   const { isMobile } = useSidebar();
-
   const navigate = useNavigate();
 
+  const logout = useAuthStore((state) => state.logout);
+
   const handleLogout = async () => {
-    // Implementar lógica de cierre de sesión aquí
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.error("Error al cerrar sesión:", error.message);
-    } else {
-      // Redirigir al usuario a la página de inicio de sesión u otra página pública
-      navigate("/");
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        console.error("Error al cerrar sesión:", error.message);
+        return;
+      }
+
+      // limpiar estado
+      logout();
+
+      // limpiar persistencia de zustand
+      localStorage.removeItem("auth-storage");
+
+      // redirección
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Error inesperado:", error);
     }
-  }
+  };
 
   return (
     <SidebarMenu>
@@ -51,15 +64,20 @@ export function UserAvatar({ user }: Props) {
                 <AvatarImage src={avatar} alt={nombreCompleto} />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
+
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{nombreCompleto}</span>
+                <span className="truncate font-medium">
+                  {nombreCompleto}
+                </span>
                 <span className="text-muted-foreground truncate text-xs">
                   {correo}
                 </span>
               </div>
+
               <EllipsisVerticalIcon className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent
             className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
             side={isMobile ? "bottom" : "right"}
