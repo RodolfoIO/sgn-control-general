@@ -7,7 +7,7 @@ export interface AuthUser {
   nombres: string;
   apellidos: string;
   rol: string;
-  area?: string;
+  area: string;
   avatar?: string;
 }
 
