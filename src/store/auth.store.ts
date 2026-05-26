@@ -7,7 +7,7 @@ export interface AuthUser {
   nombres: string;
   apellidos: string;
   rol: string;
-  area: string;
+  area?: string;
   avatar?: string;
 }
 
@@ -37,6 +37,10 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
+
+      partialize: (state) => ({
+        user: state.user,
+      }),
     }
   )
 );

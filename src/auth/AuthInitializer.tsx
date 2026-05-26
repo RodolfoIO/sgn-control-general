@@ -30,6 +30,7 @@ export const useAuthInitializer = () => {
         area: perfil.area,
         avatar: perfil.avatar ?? "/LOGO-CDAG.png",
       });
+      console.log("perfil:", perfil);
     };
 
     loadUser();

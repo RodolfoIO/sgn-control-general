@@ -1,6 +1,7 @@
 import { LoaderModal } from "@/components/loader";
 import { Input } from "@/components/ui/input";
 import { useAccessInfo } from "@/hooks/useAccessInfo";
+import { useAuthStore } from "@/store/auth.store";
 import { useMemo, useState } from "react";
 
 interface Acceso {
@@ -8,46 +9,85 @@ interface Acceso {
   nombre: string;
   enlace: string;
   coordinacion: string;
-  etiquetas: string[];
+  etiquetas: string[] | null;
+  roles_autorizados: string[] | null;
+  areas_autorizadas: string[] | null;
 }
 
 export function HomePage() {
-  const {accessData, loading} = useAccessInfo();
+  const { accessData, loading } = useAccessInfo();
+  const user = useAuthStore((state) => state.user);
+
   const [search, setSearch] = useState("");
 
-  // 🔹 Agrupar por coordinación
-  const grouped = useMemo(() => {
-    return accessData.reduce<Record<string, Acceso[]>>((acc, item) => {
+  /**
+   * ------------------------------------------------
+   * 1. Filtrar accesos permitidos por rol y área
+   * ------------------------------------------------
+   */
+  const authorizedAccess = useMemo(() => {
+    if (!user) return [];
+
+    return accessData.filter((item) => {
+      const roleAuthorized =
+        !item.roles_autorizados || item.roles_autorizados.length === 0 ||
+        item.roles_autorizados.includes(user.rol);
+
+      const areaAuthorized =
+        !item.areas_autorizadas || item.areas_autorizadas.length === 0 ||
+        item.areas_autorizadas.includes(user.area);
+
+      return roleAuthorized && areaAuthorized;
+    });
+  }, [accessData, user]);
+
+  /**
+   * ------------------------------------------------
+   * 2. Agrupar por coordinación
+   * ------------------------------------------------
+   */
+  const groupedAccess = useMemo(() => {
+    return authorizedAccess.reduce<Record<string, Acceso[]>>((acc, item) => {
       if (!acc[item.coordinacion]) {
         acc[item.coordinacion] = [];
       }
+
       acc[item.coordinacion].push(item);
       return acc;
     }, {});
-  }, [accessData]);
+  }, [authorizedAccess]);
 
-  // 🔹 Filtrado
+  /**
+   * ------------------------------------------------
+   * 3. Filtrar por búsqueda
+   * ------------------------------------------------
+   */
   const filteredGroups = useMemo(() => {
-    const texto = search.toLowerCase();
+    const text = search.toLowerCase().trim();
+
+    if (!text) return groupedAccess;
 
     const result: Record<string, Acceso[]> = {};
 
-    Object.entries(grouped).forEach(([coord, items]) => {
-      const filtrados = items.filter((item) => {
-        const tagsString = item.etiquetas.join(" ").toLowerCase();
+    Object.entries(groupedAccess).forEach(([coord, items]) => {
+      const filtered = items.filter((item) => {
+        const tags = item.etiquetas?.join(" ").toLowerCase();
 
         return (
-          item.nombre.toLowerCase().includes(texto) || tagsString.includes(texto)
+          item.nombre.toLowerCase().includes(text) ||
+          tags?.includes(text)
         );
       });
 
-      if (filtrados.length > 0) {
-        result[coord] = filtrados;
+      if (filtered.length > 0) {
+        result[coord] = filtered;
       }
     });
 
     return result;
-  }, [grouped, search]);
+  }, [groupedAccess, search]);
+
+  const hasAccess = Object.keys(filteredGroups).length > 0;
 
   return (
     <div className="p-6">
@@ -66,6 +106,15 @@ export function HomePage() {
           className="max-w-5xl"
         />
       </div>
+
+      {/* Estado vacío */}
+      {!loading && !hasAccess && (
+        <div className="max-w-5xl mx-auto bg-white rounded-xl p-10 shadow-md text-center">
+          <p className="text-gray-500">
+            No tienes accesos disponibles para tu rol o área.
+          </p>
+        </div>
+      )}
 
       {/* Secciones */}
       <div className="space-y-8">
@@ -94,6 +143,7 @@ export function HomePage() {
           </div>
         ))}
       </div>
+
       <LoaderModal open={loading} />
     </div>
   );
