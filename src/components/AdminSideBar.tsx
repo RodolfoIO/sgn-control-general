@@ -2,6 +2,7 @@ import {
   ArmchairIcon,
   BuildingIcon,
   LinkIcon,
+  NotebookIcon,
   PiggyBankIcon,
   PlaneTakeoff,
   ShoppingCartIcon,
@@ -79,6 +80,13 @@ const items = [
     roles: ["coordinador","auxiliar"],
     areas: ["finaciera"],
   },
+  {
+    title: "Manuales de Mantenimiento Funcional",
+    url: "/home/manuales",
+    icon: NotebookIcon,
+    roles: ["coordinador","auxiliar"],
+    areas: ["infraestructura", "piscinas", "direccion regional", "instalacion deportiva"],
+  }
 ];
 
 export const AdminSidebar = () => {

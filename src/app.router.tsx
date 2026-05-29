@@ -7,6 +7,7 @@ import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 import { BudgetPage } from "./portal/pages/budget/BudgetPage";
 import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { ResumePage } from "./portal/pages/manuals/ResumePage";
 
 export const appRouter = createHashRouter([
   {
@@ -45,6 +46,10 @@ export const appRouter = createHashRouter([
         path: "presupuesto",
         element: <BudgetPage />,
       },
+      {
+        path: "manuales",
+        element: <ResumePage />,
+      }
     ],
   },
 ]);
