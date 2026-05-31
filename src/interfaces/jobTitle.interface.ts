@@ -1,4 +1,4 @@
-export interface JobPosition {
+export interface JobTitle {
   id: string;
   created_at: Date;
   nombre: string;

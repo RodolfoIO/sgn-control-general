@@ -26,7 +26,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import type { Facility } from "@/interfaces/facilities.response"
-import type { JobPosition } from "@/interfaces/jobPosition.interface"
+import type { JobTitle } from "@/interfaces/jobTitle.interface"
+import type { JobPosition } from "@/interfaces/jobPosition"
+import { useJobPositionQuery } from "@/queries/useJobPositionQuery"
 
 const plazasJefe = [
   { id: "1", nombre: "Juan García - Director General" },
@@ -36,68 +38,9 @@ const plazasJefe = [
   { id: "5", nombre: "Pedro Sánchez - Administrador" },
 ]
 
-const colaboradores = [
-  { id: "c1", nombre: "Andrés Vega", puesto: "Entrenador", disponible: true },
-  { id: "c2", nombre: "Beatriz Soto", puesto: "Preparador Físico", disponible: true },
-  { id: "c3", nombre: "César Duarte", puesto: "Coordinador", disponible: false },
-  { id: "c4", nombre: "Diana Reyes", puesto: "Fisioterapeuta", disponible: true },
-  { id: "c5", nombre: "Eduardo Campos", puesto: "Nutricionista", disponible: true },
-  { id: "c6", nombre: "Fernanda Luna", puesto: "Psicóloga", disponible: false },
-  { id: "c7", nombre: "Gabriel Mora", puesto: "Auxiliar", disponible: true },
-  { id: "c8", nombre: "Helena Ríos", puesto: "Entrenadora", disponible: true },
-]
-
-type Plaza = {
-  id: string
-  puesto: string
-  ocupante: string | null
-  esRegional: boolean
-}
-
-const plazasExistentesPorInstalacionInicial: Record<string, Plaza[]> = {
-  "1": [
-    { id: "p1", puesto: "Director Técnico", ocupante: "Roberto Hernández", esRegional: false },
-    { id: "p2", puesto: "Entrenador", ocupante: "Luis Méndez", esRegional: false },
-    { id: "p3", puesto: "Preparador Físico", ocupante: null, esRegional: false },
-    { id: "p4", puesto: "Fisioterapeuta", ocupante: "Carmen Ruiz", esRegional: true },
-  ],
-  "2": [
-    { id: "p5", puesto: "Coordinador Deportivo", ocupante: "Miguel Torres", esRegional: true },
-    { id: "p6", puesto: "Entrenador", ocupante: "Patricia Gómez", esRegional: false },
-    { id: "p7", puesto: "Auxiliar Administrativo", ocupante: null, esRegional: false },
-  ],
-  "3": [
-    { id: "p8", puesto: "Entrenador", ocupante: "Fernando Díaz", esRegional: false },
-    { id: "p9", puesto: "Preparador Físico", ocupante: "Sandra López", esRegional: false },
-  ],
-  "4": [
-    { id: "p10", puesto: "Entrenador", ocupante: null, esRegional: false },
-    { id: "p11", puesto: "Nutricionista", ocupante: "Elena Castro", esRegional: true },
-    { id: "p12", puesto: "Fisioterapeuta", ocupante: "Jorge Vargas", esRegional: false },
-    { id: "p13", puesto: "Psicólogo Deportivo", ocupante: null, esRegional: false },
-  ],
-  "5": [
-    { id: "p14", puesto: "Entrenador", ocupante: "Ricardo Silva", esRegional: false },
-  ],
-  "6": [
-    { id: "p15", puesto: "Director Técnico", ocupante: "Alejandro Moreno", esRegional: true },
-    { id: "p16", puesto: "Entrenador", ocupante: "Laura Jiménez", esRegional: false },
-    { id: "p17", puesto: "Preparador Físico", ocupante: "David Núñez", esRegional: false },
-    { id: "p18", puesto: "Fisioterapeuta", ocupante: null, esRegional: false },
-  ],
-  "7": [
-    { id: "p19", puesto: "Director Técnico", ocupante: "Antonio Flores", esRegional: true },
-    { id: "p20", puesto: "Coordinador Deportivo", ocupante: "Isabel Ramos", esRegional: true },
-    { id: "p21", puesto: "Entrenador", ocupante: "Carlos Peña", esRegional: false },
-    { id: "p22", puesto: "Preparador Físico", ocupante: "María Ortiz", esRegional: false },
-    { id: "p23", puesto: "Nutricionista", ocupante: "Pablo Guerrero", esRegional: false },
-    { id: "p24", puesto: "Psicólogo Deportivo", ocupante: "Ana Delgado", esRegional: false },
-  ],
-}
-
 interface Props {
   instalaciones: Facility[];
-  puestos: JobPosition[];
+  puestos: JobTitle[];
 }
 
 export function CreatePositionForm({ instalaciones, puestos }: Props) {
@@ -108,12 +51,12 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   const [cantidad, setCantidad] = useState("1")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const [plazasData, setPlazasData] = useState(plazasExistentesPorInstalacionInicial)
+  const { data: plazas = [] } = useJobPositionQuery(instalacion);
+
   const [modalOpen, setModalOpen] = useState(false)
-  const [plazaSeleccionada, setPlazaSeleccionada] = useState<Plaza | null>(null)
+  const [plazaSeleccionada, setPlazaSeleccionada] = useState<JobPosition | null>(null)
   const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("")
 
-  const plazasExistentes = instalacion ? plazasData[instalacion] || [] : []
   const instalacionNombre = instalaciones.find((i) => i.id === instalacion)?.nombre_instalacion || ""
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,7 +90,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
     setCantidad("1")
   }
 
-  const handlePlazaClick = (plaza: Plaza) => {
+  const handlePlazaClick = (plaza: JobPosition) => {
     setPlazaSeleccionada(plaza)
     setColaboradorSeleccionado("")
     setModalOpen(true)
@@ -156,19 +99,19 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   const handleAsignarColaborador = () => {
     if (!plazaSeleccionada || !colaboradorSeleccionado) return
 
-    const colaborador = colaboradores.find((c) => c.id === colaboradorSeleccionado)
-    if (!colaborador) return
+    // const colaborador = colaboradores.find((c) => c.id === colaboradorSeleccionado)
+    // if (!colaborador) return
 
-    setPlazasData((prev) => ({
-      ...prev,
-      [instalacion]: prev[instalacion].map((p) =>
-        p.id === plazaSeleccionada.id ? { ...p, ocupante: colaborador.nombre } : p
-      ),
-    }))
+    // setPlazasData((prev) => ({
+    //   ...prev,
+    //   [instalacion]: prev[instalacion].map((p) =>
+    //     p.id === plazaSeleccionada.id ? { ...p, ocupante: colaborador.nombre } : p
+    //   ),
+    // }))
 
-    setModalOpen(false)
-    setPlazaSeleccionada(null)
-    setColaboradorSeleccionado("")
+    // setModalOpen(false)
+    // setPlazaSeleccionada(null)
+    // setColaboradorSeleccionado("")
   }
 
   const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0
@@ -296,7 +239,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Plazas Existentes</CardTitle>
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                  {plazasExistentes.length}
+                  {plazas.length}
                 </span>
               </div>
               <CardDescription>
@@ -304,9 +247,9 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {plazasExistentes.length > 0 ? (
+              {plazas.length > 0 ? (
                 <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-                  {plazasExistentes.map((plaza) => (
+                  {plazas.map((plaza) => (
                     <button
                       key={plaza.id}
                       type="button"
@@ -316,25 +259,25 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       <div className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium">{plaza.puesto}</span>
                         <span
-                          className={`text-xs ${plaza.ocupante ? "text-muted-foreground" : "text-amber-600"}`}
+                          className={`text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
                         >
-                          {plaza.ocupante || "Vacante"}
+                          {plaza.nombres || "Vacante"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        {plaza.esRegional && (
+                        {/* {plaza.esRegional && (
                           <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
                             Regional
                           </span>
-                        )}
+                        )} */}
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                            plaza.ocupante
+                            plaza.nombres
                               ? "bg-green-100 text-green-700"
                               : "bg-amber-100 text-amber-700"
                           }`}
                         >
-                          {plaza.ocupante ? "Ocupada" : "Vacante"}
+                          {plaza.nombres ? "Ocupada" : "Vacante"}
                         </span>
                       </div>
                     </button>
@@ -365,11 +308,11 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
               <div className="rounded-lg bg-muted/50 p-3">
                 <p className="text-sm text-muted-foreground">Plaza seleccionada</p>
                 <p className="font-medium">{plazaSeleccionada.puesto}</p>
-                {plazaSeleccionada.ocupante && (
+                {/* {plazaSeleccionada.ocupante && (
                   <p className="text-sm text-muted-foreground">
                     Ocupante actual: {plazaSeleccionada.ocupante}
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className="space-y-2">
@@ -382,10 +325,10 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                     <SelectValue placeholder="Seleccione un colaborador" />
                   </SelectTrigger>
                   <SelectContent>
-                    {colaboradores.map((c) => (
+                    {/* {colaboradores.map((c) => (
                       <SelectItem key={c.id} value={c.id} disabled={!c.disponible}>
                         <span className="flex items-center gap-2">
-                          {c.nombre}
+                          {c.nombres} {c.apellidos}
                           <span className="text-xs text-muted-foreground">
                             - {c.puesto}
                           </span>
@@ -394,7 +337,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                           )}
                         </span>
                       </SelectItem>
-                    ))}
+                    ))} */}
                   </SelectContent>
                 </Select>
               </div>
@@ -403,7 +346,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
                   <p className="text-sm text-muted-foreground">Se asignará</p>
                   <p className="font-medium">
-                    {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.nombre}
+                    {/* {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.nombres} {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.apellidos} */}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     a la plaza de {plazaSeleccionada.puesto}
