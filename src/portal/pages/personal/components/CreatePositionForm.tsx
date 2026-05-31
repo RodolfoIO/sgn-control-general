@@ -27,8 +27,9 @@ import {
 } from "@/components/ui/dialog"
 import type { Facility } from "@/interfaces/facilities.response"
 import type { JobTitle } from "@/interfaces/jobTitle.interface"
+import { useAddJobPositionMutation, useJobPositionQuery } from "@/queries/useJobPositionQuery"
+import type { JobPositionEmployee } from "@/interfaces/jobPositionEmpoyee"
 import type { JobPosition } from "@/interfaces/jobPosition"
-import { useJobPositionQuery } from "@/queries/useJobPositionQuery"
 
 const plazasJefe = [
   { id: "1", nombre: "Juan García - Director General" },
@@ -51,10 +52,14 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   const [cantidad, setCantidad] = useState("1")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
+const addJobPositionMutation = useAddJobPositionMutation();
+  
+
   const [modalOpen, setModalOpen] = useState(false)
-  const [plazaSeleccionada, setPlazaSeleccionada] = useState<JobPosition | null>(null)
+  const [plazaSeleccionada, setPlazaSeleccionada] = useState<JobPositionEmployee | null>(null)
   const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("")
 
   const instalacionNombre = instalaciones.find((i) => i.id === instalacion)?.nombre_instalacion || ""
@@ -63,16 +68,16 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
     e.preventDefault()
     setIsSubmitting(true)
 
-    const data = {
-      instalacionId: instalacion,
-      puesto,
-      esRegional,
-      plazaJefe,
-      cantidad: parseInt(cantidad),
+    const position: Omit<JobPosition, "id"> = {
+      instalacion_id: instalacion,
+      puesto_id: puesto,
+      es_regional: esRegional,
+      plaza_jefe_id: plazaJefe,
     }
 
-    console.log("Creando plazas:", data)
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    const positions = Array.from({ length: parseInt(cantidad) }, () => position)
+    
+    addJobPositionMutation.mutate(positions)
 
     alert(
       `Se han creado ${cantidad} plaza(s) exitosamente.\n\nDetalles:\n- Instalación: ${instalacionNombre}\n- Puesto: ${puestos.find((p) => p.id === puesto)?.nombre}\n- Regional: ${esRegional ? "Sí" : "No"}\n- Jefe: ${plazasJefe.find((j) => j.id === plazaJefe)?.nombre}`
@@ -83,14 +88,13 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   }
 
   const handleReset = () => {
-    setInstalacion("")
     setPuesto("")
     setEsRegional(false)
     setPlazaJefe("")
     setCantidad("1")
   }
 
-  const handlePlazaClick = (plaza: JobPosition) => {
+  const handlePlazaClick = (plaza: JobPositionEmployee) => {
     setPlazaSeleccionada(plaza)
     setColaboradorSeleccionado("")
     setModalOpen(true)
@@ -193,9 +197,9 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       <SelectValue placeholder="Seleccione el jefe directo" />
                     </SelectTrigger>
                     <SelectContent>
-                      {plazasJefe.map((j) => (
+                      {plazas.map((j) => (
                         <SelectItem key={j.id} value={j.id}>
-                          {j.nombre}
+                          {j.puesto}
                         </SelectItem>
                       ))}
                     </SelectContent>
