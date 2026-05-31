@@ -17,7 +17,7 @@ export function ResumePage() {
     }
     
   return (
-    <div className="min-h-screen bg-white p-6 md:p-10">
+    <div className="min-h-screen p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <header className="flex items-start justify-between mb-6">

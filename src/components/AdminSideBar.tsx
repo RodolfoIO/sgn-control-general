@@ -84,8 +84,14 @@ const items = [
     title: "Manuales de Mantenimiento Funcional",
     url: "/home/manuales",
     icon: NotebookIcon,
-    roles: ["coordinador","auxiliar"],
+    roles: ["coordinador","auxiliar", "director"],
     areas: ["infraestructura", "piscinas", "direccion regional", "instalacion deportiva"],
+  },
+  {
+    title: "Registro de Usuarios",
+    url: "/home/registro",
+    icon: UsersIcon,
+    roles: ["superadmin"],
   }
 ];
 
@@ -95,7 +101,7 @@ export const AdminSidebar = () => {
 
   const allowedItems = useMemo(() => {
     // Si es héroe → acceso total
-    if (user?.rol === "heroe") {
+    if (user?.rol === "heroe" || user?.rol === "admin") {
       return items;
     }
 

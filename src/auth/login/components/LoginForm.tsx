@@ -122,7 +122,7 @@ export function LoginForm({
                 <Input ref={password} id="password" type="password" required />
               </Field>
 
-              {errorMsg && <p className="text-red-500 text-sm">{errorMsg}</p>}
+              {errorMsg && <p className="text-red-500 text-sm">Error al iniciar sesión, comuníquese con el administrador de la plataforma.</p>}
               <Field>
                 <Button disabled={loading} type="submit">
                   {loading ? "Ingresando..." : "Iniciar sesión"}

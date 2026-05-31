@@ -50,7 +50,6 @@ const EvidenciaMantenimientoCard = ({
   );
   const avanceAnual = Math.round((cumplimiento * 33.33) / 100);
   monthlyActivities = monthlyActivities.filter((item) => item.mes.includes("febrero") || item.mes.includes("marzo") || item.mes.includes("abril"));
-  console.log({region}, {actividadesFinalizadas}, {totalActividades}, {monthlyActivities});
   const chartData = {
     labels: monthlyActivities.map((item) => item.mes),
   
