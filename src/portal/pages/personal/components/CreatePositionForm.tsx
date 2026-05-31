@@ -1,22 +1,22 @@
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -24,20 +24,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import type { Facility } from "@/interfaces/facilities.response"
-import type { JobTitle } from "@/interfaces/jobTitle.interface"
-import { useAddJobPositionMutation, useJobPositionQuery } from "@/queries/useJobPositionQuery"
-import type { JobPositionEmployee } from "@/interfaces/jobPositionEmpoyee"
-import type { JobPosition } from "@/interfaces/jobPosition"
-
-const plazasJefe = [
-  { id: "1", nombre: "Juan García - Director General" },
-  { id: "2", nombre: "María López - Coordinadora Regional" },
-  { id: "3", nombre: "Carlos Rodríguez - Jefe de Instalaciones" },
-  { id: "4", nombre: "Ana Martínez - Supervisora de Personal" },
-  { id: "5", nombre: "Pedro Sánchez - Administrador" },
-]
+} from "@/components/ui/dialog";
+import type { Facility } from "@/interfaces/facilities.response";
+import type { JobTitle } from "@/interfaces/jobTitle.interface";
+import {
+  useAddJobPositionMutation,
+  useJobPositionQuery,
+} from "@/queries/useJobPositionQuery";
+import type { JobPositionEmployee } from "@/interfaces/jobPositionEmpoyee";
+import type { JobPosition } from "@/interfaces/jobPosition";
+import { useEmployeeQuery } from "@/queries/useEmployeeQuery";
 
 interface Props {
   instalaciones: Facility[];
@@ -45,80 +41,80 @@ interface Props {
 }
 
 export function CreatePositionForm({ instalaciones, puestos }: Props) {
-  const [instalacion, setInstalacion] = useState("")
-  const [puesto, setPuesto] = useState("")
-  const [esRegional, setEsRegional] = useState(false)
-  const [plazaJefe, setPlazaJefe] = useState("")
-  const [cantidad, setCantidad] = useState("1")
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [instalacion, setInstalacion] = useState("");
+  const [puesto, setPuesto] = useState("");
+  const [esRegional, setEsRegional] = useState(false);
+  const [plazaJefe, setPlazaJefe] = useState("");
+  const [cantidad, setCantidad] = useState("1");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
-const addJobPositionMutation = useAddJobPositionMutation();
-  
+  const { data: colaboradores = []} = useEmployeeQuery();
 
-  const [modalOpen, setModalOpen] = useState(false)
-  const [plazaSeleccionada, setPlazaSeleccionada] = useState<JobPositionEmployee | null>(null)
-  const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("")
+  const addJobPositionMutation = useAddJobPositionMutation();
 
-  const instalacionNombre = instalaciones.find((i) => i.id === instalacion)?.nombre_instalacion || ""
+  const [modalOpen, setModalOpen] = useState(false);
+  const [plazaSeleccionada, setPlazaSeleccionada] =
+    useState<JobPositionEmployee | null>(null);
+  const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("");
+
+  const instalacionNombre =
+    instalaciones.find((i) => i.id === instalacion)?.nombre_instalacion || "";
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    e.preventDefault();
+    setIsSubmitting(true);
 
     const position: Omit<JobPosition, "id"> = {
       instalacion_id: instalacion,
       puesto_id: puesto,
       es_regional: esRegional,
       plaza_jefe_id: plazaJefe,
-    }
+    };
 
-    const positions = Array.from({ length: parseInt(cantidad) }, () => position)
-    
-    addJobPositionMutation.mutate(positions)
+    const positions = Array.from(
+      { length: parseInt(cantidad) },
+      () => position,
+    );
+
+    addJobPositionMutation.mutate(positions);
 
     alert(
-      `Se han creado ${cantidad} plaza(s) exitosamente.\n\nDetalles:\n- Instalación: ${instalacionNombre}\n- Puesto: ${puestos.find((p) => p.id === puesto)?.nombre}\n- Regional: ${esRegional ? "Sí" : "No"}\n- Jefe: ${plazasJefe.find((j) => j.id === plazaJefe)?.nombre}`
-    )
+      `Se han creado ${cantidad} plaza(s) exitosamente.\n\nDetalles:\n- Instalación: ${instalacionNombre}\n- Puesto: ${puestos.find((p) => p.id === puesto)?.nombre}\n- Regional: ${esRegional ? "Sí" : "No"}\n- Jefe: ${plazas.find((j) => j.id === plazaJefe)?.nombres}`,
+    );
 
-    setIsSubmitting(false)
-    handleReset()
-  }
+    setIsSubmitting(false);
+    handleReset();
+  };
 
   const handleReset = () => {
-    setPuesto("")
-    setEsRegional(false)
-    setPlazaJefe("")
-    setCantidad("1")
-  }
+    setPuesto("");
+    setEsRegional(false);
+    setPlazaJefe("");
+    setCantidad("1");
+  };
 
   const handlePlazaClick = (plaza: JobPositionEmployee) => {
-    setPlazaSeleccionada(plaza)
-    setColaboradorSeleccionado("")
-    setModalOpen(true)
-  }
+    setPlazaSeleccionada(plaza);
+    setColaboradorSeleccionado("");
+    setModalOpen(true);
+  };
 
   const handleAsignarColaborador = () => {
-    if (!plazaSeleccionada || !colaboradorSeleccionado) return
+    if (!plazaSeleccionada || !colaboradorSeleccionado) return;
 
-    // const colaborador = colaboradores.find((c) => c.id === colaboradorSeleccionado)
-    // if (!colaborador) return
+    const colaborador = colaboradores.find((c) => c.id === colaboradorSeleccionado)
+    if (!colaborador) return
 
-    // setPlazasData((prev) => ({
-    //   ...prev,
-    //   [instalacion]: prev[instalacion].map((p) =>
-    //     p.id === plazaSeleccionada.id ? { ...p, ocupante: colaborador.nombre } : p
-    //   ),
-    // }))
+    console.log({ plazaSeleccionada, colaborador });
 
-    // setModalOpen(false)
-    // setPlazaSeleccionada(null)
-    // setColaboradorSeleccionado("")
-  }
+    setModalOpen(false)
+    setPlazaSeleccionada(null)
+    setColaboradorSeleccionado("")
+  };
 
-  const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0
+  const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -127,7 +123,8 @@ const addJobPositionMutation = useAddJobPositionMutation();
         <CardHeader>
           <CardTitle>Seleccionar Instalación</CardTitle>
           <CardDescription>
-            Primero seleccione la instalación deportiva donde se crearán las plazas
+            Primero seleccione la instalación deportiva donde se crearán las
+            plazas
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -261,11 +258,13 @@ const addJobPositionMutation = useAddJobPositionMutation();
                       className="flex w-full items-center justify-between rounded-lg border bg-background p-3 text-left transition-colors hover:bg-muted/50"
                     >
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium">{plaza.puesto}</span>
+                        <span className="text-sm font-medium">
+                          {plaza.puesto}
+                        </span>
                         <span
                           className={`text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
                         >
-                          {plaza.nombres || "Vacante"}
+                          {plaza.nombres && plaza.apellidos ? `${plaza.nombres} ${plaza.apellidos}` : "Vacante"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -310,7 +309,9 @@ const addJobPositionMutation = useAddJobPositionMutation();
           {plazaSeleccionada && (
             <div className="space-y-4 py-2">
               <div className="rounded-lg bg-muted/50 p-3">
-                <p className="text-sm text-muted-foreground">Plaza seleccionada</p>
+                <p className="text-sm text-muted-foreground">
+                  Plaza seleccionada
+                </p>
                 <p className="font-medium">{plazaSeleccionada.puesto}</p>
                 {/* {plazaSeleccionada.ocupante && (
                   <p className="text-sm text-muted-foreground">
@@ -329,19 +330,13 @@ const addJobPositionMutation = useAddJobPositionMutation();
                     <SelectValue placeholder="Seleccione un colaborador" />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* {colaboradores.map((c) => (
-                      <SelectItem key={c.id} value={c.id} disabled={!c.disponible}>
+                    {colaboradores.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
                         <span className="flex items-center gap-2">
                           {c.nombres} {c.apellidos}
-                          <span className="text-xs text-muted-foreground">
-                            - {c.puesto}
-                          </span>
-                          {!c.disponible && (
-                            <span className="text-xs text-red-500">(No disponible)</span>
-                          )}
                         </span>
                       </SelectItem>
-                    ))} */}
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -350,7 +345,7 @@ const addJobPositionMutation = useAddJobPositionMutation();
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
                   <p className="text-sm text-muted-foreground">Se asignará</p>
                   <p className="font-medium">
-                    {/* {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.nombres} {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.apellidos} */}
+                    {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.nombres} {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.apellidos}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     a la plaza de {plazaSeleccionada.puesto}
@@ -374,5 +369,5 @@ const addJobPositionMutation = useAddJobPositionMutation();
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

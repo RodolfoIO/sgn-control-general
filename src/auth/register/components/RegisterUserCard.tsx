@@ -88,16 +88,13 @@ export function RegisterUserCard() {
       try {
         setIsSubmitting(true);
     
-        const { error } = await supabase.auth.signUp({
-          email: finalEmail,
-          password: "SGN2025+",
-          options: {
-            data: {
-              rol_id: selectedRole,
-              area_id: selectedArea,
-            },
+        const { error } = await supabase.functions.invoke("create-user", {
+          body: {
+            email: finalEmail,
+            role_id: selectedRole,
+            area_id: selectedArea,
           },
-        });
+        });;
     
         if (error) {
           console.error(error);
@@ -156,7 +153,7 @@ export function RegisterUserCard() {
           <div className="space-y-2">
             <Label htmlFor="email">Correo electrónico</Label>
 
-            <Popover open={emailOpen} onOpenChange={setEmailOpen}>
+            <Popover open={emailOpen} onOpenChange={setEmailOpen} modal={false}>
               <PopoverTrigger asChild>
                 <Button
                   id="email"
@@ -248,11 +245,14 @@ export function RegisterUserCard() {
               </SelectTrigger>
 
               <SelectContent>
-                {roles.map((role) => (
-                  <SelectItem key={role.value} value={role.value}>
-                    {role.label}
-                  </SelectItem>
-                ))}
+              {roles.map((role, index) => (
+  <SelectItem
+    key={`${role.value}-${index}`}
+    value={role.value}
+  >
+    {role.label}
+  </SelectItem>
+))}
               </SelectContent>
             </Select>
           </div>
@@ -269,11 +269,14 @@ export function RegisterUserCard() {
               </SelectTrigger>
 
               <SelectContent>
-                {areas.map((area) => (
-                  <SelectItem key={area.value} value={area.value}>
-                    {area.label}
-                  </SelectItem>
-                ))}
+              {areas.map((area, index) => (
+  <SelectItem
+    key={`${area.value}-${index}`}
+    value={area.value}
+  >
+    {area.label}
+  </SelectItem>
+))}
               </SelectContent>
             </Select>
           </div>
@@ -302,7 +305,7 @@ export function RegisterUserCard() {
             type="submit"
             disabled={
               isSubmitting ||
-              !selectedEmail ||
+              !(selectedEmail || inputEmail) ||
               !selectedRole ||
               !selectedArea
             }
