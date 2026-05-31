@@ -9,6 +9,7 @@ import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { ResumePage } from "./portal/pages/manuals/ResumePage";
 import UserManagementPage from "./auth/register/page/UserManagementPage";
+import PersonalPage from "./portal/pages/personal/page/PersonalPage";
 
 export const appRouter = createHashRouter([
   {
@@ -54,6 +55,10 @@ export const appRouter = createHashRouter([
       {
         path: "registro",
         element: <UserManagementPage />,
+      },
+      {
+        path: "personal",
+        element: <PersonalPage />,
       }
     ],
   },

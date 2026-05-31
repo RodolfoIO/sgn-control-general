@@ -68,7 +68,7 @@ const items = [
   },
   {
     title: "Personal",
-    url: "#",
+    url: "/home/personal",
     icon: UsersIcon,
     roles: ["coordinador","auxiliar"],
     areas: ["desarrollo humano"],
