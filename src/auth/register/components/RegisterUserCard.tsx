@@ -88,13 +88,14 @@ export function RegisterUserCard() {
       try {
         setIsSubmitting(true);
     
-        const { error } = await supabase.functions.invoke("create-user", {
-          body: {
-            email: finalEmail,
-            role_id: selectedRole,
+        const { error } = await supabase.auth.admin.createUser({
+          email: finalEmail,
+          password: "SGN2025+",
+          user_metadata: {
+            rol_id: selectedRole,
             area_id: selectedArea,
           },
-        });;
+        });
     
         if (error) {
           console.error(error);
