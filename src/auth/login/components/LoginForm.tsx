@@ -112,12 +112,12 @@ export function LoginForm({
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-                  <a
+                  {/* <a
                     href="#"
                     className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                   >
                     Olvidaste tu contraseña?
-                  </a>
+                  </a> */}
                 </div>
                 <Input ref={password} id="password" type="password" required />
               </Field>

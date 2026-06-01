@@ -105,6 +105,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   };
 
   const handlePlazaClick = (plaza: ColaboradorPlazaDetalle) => {
+    if (plaza.nombres) return;
     setPlazaSeleccionada(plaza);
     setColaboradorSeleccionado("");
     setModalOpen(true);
@@ -208,11 +209,13 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       <SelectValue placeholder="Seleccione el jefe directo" />
                     </SelectTrigger>
                     <SelectContent>
-                      {plazas.map((j) => (
-                        <SelectItem key={j.id} value={j.id}>
-                          {j.puesto}
-                        </SelectItem>
-                      ))}
+                    {[...plazas]
+    .sort((a, b) => a.puesto.localeCompare(b.puesto))
+    .map((j) => (
+      <SelectItem key={j.id} value={j.id}>
+        {j.puesto} {j.nombres ? `- ${j.nombres} ${j.apellidos}` : "- Vacante"}
+      </SelectItem>
+    ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -269,7 +272,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       key={plaza.id}
                       type="button"
                       onClick={() => handlePlazaClick(plaza)}
-                      className="flex w-full items-center justify-between rounded-lg border bg-background p-3 text-left transition-colors hover:bg-muted/50"
+                      className={`flex w-full items-center justify-between rounded-lg border bg-background p-3 text-left transition-colors hover:bg-muted/50 ${plaza.nombres ? "cursor-not-allowed" : "cursor-pointer"}`}
                     >
                       <div className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium">

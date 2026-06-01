@@ -39,6 +39,8 @@ const items = [
     title: "Tickets",
     url: "/home/tickets",
     icon: TicketIcon,
+    roles: ["coordinador", "auxiliar", "director"],
+    areas: ["finaciera", "infraestructura", "administrativa", "piscinas", "direccion regional"],
   },
   {
     title: "Instalaciones",
