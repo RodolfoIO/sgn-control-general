@@ -29,11 +29,13 @@ import type { Facility } from "@/interfaces/facilities.response";
 import type { JobTitle } from "@/interfaces/jobTitle.interface";
 import {
   useAddJobPositionMutation,
+  useJobPositionEmployeeMutation,
   useJobPositionQuery,
+  useRenglonQuery,
 } from "@/queries/useJobPositionQuery";
-import type { JobPositionEmployee } from "@/interfaces/jobPositionEmpoyee";
 import type { JobPosition } from "@/interfaces/jobPosition";
 import { useEmployeeQuery } from "@/queries/useEmployeeQuery";
+import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/jobPositionEmpoyee";
 
 interface Props {
   instalaciones: Facility[];
@@ -47,6 +49,8 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   const [plazaJefe, setPlazaJefe] = useState("");
   const [cantidad, setCantidad] = useState("1");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fechaInicio, setFechaInicio] = useState("");
+  const [renglonSeleccionado, setRenglonSeleccionado] = useState("");
 
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
@@ -54,9 +58,14 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
   const addJobPositionMutation = useAddJobPositionMutation();
 
+  const jobPositionEmployeeMutation = useJobPositionEmployeeMutation();
+
+
+  const { data: renglones = [] } = useRenglonQuery();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [plazaSeleccionada, setPlazaSeleccionada] =
-    useState<JobPositionEmployee | null>(null);
+    useState<ColaboradorPlazaDetalle | null>(null);
   const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("");
 
   const instalacionNombre =
@@ -95,7 +104,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
     setCantidad("1");
   };
 
-  const handlePlazaClick = (plaza: JobPositionEmployee) => {
+  const handlePlazaClick = (plaza: ColaboradorPlazaDetalle) => {
     setPlazaSeleccionada(plaza);
     setColaboradorSeleccionado("");
     setModalOpen(true);
@@ -103,15 +112,20 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
   const handleAsignarColaborador = () => {
     if (!plazaSeleccionada || !colaboradorSeleccionado) return;
+    const payload: Omit<ColaboradorPlaza, "id"> = {
+      plaza_id: plazaSeleccionada.id,
+      colaborador_id: colaboradorSeleccionado,
+      fecha_inicio: fechaInicio,
+      renglon_id: renglonSeleccionado,
+    };
 
-    const colaborador = colaboradores.find((c) => c.id === colaboradorSeleccionado)
-    if (!colaborador) return
-
-    console.log({ plazaSeleccionada, colaborador });
+    jobPositionEmployeeMutation.mutate(payload);
 
     setModalOpen(false)
     setPlazaSeleccionada(null)
     setColaboradorSeleccionado("")
+    setRenglonSeleccionado("")
+    setFechaInicio("")
   };
 
   const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0;
@@ -264,15 +278,10 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                         <span
                           className={`text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
                         >
-                          {plaza.nombres && plaza.apellidos ? `${plaza.nombres} ${plaza.apellidos}` : "Vacante"}
+                          {plaza.nombres ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}` : "Vacante"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        {/* {plaza.esRegional && (
-                          <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                            Regional
-                          </span>
-                        )} */}
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                             plaza.nombres
@@ -313,11 +322,6 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                   Plaza seleccionada
                 </p>
                 <p className="font-medium">{plazaSeleccionada.puesto}</p>
-                {/* {plazaSeleccionada.ocupante && (
-                  <p className="text-sm text-muted-foreground">
-                    Ocupante actual: {plazaSeleccionada.ocupante}
-                  </p>
-                )} */}
               </div>
 
               <div className="space-y-2">
@@ -334,6 +338,36 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       <SelectItem key={c.id} value={c.id}>
                         <span className="flex items-center gap-2">
                           {c.nombres} {c.apellidos}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="fechaInicio">Fecha de Inicio</Label>
+                <Input
+                  type="date"
+                  value={fechaInicio}
+                  onChange={(e) => setFechaInicio(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="renglon">Renglón</Label>
+                <Select
+                  value={renglonSeleccionado}
+                  onValueChange={setRenglonSeleccionado}
+                >
+                  <SelectTrigger id="renglon">
+                    <SelectValue placeholder="Seleccione un renglón" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {renglones.map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        <span className="flex items-center gap-2">
+                          {r.renglon}
                         </span>
                       </SelectItem>
                     ))}

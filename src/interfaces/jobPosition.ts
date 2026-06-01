@@ -5,4 +5,8 @@ export interface JobPosition {
     es_regional: boolean;
     plaza_jefe_id: string;
   }
-  
+
+  export interface Renglon {
+    id: string;
+    renglon: string;
+  }

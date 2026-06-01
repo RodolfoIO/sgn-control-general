@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createJobPosition, getJobPosition } from "@/api/jobPosition.api";
+import {
+  createJobPosition,
+  createJobPositionEmployee,
+  getJobPosition,
+  getRenglones,
+} from "@/api/jobPosition.api";
 import type { JobPosition } from "@/interfaces/jobPosition";
+import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
 
 export const useJobPositionQuery = (instalacion: string) => {
   return useQuery({
@@ -10,10 +16,29 @@ export const useJobPositionQuery = (instalacion: string) => {
   });
 };
 
+export const useRenglonQuery = () => {
+  return useQuery({
+    queryKey: ["renglones"],
+    queryFn: getRenglones,
+    staleTime: 1000 * 60 * 3600,
+  });
+};
+
 export const useAddJobPositionMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (position: Omit<JobPosition, "id">[]) => createJobPosition(position),
+    mutationFn: (position: Omit<JobPosition, "id">[]) =>
+      createJobPosition(position),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useJobPositionEmployeeMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Omit<ColaboradorPlaza, "id">) => createJobPositionEmployee(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
     },
