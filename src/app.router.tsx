@@ -7,9 +7,12 @@ import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 import { BudgetPage } from "./portal/pages/budget/BudgetPage";
 import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
-import { ResumePage } from "./portal/pages/manuals/ResumePage";
 import UserManagementPage from "./auth/register/page/UserManagementPage";
 import PersonalPage from "./portal/pages/personal/page/PersonalPage";
+import ManualsPage from "./portal/pages/manuals/page/ManualsPage";
+import ManualsRegionPage from "./portal/pages/manuals/page/ManualsRegionPage";
+import { RegionResume } from "./portal/pages/manuals/components/RegionResume";
+import ManualsFacityPage from "./portal/pages/manuals/page/ManualsFacityPage";
 
 export const appRouter = createHashRouter([
   {
@@ -25,7 +28,7 @@ export const appRouter = createHashRouter([
     ),
   },
   {
-    path: "/home",
+    path: "home",
     element: (
       <ProtectedRoute>
         <LayoutPage />
@@ -50,7 +53,21 @@ export const appRouter = createHashRouter([
       },
       {
         path: "manuales",
-        element: <ResumePage />,
+        element: <ManualsPage />,
+        children: [
+          {
+            index: true,
+            element: <RegionResume />,
+          },
+          {
+            path: ":region",
+            element: <ManualsRegionPage />,
+          },
+          {
+            path: "instalacion/:instalacion",
+            element: <ManualsFacityPage />,
+          }
+        ],
       },
       {
         path: "registro",

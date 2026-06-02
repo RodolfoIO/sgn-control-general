@@ -5,6 +5,6 @@ export const useManualActivitiesQuery = () => {
   return useQuery({
     queryKey: ["manual-activities"],
     queryFn: fetchManualActivities,
-    staleTime: 1000 * 60 * 3600,
+    staleTime: 1000 * 60 * 36000,
   });
 };

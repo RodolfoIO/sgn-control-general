@@ -1,0 +1,111 @@
+import type { ActivityData } from "@/interfaces/manualActivities.interface"
+import {
+  // Download,
+  // Pencil,
+  FileText,
+  User,
+  Timer,
+  // Package,
+  // ExternalLink,
+} from "lucide-react"
+
+interface ActivityDetailsProps {
+  activity: ActivityData;
+}
+
+
+export function ActivityDetails( { activity }: ActivityDetailsProps ) {
+  return (
+    <>
+        {/* Evidence Section (Bento / Comparative) */}
+        <section className="mb-8">
+          <h4 className="text-xl font-semibold text-(--on-surface) mb-4">
+            {activity.accion_especifica}
+          </h4>
+          <div className="flex items-center gap-2 mb-1">
+                    <span className="bg-(--secondary-container) text-(--on-secondary-container) px-2 py-1 rounded-full text-xs font-semibold uppercase tracking-wider inline-flex items-center">
+                      <span className="w-1.5 h-1.5 bg-secondary rounded-full mr-1.5"></span>
+                      {activity.estatus}
+                    </span>
+                    <span className="text-(--on-surface-variant) text-sm">
+                      ID: {activity.actividad_id}
+                    </span>
+                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Photo 1: Before */}
+            <div className="relative group bg-card border border-(--outline-variant) rounded-xl overflow-hidden shadow-sm">
+              <div className="h-100 w-full overflow-hidden">
+                <img
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  src={activity.url_antes_normalizado || "https://cdaggt-my.sharepoint.com/:i:/g/personal/rodolfo_izaguirre_cdag_com_gt/IQBwm3OFU9syQLuWq538_m2-AYJUXvYrs2ilpPDPn2z5ez4?download=1"}
+                  alt={`${activity.accion_especifica} antes`}
+                />
+              </div>
+              <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-xs font-semibold uppercase tracking-wider">
+                Antes
+              </div>
+              <div className="absolute bottom-0 left-0 w-1 h-full bg-destructive"></div>
+            </div>
+            {/* Photo 2: After */}
+            <div className="relative group bg-card border border-(--outline-variant) rounded-xl overflow-hidden shadow-sm">
+              <div className="h-100 w-full overflow-hidden">
+                <img
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  src={activity.url_despues_normalizado || "https://cdaggt-my.sharepoint.com/:i:/g/personal/rodolfo_izaguirre_cdag_com_gt/IQBwm3OFU9syQLuWq538_m2-AYJUXvYrs2ilpPDPn2z5ez4?download=1"}
+                  alt={`${activity.accion_especifica} después`}
+                />
+              </div>
+              <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-xs font-semibold uppercase tracking-wider">
+                Después
+              </div>
+              <div className="absolute bottom-0 left-0 w-1 h-full bg-secondary"></div>
+            </div>
+          </div>
+        </section>
+
+        {/* Info Panels (Bento Grid) */}
+        <div className="grid gap-4">
+          {/* Main Details Card */}
+          <div className="md:col-span-2 bg-card p-6 rounded-xl border border-(--outline-variant) shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+            <div className="flex items-center gap-2 mb-4 text-primary">
+              <FileText className="w-5 h-5" />
+              <h5 className="text-xl font-semibold">Detalles del Trabajo</h5>
+            </div>
+            <p className="text-base text-(--on-surface) mb-6">
+              {activity.estado}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="flex items-start gap-2">
+                <div className="bg-(--surface-container-high) p-3 rounded-lg text-primary">
+                  <User className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm text-(--on-surface-variant) font-bold">
+                    Responsable
+                  </p>
+                  <p className="text-base text-(--on-surface)">
+                    {activity.administrador}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <div className="bg-(--surface-container-high) p-3 rounded-lg text-primary">
+                  <Timer className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm text-(--on-surface-variant) font-bold">
+                    Duración
+                  </p>
+                  <p className="text-base text-(--on-surface)">
+                    {activity.fecha_fin.toString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+    </>
+
+  )
+}

@@ -19,7 +19,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  ChartDataLabels
+  ChartDataLabels,
 );
 
 interface MonthlyActivity {
@@ -29,30 +29,33 @@ interface MonthlyActivity {
 }
 
 interface Props {
-  region: string;
+  title: string;
+  region?: string;
   monthlyActivities: MonthlyActivity[];
+  cuatrimestre: string;
 }
 
 const EvidenciaMantenimientoCard = ({
-  region,
+  title,
   monthlyActivities,
+  cuatrimestre,
 }: Props) => {
   const totalActividades = monthlyActivities.reduce(
     (acc, item) => acc + item.programadas,
-    0
+    0,
   );
   const actividadesFinalizadas = monthlyActivities.reduce(
     (acc, item) => acc + item.finalizadas,
-    0
+    0,
   );
   const cumplimiento = Math.round(
     (actividadesFinalizadas / totalActividades) * 100,
   );
   const avanceAnual = Math.round((cumplimiento * 33.33) / 100);
-  monthlyActivities = monthlyActivities.filter((item) => item.mes.includes("febrero") || item.mes.includes("marzo") || item.mes.includes("abril"));
+
   const chartData = {
     labels: monthlyActivities.map((item) => item.mes),
-  
+
     datasets: [
       {
         label: "Programadas",
@@ -63,24 +66,24 @@ const EvidenciaMantenimientoCard = ({
           anchor: "end" as const,
           align: "top" as const,
           color: "#1e3a5f",
-        
+
           font: {
             weight: "bold" as const,
           },
         },
       },
-  
+
       {
         label: "Finalizadas",
         data: monthlyActivities.map((item) => item.finalizadas),
         backgroundColor: "#4a9f4a",
         borderRadius: 6,
-  
+
         datalabels: {
           anchor: "end" as const,
           align: "top" as const,
           color: "#4a9f4a",
-        
+
           font: {
             weight: "bold" as const,
           },
@@ -90,18 +93,19 @@ const EvidenciaMantenimientoCard = ({
   };
   const chartOptions = {
     responsive: true,
-  
+    maintainAspectRatio: false,
+
     layout: {
       padding: {
         top: 30,
       },
     },
-  
+
     plugins: {
       legend: {
         position: "bottom" as const,
       },
-  
+
       title: {
         display: true,
         text: "Actividades por Mes",
@@ -109,26 +113,26 @@ const EvidenciaMantenimientoCard = ({
           bottom: 30,
         },
       },
-  
+
       datalabels: {
         formatter: (value: number) => value,
       },
     },
-  
+
     scales: {
       x: {
         grid: {
           display: false,
         },
       },
-  
+
       y: {
         display: false,
-  
+
         grid: {
           display: false,
         },
-  
+
         border: {
           display: false,
         },
@@ -140,7 +144,7 @@ const EvidenciaMantenimientoCard = ({
       <div className="border border-gray-200 rounded-lg overflow-hidden shadow-sm">
         <div className="bg-[#1e3a5f] text-white px-4 py-3">
           <h2 className="font-semibold text-lg">
-            Direccion Regional {region}{" "}
+            {title}
           </h2>
         </div>
         <div className="p-5 bg-white">
@@ -152,16 +156,16 @@ const EvidenciaMantenimientoCard = ({
           {/* Cumplimiento Primer Cuatrimestre */}
           <div className="mb-6">
             <h3 className="text-[#4a9f4a] font-semibold tracking-wider text-xs uppercase mb-2">
-              Cumplimiento Primer Cuatrimestre
+              Cumplimiento del {cuatrimestre}
             </h3>
             <p className="text-[#1e3a5f] text-5xl font-bold mb-2">
               {" "}
-              {cumplimiento}%
+              {cumplimiento || 0}%
             </p>
             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#4a9f4a] rounded-full"
-                style={{ width: `${cumplimiento}%` }}
+                style={{ width: `${cumplimiento || 0}%` }}
               />
             </div>
           </div>
@@ -172,12 +176,12 @@ const EvidenciaMantenimientoCard = ({
               Avance Anual
             </h3>
             <p className="text-[#1e3a5f] text-4xl font-bold mb-2">
-              {avanceAnual}%
+              {avanceAnual || 0}%
             </p>
             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#ffeb3b] rounded-full"
-                style={{ width: `${avanceAnual}%` }}
+                style={{ width: `${avanceAnual || 0}%` }}
               />
             </div>
           </div>
@@ -191,10 +195,8 @@ const EvidenciaMantenimientoCard = ({
             Avances
           </h2>
         </div>
-        <div className="p-5 bg-white">
-          <div className="p-5 bg-white">
-            <Bar data={chartData} options={chartOptions} />
-          </div>
+        <div className="p-5 bg-white h-87.5">
+          <Bar data={chartData} options={chartOptions} />
         </div>
       </div>
     </div>
