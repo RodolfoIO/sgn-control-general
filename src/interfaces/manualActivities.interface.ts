@@ -18,7 +18,7 @@ export interface ActivityData {
   accion_especifica:               string;
   estatus:                         Estatus;
   estado:                          Estado;
-  fecha_reprogramacion:            FechaReprogramacionEnum | number;
+  fecha_reprogramacion:            Date | string;
   motivo_reprogramacion:           string;
   url_antes:                       string;
   ur_despues:                      string;
@@ -26,7 +26,7 @@ export interface ActivityData {
   region:                          Region;
   instalacion_normalizada:         string;
   administrador:                   string;
-  municipio:                       Municipio;
+  municipio:                       string;
   departamento:                    Departamento;
   supabase_instalacion_id:         string;
   url_antes_normalizado:           string;
@@ -35,105 +35,16 @@ export interface ActivityData {
   cuatrimestre:                    Cuatrimestre;
 }
 
-export enum Cuatrimestre {
-  PrimerCuatrimestre = "Primer cuatrimestre",
-  SegundoCuatrimestre = "Segundo cuatrimestre",
-  TercerCuatrimestre = "Tercer cuatrimestre",
-}
+type Cuatrimestre = "Primer cuatrimestre" | "Segundo cuatrimestre" | "Tercer cuatrimestre";
 
-export enum Departamento {
-  AltaVerapaz = "Alta Verapaz",
-  BajaVerapaz = "Baja Verapaz",
-  Chimaltenango = "Chimaltenango",
-  Chiquimula = "Chiquimula",
-  ElProgreso = "El Progreso",
-  Escuintla = "Escuintla",
-  Guatemala = "Guatemala",
-  Huehuetenango = "Huehuetenango",
-  Izabal = "Izabal",
-  Jalapa = "Jalapa",
-  Jutiapa = "Jutiapa",
-  Petén = "Petén",
-  Quetzaltenango = "Quetzaltenango",
-  Quiché = "Quiché",
-  Retalhuleu = "Retalhuleu",
-  SANMarcos = "San Marcos",
-  Sacatepéquez = "Sacatepéquez",
-  SantaRosa = "Santa Rosa",
-  Sololá = "Sololá",
-  Suchitepéquez = "Suchitepéquez",
-  Totonicapán = "Totonicapán",
-  Zacapa = "Zacapa",
-}
 
-export enum Estado {
-  Cancelado = "Cancelado",
-  EnEjecución = "En ejecución",
-  Finalizado = "Finalizado",
-  Reprogramado = "Reprogramado",
-}
+type Departamento = "Alta Verapaz" | "Baja Verapaz" | "Chimaltenango" | "Chiquimula" | "El Progreso" | "Escuintla" | "Guatemala" | "Huehuetenango" | "Izabal" | "Jalapa" | "Jutiapa" | "Petén" | "Quetzaltenango" | "Quiché" | "Retalhuleu" | "San Marcos" | "Sacatepéquez" | "Santa Rosa" | "Sololá" | "Suchitepéquez" | "Totonicapán" | "Zacapa";
 
-export enum Estatus {
-  EnEjecucion = "En ejecucion",
-  Programada = "Programada",
-  Vencida = "Vencida",
-}
 
-export enum FechaReprogramacionEnum {
-  Abril = "abril",
-  Empty = "",
-  FechaReprogramacionAbril = "Abril",
-  Julio = "julio",
-  Mayo = "mayo",
-}
+type Estado = "Cancelado" | "En ejecución" | "Finalizado" | "Reprogramado";
 
-export enum Mes {
-  Abril = "abril",
-  Agosto = "agosto",
-  Diciembre = "diciembre",
-  Enero = "enero",
-  Febrero = "febrero",
-  Junio = "junio",
-  Marzo = "marzo",
-  Mayo = "mayo",
-}
+type Estatus = "En ejecucion" | "Programada" | "Vencida";
 
-export enum Municipio {
-  AntiguaGuatemala = "Antigua Guatemala",
-  Chimaltenango = "Chimaltenango",
-  Chiquimula = "Chiquimula",
-  Coatepeque = "Coatepeque",
-  Cobán = "Cobán",
-  Cuilapa = "Cuilapa",
-  Escuintla = "Escuintla",
-  Guastatoya = "Guastatoya",
-  Guatemala = "Guatemala",
-  Huehuetenango = "Huehuetenango",
-  Jalapa = "Jalapa",
-  Jutiapa = "Jutiapa",
-  Livingston = "Livingston",
-  LosAposentos = "Los Aposentos",
-  Mazatenango = "Mazatenango",
-  Poptún = "Poptún",
-  PuertoBarrios = "Puerto Barrios",
-  Quetzaltenango = "Quetzaltenango",
-  Quezaltepeque = "Quezaltepeque",
-  Retalhuleu = "Retalhuleu",
-  SANMarcos = "San Marcos",
-  Salamá = "Salamá",
-  SantaCrúzDelQuiché = "Santa Crúz del Quiché",
-  SantaElena = "Santa Elena",
-  SantoTomásDeCastilla = "Santo Tomás de Castilla",
-  Sololá = "Sololá",
-  Totonicapán = "Totonicapán",
-  Zacapa = "Zacapa",
-}
+type Mes = "Enero" | "Febrero" | "Marzo" | "Abril" | "Mayo" | "Junio" | "Julio" | "Agosto" | "Septiembre" | "Octubre" | "Noviembre" | "Diciembre";
 
-export enum Region {
-  Central = "Central",
-  Metropolitana = "Metropolitana",
-  Norte = "Norte",
-  Occidente = "Occidente",
-  Oriente = "Oriente",
-  Suroccidente = "Suroccidente",
-}
+type Region = "Central" | "Metropolitana" | "Norte" | "Occidente" | "Oriente" | "Suroccidente";
