@@ -39,9 +39,9 @@ const ManualsFacityPage = () => {
             </div>
           </section>
           <div className="space-y-12">
-            {activities.map((activity) => (
+            {activities.map((activity: ActivityData) => (
               <ActivityDetails
-                key={activity.actividad_id}
+                key={activity.id}
                 activity={activity}
               />
             ))}
