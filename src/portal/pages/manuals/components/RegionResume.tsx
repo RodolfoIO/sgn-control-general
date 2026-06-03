@@ -87,62 +87,63 @@ export function RegionResume() {
             </TabsList>
           </Tabs>
         </div>
+          {/* Cards */}
+          {Object.entries(groupedByRegion).map(
+            ([region, activities], index) => {
+              // Filtrar por cuatrimestre
+              const filteredActivities = activities.filter(
+                (item) => item.cuatrimestre === selectedCuatrimestre,
+              );
 
-        {/* Cards */}
-        {Object.entries(groupedByRegion).map(([region, activities], index) => {
-          // Filtrar por cuatrimestre
-          const filteredActivities = activities.filter(
-            (item) => item.cuatrimestre === selectedCuatrimestre,
-          );
+              // Agrupar por mes
+              const monthlyActivities = filteredActivities.reduce(
+                (acc, item) => {
+                  const mes = item.mes || "Sin Mes";
 
-          // Agrupar por mes
-          const monthlyActivities = filteredActivities.reduce(
-            (acc, item) => {
-              const mes = item.mes || "Sin Mes";
+                  const existingMonth = acc.find((m) => m.mes === mes);
 
-              const existingMonth = acc.find((m) => m.mes === mes);
+                  if (existingMonth) {
+                    existingMonth.programadas += 1;
 
-              if (existingMonth) {
-                existingMonth.programadas += 1;
+                    if (item.estado === "Finalizado") {
+                      existingMonth.finalizadas += 1;
+                    }
+                  } else {
+                    acc.push({
+                      mes,
+                      programadas: 1,
+                      finalizadas: item.estado === "Finalizado" ? 1 : 0,
+                    });
+                  }
 
-                if (item.estado === "Finalizado") {
-                  existingMonth.finalizadas += 1;
-                }
-              } else {
-                acc.push({
-                  mes,
-                  programadas: 1,
-                  finalizadas: item.estado === "Finalizado" ? 1 : 0,
-                });
-              }
+                  return acc;
+                },
+                [] as {
+                  mes: string;
+                  programadas: number;
+                  finalizadas: number;
+                }[],
+              );
 
-              return acc;
+              monthlyActivities.sort(
+                (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
+              );
+
+              return (
+                <div key={index} className="mb-6">
+                  <EvidenciaMantenimientoCard
+                    key={region}
+                    title={`Dirección Regional ${region}`}
+                    region={region}
+                    monthlyActivities={monthlyActivities}
+                    cuatrimestre={selectedCuatrimestre}
+                  />
+                  <Link to={`/home/manuales/${region}`}>Ver más detalles</Link>
+                </div>
+              );
             },
-            [] as {
-              mes: string;
-              programadas: number;
-              finalizadas: number;
-            }[],
-          );
-
-          monthlyActivities.sort(
-            (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
-          );
-
-          return (
-            <div key={index} className="mb-6">
-              <EvidenciaMantenimientoCard
-                key={region}
-                title={`Dirección Regional ${region}`}
-                region={region}
-                monthlyActivities={monthlyActivities}
-                cuatrimestre={selectedCuatrimestre}
-              />
-            <Link to={`/home/manuales/${region}`}>Ver más detalles</Link>
-            </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
 
       <LoaderModal open={isLoading} />
     </div>

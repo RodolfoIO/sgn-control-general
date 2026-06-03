@@ -1,20 +1,28 @@
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
-import { Link, useParams } from "react-router"
+import { Link, useParams } from "react-router";
 import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard";
 
 const ManualsRegionPage = () => {
-  const region = useParams().region
+  const region = useParams().region;
   const { data } = useManualActivitiesQuery();
 
-  const cardInfo: ActivityData[] = data?.data.filter((item: ActivityData) => item.region === region).filter((item: ActivityData) => item.cuatrimestre === "Primer cuatrimestre") || [];
-  const groupedByFacility = cardInfo.reduce((acc: Record<string, ActivityData[]>, item) => {
-    if (!acc[item.instalacion_normalizada]) {
-      acc[item.instalacion_normalizada] = [];
-    }
-    acc[item.instalacion_normalizada].push(item);
-    return acc;
-  }, {});
+  const cardInfo: ActivityData[] =
+    data?.data
+      .filter((item: ActivityData) => item.region === region)
+      .filter(
+        (item: ActivityData) => item.cuatrimestre === "Primer cuatrimestre",
+      ) || [];
+  const groupedByFacility = cardInfo.reduce(
+    (acc: Record<string, ActivityData[]>, item) => {
+      if (!acc[item.instalacion_normalizada]) {
+        acc[item.instalacion_normalizada] = [];
+      }
+      acc[item.instalacion_normalizada].push(item);
+      return acc;
+    },
+    {},
+  );
 
   const order = [
     "enero",
@@ -31,86 +39,88 @@ const ManualsRegionPage = () => {
     "diciembre",
   ];
   return (
-    <div>
+    <div className="min-h-screen p-6 md:p-10">
+      <div className="max-w-6xl mx-auto">
       <header className="flex items-start justify-between mb-6">
-          <div className="flex gap-4">
-            <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
+        <div className="flex gap-4">
+          <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
 
-            <div>
-              <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
-                Presentación de resultados {region} 2026
-              </h1>
+          <div>
+            <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
+              Instalaciones deportivas de la Direccion Regional {region} 2026
+            </h1>
 
-              <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-                Cumplimiento de actividades programadas, avances y resultados.
-              </p>
-            </div>
+            <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
+              Cumplimiento de actividades programadas, avances y resultados.
+            </p>
           </div>
-
-          <div className="hidden md:flex items-center gap-3">
-            <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
-          </div>
-        </header>
-        
-        <div className="mt-4">
-          <Link to="/home/manuales">Volver a resumen por regiones</Link>
         </div>
-       <div className="mt-6">
-        {Object.entries(groupedByFacility).map(([facility, activities], index) => {
-          
 
-          // Agrupar por mes
-          const monthlyActivities = activities.reduce(
-            (acc, item) => {
-              const mes = item.mes || "Sin Mes";
+        <div className="hidden md:flex items-center gap-3">
+          <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
+        </div>
+      </header>
 
-              const existingMonth = acc.find((m) => m.mes === mes);
-
-              if (existingMonth) {
-                existingMonth.programadas += 1;
-
-                if (item.estado === "Finalizado") {
-                  existingMonth.finalizadas += 1;
-                }
-              } else {
-                acc.push({
-                  mes,
-                  programadas: 1,
-                  finalizadas: item.estado === "Finalizado" ? 1 : 0,
-                });
-              }
-
-              return acc;
-            },
-            [] as {
-              mes: string;
-              programadas: number;
-              finalizadas: number;
-            }[],
-          );
-          console.log(monthlyActivities);
-          monthlyActivities.sort(
-            (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
-          );
-
-          return (
-            <div key={index} className="mb-6">
-              <EvidenciaMantenimientoCard
-                key={facility}
-                title={facility}
-                region={facility}
-                monthlyActivities={monthlyActivities}
-                cuatrimestre={"Primer Cuatrimestre"}
-              />
-            <Link to={`/home/manuales/instalacion/${facility.toLowerCase().replace(/\s+/g, "-")}`}>Ver más detalles</Link>
-            </div>
-
-          );
-        })}
+      <div className="mt-4">
         <Link to="/home/manuales">Volver a resumen por regiones</Link>
-          </div>
-    </div>
-  )
-}
+      </div>
+        {Object.entries(groupedByFacility).map(
+          ([facility, activities], index) => {
+            // Agrupar por mes
+            const monthlyActivities = activities.reduce(
+              (acc, item) => {
+                const mes = item.mes || "Sin Mes";
 
-export default ManualsRegionPage
+                const existingMonth = acc.find((m) => m.mes === mes);
+
+                if (existingMonth) {
+                  existingMonth.programadas += 1;
+
+                  if (item.estado === "Finalizado") {
+                    existingMonth.finalizadas += 1;
+                  }
+                } else {
+                  acc.push({
+                    mes,
+                    programadas: 1,
+                    finalizadas: item.estado === "Finalizado" ? 1 : 0,
+                  });
+                }
+
+                return acc;
+              },
+              [] as {
+                mes: string;
+                programadas: number;
+                finalizadas: number;
+              }[],
+            );
+            monthlyActivities.sort(
+              (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
+            );
+
+            return (
+              <div key={index} className="mb-6">
+                <EvidenciaMantenimientoCard
+                  key={facility}
+                  title={facility}
+                  region={facility}
+                  monthlyActivities={monthlyActivities}
+                  cuatrimestre={"Primer Cuatrimestre"}
+                />
+                <Link
+                  to={`/home/manuales/instalacion/${facility.toLowerCase().replace(/\s+/g, "-")}`}
+                >
+                  Ver más detalles
+                </Link>
+              </div>
+            );
+          },
+        )}
+        <Link to="/home/manuales">Volver a resumen por regiones</Link>
+    </div>
+    </div>
+  );
+};
+
+export default ManualsRegionPage;
