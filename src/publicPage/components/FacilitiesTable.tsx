@@ -4,8 +4,6 @@ import {
     getCoreRowModel,
     useReactTable,
   } from "@tanstack/react-table";
-//   import { Link } from "react-router";
-  // import { useClients } from "../hooks/useClients2";
 import type { Facility } from "@/interfaces/facilities.response";
   
   interface CustomTableProps {

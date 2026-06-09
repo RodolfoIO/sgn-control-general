@@ -8,11 +8,14 @@ import { BudgetPage } from "./portal/pages/budget/BudgetPage";
 import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import UserManagementPage from "./auth/register/page/UserManagementPage";
-import PersonalPage from "./portal/pages/personal/page/PersonalPage";
 import ManualsPage from "./portal/pages/manuals/page/ManualsPage";
 import ManualsRegionPage from "./portal/pages/manuals/page/ManualsRegionPage";
 import { RegionResume } from "./portal/pages/manuals/components/RegionResume";
-import ManualsFacityPage from "./portal/pages/manuals/page/ManualsFacityPage";
+import ManualsFacityPage from "./portal/pages/manuals/page/ManualsFacilityPage";
+import JobPositionsPage from "./portal/pages/personal/plazas/page/JobPositionsPage";
+import CollaboratorPage from "./portal/pages/personal/collaborator/page/CollaboratorPage";
+import PersonalPage from "./portal/pages/personal/page/PersonalPage";
+import { CollaboratorsPage } from "./portal/pages/personal/collaborators/page/CollaboratorsPage";
 
 export const appRouter = createHashRouter([
   {
@@ -56,7 +59,7 @@ export const appRouter = createHashRouter([
         element: <ManualsPage />,
         children: [
           {
-            index: true,
+            path: "reportes",
             element: <RegionResume />,
           },
           {
@@ -76,6 +79,20 @@ export const appRouter = createHashRouter([
       {
         path: "personal",
         element: <PersonalPage />,
+        children: [
+          {
+            path: "plazas",
+            element: <JobPositionsPage />,
+          },
+          {
+            path: "colaboradores",
+            element: <CollaboratorsPage />,
+          },
+          {
+            path: "colaborador/:id",
+            element: <CollaboratorPage />,
+          }
+        ]
       }
     ],
   },

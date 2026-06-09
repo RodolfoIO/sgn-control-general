@@ -1,19 +1,10 @@
-import { CreatePositionForm } from "../components/CreatePositionForm"
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
-import { useJobTitleQuery } from "@/queries/useJobTitleQuery";
+import { Outlet } from "react-router"
 
 const PersonalPage = () => {
-
-    const { data: facilities = [] } = useFacilitiesQuery();
-
-    const { data: jobTitles = [] } = useJobTitleQuery();
-    
   return (
-    <main className="min-h-screen">
-      <div className="container mx-auto py-10 px-4">
-        <CreatePositionForm instalaciones={facilities} puestos={jobTitles} />
-      </div>
-    </main>
+    <div className="min-h-full p-4">
+        <Outlet />
+    </div>
   )
 }
 
