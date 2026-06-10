@@ -24,14 +24,13 @@ const columnHelper = createColumnHelper<TicketTabla>();
 
 const columns = [
   columnHelper.accessor("id", {
-    header: () => <div className="w-[120px]">Ticket</div>,
+    header: () => <div className="w-30">Ticket</div>,
     cell: (info) => {
       const ticket = info.getValue();
-      const ticketId = ticket.replace(/^0+/, "");
 
       return (
         <a
-          href={`https://app.cdag.org.gt:21888/seguimientosgn/scp/tickets.php?id=${ticketId}`}
+          href={`https://app.cdag.org.gt:21888/seguimientosgn/scp/tickets.php?id=${ticket}`}
           target="_blank"
           rel="noopener noreferrer"
           className="text-blue-600 font-medium truncate block"

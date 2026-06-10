@@ -4,33 +4,31 @@ import type { Ticket } from "@/interfaces/ticket.interface";
 import type { TicketResponse } from "@/interfaces/ticket.response";
 
 export const mapearTicket = (api: TicketResponse): Ticket => {
-    const departamento = normalizarTexto(api.Departamento);
+    const departamento = normalizarTexto(api.departamento);
   
     return {
-      id: api["Número de Ticket"],
+      id: api.ticket_id,
   
-      fechaCreacion: new Date(api["Fecha de creación"]),
-      asunto: normalizarTexto(api.Asunto).toLowerCase(),
+      fechaCreacion: new Date(api.created),
+      asunto: normalizarTexto(api.asunto).toLowerCase(),
   
-      de: api.De,
-      correo: api["De correo electrónico"],
-      prioridad: api.Prioridad,
+      de: api.usuario,
+      correo: api.correo_usuario,
   
       departamento,
-      temaAyuda: normalizarTexto(api["Temas de ayuda"]),
-      equipo: api["Equipo asignado"],
+      temaAyuda: normalizarTexto(api.tema_ayuda),
+      equipo: api.equipo_asignado,
   
       subgerencia: obtenerSubgerencia(departamento),
   
-      fuente: api.Fuente,
-      estado: api["Estado actual"] === "Respondido" ? "Cerrado" : api["Estado actual"],
+      estado: api.estado === "Respondido" ? "Cerrado" : api.estado,
   
-      fechaActualizacion: new Date(api["Última actualización"]),
-      fechaCierre: api["Fecha de cierre"]
-        ? new Date(api["Fecha de cierre"])
+      fechaActualizacion: new Date(api.updated),
+      fechaCierre: api.closed
+        ? new Date(api.closed)
         : null,
   
-      agente: normalizarTexto(api["Agente asignado"]),
-      organizacion: normalizarTexto(api.Organización),
+      agente: normalizarTexto(api.agente_asignado),
+      organizacion: normalizarTexto(api.organizacion),
     };
   };

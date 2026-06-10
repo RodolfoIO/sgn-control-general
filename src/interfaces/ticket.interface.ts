@@ -9,7 +9,6 @@ export interface Ticket {
   asunto: string;
   de: string;
   correo: string;
-  prioridad: string;
 
   departamento: string;
   temaAyuda: string;
@@ -17,7 +16,6 @@ export interface Ticket {
 
   subgerencia: Subgerencia;
 
-  fuente: string;
   estado: EstadoTicket;
 
   fechaActualizacion: Date;
