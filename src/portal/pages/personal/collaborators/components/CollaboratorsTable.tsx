@@ -1,17 +1,17 @@
+import type { Collaborator } from "@/interfaces/collaborator.interface";
 import {
     createColumnHelper,
     flexRender,
     getCoreRowModel,
     useReactTable,
   } from "@tanstack/react-table";
-import type { Employee } from "@/interfaces/employee.interface";
 import { Link } from "react-router";
   
   interface CustomTableProps {
-    data?: Employee[];
+    data?: Collaborator[];
   }
   
-  const columnHelper = createColumnHelper<Employee>();
+  const columnHelper = createColumnHelper<Collaborator>();
   
   const columns = [
     columnHelper.accessor("nombres", {

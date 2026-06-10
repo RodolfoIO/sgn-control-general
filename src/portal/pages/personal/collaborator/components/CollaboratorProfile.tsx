@@ -5,7 +5,8 @@ import { Avatar,
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import PersonalSection from './sections/PersonalSection';
-import { useEmployeeQuery } from '@/queries/useEmployeeQuery';
+import { useCollaboratorsQuery, usePersonalInformationMutation } from '@/queries/useCollaboratorQuery';
+import type { Collaborator } from '@/interfaces/collaborator.interface';
 // import ContactSection from './sections/ContactSection';
 // import EducationSection from './sections/EducationSection';
 // import WorkHistorySection from './sections/WorkHistorySection';
@@ -25,9 +26,12 @@ function getInitials(name: string) {
 }
 
 export default function CollaboratorProfile({ id }: Props) {
-  const {data: collaborator} = useEmployeeQuery(id);
-  // const update = <K extends keyof Collaborator>(key: K, value: Collaborator[K]) =>
-  //   onChange({ ...collaborator, [key]: value });
+  const {data: collaborator} = useCollaboratorsQuery(id);
+  const updatePersonalInformation = usePersonalInformationMutation(id)
+const handlePersonalInformationUpdate = (payload: Collaborator) => {
+
+  updatePersonalInformation.mutate(payload)
+}
 
   return (
     <div className="flex flex-col h-full">
@@ -52,7 +56,7 @@ export default function CollaboratorProfile({ id }: Props) {
         <div className="p-6 flex flex-col gap-5">
           <PersonalSection 
           data={collaborator[0]} 
-          onSave={console.log} 
+          onSave={handlePersonalInformationUpdate} 
           />
           <Separator />
           {/* <ContactSection data={collaborator[0].contact} onSave={(d) => update('contact', d)} />

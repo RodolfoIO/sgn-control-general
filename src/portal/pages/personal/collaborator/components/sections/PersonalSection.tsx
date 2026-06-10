@@ -35,6 +35,7 @@ const schema = z.object({
   nombres: z.string().min(1, "Requerido"),
   apellidos: z.string().min(1, "Requerido"),
   fecha_nacimiento: z.string().min(1, "Requerido"),
+  lugar_nacimiento: z.string().min(1, "Requerido"),
   es_femenino: z.boolean(),
   dpi: z.string().min(1, "Requerido"),
   nit: z.string().min(1, "Requerido"),
@@ -45,7 +46,7 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: Collaborator;
-  onSave: (data: FormValues) => void;
+  onSave: (data: Collaborator) => void;
 }
 
 export default function PersonalSection({ data, onSave }: Props) {
@@ -57,6 +58,7 @@ export default function PersonalSection({ data, onSave }: Props) {
       nombres: data.nombres,
       apellidos: data.apellidos,
       fecha_nacimiento: data.fecha_nacimiento,
+      lugar_nacimiento: data.lugar_nacimiento,
       es_femenino: data.es_femenino,
       dpi: data.dpi,
       nit: data.nit,
@@ -69,11 +71,18 @@ export default function PersonalSection({ data, onSave }: Props) {
     setOpen(true);
   };
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = (values: Collaborator) => {
     onSave(values);
     setOpen(false);
     toast("Información personal actualizada.");
   };
+
+  const handleDate = (date: string) =>
+    new Date(date).toLocaleDateString("es-GT", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
 
   return (
     <>
@@ -81,7 +90,8 @@ export default function PersonalSection({ data, onSave }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label="Nombres" value={data.nombres} />
           <Field label="Apellidos" value={data.apellidos} />
-          <Field label="Fecha de Nacimiento" value={data.fecha_nacimiento} />
+          <Field label="Fecha de Nacimiento" value={handleDate(data.fecha_nacimiento)} />
+          <Field label="Lugar de nacimiento" value={data.lugar_nacimiento} />
           <Field
             label="Género"
             value={data.es_femenino ? "Femenino" : "Masculino"}
@@ -93,10 +103,11 @@ export default function PersonalSection({ data, onSave }: Props) {
       </SectionCard>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>Editar Información Personal</DialogTitle>
           </DialogHeader>
+          
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleSubmit)}
@@ -196,6 +207,19 @@ export default function PersonalSection({ data, onSave }: Props) {
                 />
                 <FormField
                   control={form.control}
+                  name="lugar_nacimiento"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Lugar de nacimiento</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="estado_civil"
                   render={({ field }) => (
                     <FormItem>
@@ -236,6 +260,7 @@ export default function PersonalSection({ data, onSave }: Props) {
               </DialogFooter>
             </form>
           </Form>
+          
         </DialogContent>
       </Dialog>
     </>

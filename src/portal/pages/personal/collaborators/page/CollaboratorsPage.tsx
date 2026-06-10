@@ -11,23 +11,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SkeletonTable } from "../components/SkeletonTable";
-import { useEmployeeQuery } from "@/queries/useEmployeeQuery";
+import { useColaboratorsQuery } from "@/queries/useCollaboratorQuery";
 import { CollaboratorsTable } from "../components/CollaboratorsTable";
 import { SearchInput } from "../components/searchInput";
 
 export const CollaboratorsPage = () => {
   const [search, setSearch] = useState("");
 
-  const {data, isLoading} = useEmployeeQuery();
+  const {data, isLoading} = useColaboratorsQuery();
 
-  const filteredData = data?.filter((employee) => {
+  const filteredData = data?.filter((collaborator) => {
     const value = search?.toLowerCase();
 
     return (
-      employee.nombres.toLowerCase().includes(value) ||
-      employee.apellidos.toLowerCase().includes(value) ||
-      employee.puesto.toLowerCase().includes(value) ||
-      employee.instalacion.toLowerCase().includes(value)
+      collaborator.nombres.toLowerCase().includes(value) ||
+      collaborator.apellidos.toLowerCase().includes(value) ||
+      collaborator.puesto.toLowerCase().includes(value) ||
+      collaborator.instalacion.toLowerCase().includes(value)
     );
   });
 

@@ -34,7 +34,7 @@ import {
   useRenglonQuery,
 } from "@/queries/useJobPositionQuery";
 import type { JobPosition } from "@/interfaces/jobPosition";
-import { useEmployeeQuery } from "@/queries/useEmployeeQuery";
+import { useCollaboratorsQuery } from "@/queries/useCollaboratorQuery";
 import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/jobPositionEmpoyee";
 
 interface Props {
@@ -54,7 +54,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
-  const { data: colaboradores = []} = useEmployeeQuery();
+  const { data: colaboradores = []} = useCollaboratorsQuery();
 
   const addJobPositionMutation = useAddJobPositionMutation();
 

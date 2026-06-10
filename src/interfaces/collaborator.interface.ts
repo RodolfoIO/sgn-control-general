@@ -25,4 +25,6 @@ export type EstadoCivil =
     correo_personal: string;
     correo_institucional: string;
     fecha_inicio: string;
+    puesto: string;
+    instalacion: string;
   }
