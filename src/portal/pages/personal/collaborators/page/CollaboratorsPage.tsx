@@ -11,14 +11,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SkeletonTable } from "../components/SkeletonTable";
-import { useColaboratorsQuery } from "@/queries/useCollaboratorQuery";
+import { useCollaboratorsQuery } from "@/queries/useCollaboratorQuery";
 import { CollaboratorsTable } from "../components/CollaboratorsTable";
 import { SearchInput } from "../components/searchInput";
 
 export const CollaboratorsPage = () => {
   const [search, setSearch] = useState("");
 
-  const {data, isLoading} = useColaboratorsQuery();
+  const {data, isLoading} = useCollaboratorsQuery();
 
   const filteredData = data?.filter((collaborator) => {
     const value = search?.toLowerCase();

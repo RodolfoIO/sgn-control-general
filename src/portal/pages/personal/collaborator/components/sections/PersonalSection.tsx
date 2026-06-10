@@ -46,7 +46,7 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: Collaborator;
-  onSave: (data: Collaborator) => void;
+  onSave: (data: Partial<Collaborator>) => void;
 }
 
 export default function PersonalSection({ data, onSave }: Props) {
@@ -71,7 +71,7 @@ export default function PersonalSection({ data, onSave }: Props) {
     setOpen(true);
   };
 
-  const handleSubmit = (values: Collaborator) => {
+  const handleSubmit = (values: Partial<Collaborator>) => {
     onSave(values);
     setOpen(false);
     toast("Información personal actualizada.");
