@@ -1,13 +1,9 @@
 import {
-  ArmchairIcon,
   BuildingIcon,
   CalendarIcon,
   ChevronRight,
   LinkIcon,
   NotebookIcon,
-  PiggyBankIcon,
-  PlaneTakeoff,
-  ShoppingCartIcon,
   TicketIcon,
   UsersIcon,
 } from "lucide-react";
