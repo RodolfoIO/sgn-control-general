@@ -29,24 +29,41 @@ export const getCollaborators = async (id?: string): Promise<Collaborator[]> => 
     return data as Collaborator [];
   };
 
-  export const updatePersonalInformation = async (payload: Collaborator, id: string): Promise<Collaborator[]> => {
+  export const updatePersonalInformation = async (payload: Partial<Collaborator>, id: string): Promise<Collaborator[]> => {
     const { data, error } = await supabase
         .schema("rrhh")
         .from("colaboradores")
-        .update({
-            nombres: payload.nombres,
-            apellidos: payload.apellidos,
-            fecha_nacimiento: payload.fecha_inicio,
-            es_femenino: payload.es_femenino,
-            lugar_nacimiento: payload.lugar_nacimiento,
-            dpi: payload.dpi,
-            nit: payload.nit,
-            estado_civil: payload.estado_civil
-        })
+        .update(payload)
         .eq("id",id)
         .select();
     
         if (error) console.error("Error al actualizar colaborador",error)
     
     return data as Collaborator[];
+  }
+
+  export const updateContactInformation = async (payload: Partial<Collaborator>, id: string): Promise<Collaborator[]> => {
+    const { data, error } = await supabase
+        .schema("rrhh")
+        .from("contacto")
+        .update(payload)
+        .eq("colaborador_id",id)
+        .select();
+    
+        if (error) console.error("Error al actualizar contacto colaborador",error)
+    
+    return data as Collaborator[];
+  }
+
+  export const createCollaborator = async (payload: Partial<Collaborator>): Promise<Collaborator[]> =>{
+    
+    const {data,error} = await supabase
+        .schema("rrhh")
+        .from("colaboradores")
+        .insert(payload)
+        .select();
+
+        if (error) console.error("Error al crear colaborador", error)
+
+    return data as Collaborator[]
   }

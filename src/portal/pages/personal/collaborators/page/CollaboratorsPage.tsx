@@ -24,10 +24,10 @@ export const CollaboratorsPage = () => {
     const value = search?.toLowerCase();
 
     return (
-      collaborator.nombres.toLowerCase().includes(value) ||
-      collaborator.apellidos.toLowerCase().includes(value) ||
-      collaborator.puesto.toLowerCase().includes(value) ||
-      collaborator.instalacion.toLowerCase().includes(value)
+      (collaborator.nombres ?? "").toLowerCase().includes(value) ||
+      (collaborator.apellidos ?? "").toLowerCase().includes(value) ||
+      (collaborator.puesto ?? "").toLowerCase().includes(value) ||
+      (collaborator.instalacion ?? "").toLowerCase().includes(value)
     );
   });
 

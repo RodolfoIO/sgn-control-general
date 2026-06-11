@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import z from "zod";
 import { PersonalInfoCard } from "./newColaboratorSection/personal-info-card";
 import { ProfileUploadCard } from "./newColaboratorSection/profile-upload-card";
+import { useNavigate } from "react-router";
+import { useCreateCollaboratorMutation } from "@/queries/useCollaboratorQuery";
 
 const collaboratorSchema = z.object({
   nombres: z.string(),
@@ -19,25 +21,14 @@ const collaboratorSchema = z.object({
   es_femenino: z.boolean(),
   lugar_nacimiento: z.string(),
   dpi: z.string(),
-  nit: z.string(),
-  es_activo: z.boolean(),
-  estado_civil: z.string(),
-  contacto_id: z.string(),
-  direccion: z.string(),
-  municipio: z.string(),
-  departamento: z.string(),
-  telefono_personal: z.string(),
-  telefono_institucional: z.string(),
-  correo_personal: z.string(),
-  correo_institucional: z.string(),
-  fecha_inicio: z.string(),
+  estado_civil: z.enum(["soltero", "casado", "divorciado", "viudo", "unido"]),
 });
 
 export type CollaboratorFormValues = z.infer<typeof collaboratorSchema>;
 
 export function NewCollaboratorForm() {
-//   const mutation = useCreateCollaborator();
-
+  const navigate = useNavigate();
+  const useCreateCollaborator = useCreateCollaboratorMutation();
   const form = useForm<CollaboratorFormValues>({
     resolver: zodResolver(collaboratorSchema),
 
@@ -48,24 +39,16 @@ export function NewCollaboratorForm() {
       es_femenino: false,
       lugar_nacimiento: "",
       dpi: "",
-      nit: "",
-      es_activo: true,
-      estado_civil: "",
-      contacto_id: "",
-      direccion: "",
-      municipio: "",
-      departamento: "",
-      telefono_personal: "",
-      telefono_institucional: "",
-      correo_personal: "",
-      correo_institucional: "",
-      fecha_inicio: "",
+      estado_civil: "soltero",
     },
   });
 
-  const onSubmit = (values: CollaboratorFormValues) => {
-    // mutation.mutate(values);
-    console.log(values)
+  const onSubmit = async (values: CollaboratorFormValues) => {
+    const data = await useCreateCollaborator.mutateAsync(values);
+
+    const collaborator = data[0];
+
+    navigate(`/home/personal/colaborador/${collaborator.id}`);
   };
 
   return (
@@ -79,9 +62,7 @@ export function NewCollaboratorForm() {
               Cancelar
             </Button>
 
-            <Button type="submit" >
-              Guardar
-            </Button>
+            <Button type="submit">Guardar</Button>
           </div>
         </header>
 
