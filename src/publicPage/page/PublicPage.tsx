@@ -63,7 +63,7 @@ export const PublicPage = () => {
 
     return [...new Set(values.map((v) => String(v)))];
   }
-const totalFacilities = facilitiesData.length;
+const totalFacilities = facilitiesData.filter(i => i.es_activo).length;
   function orderItems(items: string[]) {
     return items.sort((a, b) =>
       String(a).localeCompare(String(b), "es", { sensitivity: "base" }),
