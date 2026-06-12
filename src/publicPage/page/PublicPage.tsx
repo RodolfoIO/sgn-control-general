@@ -10,6 +10,7 @@ import { useFacilities } from "@/hooks/useFacilities";
 export const PublicPage = () => {
   const { pathname } = useLocation()
   const {facilitiesData, loading} = useFacilities();
+  const activeFacilities = facilitiesData.filter( i => i.es_activo);
   const [filters, setFilters] = useState({
     region: [] as string[],
     departamento: [] as string[],
@@ -28,7 +29,7 @@ export const PublicPage = () => {
       };
     });
   }
-  const filteredData = facilitiesData.filter(i=>i.es_activo).filter((item) => {
+  const filteredData = activeFacilities.filter((item) => {
     return (
       (!filters.region.length || filters.region.includes(item.region)) &&
       (!filters.departamento.length ||
@@ -63,18 +64,18 @@ export const PublicPage = () => {
 
     return [...new Set(values.map((v) => String(v)))];
   }
-const totalFacilities = facilitiesData.filter(i => i.es_activo).length;
+const totalFacilities = activeFacilities.length;
   function orderItems(items: string[]) {
     return items.sort((a, b) =>
       String(a).localeCompare(String(b), "es", { sensitivity: "base" }),
     );
   }
 
-  const regiones = getUniqueValues(facilitiesData, "region");
-  const departamentos = orderItems(getUniqueValues(facilitiesData, "departamento"));
-  const tiposInstalacion = getUniqueValues(facilitiesData, "tipo_instalacion");
+  const regiones = getUniqueValues(activeFacilities, "region");
+  const departamentos = orderItems(getUniqueValues(activeFacilities, "departamento"));
+  const tiposInstalacion = getUniqueValues(activeFacilities, "tipo_instalacion");
   const areasDeportivas = orderItems(
-    getUniqueValues(facilitiesData, "areas_deportivas", { splitByComma: true }),
+    getUniqueValues(activeFacilities, "areas_deportivas", { splitByComma: true }),
   );
 
   return (
