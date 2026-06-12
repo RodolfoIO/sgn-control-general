@@ -1,6 +1,7 @@
 import {
   BuildingIcon,
   CalendarIcon,
+  ChartAreaIcon,
   ChevronRight,
   LinkIcon,
   NotebookIcon,
@@ -25,7 +26,11 @@ import { Link } from "react-router";
 import { UserAvatar } from "./UserAvatar";
 import { useAuthStore } from "@/store/auth.store";
 import { useMemo } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./ui/collapsible";
 
 // Menu items.
 const menuGroups = [
@@ -49,6 +54,29 @@ const menuGroups = [
           "piscinas",
           "direccion regional",
         ],
+      },
+    ],
+  },
+
+  {
+    title: "Instalaciones",
+    items: [
+      {
+        title: "Directorio",
+        url: "/home/instalaciones",
+        icon: BuildingIcon,
+      },
+    ],
+  },
+  {
+    title: "Presupuesto",
+    roles: ["coordinador"],
+    areas: ["financiera"],
+    items: [
+      {
+        title: "Estado de cuenta",
+        url: "/home/presupuesto",
+        icon: ChartAreaIcon,
       },
     ],
   },
@@ -156,28 +184,23 @@ export const AdminSidebar = () => {
         if (!hasAccess(group, user)) {
           return null;
         }
-  
+
         // filtrar items internos
         const filteredItems = group.items.filter((item) =>
           hasAccess(item, user),
         );
-  
+
         // ocultar grupo vacío
         if (filteredItems.length === 0) {
           return null;
         }
-  
+
         return {
           ...group,
           items: filteredItems,
         };
       })
-      .filter(
-        (
-          group,
-        ): group is NonNullable<typeof group> =>
-          group !== null,
-      );
+      .filter((group): group is NonNullable<typeof group> => group !== null);
   }, [user]);
 
   return (
