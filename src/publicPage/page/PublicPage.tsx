@@ -28,7 +28,7 @@ export const PublicPage = () => {
       };
     });
   }
-  const filteredData = facilitiesData.filter((item) => {
+  const filteredData = facilitiesData.filter(i=>i.es_activo).filter((item) => {
     return (
       (!filters.region.length || filters.region.includes(item.region)) &&
       (!filters.departamento.length ||
