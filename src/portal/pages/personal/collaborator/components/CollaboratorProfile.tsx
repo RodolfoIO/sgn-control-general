@@ -15,6 +15,7 @@ import {
 import type { Collaborator } from "@/interfaces/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
 import EmergencyContactsSection from './sections/EmergencyContactsSection';
+import { Badge } from "@/components/ui/badge";
 // import EducationSection from './sections/EducationSection';
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
@@ -69,9 +70,10 @@ export default function CollaboratorProfile({ id }: Props) {
               <h1 className="text-xl font-bold text-foreground">
                 {collaborator[0].nombres} {collaborator[0].apellidos}
               </h1>
-              {/* <p className="text-muted-foreground text-sm">{collaborator[0].role}</p> */}
-              {/* <Badge variant="secondary" className="w-fit">{collaborator[0].department}</Badge> */}
+              <p className="text-muted-foreground text-sm">{collaborator[0].puesto}</p>
+              <Badge variant="secondary" className="w-fit">{collaborator[0].instalacion}</Badge>
             </div>
+              <Badge variant="secondary" className={`w-fit ${collaborator[0].es_activo ? "bg-green-300": "bg-red-300"}`}>{collaborator[0].es_activo ? "Activo":"Inactivo"}</Badge>
           </div>
 
           <ScrollArea className="flex-1">
