@@ -98,7 +98,7 @@ export default function PersonalSection({ data, onSave }: Props) {
           />
           <Field label="DPI" value={data.dpi} />
           <Field label="NIT" value={data.nit} />
-          <Field label="Estado Civil" value={data.estado_civil} />
+          <Field label="Estado Civil" value={data.estado_civil} capitalize />
         </div>
       </SectionCard>
 
@@ -160,14 +160,12 @@ export default function PersonalSection({ data, onSave }: Props) {
                     <FormItem>
                       <FormLabel>Género</FormLabel>
                       <Select
-                        onValueChange={(value) =>
-                          field.onChange(value === "true")
-                        }
+                        onValueChange={field.onChange}
                         value={String(field.value)}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar" />
+                            <SelectValue placeholder="Seleccionar estado civil" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>

@@ -14,12 +14,12 @@ import {
 } from "@/queries/useCollaboratorQuery";
 import type { Collaborator } from "@/interfaces/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
+import EmergencyContactsSection from './sections/EmergencyContactsSection';
 // import EducationSection from './sections/EducationSection';
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
 // import VacationsSection from './sections/VacationsSection';
 // import JustificationsSection from './sections/JustificationsSection';
-// import EmergencyContactsSection from './sections/EmergencyContactsSection';
 // import type { Collaborator } from '@/interfaces/collaborator.interface';
 
 interface Props {
@@ -83,12 +83,12 @@ export default function CollaboratorProfile({ id }: Props) {
               <Separator />
                <ContactSection data={collaborator[0]} onSave={handleContactInformation} />
           <Separator />
+          <EmergencyContactsSection data={collaborator[0].contactos_emergencia} colaborador_id={collaborator[0].id} />
+          <Separator />
           {/*
           <EducationSection data={collaborator[0].education} onSave={(d) => update('education', d)} />
           <Separator />
           <WorkHistorySection data={collaborator[0].workHistory} onSave={(d) => update('workHistory', d)} />
-          <Separator />
-          <EmergencyContactsSection data={collaborator[0].emergencyContacts} onSave={(d) => update('emergencyContacts', d)} />
           <Separator />
           <FamilySection data={collaborator[0].familyMembers} onSave={(d) => update('familyMembers', d)} />
           <Separator />

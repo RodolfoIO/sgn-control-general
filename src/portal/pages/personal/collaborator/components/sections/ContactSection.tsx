@@ -82,9 +82,9 @@ export default function ContactSection({ data, onSave }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label="Correo personal" value={data.correo_personal} />
           <Field label="Teléfono personal" value={data.telefono_personal} />
-          <Field label="Dirección" value={data.direccion} />
-          <Field label="Municipio" value={data.municipio} />
-          <Field label="Departamento" value={data.departamento} />
+          <Field label="Dirección" value={data.direccion} capitalize />
+          <Field label="Municipio" value={data.municipio} capitalize />
+          <Field label="Departamento" value={data.departamento} capitalize />
           <Field
             label="Correo institucional"
             value={data.correo_institucional}
@@ -190,7 +190,7 @@ export default function ContactSection({ data, onSave }: Props) {
                   name="departamento"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Lugar de nacimiento</FormLabel>
+                      <FormLabel>Departamento</FormLabel>
 
                       <Select
                         onValueChange={field.onChange}

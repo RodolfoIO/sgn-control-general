@@ -5,6 +5,18 @@ export type EstadoCivil =
   | 'viudo'
   | 'unido';
 
+  export interface ContactoEmergencia {
+    id: string;
+    nombres: string;
+    apellidos: string;
+    telefono: string;
+    correo: string;
+    direccion: string;
+    municipio: string;
+    departamento: string;
+    parentesco: string;
+  }
+
   export interface Collaborator {
     id: string;
     nombres: string;
@@ -27,4 +39,5 @@ export type EstadoCivil =
     fecha_inicio: string;
     puesto: string;
     instalacion: string;
+    contactos_emergencia: ContactoEmergencia[];
   }
