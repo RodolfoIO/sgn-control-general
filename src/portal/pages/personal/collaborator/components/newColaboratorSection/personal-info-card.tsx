@@ -38,7 +38,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>Nombres</FormLabel>
 
               <FormControl>
-                <Input placeholder="Juan Pérez" {...field} />
+                <Input placeholder="Juan" {...field} />
               </FormControl>
             </FormItem>
           )}
@@ -52,7 +52,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>Apellidos</FormLabel>
 
               <FormControl>
-                <Input placeholder="Juan Pérez" {...field} />
+                <Input placeholder="Pérez" {...field} />
               </FormControl>
             </FormItem>
           )}
