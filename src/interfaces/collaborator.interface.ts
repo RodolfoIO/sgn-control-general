@@ -17,6 +17,17 @@ export type EstadoCivil =
     parentesco: string;
   }
 
+  export interface Contacto {
+    id: string;
+    direccion: string;
+    municipio: string;
+    departamento: string;
+    telefono_personal: string;
+    telefono_institucional: string;
+    correo_personal: string;
+    correo_institucional: string;
+  }
+
   export interface Collaborator {
     id: string;
     nombres: string;
@@ -26,18 +37,12 @@ export type EstadoCivil =
     lugar_nacimiento: string;
     dpi: string;
     nit: string;
+    contacto: Contacto;
     es_activo: boolean;
     estado_civil: EstadoCivil;
-    contacto_id: string;
-    direccion: string;
-    municipio: string;
-    departamento: string;
-    telefono_personal: string;
-    telefono_institucional: string;
-    correo_personal: string;
-    correo_institucional: string;
     fecha_inicio: string;
     puesto: string;
     instalacion: string;
+    instalacion_id: string;
     contactos_emergencia: ContactoEmergencia[];
   }

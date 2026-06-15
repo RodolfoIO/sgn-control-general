@@ -83,7 +83,7 @@ export default function CollaboratorProfile({ id }: Props) {
                 onSave={handlePersonalInformationUpdate}
               />
               <Separator />
-               <ContactSection data={collaborator[0]} onSave={handleContactInformation} />
+               <ContactSection data={collaborator[0].contacto} onSave={handleContactInformation} />
           <Separator />
           <EmergencyContactsSection data={collaborator[0].contactos_emergencia} colaborador_id={collaborator[0].id} />
           <Separator />

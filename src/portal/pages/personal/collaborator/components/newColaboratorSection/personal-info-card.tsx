@@ -5,6 +5,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 
 import { Input } from "@/components/ui/input";
@@ -66,8 +67,8 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>Género</FormLabel>
 
               <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value?.toString()}
+                value={String(field.value)}
+                onValueChange={(value) => field.onChange(value === "true")}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -80,6 +81,7 @@ export function PersonalInfoCard({ form }: Props) {
                   <SelectItem value="false">Masculino</SelectItem>
                 </SelectContent>
               </Select>
+              <FormMessage />
             </FormItem>
           )}
         />

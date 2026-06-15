@@ -50,7 +50,6 @@ export function NewCollaboratorForm() {
 
     navigate(`/home/personal/colaborador/${collaborator.id}`);
   };
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

@@ -22,7 +22,7 @@ import {
 import { toast } from "sonner";
 import Field from "../Field";
 import SectionCard from "../SectionCard";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
+import type { Contacto } from "@/interfaces/collaborator.interface";
 import {
   Select,
   SelectContent,
@@ -43,7 +43,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-const getFormValues = (data: Collaborator) => ({
+const getFormValues = (data: Contacto) => ({
   correo_personal: data.correo_personal ?? "",
   telefono_personal: data.telefono_personal ?? "",
   direccion: data.direccion ?? "",
@@ -54,8 +54,8 @@ const getFormValues = (data: Collaborator) => ({
 });
 
 interface Props {
-  data: Collaborator;
-  onSave: (data: Partial<Collaborator>) => void;
+  data: Contacto;
+  onSave: (data: Partial<Contacto>) => void;
 }
 
 export default function ContactSection({ data, onSave }: Props) {
@@ -64,7 +64,6 @@ export default function ContactSection({ data, onSave }: Props) {
     resolver: zodResolver(schema),
     defaultValues: getFormValues(data),
   });
-
   const handleOpen = () => {
     form.reset(getFormValues(data));
     setOpen(true);
