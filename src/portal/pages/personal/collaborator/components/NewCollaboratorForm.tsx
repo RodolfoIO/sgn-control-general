@@ -4,10 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
-// import { ContactInfoCard } from "./contact-info-card";
-// import { LaborInfoCard } from "./labor-info-card";
-
-// import { useCreateCollaborator } from "../hooks/use-create-collaborator";
 import z from "zod";
 import { PersonalInfoCard } from "./newColaboratorSection/personal-info-card";
 import { ProfileUploadCard } from "./newColaboratorSection/profile-upload-card";
@@ -17,7 +13,7 @@ import { useCreateCollaboratorMutation } from "@/queries/useCollaboratorQuery";
 const collaboratorSchema = z.object({
   nombres: z.string(),
   apellidos: z.string(),
-  fecha_nacimiento: z.string(),
+  fecha_nacimiento: z.date(),
   es_femenino: z.boolean(),
   lugar_nacimiento: z.string(),
   dpi: z.string(),
@@ -35,7 +31,7 @@ export function NewCollaboratorForm() {
     defaultValues: {
       nombres: "",
       apellidos: "",
-      fecha_nacimiento: "",
+      fecha_nacimiento: undefined,
       es_femenino: false,
       lugar_nacimiento: "",
       dpi: "",
