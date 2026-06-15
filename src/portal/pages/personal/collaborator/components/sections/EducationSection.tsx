@@ -25,6 +25,11 @@ import SectionCard from "../SectionCard";
 import { toast } from "sonner";
 import type { Education } from "@/interfaces/collaborator.interface";
 import { handleDate, toInputDate } from "@/lib/handleDate";
+import {
+  useCreateEducationMutation,
+  useDeleteEducationMutation,
+  useUpdateEducationMutation,
+} from "@/queries/useCollaboratorQuery";
 
 const schema = z.object({
   id: z.string().optional(),
@@ -46,29 +51,33 @@ export default function EducationSection({ data, colaborador_id }: Props) {
   const [editingEducation, setEditingEducation] = useState<Education | null>(
     null,
   );
+
+  const [deleteTarget, setDeleteTarget] = useState<Education | null>(null);
+  const updateEducation = useUpdateEducationMutation(colaborador_id);
+  const createEducation = useCreateEducationMutation(colaborador_id);
+  const deleteEducation = useDeleteEducationMutation(colaborador_id);
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { establecimiento: "", nivel_academico: "", titulo: "" },
+    defaultValues: {
+      id: "",
+      nivel_academico: "",
+      titulo: "",
+      establecimiento: "",
+      fecha_inicio: "",
+      fecha_fin: "",
+    },
   });
   const handleSave = (values: FormValues) => {
     if (editingEducation) {
       // Editar
-      // updateEmergencyContact.mutate(values)
+      updateEducation.mutate(values);
 
       toast("Informacion de estudio actualizada.");
     } else {
-      const newRecord: Partial<Education> = {
-        establecimiento: values.establecimiento,
-        nivel_academico: values.nivel_academico,
-        titulo: values.titulo,
-        fecha_inicio: values.fecha_inicio,
-        fecha_fin: values.fecha_fin,
-      };
-      console.log(newRecord, colaborador_id);
       form.reset();
       setOpen(false);
       // Crear
-      // createEmergencyContact.mutateAsync(values);
+      createEducation.mutateAsync(values);
 
       toast("Informacion de estudio agregada.");
     }
@@ -76,6 +85,14 @@ export default function EducationSection({ data, colaborador_id }: Props) {
     form.reset();
     setEditingEducation(null);
     setOpen(false);
+  };
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+  
+    deleteEducation.mutate(deleteTarget.id);
+    toast("Contacto eliminado.");
+  
+    setDeleteTarget(null);
   };
   const handleEdit = (education: Education) => {
     setEditingEducation(education);
@@ -91,18 +108,21 @@ export default function EducationSection({ data, colaborador_id }: Props) {
 
     setOpen(true);
   };
-  const handleDelete = (id: string) => {
-    console.log(id);
-    // onSave(data.filter((e) => e.id !== id));
-    toast("Estudio eliminado.");
-  };
 
   return (
     <>
       <SectionCard
         title="Estudios"
         onAdd={() => {
-          form.reset();
+          setEditingEducation(null);
+          form.reset({
+            id: "",
+            nivel_academico: "",
+            titulo: "",
+            establecimiento: "",
+            fecha_inicio: "",
+            fecha_fin: "",
+          });
           setOpen(true);
         }}
         addLabel="Agregar Estudio"
@@ -122,8 +142,10 @@ export default function EducationSection({ data, colaborador_id }: Props) {
                   <GraduationCap className="h-4 w-4 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm">{edu.establecimiento}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-semibold text-sm capitalize">
+                    {edu.establecimiento}
+                  </p>
+                  <p className="text-sm text-muted-foreground capitalize">
                     {edu.nivel_academico} · {edu.titulo}
                   </p>
                   <Badge variant="outline" className="w-fit text-xs mt-1">
@@ -142,7 +164,7 @@ export default function EducationSection({ data, colaborador_id }: Props) {
                   size="icon"
                   variant="ghost"
                   className="shrink-0 text-muted-foreground hover:text-destructive"
-                  onClick={() => handleDelete(edu.id)}
+                  onClick={() => setDeleteTarget(edu)}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -249,6 +271,31 @@ export default function EducationSection({ data, colaborador_id }: Props) {
               </DialogFooter>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <DialogContent aria-describedby={undefined} className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Confirmar eliminación</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">
+            ¿Seguro que deseas eliminar el contacto de emergencia{" "}
+            <span className="font-semibold">
+              {deleteTarget?.nivel_academico} {deleteTarget?.titulo}
+            </span>
+            ?
+          </p>
+
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+
+            <Button variant="destructive" onClick={confirmDelete}>
+              Eliminar
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>

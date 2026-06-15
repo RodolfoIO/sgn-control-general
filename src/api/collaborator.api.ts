@@ -10,8 +10,8 @@ export const getCollaborators = async (id?: string): Promise<Collaborator[]> => 
             .single();
 
         if (error) {
-            console.error(`Error fetching employee with id ${id} from Supabase:`, error);
-            throw new Error("Error fetching employee");
+            console.error(`Error fetching collaborator with id ${id} from Supabase:`, error);
+            throw new Error("Error fetching collaborator");
         }
 
         return [data as Collaborator];
@@ -22,8 +22,8 @@ export const getCollaborators = async (id?: string): Promise<Collaborator[]> => 
           .order("nombres", { ascending: true });
 
     if (error) {
-      console.error("Error fetching employees from Supabase:", error);
-      throw new Error("Error fetching employees");
+      console.error("Error fetching collaborators from Supabase:", error);
+      throw new Error("Error fetching collaborators");
     }
 
     return data as Collaborator [];

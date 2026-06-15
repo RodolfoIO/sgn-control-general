@@ -81,10 +81,13 @@ export default function PersonalSection({ data, onSave }: Props) {
   return (
     <>
       <SectionCard title="Información Personal" onEdit={handleOpen}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label="Nombres" value={data.nombres} />
           <Field label="Apellidos" value={data.apellidos} />
-          <Field label="Fecha de Nacimiento" value={handleDate(data.fecha_nacimiento)} />
+          <Field
+            label="Fecha de Nacimiento"
+            value={handleDate(data.fecha_nacimiento)}
+          />
           <Field label="Lugar de nacimiento" value={data.lugar_nacimiento} />
           <Field
             label="Género"
@@ -101,7 +104,7 @@ export default function PersonalSection({ data, onSave }: Props) {
           <DialogHeader>
             <DialogTitle>Editar Información Personal</DialogTitle>
           </DialogHeader>
-          
+
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleSubmit)}
@@ -141,7 +144,11 @@ export default function PersonalSection({ data, onSave }: Props) {
                     <FormItem>
                       <FormLabel>Fecha de Nacimiento</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} value={toInputDate(field.value)} />
+                        <Input
+                          type="date"
+                          {...field}
+                          value={toInputDate(field.value)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -252,7 +259,6 @@ export default function PersonalSection({ data, onSave }: Props) {
               </DialogFooter>
             </form>
           </Form>
-          
         </DialogContent>
       </Dialog>
     </>
