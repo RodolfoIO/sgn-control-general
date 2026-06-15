@@ -24,7 +24,7 @@ import { GraduationCap, Pencil, Trash2 } from "lucide-react";
 import SectionCard from "../SectionCard";
 import { toast } from "sonner";
 import type { Education } from "@/interfaces/collaborator.interface";
-import { handleDate, toInputDate } from "@/lib/handleDate";
+import { handleDate } from "@/lib/handleDate";
 import {
   useCreateEducationMutation,
   useDeleteEducationMutation,
