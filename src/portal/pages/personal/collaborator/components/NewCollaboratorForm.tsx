@@ -9,18 +9,26 @@ import { PersonalInfoCard } from "./newColaboratorSection/personal-info-card";
 import { ProfileUploadCard } from "./newColaboratorSection/profile-upload-card";
 import { useNavigate } from "react-router";
 import { useCreateCollaboratorMutation } from "@/queries/useCollaboratorQuery";
+import type { Collaborator } from "@/interfaces/collaborator.interface";
 
 const collaboratorSchema = z.object({
   nombres: z.string(),
   apellidos: z.string(),
-  fecha_nacimiento: z.date(),
+  fecha_nacimiento: z.string(),
   es_femenino: z.boolean(),
   lugar_nacimiento: z.string(),
   dpi: z.string(),
-  estado_civil: z.enum(["soltero", "casado", "divorciado", "viudo", "unido"]),
+  estado_civil: z.enum([
+    "soltero",
+    "casado",
+    "divorciado",
+    "viudo",
+    "unido",
+  ]),
 });
 
-export type CollaboratorFormValues = z.infer<typeof collaboratorSchema>;
+export type CollaboratorFormValues =
+  z.infer<typeof collaboratorSchema>;
 
 export function NewCollaboratorForm() {
   const navigate = useNavigate();
@@ -31,7 +39,7 @@ export function NewCollaboratorForm() {
     defaultValues: {
       nombres: "",
       apellidos: "",
-      fecha_nacimiento: undefined,
+      fecha_nacimiento: "",
       es_femenino: false,
       lugar_nacimiento: "",
       dpi: "",
@@ -40,10 +48,15 @@ export function NewCollaboratorForm() {
   });
 
   const onSubmit = async (values: CollaboratorFormValues) => {
-    const data = await useCreateCollaborator.mutateAsync(values);
-
+    const payload: Partial<Collaborator> = {
+      ...values,
+      fecha_nacimiento: new Date(values.fecha_nacimiento),
+    };
+  
+    const data = await useCreateCollaborator.mutateAsync(payload);
+  
     const collaborator = data[0];
-
+  
     navigate(`/home/personal/colaborador/${collaborator.id}`);
   };
 
