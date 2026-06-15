@@ -30,11 +30,12 @@ import { toast } from "sonner";
 import Field from "../Field";
 import SectionCard from "../SectionCard";
 import type { Collaborator } from "@/interfaces/collaborator.interface";
+import { handleDate, toInputDate } from "@/lib/handleDate";
 
 const schema = z.object({
   nombres: z.string().min(1, "Requerido"),
   apellidos: z.string().min(1, "Requerido"),
-  fecha_nacimiento: z.string().min(1, "Requerido"),
+  fecha_nacimiento: z.date().min(1, "Requerido"),
   lugar_nacimiento: z.string().min(1, "Requerido"),
   es_femenino: z.boolean(),
   dpi: z.string().min(1, "Requerido"),
@@ -76,13 +77,6 @@ export default function PersonalSection({ data, onSave }: Props) {
     setOpen(false);
     toast("Información personal actualizada.");
   };
-
-  const handleDate = (date: string) =>
-    new Date(date).toLocaleDateString("es-GT", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
 
   return (
     <>
@@ -147,7 +141,7 @@ export default function PersonalSection({ data, onSave }: Props) {
                     <FormItem>
                       <FormLabel>Fecha de Nacimiento</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input type="date" {...field} value={toInputDate(field.value)} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

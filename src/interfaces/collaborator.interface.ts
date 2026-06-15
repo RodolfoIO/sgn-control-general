@@ -17,11 +17,20 @@ export type EstadoCivil =
     parentesco: string;
   }
 
+  export interface Education {
+    id: string;
+    nivel_academico: string;
+    titulo: string;
+    establecimiento: string;
+    fecha_inicio: string;
+    fecha_fin: string;
+  }
+
   export interface Collaborator {
     id: string;
     nombres: string;
     apellidos: string;
-    fecha_nacimiento: string;
+    fecha_nacimiento: Date;
     es_femenino: boolean;
     lugar_nacimiento: string;
     dpi: string;
@@ -36,8 +45,9 @@ export type EstadoCivil =
     telefono_institucional: string;
     correo_personal: string;
     correo_institucional: string;
-    fecha_inicio: string;
+    fecha_inicio: Date;
     puesto: string;
     instalacion: string;
     contactos_emergencia: ContactoEmergencia[];
+    informacion_academica: Education[];
   }

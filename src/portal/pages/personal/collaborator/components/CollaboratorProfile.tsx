@@ -16,7 +16,7 @@ import type { Collaborator } from "@/interfaces/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
 import EmergencyContactsSection from './sections/EmergencyContactsSection';
 import { Badge } from "@/components/ui/badge";
-// import EducationSection from './sections/EducationSection';
+import EducationSection from './sections/EducationSection';
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
 // import VacationsSection from './sections/VacationsSection';
@@ -87,9 +87,9 @@ export default function CollaboratorProfile({ id }: Props) {
           <Separator />
           <EmergencyContactsSection data={collaborator[0].contactos_emergencia} colaborador_id={collaborator[0].id} />
           <Separator />
-          {/*
-          <EducationSection data={collaborator[0].education} onSave={(d) => update('education', d)} />
+          <EducationSection data={collaborator[0].informacion_academica} colaborador_id = {collaborator[0].id} />
           <Separator />
+          {/*
           <WorkHistorySection data={collaborator[0].workHistory} onSave={(d) => update('workHistory', d)} />
           <Separator />
           <FamilySection data={collaborator[0].familyMembers} onSave={(d) => update('familyMembers', d)} />
