@@ -5,7 +5,6 @@ import {
 } from "@/components/ui/avatar";
 // import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import PersonalSection from "./sections/PersonalSection";
 import {
   useCollaboratorsQuery,
@@ -14,9 +13,9 @@ import {
 } from "@/queries/useCollaboratorQuery";
 import type { Collaborator } from "@/interfaces/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
-import EmergencyContactsSection from './sections/EmergencyContactsSection';
+import EmergencyContactsSection from "./sections/EmergencyContactsSection";
 import { Badge } from "@/components/ui/badge";
-// import EducationSection from './sections/EducationSection';
+import EducationSection from "./sections/EducationSection";
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
 // import VacationsSection from './sections/VacationsSection';
@@ -42,16 +41,15 @@ export default function CollaboratorProfile({ id }: Props) {
   const updatePersonalInformation = usePersonalInformationMutation(id);
   const updateContactInformation = useContactInformationMutation(id);
 
-  const handlePersonalInformationUpdate = async (payload: Partial<Collaborator>) => {
-    
-      
-      await updatePersonalInformation.mutate(payload)
-    
+  const handlePersonalInformationUpdate = async (
+    payload: Partial<Collaborator>,
+  ) => {
+    await updatePersonalInformation.mutate(payload);
   };
 
   const handleContactInformation = async (payload: Partial<Collaborator>) => {
-    await updateContactInformation.mutate(payload)
-  }
+    await updateContactInformation.mutate(payload);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -70,33 +68,44 @@ export default function CollaboratorProfile({ id }: Props) {
               <h1 className="text-xl font-bold text-foreground">
                 {collaborator[0].nombres} {collaborator[0].apellidos}
               </h1>
-              <p className="text-muted-foreground text-sm">{collaborator[0].puesto}</p>
-              <Badge variant="secondary" className="w-fit">{collaborator[0].instalacion}</Badge>
+              <p className="text-muted-foreground text-sm">
+                {collaborator[0].puesto}
+              </p>
+              <Badge variant="secondary" className="w-fit">
+                {collaborator[0].instalacion}
+              </Badge>
             </div>
-              <Badge variant="secondary" className={`w-fit ${collaborator[0].es_activo ? "bg-green-300": "bg-red-300"}`}>{collaborator[0].es_activo ? "Activo":"Inactivo"}</Badge>
+            <Badge
+              variant="secondary"
+              className={`w-fit ${collaborator[0].es_activo ? "bg-green-300" : "bg-red-300"}`}
+            >
+              {collaborator[0].es_activo ? "Activo" : "Inactivo"}
+            </Badge>
           </div>
 
           <ScrollArea className="flex-1">
-            <div className="p-6 flex flex-col gap-5">
-              <PersonalSection
-                data={collaborator[0]}
-                onSave={handlePersonalInformationUpdate}
-              />
-              <Separator />
-               <ContactSection data={collaborator[0].contacto} onSave={handleContactInformation} />
-          <Separator />
-          <EmergencyContactsSection data={collaborator[0].contactos_emergencia} colaborador_id={collaborator[0].id} />
-          <Separator />
-          {/*
-          <EducationSection data={collaborator[0].education} onSave={(d) => update('education', d)} />
-          <Separator />
-          <WorkHistorySection data={collaborator[0].workHistory} onSave={(d) => update('workHistory', d)} />
-          <Separator />
-          <FamilySection data={collaborator[0].familyMembers} onSave={(d) => update('familyMembers', d)} />
-          <Separator />
-          <VacationsSection data={collaborator[0].vacations} onSave={(d) => update('vacations', d)} />
-          <Separator />
-          <JustificationsSection data={collaborator[0].justifications} onSave={(d) => update('justifications', d)} /> */}
+            <div className="p-6 @container">
+              <div className="grid grid-cols-1 @lg:grid-cols-2 gap-6">
+                <PersonalSection
+                  data={collaborator[0]}
+                  onSave={handlePersonalInformationUpdate}
+                />
+
+                <ContactSection
+                  data={collaborator[0].contacto}
+                  onSave={handleContactInformation}
+                />
+
+                <EmergencyContactsSection
+                  data={collaborator[0].contactos_emergencia}
+                  colaborador_id={collaborator[0].id}
+                />
+
+                <EducationSection
+                  data={collaborator[0].informacion_academica}
+                  colaborador_id={collaborator[0].id}
+                />
+              </div>
             </div>
           </ScrollArea>
         </div>

@@ -30,7 +30,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCreateEmergencyContactMutation, useDeleteEmergencyContactMutation, useUpdateEmergencyContactMutation } from "@/queries/useCollaboratorQuery";
+import {
+  useCreateEmergencyContactMutation,
+  useDeleteEmergencyContactMutation,
+  useUpdateEmergencyContactMutation,
+} from "@/queries/useCollaboratorQuery";
 
 const schema = z.object({
   id: z.string(),
@@ -50,14 +54,22 @@ interface Props {
   colaborador_id: string;
 }
 
-export default function EmergencyContactsSection({ data, colaborador_id }: Props) {
+export default function EmergencyContactsSection({
+  data,
+  colaborador_id,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [editingContact, setEditingContact] =
     useState<ContactoEmergencia | null>(null);
-    const [deleteTarget, setDeleteTarget] = useState<ContactoEmergencia | null>(null);
-    const updateEmergencyContact = useUpdateEmergencyContactMutation(colaborador_id);
-    const createEmergencyContact = useCreateEmergencyContactMutation(colaborador_id);
-    const deleteEmergencyContact = useDeleteEmergencyContactMutation(colaborador_id);
+  const [deleteTarget, setDeleteTarget] = useState<ContactoEmergencia | null>(
+    null,
+  );
+  const updateEmergencyContact =
+    useUpdateEmergencyContactMutation(colaborador_id);
+  const createEmergencyContact =
+    useCreateEmergencyContactMutation(colaborador_id);
+  const deleteEmergencyContact =
+    useDeleteEmergencyContactMutation(colaborador_id);
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -76,16 +88,16 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
   const handleSave = (values: FormValues) => {
     if (editingContact) {
       // Editar
-      updateEmergencyContact.mutate(values)
-  
+      updateEmergencyContact.mutate(values);
+
       toast("Contacto actualizado.");
     } else {
       // Crear
       createEmergencyContact.mutateAsync(values);
-  
+
       toast("Contacto agregado.");
     }
-  
+
     form.reset();
     setEditingContact(null);
     setOpen(false);
@@ -93,13 +105,12 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
 
   const confirmDelete = () => {
     if (!deleteTarget) return;
-  
+
     deleteEmergencyContact.mutate(deleteTarget.id);
     toast("Contacto eliminado.");
-  
+
     setDeleteTarget(null);
   };
-
 
   const handleEdit = (contact: ContactoEmergencia) => {
     setEditingContact(contact);
@@ -145,7 +156,7 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
             Sin contactos de emergencia.
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             {data.map((c) => (
               <div
                 key={c.id}
@@ -194,7 +205,10 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
             <DialogTitle>Agregar Contacto de Emergencia</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSave)} className="space-y-4">
+            <form
+              onSubmit={form.handleSubmit(handleSave)}
+              className="space-y-4"
+            >
               <FormField
                 control={form.control}
                 name="nombres"
@@ -338,10 +352,37 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Parentesco</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
+
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value?.toString()}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccione parentesco" />
+                        </SelectTrigger>
+                      </FormControl>
+
+                      <SelectContent>
+                        <SelectItem value="Padre">Padre</SelectItem>
+                        <SelectItem value="Madre">Madre</SelectItem>
+                        <SelectItem value="Abuelo">Abuelo</SelectItem>
+                        <SelectItem value="Abuela">Abuela</SelectItem>
+                        <SelectItem value="Tio">Tio</SelectItem>
+                        <SelectItem value="Tia">Tia</SelectItem>
+                        <SelectItem value="Hermano">Hermano</SelectItem>
+                        <SelectItem value="Hermana">Hermana</SelectItem>
+                        <SelectItem value="Primo">Primo</SelectItem>
+                        <SelectItem value="Prima">Prima</SelectItem>
+                        <SelectItem value="Conyuge">Conyuge</SelectItem>
+                        <SelectItem value="Esposo">Esposo</SelectItem>
+                        <SelectItem value="Esposa">Esposa</SelectItem>
+                        <SelectItem value="Amigo">Amigo</SelectItem>
+                        <SelectItem value="Amiga">Amiga</SelectItem>
+                        <SelectItem value="Sobrino">Sobrino</SelectItem>
+                        <SelectItem value="Sobrina">Sobrina</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </FormItem>
                 )}
               />
@@ -361,36 +402,30 @@ export default function EmergencyContactsSection({ data, colaborador_id }: Props
         </DialogContent>
       </Dialog>
       <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
-  <DialogContent aria-describedby={undefined} className="max-w-sm">
-    <DialogHeader>
-      <DialogTitle>Confirmar eliminación</DialogTitle>
-    </DialogHeader>
+        <DialogContent aria-describedby={undefined} className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Confirmar eliminación</DialogTitle>
+          </DialogHeader>
 
-    <p className="text-sm text-muted-foreground">
-      ¿Seguro que deseas eliminar el contacto de emergencia{" "}
-      <span className="font-semibold">
-        {deleteTarget?.nombres} {deleteTarget?.apellidos}
-      </span>
-      ?
-    </p>
+          <p className="text-sm text-muted-foreground">
+            ¿Seguro que deseas eliminar el contacto de emergencia{" "}
+            <span className="font-semibold">
+              {deleteTarget?.nombres} {deleteTarget?.apellidos}
+            </span>
+            ?
+          </p>
 
-    <DialogFooter className="mt-4">
-      <Button
-        variant="outline"
-        onClick={() => setDeleteTarget(null)}
-      >
-        Cancelar
-      </Button>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
 
-      <Button
-        variant="destructive"
-        onClick={confirmDelete}
-      >
-        Eliminar
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Eliminar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

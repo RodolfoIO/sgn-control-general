@@ -14,13 +14,10 @@ export const getCollaborators = async (
       .eq("id", id)
       .single();
 
-    if (error) {
-      console.error(
-        `Error fetching employee with id ${id} from Supabase:`,
-        error,
-      );
-      throw new Error("Error fetching employee");
-    }
+        if (error) {
+            console.error(`Error fetching collaborator with id ${id} from Supabase:`, error);
+            throw new Error("Error fetching collaborator");
+        }
 
     return [data as Collaborator];
   }
@@ -29,10 +26,10 @@ export const getCollaborators = async (
     .select("*")
     .order("nombres", { ascending: true });
 
-  if (error) {
-    console.error("Error fetching employees from Supabase:", error);
-    throw new Error("Error fetching employees");
-  }
+    if (error) {
+      console.error("Error fetching collaborators from Supabase:", error);
+      throw new Error("Error fetching collaborators");
+    }
 
   return data as Collaborator[];
 };

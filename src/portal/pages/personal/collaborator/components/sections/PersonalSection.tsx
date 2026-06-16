@@ -30,11 +30,12 @@ import { toast } from "sonner";
 import Field from "../Field";
 import SectionCard from "../SectionCard";
 import type { Collaborator } from "@/interfaces/collaborator.interface";
+import { handleDate, toInputDate } from "@/lib/handleDate";
 
 const schema = z.object({
   nombres: z.string().min(1, "Requerido"),
   apellidos: z.string().min(1, "Requerido"),
-  fecha_nacimiento: z.string().min(1, "Requerido"),
+  fecha_nacimiento: z.date().min(1, "Requerido"),
   lugar_nacimiento: z.string().min(1, "Requerido"),
   es_femenino: z.boolean(),
   dpi: z.string().min(1, "Requerido"),
@@ -77,20 +78,16 @@ export default function PersonalSection({ data, onSave }: Props) {
     toast("Información personal actualizada.");
   };
 
-  const handleDate = (date: string) =>
-    new Date(date).toLocaleDateString("es-GT", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-
   return (
     <>
       <SectionCard title="Información Personal" onEdit={handleOpen}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label="Nombres" value={data.nombres} />
           <Field label="Apellidos" value={data.apellidos} />
-          <Field label="Fecha de Nacimiento" value={handleDate(data.fecha_nacimiento)} />
+          <Field
+            label="Fecha de Nacimiento"
+            value={handleDate(data.fecha_nacimiento)}
+          />
           <Field label="Lugar de nacimiento" value={data.lugar_nacimiento} />
           <Field
             label="Género"
@@ -107,7 +104,7 @@ export default function PersonalSection({ data, onSave }: Props) {
           <DialogHeader>
             <DialogTitle>Editar Información Personal</DialogTitle>
           </DialogHeader>
-          
+
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleSubmit)}
@@ -147,7 +144,11 @@ export default function PersonalSection({ data, onSave }: Props) {
                     <FormItem>
                       <FormLabel>Fecha de Nacimiento</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input
+                          type="date"
+                          {...field}
+                          value={toInputDate(field.value)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -258,7 +259,6 @@ export default function PersonalSection({ data, onSave }: Props) {
               </DialogFooter>
             </form>
           </Form>
-          
         </DialogContent>
       </Dialog>
     </>

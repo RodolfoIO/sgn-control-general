@@ -5,7 +5,6 @@ import { useJobTitleQuery } from "@/queries/useJobTitleQuery";
 const JobPositionsPage = () => {
 
     const { data: facilities = [] } = useFacilitiesQuery();
-    console.log(facilities)
 
     const { data: jobTitles = [] } = useJobTitleQuery();
     

@@ -16,7 +16,9 @@ import {
 import type {
   Collaborator,
   ContactoEmergencia,
+  Education,
 } from "@/interfaces/collaborator.interface";
+import { createEducation, deleteEducation, updateEducation } from "@/api/educationInformation.api";
 
 //
 // 🔑 QUERY KEYS CENTRALIZADAS
@@ -129,6 +131,46 @@ export const useDeleteEmergencyContactMutation = (id: string) => {
   return useMutation({
     mutationFn: (contacto_emergencia_id: string) =>
       deleteEmergencyContact(contacto_emergencia_id),
+    onSuccess: invalidate,
+  });
+};
+
+
+//
+// ➕ CREATE EMERGENCY CONTACT
+//
+export const useCreateEducationMutation = (id: string) => {
+  const invalidate = useInvalidateCollaborator(id);
+
+  return useMutation({
+    mutationFn: (payload: Partial<Education>) =>
+      createEducation(payload, id),
+    onSuccess: invalidate,
+  });
+};
+
+//
+// ✏️ UPDATE EMERGENCY CONTACT
+//
+export const useUpdateEducationMutation = (id: string) => {
+  const invalidate = useInvalidateCollaborator(id);
+
+  return useMutation({
+    mutationFn: (payload: Partial<Education>) =>
+      updateEducation(payload),
+    onSuccess: invalidate,
+  });
+};
+
+//
+// 🗑 DELETE EMERGENCY CONTACT
+//
+export const useDeleteEducationMutation = (id: string) => {
+  const invalidate = useInvalidateCollaborator(id);
+
+  return useMutation({
+    mutationFn: (contacto_emergencia_id: string) =>
+      deleteEducation(contacto_emergencia_id),
     onSuccess: invalidate,
   });
 };

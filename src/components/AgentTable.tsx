@@ -77,7 +77,6 @@ const columns = [
 ];
 
 export const AgentTable = ({ agente, tickets }: AgentTableProps) => {
-  console.log({agente},{tickets})
   const table = useReactTable({
     data: tickets,
     columns,
