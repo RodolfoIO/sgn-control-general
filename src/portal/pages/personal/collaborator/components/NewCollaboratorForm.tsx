@@ -50,7 +50,6 @@ export function NewCollaboratorForm() {
   const onSubmit = async (values: CollaboratorFormValues) => {
     const payload: Partial<Collaborator> = {
       ...values,
-      fecha_nacimiento: new Date(values.fecha_nacimiento),
     };
   
     const data = await useCreateCollaborator.mutateAsync(payload);
