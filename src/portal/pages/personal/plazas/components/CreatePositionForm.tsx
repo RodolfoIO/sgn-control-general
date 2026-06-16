@@ -35,7 +35,11 @@ import {
 } from "@/queries/useJobPositionQuery";
 import type { JobPosition } from "@/interfaces/jobPosition";
 import { useCollaboratorsQuery } from "@/queries/useCollaboratorQuery";
-import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/jobPositionEmpoyee";
+import type {
+  ColaboradorPlaza,
+  ColaboradorPlazaDetalle,
+} from "@/interfaces/jobPositionEmpoyee";
+import { toast } from "sonner";
 
 interface Props {
   instalaciones: Facility[];
@@ -54,12 +58,11 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
-  const { data: colaboradores = []} = useCollaboratorsQuery();
+  const { data: colaboradores = [] } = useCollaboratorsQuery();
 
   const addJobPositionMutation = useAddJobPositionMutation();
 
   const jobPositionEmployeeMutation = useJobPositionEmployeeMutation();
-
 
   const { data: renglones = [] } = useRenglonQuery();
 
@@ -89,9 +92,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
     addJobPositionMutation.mutate(positions);
 
-    alert(
-      `Se han creado ${cantidad} plaza(s) exitosamente.\n\nDetalles:\n- Instalación: ${instalacionNombre}\n- Puesto: ${puestos.find((p) => p.id === puesto)?.nombre}\n- Regional: ${esRegional ? "Sí" : "No"}\n- Jefe: ${plazas.find((j) => j.id === plazaJefe)?.nombres}`,
-    );
+    toast(`Se han creado ${cantidad} plaza(s) exitosamente.`);
 
     setIsSubmitting(false);
     handleReset();
@@ -122,13 +123,12 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
 
     jobPositionEmployeeMutation.mutate(payload);
 
-    setModalOpen(false)
-    setPlazaSeleccionada(null)
-    setColaboradorSeleccionado("")
-    setRenglonSeleccionado("")
-    setFechaInicio("")
+    setModalOpen(false);
+    setPlazaSeleccionada(null);
+    setColaboradorSeleccionado("");
+    setRenglonSeleccionado("");
+    setFechaInicio("");
   };
-
   const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0;
 
   return (
@@ -209,13 +209,16 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                       <SelectValue placeholder="Seleccione el jefe directo" />
                     </SelectTrigger>
                     <SelectContent>
-                    {[...plazas]
-    .sort((a, b) => a.puesto.localeCompare(b.puesto))
-    .map((j) => (
-      <SelectItem key={j.id} value={j.id}>
-        {j.puesto} {j.nombres ? `- ${j.nombres} ${j.apellidos}` : "- Vacante"}
-      </SelectItem>
-    ))}
+                      {[...plazas]
+                        .sort((a, b) => a.puesto.localeCompare(b.puesto))
+                        .map((j) => (
+                          <SelectItem key={j.id} value={j.id}>
+                            {j.puesto}{" "}
+                            {j.nombres
+                              ? `- ${j.nombres} ${j.apellidos}`
+                              : "- Vacante"}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -281,7 +284,9 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                         <span
                           className={`text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
                         >
-                          {plaza.nombres ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}` : "Vacante"}
+                          {plaza.nombres
+                            ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}`
+                            : "Vacante"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -337,7 +342,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                     <SelectValue placeholder="Seleccione un colaborador" />
                   </SelectTrigger>
                   <SelectContent>
-                    {colaboradores.map((c) => (
+                    {colaboradores.filter(c => c.puesto == null).map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         <span className="flex items-center gap-2">
                           {c.nombres} {c.apellidos}
@@ -382,7 +387,16 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
                   <p className="text-sm text-muted-foreground">Se asignará</p>
                   <p className="font-medium">
-                    {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.nombres} {colaboradores.find((c) => c.id === colaboradorSeleccionado)?.apellidos}
+                    {
+                      colaboradores.find(
+                        (c) => c.id === colaboradorSeleccionado,
+                      )?.nombres
+                    }{" "}
+                    {
+                      colaboradores.find(
+                        (c) => c.id === colaboradorSeleccionado,
+                      )?.apellidos
+                    }
                   </p>
                   <p className="text-sm text-muted-foreground">
                     a la plaza de {plazaSeleccionada.puesto}

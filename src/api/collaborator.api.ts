@@ -62,7 +62,7 @@ export const updateContactInformation = async (
       .schema("rrhh")
       .from("contacto")
       .update(payload)
-      .eq("colaborador_id", id)
+      .eq("id",payload.id)
       .select()
       .single());
   } else {

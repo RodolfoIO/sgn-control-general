@@ -35,7 +35,7 @@ import { handleDate, toInputDate } from "@/lib/handleDate";
 const schema = z.object({
   nombres: z.string().min(1, "Requerido"),
   apellidos: z.string().min(1, "Requerido"),
-  fecha_nacimiento: z.date().min(1, "Requerido"),
+  fecha_nacimiento: z.string().min(1, "Requerido"),
   lugar_nacimiento: z.string().min(1, "Requerido"),
   es_femenino: z.boolean(),
   dpi: z.string().min(1, "Requerido"),
@@ -58,7 +58,7 @@ export default function PersonalSection({ data, onSave }: Props) {
     defaultValues: {
       nombres: data.nombres,
       apellidos: data.apellidos,
-      fecha_nacimiento: data.fecha_nacimiento,
+      fecha_nacimiento: String(data.fecha_nacimiento),
       lugar_nacimiento: data.lugar_nacimiento,
       es_femenino: data.es_femenino,
       dpi: data.dpi,

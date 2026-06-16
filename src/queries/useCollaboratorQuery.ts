@@ -15,6 +15,7 @@ import {
 
 import type {
   Collaborator,
+  Contacto,
   ContactoEmergencia,
   Education,
 } from "@/interfaces/collaborator.interface";
@@ -31,12 +32,12 @@ export const collaboratorKeys = {
 //
 // 🧠 HOOK AUXILIAR: INVALIDACIÓN
 //
-const useInvalidateCollaborator = (id: string) => {
+const useInvalidateCollaborator = (id?: string) => {
   const queryClient = useQueryClient();
 
   return () => {
     queryClient.invalidateQueries({
-      queryKey: collaboratorKeys.detail(id),
+      queryKey: collaboratorKeys.detail(id ?? "all"),
     });
   };
 };
@@ -57,7 +58,7 @@ export const useCollaboratorsQuery = (id?: string) => {
 // ✏️ PERSONAL INFORMATION
 //
 export const usePersonalInformationMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (payload: Partial<Collaborator>) =>
@@ -70,10 +71,10 @@ export const usePersonalInformationMutation = (id: string) => {
 // ✏️ CONTACT INFORMATION
 //
 export const useContactInformationMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
-    mutationFn: (payload: Partial<Collaborator>) =>
+    mutationFn: (payload: Partial<Contacto>) =>
       updateContactInformation(payload, id),
     onSuccess: invalidate,
   });
@@ -100,7 +101,7 @@ export const useCreateCollaboratorMutation = () => {
 // ➕ CREATE EMERGENCY CONTACT
 //
 export const useCreateEmergencyContactMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (payload: Partial<ContactoEmergencia>) =>
@@ -112,8 +113,8 @@ export const useCreateEmergencyContactMutation = (id: string) => {
 //
 // ✏️ UPDATE EMERGENCY CONTACT
 //
-export const useUpdateEmergencyContactMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+export const useUpdateEmergencyContactMutation = () => {
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (payload: Partial<ContactoEmergencia>) =>
@@ -125,8 +126,8 @@ export const useUpdateEmergencyContactMutation = (id: string) => {
 //
 // 🗑 DELETE EMERGENCY CONTACT
 //
-export const useDeleteEmergencyContactMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+export const useDeleteEmergencyContactMutation = () => {
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (contacto_emergencia_id: string) =>
@@ -140,7 +141,7 @@ export const useDeleteEmergencyContactMutation = (id: string) => {
 // ➕ CREATE EMERGENCY CONTACT
 //
 export const useCreateEducationMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (payload: Partial<Education>) =>
@@ -152,8 +153,8 @@ export const useCreateEducationMutation = (id: string) => {
 //
 // ✏️ UPDATE EMERGENCY CONTACT
 //
-export const useUpdateEducationMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+export const useUpdateEducationMutation = () => {
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (payload: Partial<Education>) =>
@@ -165,8 +166,8 @@ export const useUpdateEducationMutation = (id: string) => {
 //
 // 🗑 DELETE EMERGENCY CONTACT
 //
-export const useDeleteEducationMutation = (id: string) => {
-  const invalidate = useInvalidateCollaborator(id);
+export const useDeleteEducationMutation = () => {
+  const invalidate = useInvalidateCollaborator();
 
   return useMutation({
     mutationFn: (contacto_emergencia_id: string) =>

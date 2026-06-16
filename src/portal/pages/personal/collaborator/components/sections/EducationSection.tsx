@@ -30,6 +30,7 @@ import {
   useDeleteEducationMutation,
   useUpdateEducationMutation,
 } from "@/queries/useCollaboratorQuery";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const schema = z.object({
   id: z.string().optional(),
@@ -53,9 +54,9 @@ export default function EducationSection({ data, colaborador_id }: Props) {
   );
 
   const [deleteTarget, setDeleteTarget] = useState<Education | null>(null);
-  const updateEducation = useUpdateEducationMutation(colaborador_id);
+  const updateEducation = useUpdateEducationMutation();
   const createEducation = useCreateEducationMutation(colaborador_id);
-  const deleteEducation = useDeleteEducationMutation(colaborador_id);
+  const deleteEducation = useDeleteEducationMutation();
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -199,18 +200,37 @@ export default function EducationSection({ data, colaborador_id }: Props) {
                   )}
                 />
                 <FormField
-                  control={form.control}
-                  name="nivel_academico"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nivel academico</FormLabel>
+                control={form.control}
+                name="nivel_academico"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nivel academico</FormLabel>
+
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value?.toString()}
+                    >
                       <FormControl>
-                        <Input {...field} />
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccione nivel academico" />
+                        </SelectTrigger>
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+
+                      <SelectContent>
+                        <SelectItem value="sin estudios">Sin Estudios</SelectItem>
+                        <SelectItem value="primaria">Primaria</SelectItem>
+                        <SelectItem value="básico">Básico</SelectItem>
+                        <SelectItem value="diversificado">Diversificado</SelectItem>
+                        <SelectItem value="técnico universitario">Técnico Universitario</SelectItem>
+                        <SelectItem value="licenciatura incompleta">Licenciatura incompleta</SelectItem>
+                        <SelectItem value="licenciatura">Licenciatura</SelectItem>
+                        <SelectItem value="maestría">Maestría</SelectItem>
+                        <SelectItem value="doctorado">Doctorado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
                 <FormField
                   control={form.control}
                   name="titulo"

@@ -65,11 +65,11 @@ export default function EmergencyContactsSection({
     null,
   );
   const updateEmergencyContact =
-    useUpdateEmergencyContactMutation(colaborador_id);
+    useUpdateEmergencyContactMutation();
   const createEmergencyContact =
     useCreateEmergencyContactMutation(colaborador_id);
   const deleteEmergencyContact =
-    useDeleteEmergencyContactMutation(colaborador_id);
+    useDeleteEmergencyContactMutation();
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {

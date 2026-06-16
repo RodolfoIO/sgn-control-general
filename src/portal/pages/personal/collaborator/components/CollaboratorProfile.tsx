@@ -29,15 +29,15 @@ interface Props {
 
 function getInitials(name: string) {
   return name
-    .split(" ")
-    .slice(0, 2)
+    .split(",")
     .map((n) => n[0])
     .join("")
     .toUpperCase();
 }
 
 export default function CollaboratorProfile({ id }: Props) {
-  const { data: collaborator } = useCollaboratorsQuery(id);
+  const { data } = useCollaboratorsQuery();
+  const collaborator = data?.find(c => c.id === id);
   const updatePersonalInformation = usePersonalInformationMutation(id);
   const updateContactInformation = useContactInformationMutation(id);
 
@@ -60,26 +60,26 @@ export default function CollaboratorProfile({ id }: Props) {
               {/* <AvatarImage src={collaborator.photoUrl} alt={collaborator.name} /> */}
               <AvatarFallback className="text-xl font-semibold bg-primary/10 text-primary">
                 {getInitials(
-                  collaborator[0].nombres + " " + collaborator[0].apellidos,
+                  collaborator.nombres + "," + collaborator.apellidos,
                 )}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col gap-1">
               <h1 className="text-xl font-bold text-foreground">
-                {collaborator[0].nombres} {collaborator[0].apellidos}
+                {collaborator.nombres} {collaborator.apellidos}
               </h1>
               <p className="text-muted-foreground text-sm">
-                {collaborator[0].puesto}
+                {collaborator.puesto ?? "Sin asignar"}
               </p>
-              <Badge variant="secondary" className="w-fit">
-                {collaborator[0].instalacion}
+              <Badge variant="secondary" className={`w-fit ${collaborator.instalacion ? "bg-green-300" : "bg-red-300"}`}>
+                {collaborator.instalacion ?? "Sin asignar"}
               </Badge>
             </div>
             <Badge
               variant="secondary"
-              className={`w-fit ${collaborator[0].es_activo ? "bg-green-300" : "bg-red-300"}`}
+              className={`w-fit ${collaborator.es_activo ? "bg-green-300" : "bg-red-300"}`}
             >
-              {collaborator[0].es_activo ? "Activo" : "Inactivo"}
+              {collaborator.es_activo ? "Activo" : "Inactivo"}
             </Badge>
           </div>
 
@@ -87,23 +87,23 @@ export default function CollaboratorProfile({ id }: Props) {
             <div className="p-6 @container">
               <div className="grid grid-cols-1 @lg:grid-cols-2 gap-6">
                 <PersonalSection
-                  data={collaborator[0]}
+                  data={collaborator}
                   onSave={handlePersonalInformationUpdate}
                 />
 
                 <ContactSection
-                  data={collaborator[0].contacto}
+                  data={collaborator.contacto}
                   onSave={handleContactInformation}
                 />
 
                 <EmergencyContactsSection
-                  data={collaborator[0].contactos_emergencia}
-                  colaborador_id={collaborator[0].id}
+                  data={collaborator.contactos_emergencia}
+                  colaborador_id={collaborator.id}
                 />
 
                 <EducationSection
-                  data={collaborator[0].informacion_academica}
-                  colaborador_id={collaborator[0].id}
+                  data={collaborator.informacion_academica}
+                  colaborador_id={collaborator.id}
                 />
               </div>
             </div>

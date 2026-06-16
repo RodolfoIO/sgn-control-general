@@ -69,7 +69,7 @@ export default function ContactSection({ data, onSave }: Props) {
   };
 
   const handleSubmit = (values: FormValues) => {
-    onSave(values);
+    onSave({...values,id: data.id});
     setOpen(false);
     toast("Información de contacto actualizada.");
   };

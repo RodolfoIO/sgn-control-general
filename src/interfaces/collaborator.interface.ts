@@ -41,7 +41,7 @@ export interface Collaborator {
   id: string;
   nombres: string;
   apellidos: string;
-  fecha_nacimiento: Date;
+  fecha_nacimiento: string;
   es_femenino: boolean;
   lugar_nacimiento: string;
   dpi: string;
