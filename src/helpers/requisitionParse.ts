@@ -14,7 +14,7 @@ export function requisitionParse(
     (acc, item) => {
       const correlativo = item.Correlativo
         ? `${item.Correlativo}-${item.Año}`
-        : `NO-CORR-${item.No_Global}-${item.Año}`;
+        : `${item.No_Global}-${item.Año}`;
 
       const costoEstimado = parseCurrency(item.Total_Costo_Estimado);
 

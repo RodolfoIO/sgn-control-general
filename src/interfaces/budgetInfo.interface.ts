@@ -31,6 +31,7 @@ export interface CategoriaGasto {
 export interface EstadoRequisiciones {
   estado_pedido: string;
   estado_general: string;
+  codificado: boolean;
 }
 
 export interface EstadoVale {

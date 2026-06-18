@@ -42,40 +42,49 @@ export const BudgetPage = () => {
   }
 
   const reqEstadosGenerales = Object.entries(
-    data.requisiciones.filter(r=>r.anio===selectedYear).reduce<Record<string, number>>((acc, req) => {
-      acc[req.estadoGeneral] = (acc[req.estadoGeneral] ?? 0) + 1;
-      return acc;
-    }, {})
+    data.requisiciones
+      .filter((r) => r.anio === selectedYear)
+      .reduce<Record<string, number>>((acc, req) => {
+        acc[req.estadoGeneral] = (acc[req.estadoGeneral] ?? 0) + 1;
+        return acc;
+      }, {}),
   ).map(([estado, cantidad]) => ({
     estado,
     cantidad,
   }));
+  
 
   const valEstadosGenerales = Object.entries(
-    data.vales.filter(r=>r.anio===selectedYear).reduce<Record<string, number>>((acc, req) => {
-      acc[req.estado_general] = (acc[req.estado_general] ?? 0) + 1;
-      return acc;
-    }, {})
+    data.vales
+      .filter((r) => r.anio === selectedYear)
+      .reduce<Record<string, number>>((acc, req) => {
+        acc[req.estado_general] = (acc[req.estado_general] ?? 0) + 1;
+        return acc;
+      }, {}),
   ).map(([estado, cantidad]) => ({
     estado,
     cantidad,
   }));
 
   const viatEstadosGenerales = Object.entries(
-    data.viaticos.filter(r=>r.anio===selectedYear).reduce<Record<string, number>>((acc, req) => {
-      acc[req.estado_general] = (acc[req.estado_general] ?? 0) + 1;
-      return acc;
-    }, {})
+    data.viaticos
+      .filter((r) => r.anio === selectedYear)
+      .reduce<Record<string, number>>((acc, req) => {
+        acc[req.estado_general] = (acc[req.estado_general] ?? 0) + 1;
+        return acc;
+      }, {}),
   ).map(([estado, cantidad]) => ({
     estado,
     cantidad,
   }));
   const gasEstadosGenerales = Object.entries(
-    data.gastos.filter(g=>g.anio===selectedYear).reduce<Record<string, number>>((acc, gas) => {
-      if (gas.categoria==="Anulado") return acc;
-      acc[gas.categoria] = (acc[gas.categoria] ?? 0) + gas.totalGasto;
-      return acc;
-    }, {})
+    data.gastos
+      .filter((g) => g.anio === selectedYear)
+      .reduce<Record<string, number>>((acc, gas) => {
+        if (gas.categoria === "Anulado") return acc;
+        acc[gas.categoria] = (acc[gas.categoria] ?? 0) + gas.totalGasto;
+        return acc;
+      }, {}),
   ).map(([categoria, monto]) => ({
     categoria,
     monto,
@@ -90,10 +99,15 @@ export const BudgetPage = () => {
       />
 
       <BudgetKPICards data={data} selectedYear={selectedYear!} />
-<div className="grid grid-cols-2 gap-x-3">
-
-      <Card className="p-4 mt-3">
-          <h3 className="text-lg font-semibold mb-4">Estado de requisiciones {reqEstadosGenerales.reduce((total, item) => total + item.cantidad,0)} </h3>
+      <div className="grid grid-cols-2 gap-x-3">
+        <Card className="p-4 mt-3">
+          <h3 className="text-lg font-semibold mb-4">
+            Estado de requisiciones{" "}
+            {reqEstadosGenerales.reduce(
+              (total, item) => total + item.cantidad,
+              0,
+            )}{" "}
+          </h3>
           <div className="h-100">
             <CustomChart
               type="horizontalBar"
@@ -104,7 +118,13 @@ export const BudgetPage = () => {
           </div>
         </Card>
         <Card className="p-4 mt-3">
-          <h3 className="text-lg font-semibold mb-4">Estado de vales {valEstadosGenerales.reduce((total, item) => total + item.cantidad,0)} </h3>
+          <h3 className="text-lg font-semibold mb-4">
+            Estado de vales{" "}
+            {valEstadosGenerales.reduce(
+              (total, item) => total + item.cantidad,
+              0,
+            )}{" "}
+          </h3>
           <div className="h-100">
             <CustomChart
               type="horizontalBar"
@@ -115,7 +135,13 @@ export const BudgetPage = () => {
           </div>
         </Card>
         <Card className="p-4 mt-3">
-          <h3 className="text-lg font-semibold mb-4">Estado de viaticos {viatEstadosGenerales.reduce((total, item) => total + item.cantidad,0)} </h3>
+          <h3 className="text-lg font-semibold mb-4">
+            Estado de viaticos{" "}
+            {viatEstadosGenerales.reduce(
+              (total, item) => total + item.cantidad,
+              0,
+            )}{" "}
+          </h3>
           <div className="h-100">
             <CustomChart
               type="horizontalBar"
@@ -126,7 +152,15 @@ export const BudgetPage = () => {
           </div>
         </Card>
         <Card className="p-4 mt-3">
-          <h3 className="text-lg font-semibold mb-4">Estado de gastos {formatCurrency(gasEstadosGenerales.reduce((total, item) => total + item.monto,0))} </h3>
+          <h3 className="text-lg font-semibold mb-4">
+            Estado de gastos{" "}
+            {formatCurrency(
+              gasEstadosGenerales.reduce(
+                (total, item) => total + item.monto,
+                0,
+              ),
+            )}{" "}
+          </h3>
           <div className="h-100">
             <CustomChart
               type="horizontalBar"
@@ -141,7 +175,7 @@ export const BudgetPage = () => {
             />
           </div>
         </Card>
-</div>
+      </div>
 
       <LoaderModal open={loading} />
     </>

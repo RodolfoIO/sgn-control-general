@@ -54,7 +54,7 @@ export function CustomChart({
   type,
   labelKey,
   valueKey,
-  title = "Datos",
+  title = "Cantidad",
   dataLabelConfig,
   formatAsCurrency = false,
 }: Props) {
