@@ -60,7 +60,6 @@ export const useBudgetDashboard = () => {
           budget.estadoRequisiciones
         )
       : [];
-  
     const vales = valesQuery.data
       ? valeParse(valesQuery.data, budget.estadoVales)
       : [];

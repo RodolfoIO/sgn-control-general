@@ -14,6 +14,7 @@ export function budgetParse(budgetInfo?: BudgetInfoResponse): BudgetInfo {
       compromisosPresupuestarios: [],
     };
   }
+  
   return {
     presupuestoAsignado:
       budgetInfo.presupuestoAsignado.map((item) => ({
