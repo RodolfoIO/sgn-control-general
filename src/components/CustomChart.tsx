@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/helpers/parseCurrency";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -29,15 +30,24 @@ ChartJS.register(
   ChartDataLabels,
 );
 
-type ChartType = "bar" | "horizontalBar" | "doughnut" | "radar";
+interface DataLabelConfig {
+  anchor?: "start" | "center" | "end";
+  align?: "start" | "center" | "end" | "top" | "bottom" | "left" | "right";
+  color?: string;
+  fontSize?: number;
+}
 
 interface Props {
-  data: Record<string, any>[]; // 🔥 data genérica
+  data: Record<string, any>[];
   type: ChartType;
-  labelKey: string; // 🔥 campo para labels
-  valueKey: string; // 🔥 campo para valores
+  labelKey: string;
+  valueKey: string;
   title?: string;
+  dataLabelConfig?: DataLabelConfig;
+  formatAsCurrency?: boolean;
 }
+
+type ChartType = "bar" | "horizontalBar" | "doughnut" | "radar";
 
 export function CustomChart({
   data,
@@ -45,6 +55,8 @@ export function CustomChart({
   labelKey,
   valueKey,
   title = "Datos",
+  dataLabelConfig,
+  formatAsCurrency = false,
 }: Props) {
   // 🔥 Transformación genérica (objeto -> arrays)
   const labels = data.map((item) => item[labelKey]);
@@ -62,6 +74,54 @@ export function CustomChart({
     "#E5F2FF",
   ];
 
+  const defaultDataLabels = {
+    bar: {
+      anchor: "end",
+      align: "top",
+      color: "black",
+      font: { weight: "bold", size: 14 },
+    },
+    horizontalBar: {
+      anchor: "end",
+      align: "right",
+      color: "black",
+      font: { weight: "bold", size: 14 },
+    },
+    doughnut: {
+      color: "#fff",
+      font: { weight: "bold", size: 16 },
+    },
+    radar: {
+      color: "#fff",
+      font: { weight: "bold", size: 14 },
+    },
+  };
+
+  const getDataLabelsConfig = () => {
+    const defaults = defaultDataLabels[type];
+
+    return {
+      ...defaults,
+      ...(dataLabelConfig?.anchor && {
+        anchor: dataLabelConfig.anchor,
+      }),
+      ...(dataLabelConfig?.align && {
+        align: dataLabelConfig.align,
+      }),
+      ...(dataLabelConfig?.color && {
+        color: dataLabelConfig.color,
+      }),
+      ...(dataLabelConfig?.fontSize && {
+        font: {
+          ...defaults.font,
+          size: dataLabelConfig.fontSize,
+        },
+      }),
+      formatter: (value: number) =>
+        formatAsCurrency ? formatCurrency(value) : value,
+    };
+  };
+
   // 🔥 Configuración dinámica
   const getChartData = () => {
     switch (type) {
@@ -77,25 +137,25 @@ export function CustomChart({
           ],
         };
 
-        case "radar":
-            return {
-              labels,
-              datasets: [
-                {
-                  label: title,
-                  data: values,
-                  backgroundColor: baseColors[2],
-                  borderColor: baseColors[2],
-                  borderWidth: 3,
-          
-                  pointRadius: 15,
-                  pointHoverRadius: 12,
-                  pointBackgroundColor: baseColors[2],
-                  pointBorderColor: baseColors[0],
-                  pointBorderWidth: 2,
-                },
-              ],
-            };
+      case "radar":
+        return {
+          labels,
+          datasets: [
+            {
+              label: title,
+              data: values,
+              backgroundColor: baseColors[2],
+              borderColor: baseColors[2],
+              borderWidth: 3,
+
+              pointRadius: 15,
+              pointHoverRadius: 12,
+              pointBackgroundColor: baseColors[2],
+              pointBorderColor: baseColors[0],
+              pointBorderWidth: 2,
+            },
+          ],
+        };
 
       default:
         return {
@@ -121,6 +181,15 @@ export function CustomChart({
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
+            datalabels: {
+              ...getDataLabelsConfig(),
+              clamp: true,
+            },
+          },
+          layout: {
+            padding: {
+              right: 150,
+            },
           },
         };
 
@@ -136,26 +205,26 @@ export function CustomChart({
           },
         };
 
-        case "radar":
-            return {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false },
-                datalabels: {
-                  color: "#fff",
-                  font: { weight: "bold", size: 14 },
-                  formatter: (value: number) => value, // ✅ números en los puntos
-                },
+      case "radar":
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              color: "#fff",
+              font: { weight: "bold", size: 14 },
+              formatter: (value: number) => value, // ✅ números en los puntos
+            },
+          },
+          scales: {
+            r: {
+              ticks: {
+                display: false, // ❌ QUITA los números del fondo (5,10,15...)
               },
-              scales: {
-                r: {
-                  ticks: {
-                    display: false, // ❌ QUITA los números del fondo (5,10,15...)
-                    },
-                },
-              },
-            };
+            },
+          },
+        };
 
       default:
         return {
@@ -169,6 +238,11 @@ export function CustomChart({
               color: "black",
               font: { weight: "bold", size: 14 },
               formatter: (value: number) => value,
+            },
+          },
+          layout: {
+            padding: {
+              top: 20,
             },
           },
         };
