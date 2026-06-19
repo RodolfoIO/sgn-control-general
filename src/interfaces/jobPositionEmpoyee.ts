@@ -13,4 +13,5 @@ export interface ColaboradorPlaza {
   fecha_inicio: string;
   fecha_fin?: string | null;
   renglon_id: string;
+  motivo_retiro?: string | null;
 }

@@ -14,20 +14,27 @@ import { SkeletonTable } from "../components/SkeletonTable";
 import { useCollaboratorsQuery } from "@/queries/useCollaboratorQuery";
 import { CollaboratorsTable } from "../components/CollaboratorsTable";
 import { SearchInput } from "../components/searchInput";
+import { removeAccents } from "@/lib/handleString";
 
 export const CollaboratorsPage = () => {
   const [search, setSearch] = useState("");
 
-  const {data, isLoading} = useCollaboratorsQuery();
+  const { data, isLoading } = useCollaboratorsQuery();
 
   const filteredData = data?.filter((collaborator) => {
-    const value = search?.toLowerCase();
-
-    return (
-      (collaborator.nombres ?? "").toLowerCase().includes(value) ||
-      (collaborator.apellidos ?? "").toLowerCase().includes(value) ||
-      (collaborator.puesto ?? "").toLowerCase().includes(value) ||
-      (collaborator.instalacion ?? "").toLowerCase().includes(value)
+    const terms = removeAccents(search ?? "")
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  
+    if (terms.length === 0) return true;
+  
+    return terms.every((term) =>
+      removeAccents(collaborator.nombres ?? "").toLowerCase().includes(term) ||
+      removeAccents(collaborator.apellidos ?? "").toLowerCase().includes(term) ||
+      removeAccents(collaborator.puesto ?? "").toLowerCase().includes(term) ||
+      removeAccents(collaborator.instalacion ?? "").toLowerCase().includes(term)
     );
   });
 
@@ -45,7 +52,11 @@ export const CollaboratorsPage = () => {
         </CardHeader>
         <CardContent>
           <SearchInput onSearch={setSearch} />
-          {isLoading ? <SkeletonTable /> : <CollaboratorsTable data={filteredData} />}
+          {isLoading ? (
+            <SkeletonTable />
+          ) : (
+            <CollaboratorsTable data={filteredData} />
+          )}
         </CardContent>
       </Card>
     </>
