@@ -39,7 +39,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>Nombres</FormLabel>
 
               <FormControl>
-                <Input placeholder="Juan" {...field} />
+                <Input placeholder="Agregar nombres" {...field} />
               </FormControl>
             </FormItem>
           )}
@@ -53,7 +53,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>Apellidos</FormLabel>
 
               <FormControl>
-                <Input placeholder="Pérez" {...field} />
+                <Input placeholder="Agregar apellidos" {...field} />
               </FormControl>
             </FormItem>
           )}
@@ -181,7 +181,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>DPI</FormLabel>
 
               <FormControl>
-                <Input {...field} />
+                <Input placeholder="Agregar DPI" {...field} />
               </FormControl>
             </FormItem>
           )}
@@ -195,7 +195,7 @@ export function PersonalInfoCard({ form }: Props) {
               <FormLabel>NIT</FormLabel>
 
               <FormControl>
-                <Input {...field} />
+                <Input placeholder="Agregar NIT" {...field} />
               </FormControl>
             </FormItem>
           )}
