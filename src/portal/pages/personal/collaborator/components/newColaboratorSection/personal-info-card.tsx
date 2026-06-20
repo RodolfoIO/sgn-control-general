@@ -186,6 +186,20 @@ export function PersonalInfoCard({ form }: Props) {
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="nit"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>NIT</FormLabel>
+
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+            </FormItem>
+          )}
+        />
       </CardContent>
     </Card>
   );

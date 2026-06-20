@@ -25,6 +25,7 @@ const collaboratorSchema = z.object({
     "viudo",
     "unido",
   ]),
+  nit: z.string().optional(),
 });
 
 export type CollaboratorFormValues =
@@ -44,6 +45,7 @@ export function NewCollaboratorForm() {
       lugar_nacimiento: "",
       dpi: "",
       estado_civil: "soltero",
+      nit: ""
     },
   });
 
