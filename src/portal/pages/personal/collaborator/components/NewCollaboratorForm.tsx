@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 
 import z from "zod";
 import { PersonalInfoCard } from "./newColaboratorSection/personal-info-card";
-import { ProfileUploadCard } from "./newColaboratorSection/profile-upload-card";
 import { useNavigate } from "react-router";
 import { useCreateCollaboratorMutation } from "@/queries/useCollaboratorQuery";
 import type { Collaborator } from "@/interfaces/collaborator.interface";
