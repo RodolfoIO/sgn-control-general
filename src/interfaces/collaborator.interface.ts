@@ -37,21 +37,34 @@ export interface Contacto {
   correo_institucional: string;
 }
 
+export interface HistorialPlazasColaborador {
+  id: string;
+  plaza_id: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+  puesto: string;
+  instalacion: string;
+  instalacion_id: string;
+
+}
+
 export interface Collaborator {
   id: string;
   nombres: string;
   apellidos: string;
   fecha_nacimiento: string;
-  es_femenino: boolean;
   lugar_nacimiento: string;
+  estado_civil: EstadoCivil;
+  es_femenino: boolean;
   dpi: string;
   nit: string;
   es_activo: boolean;
-  estado_civil: EstadoCivil;
-  contacto: Contacto;
-  fecha_inicio: Date;
   puesto: string;
   instalacion: string;
+  instalacion_id: string;
+  colaborador_plaza_id: string;
+  contacto: Contacto;
   contactos_emergencia: ContactoEmergencia[];
   informacion_academica: Education[];
+  historial_plazas: HistorialPlazasColaborador[];
 }

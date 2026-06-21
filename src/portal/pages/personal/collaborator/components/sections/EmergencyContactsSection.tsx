@@ -38,14 +38,14 @@ import {
 
 const schema = z.object({
   id: z.string(),
-  nombres: z.string(),
-  apellidos: z.string(),
-  telefono: z.string(),
-  correo: z.string(),
-  direccion: z.string(),
-  municipio: z.string(),
-  departamento: z.string(),
-  parentesco: z.string(),
+  nombres: z.string().min(1,"El nombre es requerido"),
+  apellidos: z.string().min(1,"El apellido es requerido"),
+  telefono: z.string().min(1,"El telefono es requerido"),
+  correo: z.string().optional(),
+  direccion: z.string().optional(),
+  municipio: z.string().optional(),
+  departamento: z.string().optional(),
+  parentesco: z.string().min(1,"El parentesco es requerido"),
 });
 type FormValues = z.infer<typeof schema>;
 

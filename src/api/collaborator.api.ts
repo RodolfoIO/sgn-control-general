@@ -2,6 +2,7 @@ import type {
   Collaborator,
   Contacto,
 } from "@/interfaces/collaborator.interface";
+import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
 import { supabase } from "@/supabase/client";
 
 export const getCollaborators = async (
@@ -94,4 +95,25 @@ export const createCollaborator = async (
   if (error) console.error("Error al crear colaborador", error);
 
   return data as Collaborator[];
+};
+
+export const deactivateCollaborator = async (
+  colaborador_plaza_id: string,
+  payload: Partial<ColaboradorPlaza>,
+): Promise<boolean> => {
+
+  const { error } = await supabase
+  .schema('rrhh')
+  .rpc('registrar_retiro_colaborador', {
+    p_id_colaborador_plaza: colaborador_plaza_id,
+    p_fecha_fin: payload.fecha_fin,
+    p_motivo_retiro: payload.motivo_retiro,
+  });
+
+  if (error) {
+    console.error("Error al crear colaborador", error)
+    return false;
+  };
+
+  return true;
 };

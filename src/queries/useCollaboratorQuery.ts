@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   createCollaborator,
+  deactivateCollaborator,
   getCollaborators,
   updateContactInformation,
   updatePersonalInformation,
@@ -20,6 +21,7 @@ import type {
   Education,
 } from "@/interfaces/collaborator.interface";
 import { createEducation, deleteEducation, updateEducation } from "@/api/educationInformation.api";
+import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
 
 //
 // 🔑 QUERY KEYS CENTRALIZADAS
@@ -173,5 +175,22 @@ export const useDeleteEducationMutation = () => {
     mutationFn: (contacto_emergencia_id: string) =>
       deleteEducation(contacto_emergencia_id),
     onSuccess: invalidate,
+  });
+};
+
+//
+// ➕ DEACTIVATE COLLABORATOR
+//
+export const useUpdateCollaboratorJobPositionMutation = (colaborador_plaza_id: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: Partial<ColaboradorPlaza>) =>
+      deactivateCollaborator(colaborador_plaza_id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: collaboratorKeys.all,
+      });
+    },
   });
 };
