@@ -114,7 +114,7 @@ const DeactivateCollaborator = ({ collaborator, open, setOpen }: Props) => {
                     <FormLabel>Motivo de baja</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccionar" />
                         </SelectTrigger>
                       </FormControl>

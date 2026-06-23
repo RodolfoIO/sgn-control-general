@@ -211,7 +211,7 @@ export default function EducationSection({ data, colaborador_id }: Props) {
                       defaultValue={field.value?.toString()}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccione nivel academico" />
                         </SelectTrigger>
                       </FormControl>

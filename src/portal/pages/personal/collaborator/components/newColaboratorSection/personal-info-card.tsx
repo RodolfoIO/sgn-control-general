@@ -71,7 +71,7 @@ export function PersonalInfoCard({ form }: Props) {
                 onValueChange={(value) => field.onChange(value === "true")}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Seleccione un género" />
                   </SelectTrigger>
                 </FormControl>
@@ -110,7 +110,7 @@ export function PersonalInfoCard({ form }: Props) {
                 defaultValue={field.value?.toString()}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Seleccione departamento" />
                   </SelectTrigger>
                 </FormControl>
@@ -156,7 +156,7 @@ export function PersonalInfoCard({ form }: Props) {
                 defaultValue={field.value?.toString()}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Seleccione un género" />
                   </SelectTrigger>
                 </FormControl>

@@ -20,7 +20,7 @@ const YearSelector = ({ selectedYear, setYear, years = [] }: Props) => {
         value={currentYear.toString()}
         onValueChange={(value) => setYear(Number(value))}
       >
-        <SelectTrigger className="w-45">
+        <SelectTrigger className="w-full">
           <SelectValue placeholder="Selecciona un año" />
         </SelectTrigger>
 

@@ -195,7 +195,7 @@ export default function ContactSection({ data, onSave }: Props) {
                         defaultValue={field.value?.toString()}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="w-full">
                             <SelectValue placeholder="Seleccione departamento" />
                           </SelectTrigger>
                         </FormControl>

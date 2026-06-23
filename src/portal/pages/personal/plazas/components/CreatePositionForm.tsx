@@ -175,7 +175,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                 <div className="space-y-2">
                   <Label htmlFor="puesto">Puesto</Label>
                   <Select value={puesto} onValueChange={setPuesto}>
-                    <SelectTrigger id="puesto">
+                    <SelectTrigger id="puesto" className="w-full">
                       <SelectValue placeholder="Seleccione un puesto" />
                     </SelectTrigger>
                     <SelectContent>
@@ -205,7 +205,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                 <div className="space-y-2">
                   <Label htmlFor="plazaJefe">Plaza del Jefe</Label>
                   <Select value={plazaJefe} onValueChange={setPlazaJefe}>
-                    <SelectTrigger id="plazaJefe">
+                    <SelectTrigger id="plazaJefe" className="w-full">
                       <SelectValue placeholder="Seleccione el jefe directo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -338,7 +338,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                   value={colaboradorSeleccionado}
                   onValueChange={setColaboradorSeleccionado}
                 >
-                  <SelectTrigger id="colaborador">
+                  <SelectTrigger id="colaborador" className="w-full">
                     <SelectValue placeholder="Seleccione un colaborador" />
                   </SelectTrigger>
                   <SelectContent>
@@ -368,7 +368,7 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
                   value={renglonSeleccionado}
                   onValueChange={setRenglonSeleccionado}
                 >
-                  <SelectTrigger id="renglon">
+                  <SelectTrigger id="renglon" className="w-full">
                     <SelectValue placeholder="Seleccione un renglón" />
                   </SelectTrigger>
                   <SelectContent>

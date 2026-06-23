@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import EducationSection from "./sections/EducationSection";
 import { Button } from "@/components/ui/button";
 import DeactivateCollaborator from "./DeactivateCollaborator";
+import AsignCollaborator from "./AsignCollaborator";
 
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
@@ -41,6 +42,7 @@ function getInitials(name: string) {
 
 export default function CollaboratorProfile({ id }: Props) {
   const [openDelete, setOpenDelete] = useState(false);
+  const [openAsign, setOpenAsign] = useState(false);
 
   const { data } = useCollaboratorsQuery();
   const collaborator = data?.find((c) => c.id === id);
@@ -54,7 +56,7 @@ export default function CollaboratorProfile({ id }: Props) {
   const handleContactInformation = (payload: Partial<Collaborator>) => {
     updateContactInformation.mutate(payload);
   };
-
+console.log(collaborator)
   return (
     <div className="flex flex-col h-full">
       {collaborator ? (
@@ -97,14 +99,25 @@ export default function CollaboratorProfile({ id }: Props) {
                 </Badge>
               </div>
             </div>
+            <div className="flex flex-col gap-2">
+              <Button
+                className="bg-green-600"
+                disabled={collaborator.puesto !== null && collaborator.es_activo}
+                type="button"
+                onClick={() => setOpenAsign(true)}
+              >
+                Asignar plaza
+              </Button>
 
-            <Button
-              variant="destructive"
-              type="button"
-              onClick={() => setOpenDelete(true)}
-            >
-              Dar de baja
-            </Button>
+              <Button
+                disabled={!collaborator.es_activo}
+                variant="destructive"
+                type="button"
+                onClick={() => setOpenDelete(true)}
+              >
+                Dar de baja
+              </Button>
+            </div>
           </div>
 
           <ScrollArea className="flex-1">
@@ -136,6 +149,11 @@ export default function CollaboratorProfile({ id }: Props) {
             collaborator={collaborator}
             open={openDelete}
             setOpen={setOpenDelete}
+          />
+          <AsignCollaborator
+            collaborator={collaborator}
+            open={openAsign}
+            setOpen={setOpenAsign}
           />
         </div>
       ) : (

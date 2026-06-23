@@ -165,7 +165,7 @@ export default function PersonalSection({ data, onSave }: Props) {
                         value={String(field.value)}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="w-full">
                             <SelectValue placeholder="Seleccionar estado civil" />
                           </SelectTrigger>
                         </FormControl>
@@ -228,7 +228,7 @@ export default function PersonalSection({ data, onSave }: Props) {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="w-full">
                             <SelectValue placeholder="Seleccionar" />
                           </SelectTrigger>
                         </FormControl>

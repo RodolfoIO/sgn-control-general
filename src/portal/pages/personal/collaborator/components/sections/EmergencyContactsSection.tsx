@@ -299,7 +299,7 @@ export default function EmergencyContactsSection({
                       defaultValue={field.value?.toString()}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccione departamento" />
                         </SelectTrigger>
                       </FormControl>
@@ -358,7 +358,7 @@ export default function EmergencyContactsSection({
                       defaultValue={field.value?.toString()}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccione parentesco" />
                         </SelectTrigger>
                       </FormControl>
