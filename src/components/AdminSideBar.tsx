@@ -53,6 +53,7 @@ const menuGroups = [
           "administrativa",
           "piscinas",
           "direccion regional",
+          "tecnica"
         ],
       },
     ],
