@@ -368,6 +368,8 @@ export default function EmergencyContactsSection({
                         <SelectItem value="Madre">Madre</SelectItem>
                         <SelectItem value="Abuelo">Abuelo</SelectItem>
                         <SelectItem value="Abuela">Abuela</SelectItem>
+                        <SelectItem value="Hijo">Hijo</SelectItem>
+                        <SelectItem value="Hija">Hija</SelectItem>
                         <SelectItem value="Tio">Tio</SelectItem>
                         <SelectItem value="Tia">Tia</SelectItem>
                         <SelectItem value="Hermano">Hermano</SelectItem>
