@@ -3,12 +3,27 @@ export const handleDate = (
 ) => {
   if (!date) return "Sin información";
 
-  const d = date instanceof Date
-    ? date
-    : new Date(date);
+  let d: Date;
 
-  if (isNaN(d.getTime()))
+  if (date instanceof Date) {
+    d = date;
+  } else {
+    const parts = date.split("-");
+
+    if (parts.length === 3) {
+      d = new Date(
+        Number(parts[0]),
+        Number(parts[1]) - 1,
+        Number(parts[2])
+      );
+    } else {
+      d = new Date(date);
+    }
+  }
+
+  if (isNaN(d.getTime())) {
     return "Sin información";
+  }
 
   return d.toLocaleDateString("es-GT", {
     day: "numeric",
