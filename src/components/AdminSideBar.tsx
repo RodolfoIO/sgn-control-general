@@ -119,8 +119,8 @@ const menuGroups = [
         title: "Reportes",
         url: "/home/manuales/reportes",
         icon: NotebookIcon,
-        roles: ["director", "coordinador"],
-        areas: ["infraestructura", "piscinas", "direccion regional"],
+        roles: ["director", "coordinador","administrador"],
+        areas: ["infraestructura", "piscinas", "direccion regional","instalacion deportiva"],
       },
       {
         title: "Programación",
