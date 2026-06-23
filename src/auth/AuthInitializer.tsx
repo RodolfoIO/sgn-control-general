@@ -30,6 +30,7 @@ export const useAuthInitializer = () => {
         area: perfil.area,
         instalacion: perfil.instalacion,
         colaborador_id: perfil.colaborador_id,
+        es_regional: perfil.es_regional,
         avatar: perfil.avatar ?? "/LOGO-CDAG-MARGEN-CUADRADO.jpg",
       });
     };

@@ -10,6 +10,7 @@ export interface AuthUser {
   area: string;
   instalacion: string;
   colaborador_id: string;
+  es_regional: boolean;
   avatar?: string;
 }
 

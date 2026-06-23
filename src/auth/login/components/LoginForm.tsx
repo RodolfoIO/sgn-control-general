@@ -72,7 +72,10 @@ export function LoginForm({
         apellidos: perfil.apellidos,
         rol: perfil.rol,
         area: perfil.area,
-        avatar: perfil.avatar ?? "/LOGO-CDAG.png",
+        instalacion: perfil.instalacion,
+        colaborador_id: perfil.colaborador_id,
+        es_regional: perfil.es_regional,
+        avatar: perfil.avatar ?? "/LOGO-CDAG-MARGEN-CUADRADO.jpg",
       });
   
       // 4. Redirigir
