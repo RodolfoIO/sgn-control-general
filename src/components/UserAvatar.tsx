@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/sidebar";
 import type { User } from "@/interfaces/user.interface";
 import { supabase } from "@/supabase/client";
-import { EllipsisVerticalIcon, LogOutIcon } from "lucide-react";
+import { EllipsisVerticalIcon, LogOutIcon, UserIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function UserAvatar({ user }: Props) {
-  const { nombres, apellidos, avatar, correo } = user;
+  const { nombres, apellidos, avatar, correo, colaborador_id } = user;
   const nombreCompleto = `${nombres} ${apellidos}`;
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
@@ -66,9 +66,7 @@ export function UserAvatar({ user }: Props) {
               </Avatar>
 
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                  {nombreCompleto}
-                </span>
+                <span className="truncate font-medium">{nombreCompleto}</span>
                 <span className="text-muted-foreground truncate text-xs">
                   {correo}
                 </span>
@@ -84,6 +82,10 @@ export function UserAvatar({ user }: Props) {
             align="end"
             sideOffset={4}
           >
+            <DropdownMenuItem onClick={() => navigate(`/home/personal/colaborador/${colaborador_id}`)}>
+              <UserIcon />
+              Informacion personal
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={handleLogout}>
               <LogOutIcon />
               Cerrar sesión

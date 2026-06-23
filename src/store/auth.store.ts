@@ -8,6 +8,8 @@ export interface AuthUser {
   apellidos: string;
   rol: string;
   area: string;
+  instalacion: string;
+  colaborador_id: string;
   avatar?: string;
 }
 

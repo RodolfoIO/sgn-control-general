@@ -20,6 +20,7 @@ import EducationSection from "./sections/EducationSection";
 import { Button } from "@/components/ui/button";
 import DeactivateCollaborator from "./DeactivateCollaborator";
 import AsignCollaborator from "./AsignCollaborator";
+import { useAuthStore } from "@/store/auth.store";
 
 // import WorkHistorySection from './sections/WorkHistorySection';
 // import FamilySection from './sections/FamilySection';
@@ -41,6 +42,7 @@ function getInitials(name: string) {
 }
 
 export default function CollaboratorProfile({ id }: Props) {
+  const user = useAuthStore((state) => state.user);
   const [openDelete, setOpenDelete] = useState(false);
   const [openAsign, setOpenAsign] = useState(false);
 
@@ -56,7 +58,7 @@ export default function CollaboratorProfile({ id }: Props) {
   const handleContactInformation = (payload: Partial<Collaborator>) => {
     updateContactInformation.mutate(payload);
   };
-console.log(collaborator)
+  console.log(collaborator);
   return (
     <div className="flex flex-col h-full">
       {collaborator ? (
@@ -100,23 +102,29 @@ console.log(collaborator)
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <Button
-                className="bg-green-600"
-                disabled={collaborator.puesto !== null && collaborator.es_activo}
-                type="button"
-                onClick={() => setOpenAsign(true)}
-              >
-                Asignar plaza
-              </Button>
+              {user?.area === "desarrollo humano" && (
+                <div>
+                  <Button
+                    className="bg-green-600"
+                    disabled={
+                      collaborator.puesto !== null && collaborator.es_activo
+                    }
+                    type="button"
+                    onClick={() => setOpenAsign(true)}
+                  >
+                    Asignar plaza
+                  </Button>
 
-              <Button
-                disabled={!collaborator.es_activo}
-                variant="destructive"
-                type="button"
-                onClick={() => setOpenDelete(true)}
-              >
-                Dar de baja
-              </Button>
+                  <Button
+                    disabled={!collaborator.es_activo}
+                    variant="destructive"
+                    type="button"
+                    onClick={() => setOpenDelete(true)}
+                  >
+                    Dar de baja
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 
