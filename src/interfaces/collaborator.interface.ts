@@ -45,7 +45,6 @@ export interface HistorialPlazasColaborador {
   puesto: string;
   instalacion: string;
   instalacion_id: string;
-
 }
 
 export interface Collaborator {
@@ -63,6 +62,7 @@ export interface Collaborator {
   instalacion: string;
   instalacion_id: string;
   colaborador_plaza_id: string;
+  renglon: string;
   contacto: Contacto;
   contactos_emergencia: ContactoEmergencia[];
   informacion_academica: Education[];

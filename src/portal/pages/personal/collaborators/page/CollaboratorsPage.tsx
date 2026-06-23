@@ -23,9 +23,16 @@ export const CollaboratorsPage = () => {
     "all" | "active" | "inactive"
   >("active");
 
-  const { data, isLoading } = useCollaboratorsQuery();
+  const [renglonFilter, setRenglonFilter] = useState<string[]>([
+    "011",
+    "021",
+    "022",
+  ]);
 
+  const { data, isLoading } = useCollaboratorsQuery();
   const filteredData = data?.filter((collaborator) => {
+    // Filtro por renglon
+    const matchesRenglon = renglonFilter.includes(collaborator.renglon ?? "");
     // Filtro por estado
     const matchesStatus =
       statusFilter === "all"
@@ -59,8 +66,16 @@ export const CollaboratorsPage = () => {
             .includes(term),
       );
 
-    return matchesStatus && matchesSearch;
+    return matchesStatus && matchesSearch && matchesRenglon;
   });
+
+  const handleToggleRenglon = (renglon: string) => {
+    setRenglonFilter((prev) =>
+      prev.includes(renglon)
+        ? prev.filter((r) => r !== renglon)
+        : [...prev, renglon],
+    );
+  };
 
   return (
     <>
@@ -75,34 +90,89 @@ export const CollaboratorsPage = () => {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <div>
-            <ButtonGroup className="mb-4">
+          <div className="flex flex-row gap-4">
+            <div>
+              Estatus
+              <ButtonGroup className="mb-4">
+                <Button
+                  variant={statusFilter === "active" ? "default" : "outline"}
+                  onClick={() => setStatusFilter("active")}
+                >
+                  Activos
+                </Button>
 
-              <Button
-                variant={statusFilter === "active" ? "default" : "outline"}
-                onClick={() => setStatusFilter("active")}
-              >
-                Activos
-              </Button>
+                <Button
+                  variant={statusFilter === "inactive" ? "default" : "outline"}
+                  onClick={() => setStatusFilter("inactive")}
+                >
+                  Inactivos
+                </Button>
+                <Button
+                  variant={statusFilter === "all" ? "default" : "outline"}
+                  onClick={() => setStatusFilter("all")}
+                >
+                  Todos
+                </Button>
+              </ButtonGroup>
+            </div>
+            <div>
+              Renglones
+              <ButtonGroup className="mb-4">
+                <Button
+                  variant={
+                    renglonFilter.includes("011") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("011")}
+                >
+                  011
+                </Button>
 
-              <Button
-                variant={statusFilter === "inactive" ? "default" : "outline"}
-                onClick={() => setStatusFilter("inactive")}
-              >
-                Inactivos
-              </Button>
-              <Button
-                variant={statusFilter === "all" ? "default" : "outline"}
-                onClick={() => setStatusFilter("all")}
-              >
-                Todos
-              </Button>
-            </ButtonGroup>
+                <Button
+                  variant={
+                    renglonFilter.includes("021") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("021")}
+                >
+                  021
+                </Button>
+                <Button
+                  variant={
+                    renglonFilter.includes("022") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("022")}
+                >
+                  022
+                </Button>
+                <Button
+                  variant={
+                    renglonFilter.includes("018") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("018")}
+                >
+                  018
+                </Button>
+                <Button
+                  variant={
+                    renglonFilter.includes("029") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("029")}
+                >
+                  029
+                </Button>
+                <Button
+                  variant={
+                    renglonFilter.includes("") ? "default" : "outline"
+                  }
+                  onClick={() => handleToggleRenglon("")}
+                >
+                  Sin asignar
+                </Button>
+              </ButtonGroup>
+            </div>
           </div>
+
           <SearchInput onSearch={setSearch} />
-          <h2 className="mb-2">
-          {filteredData?.length} registros
-          </h2> 
+          <h2 className="mb-2">{filteredData?.length} registros</h2>
           {isLoading ? (
             <SkeletonTable />
           ) : (
