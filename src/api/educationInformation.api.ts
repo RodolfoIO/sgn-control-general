@@ -26,16 +26,25 @@ export const createEducation = async (
   payload: Partial<Education>,
   colaborador_id: string,
 ): Promise<Education> => {
-  const {id, ...rest} = payload;
+  const {
+    id, 
+    ...rest
+  } = payload;
+  const cleanedData = Object.fromEntries(
+    Object.entries(rest).map(([key, value]) => [
+      key,
+      value === "" ? null : value,
+    ])
+  );
   const { data, error } = await supabase
-    .schema("rrhh")
-    .from("informacion_academica")
-    .insert({
-      ...rest,
-      colaborador_id,
-    })
-    .select()
-    .single();
+  .schema("rrhh")
+  .from("informacion_academica")
+  .insert({
+    ...cleanedData,
+    colaborador_id,
+  })
+  .select()
+  .single();
 
   if (error) {
     console.error("Error al crear informacion educativa", error);
