@@ -19,9 +19,11 @@ import type {
   Contacto,
   ContactoEmergencia,
   Education,
+  HijosColaborador,
 } from "@/interfaces/collaborator.interface";
 import { createEducation, deleteEducation, updateEducation } from "@/api/educationInformation.api";
 import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
+import { createChild } from "@/api/childInformation.api";
 
 //
 // 🔑 QUERY KEYS CENTRALIZADAS
@@ -192,5 +194,18 @@ export const useUpdateCollaboratorJobPositionMutation = (colaborador_plaza_id: s
         queryKey: collaboratorKeys.all,
       });
     },
+  });
+};
+
+//
+// ➕ CREATE CHILDREN
+//
+export const useCreateChildrenMutation = (id: string) => {
+  const invalidate = useInvalidateCollaborator();
+
+  return useMutation({
+    mutationFn: (payload: Partial<HijosColaborador>) =>
+      createChild(payload, id),
+    onSuccess: invalidate,
   });
 };

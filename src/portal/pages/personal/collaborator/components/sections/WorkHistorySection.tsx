@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Briefcase } from 'lucide-react';
 import SectionCard from '../SectionCard';
 import type { HistorialPlazasColaborador } from '@/interfaces/collaborator.interface';
-import { getAge } from '@/lib/handleDate';
+import { dateDiff, getAge, handleDate } from '@/lib/handleDate';
 
 
 interface Props {
@@ -31,7 +31,7 @@ export default function WorkHistorySection({ data }: Props) {
                     <div>
                       <p className="font-semibold text-sm">{job.puesto}</p>
                       <p className="text-sm text-muted-foreground">{job.instalacion}</p>
-                      <p className="text-xs text-muted-foreground">{job.fecha_inicio} – {job.fecha_fin ?? 'Presente'} - ({getAge(job.fecha_inicio)} años) </p>
+                      <p className="text-xs text-muted-foreground">{handleDate(job.fecha_inicio)} – {handleDate(job.fecha_fin) === "Sin información" ? 'Presente':handleDate(job.fecha_fin)} – ({dateDiff(job.fecha_inicio)}) </p>
                     </div>
                     <div className="flex items-center justify-center gap-2 shrink-0">
                       <Badge variant={job.fecha_fin ? 'outline' : 'default'} className="text-xs">{job.fecha_fin ? 'Anterior' : 'Actual'}</Badge>

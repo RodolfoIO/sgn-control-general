@@ -22,13 +22,25 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users } from "lucide-react";
 import SectionCard from "../SectionCard";
-// import { toast } from "sonner";
+import { toast } from "sonner";
 import type { HijosColaborador } from "@/interfaces/collaborator.interface";
 import { getAge, handleDate } from "@/lib/handleDate";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useCreateChildrenMutation } from "@/queries/useCollaboratorQuery";
 
 const schema = z.object({
-  nombres: z.string().min(1, "Requerido"),
-  apellidos: z.string().min(1, "Requerido"),
+  nombres: z.string()
+            .trim()
+            .min(1, "Requerido"),
+  apellidos: z.string()
+  .trim()
+  .min(1, "Requerido"),
   fecha_nacimiento: z.string().min(1, "Requerido"),
   es_femenino: z.boolean(),
 });
@@ -36,10 +48,14 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: HijosColaborador[];
+  colaborador_id: string;
 }
 
-export default function ChildrenSection({ data = [] }: Props) {
+export default function ChildrenSection({ data = [], colaborador_id }: Props) {
   const [open, setOpen] = useState(false);
+
+  const createChild = useCreateChildrenMutation(colaborador_id)
+
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -49,12 +65,12 @@ export default function ChildrenSection({ data = [] }: Props) {
       es_femenino: true,
     },
   });
-  // const handleAdd = (values: FormValues) => {
-    
-  //   form.reset();
-  //   setOpen(false);
-  //   toast("Familiar agregado.");
-  // };
+  const handleAdd = (values: FormValues) => {
+    createChild.mutate(values);
+    form.reset();
+    setOpen(false);
+    toast("Familiar agregado.");
+  };
 
   // const handleDelete = (id: string) => {
   //   toast("Familiar eliminado.");
@@ -85,22 +101,23 @@ export default function ChildrenSection({ data = [] }: Props) {
                   <Users className="h-4 w-4 text-blue-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{m.nombres} {m.apellidos}</p>
+                  <p className="font-semibold text-sm truncate">
+                    {m.nombres} {m.apellidos}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {m.es_femenino ? "Hija" : "Hijo"}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Fecha de nacimiento: {handleDate(m.fecha_nacimiento)} - {getAge(m.fecha_nacimiento)} años
+                    Fecha de nacimiento: {handleDate(m.fecha_nacimiento)} -{" "}
+                    {getAge(m.fecha_nacimiento)} años
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  {
-                    getAge(m.fecha_nacimiento) < 18 && (
-                      <Badge variant="secondary" className="text-xs bg-green-200">
+                  {getAge(m.fecha_nacimiento) < 18 && (
+                    <Badge variant="secondary" className="text-xs bg-green-200">
                       Menor de edad
                     </Badge>
-                    )
-                  }
+                  )}
                 </div>
               </div>
             ))}
@@ -111,10 +128,13 @@ export default function ChildrenSection({ data = [] }: Props) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent aria-describedby={undefined} className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Agregar Familiar</DialogTitle>
+            <DialogTitle>Agregar informacion de dependiente</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(console.log)} className="space-y-4">
+            <form
+              onSubmit={form.handleSubmit(handleAdd)}
+              className="space-y-4"
+            >
               <FormField
                 control={form.control}
                 name="nombres"
@@ -154,27 +174,35 @@ export default function ChildrenSection({ data = [] }: Props) {
                   </FormItem>
                 )}
               />
-              {/* <FormField
+              <FormField
                 control={form.control}
                 name="es_femenino"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>¿Dependiente económico?</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <FormLabel>Sexo</FormLabel>
+
+                    <Select
+                      onValueChange={(value) =>
+                        field.onChange(value === "true")
+                      }
+                      value={field.value ? "true" : "false"}
+                    >
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Seleccione" />
                         </SelectTrigger>
                       </FormControl>
+
                       <SelectContent>
                         <SelectItem value="true">Femenino</SelectItem>
                         <SelectItem value="false">Masculino</SelectItem>
                       </SelectContent>
                     </Select>
+
                     <FormMessage />
                   </FormItem>
                 )}
-              /> */}
+              />
               <DialogFooter>
                 <Button
                   type="button"

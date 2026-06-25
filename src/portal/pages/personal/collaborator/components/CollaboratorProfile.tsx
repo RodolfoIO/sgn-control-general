@@ -156,6 +156,7 @@ export default function CollaboratorProfile({ id }: Props) {
 
                 <ChildrenSection 
                   data={collaborator.hijos_colaborador}
+                  colaborador_id={collaborator.id}
                 />
               </div>
             </div>

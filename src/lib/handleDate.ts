@@ -57,3 +57,28 @@ export const getAge = (fechaNacimiento: string | Date) => {
 
   return edad;
 };
+
+export const dateDiff = (fechaNacimiento: string | Date) => {
+  const nacimiento = new Date(fechaNacimiento);
+  const hoy = new Date();
+
+  let años = hoy.getFullYear() - nacimiento.getFullYear();
+  let meses = hoy.getMonth() - nacimiento.getMonth();
+
+  if (hoy.getDate() < nacimiento.getDate()) {
+    meses--;
+  }
+
+  if (meses < 0) {
+    años--;
+    meses += 12;
+  }
+
+  if (años === 0) {
+    return `${meses} ${meses === 1 ? "mes" : "meses"}`;
+  }
+
+  return `${años} ${años === 1 ? "año" : "años"}${
+    meses > 0 ? ` y ${meses} ${meses === 1 ? "mes" : "meses"}` : ""
+  }`;
+};
