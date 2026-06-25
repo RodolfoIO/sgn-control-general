@@ -6,8 +6,8 @@ import { LoaderModal } from "@/components/loader";
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "react-router";
+import FourMonthSelector from "./FourMonthSelector";
 
 export function RegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
@@ -56,7 +56,7 @@ export function RegionResume() {
               </h1>
 
               <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-                Cumplimiento de actividades programadas, avances y resultados.
+                Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional.
               </p>
             </div>
           </div>
@@ -67,26 +67,7 @@ export function RegionResume() {
         </header>
 
         {/* Selector */}
-        <div className="text-lg font-semibold mb-6">
-          <Tabs
-            value={selectedCuatrimestre}
-            onValueChange={setSelectedCuatrimestre}
-          >
-            <TabsList>
-              <TabsTrigger value="Primer cuatrimestre">
-                Primer cuatrimestre
-              </TabsTrigger>
-
-              <TabsTrigger value="Segundo cuatrimestre">
-                Segundo cuatrimestre
-              </TabsTrigger>
-
-              <TabsTrigger value="Tercer cuatrimestre">
-                Tercer cuatrimestre
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+        <FourMonthSelector selectedCuatrimestre={selectedCuatrimestre} setSelectedCuatrimestre={setSelectedCuatrimestre} />
           {/* Cards */}
           {Object.entries(groupedByRegion).map(
             ([region, activities], index) => {

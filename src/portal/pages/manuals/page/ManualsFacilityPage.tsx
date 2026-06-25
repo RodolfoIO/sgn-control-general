@@ -1,23 +1,40 @@
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ActivityDetails } from "../components/ActivityDetail";
 import { Calendar, MapPin } from "lucide-react";
+import { removeAccents } from "@/lib/handleString";
+import FourMonthSelector from "../components/FourMonthSelector";
+import { useState } from "react";
 
 const ManualsFacityPage = () => {
+  const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
+    "Primer cuatrimestre",
+  );
+
   const instalacion = useParams().instalacion;
   const { data } = useManualActivitiesQuery();
   const activities =
-    data?.data.filter(
-      (item: ActivityData) =>
-        item.instalacion_normalizada.toLowerCase().replace(/\s+/g, "-") ===
-        instalacion,
-    ) || [];
+    data?.data
+      .filter(
+        (item: ActivityData) =>
+          removeAccents(
+            item.instalacion_normalizada.toLowerCase().replace(/\s+/g, "-"),
+          ) === instalacion,
+      )
+      .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
+
+  const firstActivity = activities[0];
   return (
     <div>
       <div className="min-h-screen text-(--on-surface)">
         {/* Content Body */}
         <div className="p-4 md:p-8 max-w-360 mx-auto w-full">
+      <FourMonthSelector
+        selectedCuatrimestre={selectedCuatrimestre}
+        setSelectedCuatrimestre={setSelectedCuatrimestre}
+        />
+        <Link to={`/home/manuales/${activities[0].region}`} className="mb-2">Volver a detalle region</Link>
           {/* Hero Header Section */}
           <section className="mb-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -28,11 +45,13 @@ const ManualsFacityPage = () => {
                 <div className="flex items-center gap-4 mt-2 text-(--on-surface-variant)">
                   <div className="flex items-center gap-1">
                     <Calendar className="w-5 h-5" />
-                    <span className="text-sm">Primer cuatrimestre</span>
+                    <span className="text-sm">{selectedCuatrimestre}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <MapPin className="w-5 h-5" />
-                    <span className="text-sm">{activities[0].municipio} </span>
+                    <span className="text-sm">
+                      {firstActivity?.municipio ?? "Sin informacion"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -40,10 +59,7 @@ const ManualsFacityPage = () => {
           </section>
           <div className="space-y-12">
             {activities.map((activity: ActivityData) => (
-              <ActivityDetails
-                key={activity.id}
-                activity={activity}
-              />
+              <ActivityDetails key={activity.id} activity={activity} />
             ))}
           </div>
         </div>

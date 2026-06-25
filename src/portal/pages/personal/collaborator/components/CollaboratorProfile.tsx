@@ -26,7 +26,6 @@ import ChildrenSection from "./sections/ChildrenSection";
 
 // import VacationsSection from './sections/VacationsSection';
 // import JustificationsSection from './sections/JustificationsSection';
-// import type { Collaborator } from '@/interfaces/collaborator.interface';
 
 interface Props {
   id: string;

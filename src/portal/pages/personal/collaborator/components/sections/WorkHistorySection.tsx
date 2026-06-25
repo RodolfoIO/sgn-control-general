@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Briefcase } from 'lucide-react';
 import SectionCard from '../SectionCard';
 import type { HistorialPlazasColaborador } from '@/interfaces/collaborator.interface';
-import { dateDiff, getAge, handleDate } from '@/lib/handleDate';
+import { dateDiff, handleDate } from '@/lib/handleDate';
 
 
 interface Props {

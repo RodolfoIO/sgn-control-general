@@ -2,8 +2,14 @@ import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
 import { Link, useParams } from "react-router";
 import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard";
+import { removeAccents } from "@/lib/handleString";
+import FourMonthSelector from "../components/FourMonthSelector";
+import { useState } from "react";
 
 const ManualsRegionPage = () => {
+  const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
+    "Primer cuatrimestre",
+  );
   const region = useParams().region;
   const { data } = useManualActivitiesQuery();
 
@@ -11,7 +17,7 @@ const ManualsRegionPage = () => {
     data?.data
       .filter((item: ActivityData) => item.region === region)
       .filter(
-        (item: ActivityData) => item.cuatrimestre === "Primer cuatrimestre",
+        (item: ActivityData) => item.cuatrimestre === selectedCuatrimestre,
       ) || [];
   const groupedByFacility = cardInfo.reduce(
     (acc: Record<string, ActivityData[]>, item) => {
@@ -41,29 +47,34 @@ const ManualsRegionPage = () => {
   return (
     <div className="min-h-screen p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
-      <header className="flex items-start justify-between mb-6">
-        <div className="flex gap-4">
-          <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
+        <header className="flex items-start justify-between mb-6">
+          <div className="flex gap-4">
+            <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
 
-          <div>
-            <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
-              Instalaciones deportivas de la Direccion Regional {region} 2026
-            </h1>
+            <div>
+              <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
+                Instalaciones deportivas de la Direccion Regional {region} 2026
+              </h1>
 
-            <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-              Cumplimiento de actividades programadas, avances y resultados.
-            </p>
+              <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
+                Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="hidden md:flex items-center gap-3">
-          <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
+          <div className="hidden md:flex items-center gap-3">
+            <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
+          </div>
+        </header>
+        <FourMonthSelector
+          selectedCuatrimestre={selectedCuatrimestre}
+          setSelectedCuatrimestre={setSelectedCuatrimestre}
+        />
+        <div className="mt-4">
+          <Link to="/home/manuales/reportes">
+            Volver a resumen por regiones
+          </Link>
         </div>
-      </header>
-
-      <div className="mt-4">
-        <Link to="/home/manuales">Volver a resumen por regiones</Link>
-      </div>
         {Object.entries(groupedByFacility).map(
           ([facility, activities], index) => {
             // Agrupar por mes
@@ -109,7 +120,7 @@ const ManualsRegionPage = () => {
                   cuatrimestre={"Primer Cuatrimestre"}
                 />
                 <Link
-                  to={`/home/manuales/instalacion/${facility.toLowerCase().replace(/\s+/g, "-")}`}
+                  to={`/home/manuales/instalacion/${removeAccents(facility.toLowerCase().replace(/\s+/g, "-"))}`}
                 >
                   Ver más detalles
                 </Link>
@@ -118,7 +129,7 @@ const ManualsRegionPage = () => {
           },
         )}
         <Link to="/home/manuales">Volver a resumen por regiones</Link>
-    </div>
+      </div>
     </div>
   );
 };
