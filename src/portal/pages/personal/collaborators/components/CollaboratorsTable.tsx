@@ -20,7 +20,7 @@ const columns = [
     footer: (info) => info.column.id,
   }),
   columnHelper.accessor((row) => row.apellidos, {
-    id: "direccion",
+    id: "apellidos",
     cell: (info) => info.getValue(),
     header: () => <span>Apellidos</span>,
     footer: (info) => info.column.id,

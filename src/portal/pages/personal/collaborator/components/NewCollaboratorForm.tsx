@@ -59,26 +59,28 @@ export function NewCollaboratorForm() {
         className="max-w-5xl mx-auto space-y-6"
       >
         <header className="grid lg:grid-cols-12 gap-6">
-  <div className="lg:col-span-8 lg:col-start-3 flex items-center justify-between">
-    <h1 className="text-3xl font-bold">Nuevo Colaborador</h1>
+          <div className="lg:col-span-8 lg:col-start-3 flex items-center justify-between">
+            <h1 className="text-3xl font-bold">Nuevo Colaborador</h1>
 
-    <div className="flex gap-2">
-      <Button type="button" variant="outline" onClick={()=>navigate('/home/personal/colaboradores')} >
-        Cancelar
-      </Button>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate("/home/personal/colaboradores")}
+              >
+                Cancelar
+              </Button>
 
-      <Button type="submit">
-        Guardar
-      </Button>
-    </div>
-  </div>
-</header>
+              <Button type="submit">Guardar</Button>
+            </div>
+          </div>
+        </header>
 
-<div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-  <div className="lg:col-span-8 lg:col-start-3 space-y-6">
-    <PersonalInfoCard form={form} />
-  </div>
-</div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 lg:col-start-3 space-y-6">
+            <PersonalInfoCard form={form} />
+          </div>
+        </div>
       </form>
     </Form>
   );

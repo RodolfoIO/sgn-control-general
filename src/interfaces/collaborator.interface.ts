@@ -5,6 +5,14 @@ export type EstadoCivil =
   | "viudo"
   | "unido";
 
+export interface HijosColaborador {
+  id:string;
+  nombres:string;
+  apellidos:string;
+  es_femenino: boolean;
+  fecha_nacimiento: string;
+}
+
 export interface ContactoEmergencia {
   id: string;
   nombres: string;
@@ -67,4 +75,5 @@ export interface Collaborator {
   contactos_emergencia: ContactoEmergencia[];
   informacion_academica: Education[];
   historial_plazas: HistorialPlazasColaborador[];
+  hijos_colaborador: HijosColaborador[];
 }

@@ -21,9 +21,9 @@ import { Button } from "@/components/ui/button";
 import DeactivateCollaborator from "./DeactivateCollaborator";
 import AsignCollaborator from "./AsignCollaborator";
 import { useAuthStore } from "@/store/auth.store";
+import WorkHistorySection from "./sections/WorkHistorySection";
+import ChildrenSection from "./sections/ChildrenSection";
 
-// import WorkHistorySection from './sections/WorkHistorySection';
-// import FamilySection from './sections/FamilySection';
 // import VacationsSection from './sections/VacationsSection';
 // import JustificationsSection from './sections/JustificationsSection';
 // import type { Collaborator } from '@/interfaces/collaborator.interface';
@@ -58,7 +58,6 @@ export default function CollaboratorProfile({ id }: Props) {
   const handleContactInformation = (payload: Partial<Collaborator>) => {
     updateContactInformation.mutate(payload);
   };
-  console.log(collaborator);
   return (
     <div className="flex flex-col h-full">
       {collaborator ? (
@@ -149,6 +148,14 @@ export default function CollaboratorProfile({ id }: Props) {
                 <EducationSection
                   data={collaborator.informacion_academica}
                   colaborador_id={collaborator.id}
+                />
+
+                <WorkHistorySection 
+                  data={collaborator.historial_plazas}
+                />
+
+                <ChildrenSection 
+                  data={collaborator.hijos_colaborador}
                 />
               </div>
             </div>
