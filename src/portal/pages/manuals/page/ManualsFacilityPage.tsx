@@ -34,7 +34,7 @@ const ManualsFacityPage = () => {
         selectedCuatrimestre={selectedCuatrimestre}
         setSelectedCuatrimestre={setSelectedCuatrimestre}
         />
-        <Link to={`/home/manuales/${activities[0].region}`} className="mb-2">Volver a detalle region</Link>
+        <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-2">Volver a detalle region</Link>
           {/* Hero Header Section */}
           <section className="mb-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -58,9 +58,15 @@ const ManualsFacityPage = () => {
             </div>
           </section>
           <div className="space-y-12">
-            {activities.map((activity: ActivityData) => (
-              <ActivityDetails key={activity.id} activity={activity} />
-            ))}
+            {
+              activities.length > 0 ?
+              activities.map((activity: ActivityData) => (
+                <ActivityDetails key={activity.id} activity={activity} />
+              )) :
+              <div>
+                Sin informacion
+              </div>
+            }
           </div>
         </div>
       </div>
