@@ -16,14 +16,13 @@ import { supabase } from "@/supabase/client";
 import { EllipsisVerticalIcon, LogOutIcon, UserIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "@/store/auth.store";
+import { Button } from "./ui/button";
 
 interface Props {
-  user: Partial<User>;
+  user: Partial<User> | null;
 }
 
 export function UserAvatar({ user }: Props) {
-  const { nombres, apellidos, avatar, correo, colaborador_id } = user;
-  const nombreCompleto = `${nombres} ${apellidos}`;
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
 
@@ -50,9 +49,19 @@ export function UserAvatar({ user }: Props) {
       console.error("Error inesperado:", error);
     }
   };
+  if (!user) {
+    return (
+      <Button onClick={handleLogout} variant="outline" size="sm" className="w-full">
+        <LogOutIcon className="mr-2 h-4 w-4" />
+        Cerrar sesión
+      </Button>
+    );
+  }
+  const { nombres, apellidos, avatar, correo, colaborador_id } = user;
+  const nombreCompleto = `${nombres} ${apellidos}`;
 
   return (
-    <SidebarMenu>
+          <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

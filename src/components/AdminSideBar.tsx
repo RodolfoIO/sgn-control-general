@@ -48,12 +48,12 @@ const menuGroups = [
         icon: TicketIcon,
         roles: ["coordinador", "auxiliar", "director"],
         areas: [
-          "finaciera",
+          "financiera",
           "infraestructura",
           "administrativa",
           "piscinas",
           "direccion regional",
-          "tecnica"
+          "tecnica",
         ],
       },
     ],
@@ -69,6 +69,7 @@ const menuGroups = [
       },
     ],
   },
+
   {
     title: "Presupuesto",
     roles: ["coordinador"],
@@ -101,7 +102,7 @@ const menuGroups = [
         title: "Reportes",
         url: "/home/personal/reportes",
         icon: NotebookIcon,
-        roles: ["coordinador"], // permiso individual
+        roles: ["coordinador"],
       },
     ],
   },
@@ -120,8 +121,19 @@ const menuGroups = [
         title: "Reportes",
         url: "/home/manuales/reportes",
         icon: NotebookIcon,
-        roles: ["director", "coordinador","administrador","auxiliar","tecnico"],
-        areas: ["infraestructura", "piscinas", "direccion regional","instalacion deportiva"],
+        roles: [
+          "director",
+          "coordinador",
+          "administrador",
+          "auxiliar",
+          "tecnico",
+        ],
+        areas: [
+          "infraestructura",
+          "piscinas",
+          "direccion regional",
+          "instalacion deportiva",
+        ],
       },
       {
         title: "Programación",
@@ -145,6 +157,12 @@ const menuGroups = [
         icon: UsersIcon,
         roles: ["superadmin"],
       },
+      {
+        title: "Autorizaciones",
+        url: "/home/autorizaciones",
+        icon: LinkIcon,
+        roles: ["superadmin"],
+      },
     ],
   },
 ];
@@ -159,50 +177,82 @@ export const AdminSidebar = () => {
       areas?: string[];
     },
     user?: {
-      rol: string;
-      area: string;
+      rol?: string | null;
+      area?: string | null;
     } | null,
   ) => {
-    // admin total
+    // Admin total
     if (user?.rol === "heroe" || user?.rol === "admin") {
       return true;
     }
 
-    // sin usuario
     if (!user) return false;
 
-    const hasRole = item.roles ? item.roles.includes(user.rol) : true;
-
-    const hasArea = item.areas ? item.areas.includes(user.area) : true;
+    const hasRole = item.roles ? item.roles.includes(user.rol ?? "") : true;
+    const hasArea = item.areas ? item.areas.includes(user.area ?? "") : true;
 
     return hasRole && hasArea;
   };
 
   const allowedGroups = useMemo(() => {
-    return menuGroups
-      .map((group) => {
-        // validar grupo
-        if (!hasAccess(group, user)) {
-          return null;
-        }
-
-        // filtrar items internos
-        const filteredItems = group.items.filter((item) =>
-          hasAccess(item, user),
-        );
-
-        // ocultar grupo vacío
-        if (filteredItems.length === 0) {
-          return null;
-        }
-
-        return {
+    return menuGroups.flatMap((group) => {
+      // Validar acceso al grupo
+      if (!hasAccess(group, user)) {
+        return [];
+      }
+  
+      // Filtrar los items permitidos
+      const items = group.items.filter((item) => hasAccess(item, user));
+  
+      // Si no tiene items, ocultar el grupo
+      if (items.length === 0) {
+        return [];
+      }
+  
+      return [
+        {
           ...group,
-          items: filteredItems,
-        };
-      })
-      .filter((group): group is NonNullable<typeof group> => group !== null);
+          items,
+        },
+      ];
+    });
   }, [user]);
+
+
+  if (!user) {
+    return (
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="border-b border-gray-200 px-4 py-3 h-20 flex items-center justify-center">
+          <h1 className="text-xl font-semibold text-center">
+            {open ? "Subgerencia de Gestión Nacional" : "SGN"}
+          </h1>
+        </SidebarHeader>
+
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>General</SidebarGroupLabel>
+
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link to="/home/tickets">
+                      <TicketIcon />
+                      <span>Tickets</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter>
+          <UserAvatar user={user} />
+        </SidebarFooter>
+      </Sidebar>
+    );
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -211,38 +261,28 @@ export const AdminSidebar = () => {
           {open ? "Subgerencia de Gestión Nacional" : "SGN"}
         </h1>
       </SidebarHeader>
+
       <SidebarContent>
         {allowedGroups.map((group) => {
-          const hasItems = group?.items.length > 0;
+          const hasItems = group.items.length > 0;
 
           return (
             <Collapsible
-              key={group?.title}
+              key={group.title}
               defaultOpen={false}
               className="group/collapsible"
             >
               <SidebarGroup>
-                <CollapsibleTrigger asChild disabled={!hasItems}>
+                <CollapsibleTrigger asChild disabled={!hasItems}  className="text-xl">
                   <SidebarGroupLabel
-                    className={`
-                flex items-center justify-between
-                cursor-pointer
-                hover:bg-accent rounded-md px-2 py-2
-                transition-colors
-                ${!hasItems ? "opacity-50 cursor-default" : ""}
-              `}
+                    className={`flex items-center justify-between cursor-pointer hover:bg-accent rounded-md px-2 py-2 transition-colors ${
+                      !hasItems ? "opacity-50 cursor-default" : ""
+                    }`}
                   >
-                    <div className="flex items-center text-lg gap-2">
-                      <span>{group.title}</span>
-                    </div>
+                    <span>{group?.title}</span>
 
                     {hasItems && (
-                      <ChevronRight
-                        className="
-                    h-4 w-4 transition-transform
-                    group-data-[state=open]/collapsible:rotate-90
-                  "
-                      />
+                      <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-90" />
                     )}
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
@@ -268,7 +308,10 @@ export const AdminSidebar = () => {
           );
         })}
       </SidebarContent>
-      <SidebarFooter>{user && <UserAvatar user={user} />}</SidebarFooter>
+
+      <SidebarFooter>
+        <UserAvatar user={user} />
+      </SidebarFooter>
     </Sidebar>
   );
 };

@@ -16,6 +16,7 @@ import JobPositionsPage from "./portal/pages/personal/plazas/page/JobPositionsPa
 import CollaboratorPage from "./portal/pages/personal/collaborator/page/CollaboratorPage";
 import PersonalPage from "./portal/pages/personal/page/PersonalPage";
 import { CollaboratorsPage } from "./portal/pages/personal/collaborators/page/CollaboratorsPage";
+import AuthorizationPage from "./auth/authorization/page/AuthorizationPage";
 
 export const appRouter = createHashRouter([
   {
@@ -75,6 +76,10 @@ export const appRouter = createHashRouter([
       {
         path: "registro",
         element: <UserManagementPage />,
+      },
+      {
+        path: "autorizaciones",
+        element: <AuthorizationPage />,
       },
       {
         path: "personal",
