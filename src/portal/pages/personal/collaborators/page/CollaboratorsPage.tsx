@@ -16,8 +16,19 @@ import { CollaboratorsTable } from "../components/CollaboratorsTable";
 import { SearchInput } from "../components/searchInput";
 import { removeAccents } from "@/lib/handleString";
 import { ButtonGroup } from "@/components/ui/button-group";
+import { useAuthStore } from "@/store/auth.store";
+import { usePermissions } from "@/hooks/usePermissions";
+import NoPermission from "@/components/NoPermission";
 
 export const CollaboratorsPage = () => {
+  const user = useAuthStore((state) => state.user);
+  let { canView } = usePermissions("colaboradores", user);
+
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "active" | "inactive"
