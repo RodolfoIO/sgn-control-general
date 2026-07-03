@@ -28,8 +28,21 @@ import {
 import { recordAArray } from "@/features/tickets/helpers/transformaciones";
 import { ticketsAbiertosPorAgente } from "@/features/tickets/helpers/ticketsPorAgenteTabla";
 import { CustomChart } from "@/components/CustomChart";
+import { useAuthStore } from "@/store/auth.store";
+import { usePermissions } from "@/hooks/usePermissions";
+import NoPermission from "@/components/NoPermission";
 
 export const TicketsPage = () => {
+  const user = useAuthStore((state) => state.user);
+  let { canView } = usePermissions("tickets", user);
+
+  if (!user) canView = true;
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
+
   const { data: tickets = [], isLoading } = useTicketsQuery();
 
   const { anio, setAnio } = useTicketStore();
@@ -80,7 +93,7 @@ export const TicketsPage = () => {
   );
   const radarData = useMemo(() => {
     return recordAArray(dataTema).sort((a, b) =>
-      a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
+      a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }),
     );
   }, [dataTema]);
   const tablaAgentes = useMemo(
@@ -102,8 +115,8 @@ export const TicketsPage = () => {
       cantidad,
     }),
   );
-  const orderedBarDepartamento = [...barDepartamento].sort((a, b) =>
-    b.cantidad - a.cantidad
+  const orderedBarDepartamento = [...barDepartamento].sort(
+    (a, b) => b.cantidad - a.cantidad,
   );
 
   const barAgente = Object.entries(dataAgente).map(([agente, cantidad]) => ({
@@ -111,7 +124,9 @@ export const TicketsPage = () => {
     cantidad,
   }));
 
-  const orderedBarAgente = [...barAgente].sort((a, b) => b.cantidad - a.cantidad);
+  const orderedBarAgente = [...barAgente].sort(
+    (a, b) => b.cantidad - a.cantidad,
+  );
 
   return (
     <>
