@@ -9,8 +9,8 @@ import ButtonGridAccess from "./components/ButtonGridAccess";
 
 export function HomePage() {
   const user = useAuthStore((state) => state.user);
-  const { canView } = useGetPermissionsByPage("home", user);
-
+  const { canView } = useGetPermissionsByPage("accesos", user);
+  
   if (!canView || !user) {
     return (
       <NoPermission />
