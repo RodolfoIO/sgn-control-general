@@ -29,7 +29,7 @@ import {
 import { toast } from "sonner";
 import Field from "../Field";
 import SectionCard from "../SectionCard";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import { handleDate, toInputDate } from "@/lib/handleDate";
 
 const schema = z.object({
@@ -47,10 +47,11 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: Collaborator;
+  canEdit?: boolean;
   onSave: (data: Partial<Collaborator>) => void;
 }
 
-export default function PersonalSection({ data, onSave }: Props) {
+export default function PersonalSection({ data, canEdit, onSave }: Props) {
   const [open, setOpen] = useState(false);
 
   const form = useForm<FormValues>({
@@ -80,7 +81,7 @@ export default function PersonalSection({ data, onSave }: Props) {
 
   return (
     <>
-      <SectionCard title="Información Personal" onEdit={handleOpen}>
+      <SectionCard title="Información Personal" onEdit={handleOpen} canEdit={canEdit}>
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label="Nombres" value={data.nombres} />
           <Field label="Apellidos" value={data.apellidos} />

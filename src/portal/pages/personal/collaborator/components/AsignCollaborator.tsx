@@ -22,11 +22,11 @@ import {
   SelectItem,
   Select,
 } from "@/components/ui/select";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
-import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
+import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toInputDate } from "@/lib/handleDate";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
-import { useJobPositionEmployeeMutation, useJobPositionQuery, useRenglonQuery } from "@/queries/useJobPositionQuery";
+import { useJobPositionEmployeeMutation, useJobPositionQuery, useRenglonQuery } from "@/queries/personal/useJobPositionQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";

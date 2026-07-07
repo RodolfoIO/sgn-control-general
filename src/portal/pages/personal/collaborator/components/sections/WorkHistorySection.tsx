@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Briefcase } from 'lucide-react';
 import SectionCard from '../SectionCard';
-import type { HistorialPlazasColaborador } from '@/interfaces/collaborator.interface';
+import type { HistorialPlazasColaborador } from '@/interfaces/personal/collaborator.interface';
 import { dateDiff, handleDate } from '@/lib/handleDate';
 
 

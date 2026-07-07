@@ -1,4 +1,4 @@
-import type { Education } from "@/interfaces/collaborator.interface";
+import type { Education } from "@/interfaces/personal/collaborator.interface";
 import { supabase } from "@/supabase/client";
 
 export const updateEducation = async (

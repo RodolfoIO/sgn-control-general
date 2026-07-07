@@ -11,8 +11,8 @@ import {
   useCollaboratorsQuery,
   useContactInformationMutation,
   usePersonalInformationMutation,
-} from "@/queries/useCollaboratorQuery";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
+} from "@/queries/personal/useCollaboratorQuery";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
 import EmergencyContactsSection from "./sections/EmergencyContactsSection";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,8 @@ import ChildrenSection from "./sections/ChildrenSection";
 
 interface Props {
   id: string;
+  canEdit?: boolean;
+  canDelete?: boolean;
   // onChange: (updated: Collaborator) => void;
 }
 
@@ -40,8 +42,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export default function CollaboratorProfile({ id }: Props) {
-  const user = useAuthStore((state) => state.user);
+export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
   const [openDelete, setOpenDelete] = useState(false);
   const [openAsign, setOpenAsign] = useState(false);
 
@@ -100,7 +101,7 @@ export default function CollaboratorProfile({ id }: Props) {
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              {user?.area === "desarrollo humano" && (
+              {canDelete && (
                 <div>
                   <Button
                     className="bg-green-600"
@@ -131,21 +132,27 @@ export default function CollaboratorProfile({ id }: Props) {
               <div className="grid grid-cols-1 @lg:grid-cols-2 gap-6">
                 <PersonalSection
                   data={collaborator}
+                  canEdit={canEdit}
                   onSave={handlePersonalInformationUpdate}
                 />
 
                 <ContactSection
                   data={collaborator.contacto}
+                  canEdit={canEdit}
                   onSave={handleContactInformation}
                 />
 
                 <EmergencyContactsSection
                   data={collaborator.contactos_emergencia}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
                   colaborador_id={collaborator.id}
                 />
 
                 <EducationSection
                   data={collaborator.informacion_academica}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
                   colaborador_id={collaborator.id}
                 />
 

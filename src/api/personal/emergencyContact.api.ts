@@ -1,4 +1,4 @@
-import type { ContactoEmergencia } from "@/interfaces/collaborator.interface";
+import type { ContactoEmergencia } from "@/interfaces/personal/collaborator.interface";
 import { supabase } from "@/supabase/client";
 
 export const updateEmergencyContact = async (

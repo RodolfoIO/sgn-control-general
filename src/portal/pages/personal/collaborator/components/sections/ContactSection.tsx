@@ -22,7 +22,7 @@ import {
 import { toast } from "sonner";
 import Field from "../Field";
 import SectionCard from "../SectionCard";
-import type { Contacto } from "@/interfaces/collaborator.interface";
+import type { Contacto } from "@/interfaces/personal/collaborator.interface";
 import {
   Select,
   SelectContent,
@@ -42,22 +42,23 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-const getFormValues = (data: Contacto) => ({
-  correo_personal: data.correo_personal ?? "",
-  telefono_personal: data.telefono_personal ?? "",
-  direccion: data.direccion ?? "",
-  municipio: data.municipio ?? "",
-  departamento: data.departamento ?? "",
-  correo_institucional: data.correo_institucional ?? "",
-  telefono_institucional: data.telefono_institucional ?? "",
+const getFormValues = (data?: Contacto | null): FormValues => ({
+  correo_personal: data?.correo_personal ?? "",
+  telefono_personal: data?.telefono_personal ?? "",
+  direccion: data?.direccion ?? "",
+  municipio: data?.municipio ?? "",
+  departamento: data?.departamento ?? "",
+  correo_institucional: data?.correo_institucional ?? "",
+  telefono_institucional: data?.telefono_institucional ?? "",
 });
 
 interface Props {
-  data: Contacto;
+  data: Contacto | null;
+  canEdit?: boolean;
   onSave: (data: Partial<Contacto>) => void;
 }
 
-export default function ContactSection({ data, onSave }: Props) {
+export default function ContactSection({ data, canEdit, onSave }: Props) {
   const [open, setOpen] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -69,27 +70,39 @@ export default function ContactSection({ data, onSave }: Props) {
   };
 
   const handleSubmit = (values: FormValues) => {
-    onSave({...values,id: data.id});
+    if (!data) return;
+
+    onSave({
+      ...values,
+      id: data.id,
+    });
     setOpen(false);
     toast("Información de contacto actualizada.");
   };
 
   return (
     <>
-      <SectionCard title="Contacto" onEdit={handleOpen}>
+      <SectionCard title="Contacto" onEdit={handleOpen} canEdit={canEdit}>
         <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-6">
-          <Field label="Correo personal" value={data.correo_personal} />
-          <Field label="Teléfono personal" value={data.telefono_personal} />
-          <Field label="Dirección" value={data.direccion} capitalize />
-          <Field label="Municipio" value={data.municipio} capitalize />
-          <Field label="Departamento" value={data.departamento} capitalize />
+          <Field label="Correo personal" value={data?.correo_personal ?? ""} />
+          <Field
+            label="Teléfono personal"
+            value={data?.telefono_personal ?? ""}
+          />
+          <Field label="Dirección" value={data?.direccion ?? ""} capitalize />
+          <Field label="Municipio" value={data?.municipio ?? ""} capitalize />
+          <Field
+            label="Departamento"
+            value={data?.departamento ?? ""}
+            capitalize
+          />
           <Field
             label="Correo institucional"
-            value={data.correo_institucional}
+            value={data?.correo_institucional ?? ""}
           />
           <Field
             label="Telefono institucional"
-            value={data.telefono_institucional}
+            value={data?.telefono_institucional ?? ""}
           />
         </div>
       </SectionCard>

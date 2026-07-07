@@ -22,10 +22,10 @@ import {
   SelectItem,
   Select,
 } from "@/components/ui/select";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
-import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
+import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toInputDate } from "@/lib/handleDate";
-import { useUpdateCollaboratorJobPositionMutation } from "@/queries/useCollaboratorQuery";
+import { useUpdateCollaboratorJobPositionMutation } from "@/queries/personal/useCollaboratorQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";

@@ -8,20 +8,21 @@ interface Props {
   onAdd?: () => void;
   addLabel?: string;
   children: React.ReactNode;
+  canEdit?: boolean;
 }
 
-export default function SectionCard({ title, onEdit, onAdd, addLabel = 'Agregar', children }: Props) {
+export default function SectionCard({ title, onEdit, onAdd, addLabel = 'Agregar', children, canEdit }: Props) {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="text-base">{title}</CardTitle>
         <div className="flex items-center gap-2">
-          {onEdit && (
+          {onEdit && canEdit && (
             <Button size="sm" variant="outline" onClick={onEdit}>
               <Pencil className="h-3.5 w-3.5 mr-1" /> Editar
             </Button>
           )}
-          {onAdd && (
+          {onAdd && canEdit && (
             <Button size="sm" onClick={onAdd}>
               <Plus className="h-3.5 w-3.5 mr-1" /> {addLabel}
             </Button>

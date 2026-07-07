@@ -31,6 +31,24 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./ui/collapsible";
+import { usePermissionStore } from "@/store/permissions.store";
+import type { PermissionResponse } from "@/interfaces/permissions.response";
+
+interface MenuItem {
+  name: string;
+  title: string;
+  url: string;
+  icon: React.ComponentType<any>;
+  roles?: string[];
+  areas?: string[];
+}
+
+interface MenuGroup {
+  title: string;
+  items: MenuItem[];
+  roles?: string[];
+  areas?: string[];
+}
 
 // Menu items.
 const menuGroups = [
@@ -38,11 +56,13 @@ const menuGroups = [
     title: "General",
     items: [
       {
+        name: "accesos",
         title: "Accesos",
         url: "/home",
         icon: LinkIcon,
       },
       {
+        name: "tickets",
         title: "Tickets",
         url: "/home/tickets",
         icon: TicketIcon,
@@ -63,6 +83,7 @@ const menuGroups = [
     title: "Instalaciones",
     items: [
       {
+        name: "directorio",
         title: "Directorio",
         url: "/home/instalaciones",
         icon: BuildingIcon,
@@ -76,6 +97,7 @@ const menuGroups = [
     areas: ["financiera"],
     items: [
       {
+        name: "estado de cuenta",
         title: "Estado de cuenta",
         url: "/home/presupuesto",
         icon: ChartAreaIcon,
@@ -89,16 +111,19 @@ const menuGroups = [
     areas: ["desarrollo humano"],
     items: [
       {
+        name: "colaboradores",
         title: "Colaboradores",
         url: "/home/personal/colaboradores",
         icon: UsersIcon,
       },
       {
+        name: "plazas",
         title: "Plazas",
         url: "/home/personal/plazas",
         icon: BuildingIcon,
       },
       {
+        name: "reportes de personal",
         title: "Reportes",
         url: "/home/personal/reportes",
         icon: NotebookIcon,
@@ -118,6 +143,7 @@ const menuGroups = [
     ],
     items: [
       {
+        name: "reportes manuales mantenimiento funcional",
         title: "Reportes",
         url: "/home/manuales/reportes",
         icon: NotebookIcon,
@@ -136,11 +162,13 @@ const menuGroups = [
         ],
       },
       {
+        name: "programacion manuales mantenimiento funcional",
         title: "Programación",
         url: "/home/manuales/programacion",
         icon: CalendarIcon,
       },
       {
+        name: "cronograma manuales mantenimiento funcional",
         title: "Cronograma",
         url: "/home/manuales/cronograma",
         icon: NotebookIcon,
@@ -152,12 +180,14 @@ const menuGroups = [
     title: "Administración",
     items: [
       {
+        name: "registro de usuarios",
         title: "Registro de Usuarios",
         url: "/home/registro",
         icon: UsersIcon,
         roles: ["superadmin"],
       },
       {
+        name: "autorizaciones",
         title: "Autorizaciones",
         url: "/home/autorizaciones",
         icon: LinkIcon,
@@ -167,57 +197,35 @@ const menuGroups = [
   },
 ];
 
+const accessPages = (
+  menuGroups: MenuGroup[],
+  permissions: PermissionResponse[],
+) => {
+  const permissionMap = new Map(permissions.map((p) => [p.pagina, p]));
+
+  return menuGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        return permissionMap.get(item.name)?.permiso_ver;
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+};
+
+const allAccessRoles = ["heroe","admin"]
+
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
   const { open } = useSidebar();
 
-  const hasAccess = (
-    item: {
-      roles?: string[];
-      areas?: string[];
-    },
-    user?: {
-      rol?: string | null;
-      area?: string | null;
-    } | null,
-  ) => {
-    // Admin total
-    if (user?.rol === "heroe" || user?.rol === "admin") {
-      return true;
-    }
-
-    if (!user) return false;
-
-    const hasRole = item.roles ? item.roles.includes(user.rol ?? "") : true;
-    const hasArea = item.areas ? item.areas.includes(user.area ?? "") : true;
-
-    return hasRole && hasArea;
-  };
+  const { permissions } = usePermissionStore((state) => state);
 
   const allowedGroups = useMemo(() => {
-    return menuGroups.flatMap((group) => {
-      // Validar acceso al grupo
-      if (!hasAccess(group, user)) {
-        return [];
-      }
-  
-      // Filtrar los items permitidos
-      const items = group.items.filter((item) => hasAccess(item, user));
-  
-      // Si no tiene items, ocultar el grupo
-      if (items.length === 0) {
-        return [];
-      }
-  
-      return [
-        {
-          ...group,
-          items,
-        },
-      ];
-    });
-  }, [user]);
-
+    if (!user) return []
+    if (allAccessRoles.includes(user.rol)) return menuGroups;
+    return accessPages(menuGroups, permissions);
+  }, [user, permissions]);
 
   if (!user) {
     return (
@@ -273,7 +281,11 @@ export const AdminSidebar = () => {
               className="group/collapsible"
             >
               <SidebarGroup>
-                <CollapsibleTrigger asChild disabled={!hasItems}  className="text-xl">
+                <CollapsibleTrigger
+                  asChild
+                  disabled={!hasItems}
+                  className="text-xl"
+                >
                   <SidebarGroupLabel
                     className={`flex items-center justify-between cursor-pointer hover:bg-accent rounded-md px-2 py-2 transition-colors ${
                       !hasItems ? "opacity-50 cursor-default" : ""

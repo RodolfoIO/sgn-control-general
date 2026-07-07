@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import z from "zod";
 import { PersonalInfoCard } from "./newColaboratorSection/personal-info-card";
 import { useNavigate } from "react-router";
-import { useCreateCollaboratorMutation } from "@/queries/useCollaboratorQuery";
-import type { Collaborator } from "@/interfaces/collaborator.interface";
+import { useCreateCollaboratorMutation } from "@/queries/personal/useCollaboratorQuery";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 
 const collaboratorSchema = z.object({
   nombres: z.string(),

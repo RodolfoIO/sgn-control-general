@@ -6,13 +6,13 @@ import {
   getCollaborators,
   updateContactInformation,
   updatePersonalInformation,
-} from "@/api/collaborator.api";
+} from "@/api/personal/collaborator.api";
 
 import {
   createEmergencyContact,
   deleteEmergencyContact,
   updateEmergencyContact,
-} from "@/api/emergencyContact.api";
+} from "@/api/personal/emergencyContact.api";
 
 import type {
   Collaborator,
@@ -20,10 +20,10 @@ import type {
   ContactoEmergencia,
   Education,
   HijosColaborador,
-} from "@/interfaces/collaborator.interface";
-import { createEducation, deleteEducation, updateEducation } from "@/api/educationInformation.api";
-import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
-import { createChild } from "@/api/childInformation.api";
+} from "@/interfaces/personal/collaborator.interface";
+import { createEducation, deleteEducation, updateEducation } from "@/api/personal/educationInformation.api";
+import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
+import { createChild } from "@/api/personal/childInformation.api";
 
 //
 // 🔑 QUERY KEYS CENTRALIZADAS

@@ -29,12 +29,12 @@ import { recordAArray } from "@/features/tickets/helpers/transformaciones";
 import { ticketsAbiertosPorAgente } from "@/features/tickets/helpers/ticketsPorAgenteTabla";
 import { CustomChart } from "@/components/CustomChart";
 import { useAuthStore } from "@/store/auth.store";
-import { usePermissions } from "@/hooks/usePermissions";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import NoPermission from "@/components/NoPermission";
 
 export const TicketsPage = () => {
   const user = useAuthStore((state) => state.user);
-  let { canView } = usePermissions("tickets", user);
+  let { canView } = useGetPermissionsByPage("tickets", user);
 
   if (!user) canView = true;
   if (!canView) {

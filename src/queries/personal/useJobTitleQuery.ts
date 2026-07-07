@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchJobTitle } from "@/api/jobTitle.api";
+import { fetchJobTitle } from "@/api/personal/jobTitle.api";
 
 export const useJobTitleQuery = () => {
   return useQuery({

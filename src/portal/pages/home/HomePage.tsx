@@ -17,7 +17,6 @@ interface Acceso {
 export function HomePage() {
   const { accessData, loading } = useAccessInfo();
   const user = useAuthStore((state) => state.user);
-
   const [search, setSearch] = useState("");
 
   /**

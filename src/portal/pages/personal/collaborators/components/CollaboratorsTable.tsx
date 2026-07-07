@@ -1,4 +1,4 @@
-import type { Collaborator } from "@/interfaces/collaborator.interface";
+import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import {
   createColumnHelper,
   flexRender,

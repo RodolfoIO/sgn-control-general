@@ -1,4 +1,4 @@
-import type { HijosColaborador } from "@/interfaces/collaborator.interface";
+import type { HijosColaborador } from "@/interfaces/personal/collaborator.interface";
 import { supabase } from "@/supabase/client";
 
 export const createChild = async (

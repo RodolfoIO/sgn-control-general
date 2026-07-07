@@ -1,4 +1,4 @@
-import type { JobTitle } from "@/interfaces/jobTitle.interface";
+import type { JobTitle } from "@/interfaces/personal/jobTitle.interface";
 import { supabase } from "@/supabase/client";
 
 export const fetchJobTitle = async (): Promise<JobTitle[]> => {

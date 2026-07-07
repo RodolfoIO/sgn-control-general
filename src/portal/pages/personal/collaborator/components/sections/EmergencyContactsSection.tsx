@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Phone, User, Trash2, Pencil } from "lucide-react";
 import SectionCard from "../SectionCard";
 import { toast } from "sonner";
-import type { ContactoEmergencia } from "@/interfaces/collaborator.interface";
+import type { ContactoEmergencia } from "@/interfaces/personal/collaborator.interface";
 import {
   Select,
   SelectContent,
@@ -34,7 +34,7 @@ import {
   useCreateEmergencyContactMutation,
   useDeleteEmergencyContactMutation,
   useUpdateEmergencyContactMutation,
-} from "@/queries/useCollaboratorQuery";
+} from "@/queries/personal/useCollaboratorQuery";
 
 const schema = z.object({
   id: z.string(),
@@ -51,11 +51,15 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: ContactoEmergencia[];
+  canEdit?: boolean;
+  canDelete?: boolean;
   colaborador_id: string;
 }
 
 export default function EmergencyContactsSection({
   data,
+  canEdit,
+  canDelete,
   colaborador_id,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -150,6 +154,7 @@ export default function EmergencyContactsSection({
           setOpen(true);
         }}
         addLabel="Agregar Contacto"
+        canEdit={canEdit}
       >
         {data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -185,14 +190,15 @@ export default function EmergencyContactsSection({
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="shrink-0 text-muted-foreground hover:text-destructive h-7 w-7"
-                  onClick={() => setDeleteTarget(c)}
-                >
+                { canDelete && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="shrink-0 text-muted-foreground hover:text-destructive h-7 w-7"
+                    onClick={() => setDeleteTarget(c)}
+                  >
                   <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                </Button>)}
               </div>
             ))}
           </div>

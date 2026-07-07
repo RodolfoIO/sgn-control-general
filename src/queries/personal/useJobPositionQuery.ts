@@ -4,9 +4,9 @@ import {
   createJobPositionEmployee,
   getJobPosition,
   getRenglones,
-} from "@/api/jobPosition.api";
-import type { JobPosition } from "@/interfaces/jobPosition";
-import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
+} from "@/api/personal/jobPosition.api";
+import type { JobPosition } from "@/interfaces/personal/jobPosition";
+import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 
 export const useJobPositionQuery = (instalacion: string) => {
   return useQuery({

@@ -1,27 +1,32 @@
-import { usePermissionsQuery } from "@/queries/usePermissionsQuery";
 import type { AuthUser } from "@/store/auth.store";
+import { usePermissionStore } from "@/store/permissions.store";
 
-export const usePermissions = (page: string, user: AuthUser | null) => {
-  if (!user) {
-    return {
-      canView: false,
-      canEdit: false,
-      canDelete: false,
-    };
-  }
-  const { rol, area } = user;
-  if (rol === "heroe") {
-    return {
-      canView: true,
-      canEdit: true,
-      canDelete: true,
-    };
-  }
-  const { data } = usePermissionsQuery(page, rol, area);
-  const { permiso_ver, permiso_editar, permiso_eliminar } = data || {};
+export const useGetPermissionsByPage = (
+  page: string,
+  user: AuthUser | null
+) => {
+
+  const permission = usePermissionStore(state =>
+      state.permissions.find(p => p.pagina === page)
+  );
+
+  if (!user)
+      return {
+          canView: false,
+          canEdit: false,
+          canDelete: false,
+      };
+
+  if (user.rol === "heroe")
+      return {
+          canView: true,
+          canEdit: true,
+          canDelete: true,
+      };
+
   return {
-    canView: permiso_ver,
-    canEdit: permiso_editar,
-    canDelete: permiso_eliminar,
+      canView: permission?.permiso_ver ?? false,
+      canEdit: permission?.permiso_editar ?? false,
+      canDelete: permission?.permiso_eliminar ?? false,
   };
 };

@@ -24,9 +24,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { useRegisterDataQuery } from "@/queries/useRegisterDataQuery";
+import { useRegisterDataQuery } from "@/queries/auth/useRegisterDataQuery";
 import { LoaderModal } from "@/components/loader";
-import type { NotRegisteredMail } from "@/api/registerData.api";
+import type { NotRegisteredMail } from "@/api/auth/registerData.api";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/supabase/client";
 import {
@@ -73,69 +73,69 @@ export function RegisterUserCard() {
       label: ra.rol || "Sin área",
     }));
 
-    const handleSubmit = async (e: React.FormEvent) => {
-      e.preventDefault();
-    
-      if (isSubmitting) return;
-    
-      const finalEmail = selectedEmail || inputEmail;
-    
-      if (!finalEmail || !selectedRole || !selectedArea) {
-        alert("Por favor complete todos los campos");
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (isSubmitting) return;
+
+    const finalEmail = selectedEmail || inputEmail;
+
+    if (!finalEmail || !selectedRole || !selectedArea) {
+      alert("Por favor complete todos los campos");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const { error } = await supabase.auth.signUp({
+        email: finalEmail,
+        password: "SGN2025+",
+        options: {
+          data: {
+            rol_id: selectedRole,
+            area_id: selectedArea,
+          },
+        },
+      });
+
+      if (error) {
+        console.error(error);
+
+        alert("Error al registrar usuario: " + error.message);
+
         return;
       }
-    
-      try {
-        setIsSubmitting(true);
-    
-        const { error } = await supabase.auth.signUp({
-          email: finalEmail,
-          password: "SGN2025+",
-          options: {
-            data: {
-              rol_id: selectedRole,
-              area_id: selectedArea,
-            },
-          },
-        });
-    
-        if (error) {
-          console.error(error);
-    
-          alert("Error al registrar usuario: " + error.message);
-    
-          return;
-        }
-    
-        /*
+
+      /*
           Esperar un momento para que:
           - Supabase cree auth.users
           - el trigger cree perfil
           - la vista vw_perfiles se actualice
         */
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-        /*
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      /*
           Refrescar datos globales
         */
-        await queryClient.invalidateQueries({
-          queryKey: ["register-data"],
-        });
-    
-        alert("Usuario registrado exitosamente.");
-    
-        setSelectedEmail("");
-        setInputEmail("");
-        setSelectedRole("");
-        setSelectedArea("");
-      } catch (error) {
-        console.error(error);
-    
-        alert("Ocurrió un error inesperado.");
-      } finally {
-        setIsSubmitting(false);
-      }
-    };
+      await queryClient.invalidateQueries({
+        queryKey: ["register-data"],
+      });
+
+      alert("Usuario registrado exitosamente.");
+
+      setSelectedEmail("");
+      setInputEmail("");
+      setSelectedRole("");
+      setSelectedArea("");
+    } catch (error) {
+      console.error(error);
+
+      alert("Ocurrió un error inesperado.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <Card className="flex h-full w-full max-w-md flex-col overflow-hidden">
@@ -239,23 +239,17 @@ export function RegisterUserCard() {
           <div className="space-y-2">
             <Label>Rol</Label>
 
-            <Select
-              value={selectedRole}
-              onValueChange={setSelectedRole}
-            >
+            <Select value={selectedRole} onValueChange={setSelectedRole}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Seleccionar rol" />
               </SelectTrigger>
 
               <SelectContent>
-              {roles.map((role, index) => (
-  <SelectItem
-    key={`${role.value}-${index}`}
-    value={role.value}
-  >
-    {role.label}
-  </SelectItem>
-))}
+                {roles.map((role, index) => (
+                  <SelectItem key={`${role.value}-${index}`} value={role.value}>
+                    {role.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -263,23 +257,17 @@ export function RegisterUserCard() {
           <div className="space-y-2">
             <Label>Área</Label>
 
-            <Select
-              value={selectedArea}
-              onValueChange={setSelectedArea}
-            >
+            <Select value={selectedArea} onValueChange={setSelectedArea}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Seleccionar área" />
               </SelectTrigger>
 
               <SelectContent>
-              {areas.map((area, index) => (
-  <SelectItem
-    key={`${area.value}-${index}`}
-    value={area.value}
-  >
-    {area.label}
-  </SelectItem>
-))}
+                {areas.map((area, index) => (
+                  <SelectItem key={`${area.value}-${index}`} value={area.value}>
+                    {area.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -314,9 +302,7 @@ export function RegisterUserCard() {
             }
             className="h-11 w-full"
           >
-            {isSubmitting
-              ? "Registrando usuario..."
-              : "Registrar usuario"}
+            {isSubmitting ? "Registrando usuario..." : "Registrar usuario"}
           </Button>
         </form>
       </CardContent>

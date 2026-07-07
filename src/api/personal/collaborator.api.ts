@@ -1,8 +1,8 @@
 import type {
   Collaborator,
   Contacto,
-} from "@/interfaces/collaborator.interface";
-import type { ColaboradorPlaza } from "@/interfaces/jobPositionEmpoyee";
+} from "@/interfaces/personal/collaborator.interface";
+import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 import { supabase } from "@/supabase/client";
 
 export const getCollaborators = async (

@@ -1,5 +1,5 @@
-import type { JobPosition, Renglon } from "@/interfaces/jobPosition";
-import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/jobPositionEmpoyee";
+import type { JobPosition, Renglon } from "@/interfaces/personal/jobPosition";
+import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/personal/jobPositionEmpoyee";
 import { supabase } from "@/supabase/client";
 
 export const getJobPosition = async (

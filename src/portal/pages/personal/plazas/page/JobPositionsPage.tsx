@@ -1,6 +1,6 @@
 import { CreatePositionForm } from "../components/CreatePositionForm"
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
-import { useJobTitleQuery } from "@/queries/useJobTitleQuery";
+import { useJobTitleQuery } from "@/queries/personal/useJobTitleQuery";
 
 const JobPositionsPage = () => {
 

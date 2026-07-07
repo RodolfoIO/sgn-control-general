@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchRegisterData } from "@/api/registerData.api";
+import { fetchRegisterData } from "@/api/auth/registerData.api";
 
 export const useRegisterDataQuery = () => {
   return useQuery({

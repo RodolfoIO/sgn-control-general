@@ -57,13 +57,12 @@ export function LoginForm({
         .from("vw_perfil")
         .select("*")
         .eq("user_id", authUser.id)
-        .single();
+        .maybeSingle();
   
       if (perfilError) {
         setErrorMsg("No se pudo cargar el perfil.");
         return;
       }
-  
       // 3. Guardar en Zustand
       setUser({
         id: authUser.id,

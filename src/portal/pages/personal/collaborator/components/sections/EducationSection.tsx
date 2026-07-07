@@ -23,13 +23,13 @@ import { Badge } from "@/components/ui/badge";
 import { GraduationCap, Pencil, Trash2 } from "lucide-react";
 import SectionCard from "../SectionCard";
 import { toast } from "sonner";
-import type { Education } from "@/interfaces/collaborator.interface";
+import type { Education } from "@/interfaces/personal/collaborator.interface";
 import { handleDate } from "@/lib/handleDate";
 import {
   useCreateEducationMutation,
   useDeleteEducationMutation,
   useUpdateEducationMutation,
-} from "@/queries/useCollaboratorQuery";
+} from "@/queries/personal/useCollaboratorQuery";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const schema = z.object({
@@ -44,10 +44,12 @@ type FormValues = z.infer<typeof schema>;
 
 interface Props {
   data: Education[];
+  canEdit?: boolean;
+  canDelete?: boolean;
   colaborador_id: string;
 }
 
-export default function EducationSection({ data, colaborador_id }: Props) {
+export default function EducationSection({ data, canEdit, canDelete, colaborador_id }: Props) {
   const [open, setOpen] = useState(false);
   const [editingEducation, setEditingEducation] = useState<Education | null>(
     null,
@@ -127,6 +129,7 @@ export default function EducationSection({ data, colaborador_id }: Props) {
           setOpen(true);
         }}
         addLabel="Agregar Estudio"
+        canEdit={canEdit}
       >
         {data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -161,14 +164,15 @@ export default function EducationSection({ data, colaborador_id }: Props) {
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="shrink-0 text-muted-foreground hover:text-destructive"
-                  onClick={() => setDeleteTarget(edu)}
-                >
+                {canDelete && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                    onClick={() => setDeleteTarget(edu)}
+                  >
                   <Trash2 className="h-4 w-4" />
-                </Button>
+                </Button>)}
               </div>
             ))}
           </div>

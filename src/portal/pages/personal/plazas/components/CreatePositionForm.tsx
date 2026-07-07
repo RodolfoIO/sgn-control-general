@@ -26,19 +26,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Facility } from "@/interfaces/facilities.response";
-import type { JobTitle } from "@/interfaces/jobTitle.interface";
+import type { JobTitle } from "@/interfaces/personal/jobTitle.interface";
 import {
   useAddJobPositionMutation,
   useJobPositionEmployeeMutation,
   useJobPositionQuery,
   useRenglonQuery,
-} from "@/queries/useJobPositionQuery";
-import type { JobPosition } from "@/interfaces/jobPosition";
-import { useCollaboratorsQuery } from "@/queries/useCollaboratorQuery";
+} from "@/queries/personal/useJobPositionQuery";
+import type { JobPosition } from "@/interfaces/personal/jobPosition";
+import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
 import type {
   ColaboradorPlaza,
   ColaboradorPlazaDetalle,
-} from "@/interfaces/jobPositionEmpoyee";
+} from "@/interfaces/personal/jobPositionEmpoyee";
 import { toast } from "sonner";
 
 interface Props {

@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Users } from "lucide-react";
 import SectionCard from "../SectionCard";
 import { toast } from "sonner";
-import type { HijosColaborador } from "@/interfaces/collaborator.interface";
+import type { HijosColaborador } from "@/interfaces/personal/collaborator.interface";
 import { getAge, handleDate } from "@/lib/handleDate";
 import {
   Select,
@@ -32,7 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCreateChildrenMutation } from "@/queries/useCollaboratorQuery";
+import { useCreateChildrenMutation } from "@/queries/personal/useCollaboratorQuery";
 
 const schema = z.object({
   nombres: z.string()
