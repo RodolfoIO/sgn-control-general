@@ -25,8 +25,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Facility } from "@/interfaces/facilities.response";
-import type { JobTitle } from "@/interfaces/personal/jobTitle.interface";
 import {
   useAddJobPositionMutation,
   useJobPositionEmployeeMutation,
@@ -35,18 +33,15 @@ import {
 } from "@/queries/personal/useJobPositionQuery";
 import type { JobPosition } from "@/interfaces/personal/jobPosition";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
+import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useJobTitleQuery } from "@/queries/personal/useJobTitleQuery";
 import type {
   ColaboradorPlaza,
   ColaboradorPlazaDetalle,
 } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toast } from "sonner";
 
-interface Props {
-  instalaciones: Facility[];
-  puestos: JobTitle[];
-}
-
-export function CreatePositionForm({ instalaciones, puestos }: Props) {
+export function CreatePositionForm() {
   const [instalacion, setInstalacion] = useState("");
   const [puesto, setPuesto] = useState("");
   const [esRegional, setEsRegional] = useState(false);
@@ -55,6 +50,11 @@ export function CreatePositionForm({ instalaciones, puestos }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fechaInicio, setFechaInicio] = useState("");
   const [renglonSeleccionado, setRenglonSeleccionado] = useState("");
+
+  
+  const { data: instalaciones = [] } = useFacilitiesQuery();
+
+  const { data: puestos = [] } = useJobTitleQuery();
 
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
 
