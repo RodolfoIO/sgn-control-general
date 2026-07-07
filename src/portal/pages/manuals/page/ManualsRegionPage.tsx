@@ -5,8 +5,20 @@ import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard
 import { removeAccents } from "@/lib/handleString";
 import FourMonthSelector from "../components/FourMonthSelector";
 import { useState } from "react";
+import NoPermission from "@/components/NoPermission";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import { useAuthStore } from "@/store/auth.store";
 
 const ManualsRegionPage = () => {
+  
+  const user = useAuthStore((state) => state.user);
+  let { canView } = useGetPermissionsByPage("reportes manuales mantenimiento funcional", user);
+
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );

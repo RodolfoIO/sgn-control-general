@@ -6,8 +6,19 @@ import { Calendar, MapPin } from "lucide-react";
 import { removeAccents } from "@/lib/handleString";
 import FourMonthSelector from "../components/FourMonthSelector";
 import { useState } from "react";
+import NoPermission from "@/components/NoPermission";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import { useAuthStore } from "@/store/auth.store";
 
 const ManualsFacityPage = () => {
+  const user = useAuthStore((state) => state.user);
+  const { canView } = useGetPermissionsByPage("reportes manuales mantenimiento funcional", user);
+
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );

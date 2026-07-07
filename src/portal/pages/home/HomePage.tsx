@@ -1,6 +1,8 @@
 import { LoaderModal } from "@/components/loader";
+import NoPermission from "@/components/NoPermission";
 import { Input } from "@/components/ui/input";
 import { useAccessInfo } from "@/hooks/useAccessInfo";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import { useAuthStore } from "@/store/auth.store";
 import { useMemo, useState } from "react";
 
@@ -15,8 +17,15 @@ interface Acceso {
 }
 
 export function HomePage() {
-  const { accessData, loading } = useAccessInfo();
   const user = useAuthStore((state) => state.user);
+  const { canView } = useGetPermissionsByPage("home", user);
+
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
+  const { accessData, loading } = useAccessInfo();
   const [search, setSearch] = useState("");
 
   /**

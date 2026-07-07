@@ -20,7 +20,6 @@ import EducationSection from "./sections/EducationSection";
 import { Button } from "@/components/ui/button";
 import DeactivateCollaborator from "./DeactivateCollaborator";
 import AsignCollaborator from "./AsignCollaborator";
-import { useAuthStore } from "@/store/auth.store";
 import WorkHistorySection from "./sections/WorkHistorySection";
 import ChildrenSection from "./sections/ChildrenSection";
 

@@ -11,7 +11,7 @@ export default function CollaboratorPage() {
 
   const id = useParams().id;
 
-  let { canView, canEdit, canDelete } = useGetPermissionsByPage("colaboradores", user);
+  let { canView, canEdit, canDelete } = useGetPermissionsByPage("colaborador", user);
   
   if (id === user?.colaborador_id) {
     canView = true;

@@ -9,8 +9,19 @@ import YearSelector from "./components/YearSelector";
 import { Card } from "@/components/ui/card";
 import { CustomChart } from "@/components/CustomChart";
 import { formatCurrency } from "@/helpers/parseCurrency";
+import NoPermission from "@/components/NoPermission";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import { useAuthStore } from "@/store/auth.store";
 
 export const BudgetPage = () => {
+  const user = useAuthStore((state) => state.user);
+  const { canView } = useGetPermissionsByPage("estado de cuenta", user);
+
+  if (!canView) {
+    return (
+      <NoPermission />
+    );
+  }
   const { data, loading } = useBudgetDashboard();
 
   const [selectedYear, setSelectedYear] = useState<number>(

@@ -39,19 +39,15 @@ interface MenuItem {
   title: string;
   url: string;
   icon: React.ComponentType<any>;
-  roles?: string[];
-  areas?: string[];
 }
 
 interface MenuGroup {
   title: string;
   items: MenuItem[];
-  roles?: string[];
-  areas?: string[];
 }
 
 // Menu items.
-const menuGroups = [
+const menuGroups: MenuGroup[] = [
   {
     title: "General",
     items: [
@@ -66,15 +62,6 @@ const menuGroups = [
         title: "Tickets",
         url: "/home/tickets",
         icon: TicketIcon,
-        roles: ["coordinador", "auxiliar", "director"],
-        areas: [
-          "financiera",
-          "infraestructura",
-          "administrativa",
-          "piscinas",
-          "direccion regional",
-          "tecnica",
-        ],
       },
     ],
   },
@@ -93,8 +80,6 @@ const menuGroups = [
 
   {
     title: "Presupuesto",
-    roles: ["coordinador"],
-    areas: ["financiera"],
     items: [
       {
         name: "estado de cuenta",
@@ -107,8 +92,6 @@ const menuGroups = [
 
   {
     title: "Personal",
-    roles: ["coordinador", "auxiliar"],
-    areas: ["desarrollo humano"],
     items: [
       {
         name: "colaboradores",
@@ -127,39 +110,18 @@ const menuGroups = [
         title: "Reportes",
         url: "/home/personal/reportes",
         icon: NotebookIcon,
-        roles: ["coordinador"],
       },
     ],
   },
 
   {
     title: "Mantenimiento",
-    roles: ["coordinador", "auxiliar", "director", "administrador"],
-    areas: [
-      "infraestructura",
-      "piscinas",
-      "direccion regional",
-      "instalacion deportiva",
-    ],
     items: [
       {
         name: "reportes manuales mantenimiento funcional",
         title: "Reportes",
         url: "/home/manuales/reportes",
         icon: NotebookIcon,
-        roles: [
-          "director",
-          "coordinador",
-          "administrador",
-          "auxiliar",
-          "tecnico",
-        ],
-        areas: [
-          "infraestructura",
-          "piscinas",
-          "direccion regional",
-          "instalacion deportiva",
-        ],
       },
       {
         name: "programacion manuales mantenimiento funcional",
@@ -184,14 +146,12 @@ const menuGroups = [
         title: "Registro de Usuarios",
         url: "/home/registro",
         icon: UsersIcon,
-        roles: ["superadmin"],
       },
       {
         name: "autorizaciones",
         title: "Autorizaciones",
         url: "/home/autorizaciones",
         icon: LinkIcon,
-        roles: ["superadmin"],
       },
     ],
   },

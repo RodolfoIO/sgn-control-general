@@ -156,6 +156,8 @@ export default function EducationSection({ data, canEdit, canDelete, colaborador
                     {handleDate(edu.fecha_inicio)} – {handleDate(edu.fecha_fin)}
                   </Badge>
                 </div>
+                {(canEdit ||
+                  canDelete) && (
                 <Button
                   size="icon"
                   variant="ghost"
@@ -163,7 +165,7 @@ export default function EducationSection({ data, canEdit, canDelete, colaborador
                   onClick={() => handleEdit(edu)}
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                </Button>
+                </Button>)}
                 {canDelete && (
                   <Button
                     size="icon"

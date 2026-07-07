@@ -38,14 +38,14 @@ import {
 
 const schema = z.object({
   id: z.string(),
-  nombres: z.string().min(1,"El nombre es requerido"),
-  apellidos: z.string().min(1,"El apellido es requerido"),
-  telefono: z.string().min(1,"El telefono es requerido"),
+  nombres: z.string().min(1, "El nombre es requerido"),
+  apellidos: z.string().min(1, "El apellido es requerido"),
+  telefono: z.string().min(1, "El telefono es requerido"),
   correo: z.string().optional(),
   direccion: z.string().optional(),
   municipio: z.string().optional(),
   departamento: z.string().optional(),
-  parentesco: z.string().min(1,"El parentesco es requerido"),
+  parentesco: z.string().min(1, "El parentesco es requerido"),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -68,12 +68,10 @@ export default function EmergencyContactsSection({
   const [deleteTarget, setDeleteTarget] = useState<ContactoEmergencia | null>(
     null,
   );
-  const updateEmergencyContact =
-    useUpdateEmergencyContactMutation();
+  const updateEmergencyContact = useUpdateEmergencyContactMutation();
   const createEmergencyContact =
     useCreateEmergencyContactMutation(colaborador_id);
-  const deleteEmergencyContact =
-    useDeleteEmergencyContactMutation();
+  const deleteEmergencyContact = useDeleteEmergencyContactMutation();
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -182,23 +180,27 @@ export default function EmergencyContactsSection({
                     {c.telefono}
                   </div>
                 </div>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="shrink-0 text-muted-foreground hover:text-destructive h-7 w-7"
-                  onClick={() => handleEdit(c)}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-                { canDelete && (
+                {(canEdit ||
+                  canDelete) && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="shrink-0 text-muted-foreground hover:text-destructive h-7 w-7"
+                      onClick={() => handleEdit(c)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                {canDelete && (
                   <Button
                     size="icon"
                     variant="ghost"
                     className="shrink-0 text-muted-foreground hover:text-destructive h-7 w-7"
                     onClick={() => setDeleteTarget(c)}
                   >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>)}
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                )}
               </div>
             ))}
           </div>
