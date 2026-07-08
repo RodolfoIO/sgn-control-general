@@ -2,6 +2,7 @@
 import NoPermission from "@/components/NoPermission";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import { useAuthStore } from "@/store/auth.store";
+import ManualsFacilityInfoReport from "../components/ManualsFacilityInfoReport";
 
 const ManualsFacityPage = () => {
   const user = useAuthStore((state) => state.user);
@@ -14,7 +15,7 @@ const ManualsFacityPage = () => {
   }
   
   return (
-    <ManualsFacityPage />
+    <ManualsFacilityInfoReport />
   );
 };
 
