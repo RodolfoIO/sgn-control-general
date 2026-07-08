@@ -6,7 +6,7 @@ import CollaboratorsComponent from "../components/CollaboratorsComponent";
 
 export const CollaboratorsPage = () => {
   const user = useAuthStore((state) => state.user);
-  let { canView, canEdit } = useGetPermissionsByPage("colaboradores", user);
+  const { canView, canEdit } = useGetPermissionsByPage("colaboradores", user);
 
   if (!canView) {
     return <NoPermission />;

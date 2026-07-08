@@ -1,4 +1,5 @@
 import {
+  BriefcaseBusiness,
   BuildingIcon,
   CalendarIcon,
   ChartAreaIcon,
@@ -154,6 +155,17 @@ const menuGroups: MenuGroup[] = [
         icon: LinkIcon,
       },
     ],
+  },
+  {
+    title: "Viaticos",
+    items: [
+      {
+        name: "informe de comision",
+        title: "Informes de comision",
+        url: "/home/viaticos/informes",
+        icon: BriefcaseBusiness
+      }
+    ]
   },
 ];
 

@@ -17,6 +17,9 @@ import CollaboratorPage from "./portal/pages/personal/collaborator/page/Collabor
 import PersonalPage from "./portal/pages/personal/page/PersonalPage";
 import { CollaboratorsPage } from "./portal/pages/personal/collaborators/page/CollaboratorsPage";
 import AuthorizationPage from "./auth/authorization/page/AuthorizationPage";
+import TravelComissionsLayout from "./portal/pages/travel/page/TravelComissionsLayout";
+import TravelReportPage from "./portal/pages/travel/report/page/TravelReportPage";
+import TravelReportsPage from "./portal/pages/travel/reports/page/TravelReportsPage";
 
 export const appRouter = createHashRouter([
   {
@@ -96,6 +99,20 @@ export const appRouter = createHashRouter([
           {
             path: "colaborador/:id",
             element: <CollaboratorPage />,
+          }
+        ]
+      },
+      {
+        path: "viaticos",
+        element: <TravelComissionsLayout />,
+        children: [
+          {
+            path: "informe/:id",
+            element: <TravelReportPage />
+          },
+          {
+            path: "informes",
+            element: <TravelReportsPage />
           }
         ]
       }
