@@ -6,6 +6,7 @@ import { Outlet } from "react-router"
 const ManualsPage = () => {
   const user = useAuthStore((state) => state.user);
   const { canView } = useGetPermissionsByPage("reportes manuales mantenimiento funcional", user);
+  console.log("Manual page")
 
   if (!canView) {
     return (

@@ -132,7 +132,10 @@ const data: TravelComissions[] = [
 const TravelReportsPage = () => {
   return (
     <>
+    <div className="p-10">
+
       <TravelComissionsTable data={data} />
+    </div>
     </>
   );
 };
