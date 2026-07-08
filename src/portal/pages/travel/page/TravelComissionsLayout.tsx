@@ -5,7 +5,7 @@ import { Outlet } from "react-router";
 
 const TravelComissionsLayout = () => {
     const user = useAuthStore((state) => state.user);
-  const { canView, canEdit } = useGetPermissionsByPage("colaboradores", user);
+  const { canView } = useGetPermissionsByPage("colaboradores", user);
 
   if (!canView) {
     return <NoPermission />;
