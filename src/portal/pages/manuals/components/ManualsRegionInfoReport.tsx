@@ -5,13 +5,14 @@ import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard
 import { removeAccents } from "@/lib/handleString";
 import FourMonthSelector from "../components/FourMonthSelector";
 import { useState } from "react";
+import { LoaderModal } from "@/components/loader";
 
 const ManualsRegionInfoReport = () => {
     const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
         "Primer cuatrimestre",
       );
       const region = useParams().region;
-      const { data } = useManualActivitiesQuery();
+      const { data, isLoading } = useManualActivitiesQuery();
     
       const cardInfo: ActivityData[] =
         data?.data
@@ -117,7 +118,7 @@ const ManualsRegionInfoReport = () => {
                   title={facility}
                   region={facility}
                   monthlyActivities={monthlyActivities}
-                  cuatrimestre={"Primer Cuatrimestre"}
+                  cuatrimestre={selectedCuatrimestre}
                 />
                 <Link
                   to={`/home/manuales/instalacion/${removeAccents(facility.toLowerCase().replace(/\s+/g, "-"))}`}
@@ -130,6 +131,7 @@ const ManualsRegionInfoReport = () => {
         )}
         <Link to="/home/manuales">Volver a resumen por regiones</Link>
       </div>
+            <LoaderModal open={isLoading} />
     </div>
   )
 }

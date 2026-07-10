@@ -40,6 +40,7 @@ const EvidenciaMantenimientoCard = ({
   monthlyActivities,
   cuatrimestre,
 }: Props) => {
+  console.log(monthlyActivities)
   const totalActividades = monthlyActivities.reduce(
     (acc, item) => acc + item.programadas,
     0,

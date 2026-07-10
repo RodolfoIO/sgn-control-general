@@ -16,7 +16,7 @@ import {
 import { SkeletonTable } from "../components/SkeletonTable";
 
 import { CollaboratorsTable } from "../components/CollaboratorsTable";
-import { SearchInput } from "../components/searchInput";
+import { SearchInput } from "@/components/SearchInput";
 
 import { ButtonGroup } from "@/components/ui/button-group";
 
@@ -40,7 +40,6 @@ const CollaboratorsComponent = ({ canEdit }: Props) => {
   const { data, isLoading } = useCollaboratorsQuery();
 
   const filteredData = data?.filter((collaborator) => {
-    console.log(collaborator)
     // Filtro por renglon
     const matchesRenglon = renglonFilter.includes(collaborator.renglon ?? "");
     // Filtro por estado
@@ -87,7 +86,7 @@ const CollaboratorsComponent = ({ canEdit }: Props) => {
     );
   };
   return (
-    <Card>
+    <Card className="p-10">
       <CardHeader>
         <CardTitle className="text-xl">Listado de colaboradores</CardTitle>
         <CardDescription>Detalle de colaboradores</CardDescription>
