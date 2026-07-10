@@ -46,7 +46,7 @@ export const CollaboratorsTable = ({ data = [] }: CustomTableProps) => {
   });
 
   return (
-    <div className="overflow-scroll rounded-md border border-gray-200">
+    <div className="border rounded border-gray-200">
       <table className="w-full border-separate border-spacing-0">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (

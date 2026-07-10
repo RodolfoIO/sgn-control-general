@@ -1,7 +1,21 @@
 import type { TravelComissions } from "@/interfaces/travelComissions.interface";
 import { TravelComissionsTable } from "../components/TravelComissionsTable";
+import { SearchInput } from "@/components/SearchInput";
+import { useState } from "react";
+import { removeAccents } from "@/lib/handleString";
+import { handleDate } from "@/lib/handleDate";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 
-const data: TravelComissions[] = [
+export const viaticosData: TravelComissions[] = [
   {
     id: "d2d2d4b8-3ef7-49d7-8df0-fef9f65d1f2a",
     viatico_id: "VIA-SGN-001-2026",
@@ -54,7 +68,7 @@ const data: TravelComissions[] = [
         id: "6593d6f5-bfca-4cb2-a4ef-b5a39d4f1cb5",
         area_id: "2f7a56d2-c95e-43fc-bec5-8b2dc953ff58",
         descripcion: "Revisión de cuarto de máquinas",
-        estado: "fuera de tiempo",
+        estado: "finalizada",
         fecha_fin: new Date("2026-07-02"),
       },
     ],
@@ -97,7 +111,7 @@ const data: TravelComissions[] = [
         id: "cf82c17d-72e8-4477-8fcb-d44c18843a7d",
         area_id: "f3d3b4fa-98ab-40a2-9f57-8f12c689f65c",
         descripcion: "Reparación de puertas metálicas",
-        estado: "en ejecucion",
+        estado: "finalizada",
         fecha_fin: new Date("2026-07-14"),
       },
     ],
@@ -122,7 +136,7 @@ const data: TravelComissions[] = [
         id: "f76cf18c-9248-4450-87bb-8b6afdb4bdf8",
         area_id: "ed0dc1b9-c2f2-4d09-a3b4-f4b71e5c85d5",
         descripcion: "Revisión del sistema eléctrico",
-        estado: "en curso",
+        estado: "finalizada",
         fecha_fin: new Date("2026-07-13"),
       },
     ],
@@ -130,12 +144,52 @@ const data: TravelComissions[] = [
 ];
 
 const TravelReportsPage = () => {
+  const [search, setSearch] = useState("");
+
+  const filteredData = viaticosData?.filter((viatico) => {
+    // Filtro por búsqueda
+    const terms = removeAccents(search ?? "")
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const matchesSearch =
+      terms.length === 0 ||
+      terms.every(
+        (term) =>
+          removeAccents(viatico.colaborador_nombre ?? "")
+            .toLowerCase()
+            .includes(term) ||
+          removeAccents(viatico.instalacion_nombre ?? "")
+            .toLowerCase()
+            .includes(term) ||
+          removeAccents(handleDate(viatico.fecha_comision) ?? "")
+            .toLowerCase()
+            .includes(term),
+      );
+
+    return matchesSearch;
+  });
   return (
     <>
-    <div className="p-10">
+      <Card className="p-10">
+        <CardHeader>
 
-      <TravelComissionsTable data={data} />
-    </div>
+        <CardTitle className="text-xl">
+          Listado de informe de comision
+        </CardTitle>
+        <CardAction>
+          <Link to="/home/viaticos/informe/new">
+            <Button className="p-6">Agregar nuevo</Button>
+          </Link>
+        </CardAction>
+        </CardHeader>
+        <CardContent>
+          <SearchInput onSearch={setSearch} />{" "}
+          <TravelComissionsTable data={filteredData} />
+        </CardContent>
+      </Card>
     </>
   );
 };

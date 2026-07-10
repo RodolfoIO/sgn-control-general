@@ -123,7 +123,7 @@ const ManualsRegionInfoReport = () => {
                   title={facility}
                   region={facility}
                   monthlyActivities={monthlyActivities}
-                  cuatrimestre={"Primer Cuatrimestre"}
+                  cuatrimestre={selectedCuatrimestre}
                 />
                 <Link
                   to={`/home/manuales/instalacion/${removeAccents(facility.toLowerCase().replace(/\s+/g, "-"))}`}
