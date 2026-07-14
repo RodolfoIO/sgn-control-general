@@ -5,6 +5,6 @@ export const useFacilities = () => {
   
     return {
       facilitiesData: data,
-      loading: isLoading,
+      isLoading,
     };
   };

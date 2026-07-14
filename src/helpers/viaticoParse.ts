@@ -2,7 +2,7 @@ import type { ViaticosResponse } from "@/interfaces/viatico.response";
 import type { Viatico } from "@/interfaces/viatico.interface";
 import type { EstadoViatico } from "@/interfaces/budgetInfo.interface";
 
-export function viaticoParse(viaticosInfo: ViaticosResponse[],estados:EstadoViatico[]): Viatico[] {
+export function viaticoParse(viaticosInfo: ViaticosResponse[],estados?:EstadoViatico[]): Viatico[] {
     const parsedInfo = viaticosInfo.map((item) => ({
         accion: item.Accion,
         correlativo: `${item.no_solicitud}-${item.Año_Solicitud}`,
@@ -25,7 +25,7 @@ export function viaticoParse(viaticosInfo: ViaticosResponse[],estados:EstadoViat
         kilometraje: item.Kilometraje,
         pasajes: item.Pasajes,
         usuarioIngreso: item.usuario_ing,
-        estado_general: estados.find(e => e.estado_viatico === item.Estado.trim())?.estado_general || 'Desconocido',
+        estado_general: estados?.find(e => e.estado_viatico === item.Estado.trim())?.estado_general || 'Desconocido',
     }));
     return parsedInfo;
 }

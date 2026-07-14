@@ -8,7 +8,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -175,15 +174,14 @@ const TravelReportsPage = () => {
     <>
       <Card className="p-10">
         <CardHeader>
-
-        <CardTitle className="text-xl">
-          Listado de informe de comision
-        </CardTitle>
-        <CardAction>
-          <Link to="/home/viaticos/informe/new">
-            <Button className="p-6">Agregar nuevo</Button>
-          </Link>
-        </CardAction>
+          <CardTitle className="text-xl">
+            Listado de informe de comision
+          </CardTitle>
+          <CardAction>
+            <Link to="/home/viaticos/informe/new">
+              <Button className="p-6">Agregar nuevo</Button>
+            </Link>
+          </CardAction>
         </CardHeader>
         <CardContent>
           <SearchInput onSearch={setSearch} />{" "}

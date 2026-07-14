@@ -17,4 +17,5 @@ export interface Facility {
     usufructo_fin:        Date;
     es_propiedad_cdag:       boolean;
     url_ubicacion:        string;
+    director_colaborador_id: string;
 }
