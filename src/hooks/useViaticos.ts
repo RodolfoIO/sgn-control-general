@@ -5,14 +5,29 @@ import { useBudgetDashboard } from "./useBudgetDashboard";
 
 export const useViaticos = () => {
   const { data: budgetData } = useBudgetDashboard();
-  const { data = [], isLoading } = useViaticosQuery(budgetData?.estadoViaticos);
+  const { data:viaticosData = [], isLoading } = useViaticosQuery(budgetData?.estadoViaticos);
+  
   const metrics = useMemo(() => {
-    return getViaticosMetrics(data);
-  }, [data]);
+    return getViaticosMetrics(viaticosData);
+  }, [viaticosData]);
+
+  const years = useMemo(() => {
+    if (!viaticosData) return [];
+
+    const years = new Set<number>();
+    viaticosData.forEach((item) => {
+      if (item.anio) {
+        years.add(item.anio);
+      }
+    });
+
+    return [...years].sort((a, b) => b - a);
+  }, [viaticosData]);
 
   return {
-    viaticos: data,
+    viaticosData,
     metrics,
     isLoading,
+    years,
   };
 };
