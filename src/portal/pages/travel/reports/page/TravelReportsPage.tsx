@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import NewReportDialog from "../../report/components/NewReportDialog/NewReportDialog";
 
 export const viaticosData: TravelComissions[] = [
   {
@@ -144,6 +145,7 @@ export const viaticosData: TravelComissions[] = [
 
 const TravelReportsPage = () => {
   const [search, setSearch] = useState("");
+  const [openNewReportDialog, setOpenNewReportDialog] = useState(false);
 
   const filteredData = viaticosData?.filter((viatico) => {
     // Filtro por búsqueda
@@ -170,6 +172,7 @@ const TravelReportsPage = () => {
 
     return matchesSearch;
   });
+  console.log(openNewReportDialog)
   return (
     <>
       <Card className="p-10">
@@ -178,9 +181,9 @@ const TravelReportsPage = () => {
             Listado de informe de comision
           </CardTitle>
           <CardAction>
-            <Link to="/home/viaticos/informe/new">
-              <Button className="p-6">Agregar nuevo</Button>
-            </Link>
+            {/* <Link to="/home/viaticos/informe/new"> */}
+              <Button className="p-6" onClick={()=>setOpenNewReportDialog(true)}>Agregar nuevo</Button>
+            {/* </Link> */}
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -188,6 +191,7 @@ const TravelReportsPage = () => {
           <TravelComissionsTable data={filteredData} />
         </CardContent>
       </Card>
+      <NewReportDialog open={openNewReportDialog} setOpen={setOpenNewReportDialog} />
     </>
   );
 };
