@@ -5,45 +5,48 @@ import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard
 import { removeAccents } from "@/lib/handleString";
 import FourMonthSelector from "../components/FourMonthSelector";
 import { useState } from "react";
+import { LoaderModal } from "@/components/loader";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 
 const ManualsRegionInfoReport = () => {
-    const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
-        "Primer cuatrimestre",
-      );
-      const region = useParams().region;
-      const { data } = useManualActivitiesQuery();
-    
-      const cardInfo: ActivityData[] =
-        data?.data
-          .filter((item: ActivityData) => item.region === region)
-          .filter(
-            (item: ActivityData) => item.cuatrimestre === selectedCuatrimestre,
-          ) || [];
-      const groupedByFacility = cardInfo.reduce(
-        (acc: Record<string, ActivityData[]>, item) => {
-          if (!acc[item.instalacion_normalizada]) {
-            acc[item.instalacion_normalizada] = [];
-          }
-          acc[item.instalacion_normalizada].push(item);
-          return acc;
-        },
-        {},
-      );
-    
-      const order = [
-        "enero",
-        "febrero",
-        "marzo",
-        "abril",
-        "mayo",
-        "junio",
-        "julio",
-        "agosto",
-        "septiembre",
-        "octubre",
-        "noviembre",
-        "diciembre",
-      ];
+  const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
+    "Primer cuatrimestre",
+  );
+  const region = useParams().region;
+  const { data, isLoading } = useManualActivitiesQuery();
+
+  const cardInfo: ActivityData[] =
+    data?.data
+      .filter((item: ActivityData) => item.region === region)
+      .filter(
+        (item: ActivityData) => item.cuatrimestre === selectedCuatrimestre,
+      ) || [];
+  const groupedByFacility = cardInfo.reduce(
+    (acc: Record<string, ActivityData[]>, item) => {
+      if (!acc[item.instalacion_normalizada]) {
+        acc[item.instalacion_normalizada] = [];
+      }
+      acc[item.instalacion_normalizada].push(item);
+      return acc;
+    },
+    {},
+  );
+
+  const order = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+  ];
   return (
     <div className="min-h-screen p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
@@ -57,7 +60,8 @@ const ManualsRegionInfoReport = () => {
               </h1>
 
               <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-                Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional.
+                Cumplimiento de actividades programadas, avances y resultados
+                del manual de mantenimiento funcional.
               </p>
             </div>
           </div>
@@ -70,11 +74,13 @@ const ManualsRegionInfoReport = () => {
           selectedCuatrimestre={selectedCuatrimestre}
           setSelectedCuatrimestre={setSelectedCuatrimestre}
         />
-        <div className="mt-4">
-          <Link to="/home/manuales/reportes">
+        <Link to="/home/manuales/reportes">
+          <Button>
+            <ArrowLeft
+             />
             Volver a resumen por regiones
-          </Link>
-        </div>
+          </Button>
+        </Link>
         {Object.entries(groupedByFacility).map(
           ([facility, activities], index) => {
             // Agrupar por mes
@@ -122,16 +128,26 @@ const ManualsRegionInfoReport = () => {
                 <Link
                   to={`/home/manuales/instalacion/${removeAccents(facility.toLowerCase().replace(/\s+/g, "-"))}`}
                 >
+                  <Button variant={"outline"}>
+
                   Ver más detalles
+                  </Button>
                 </Link>
               </div>
             );
           },
         )}
-        <Link to="/home/manuales">Volver a resumen por regiones</Link>
+        <Link to="/home/manuales/reportes">
+          <Button>
+            <ArrowLeft
+             />
+            Volver a resumen por regiones
+          </Button>
+        </Link>
       </div>
+      <LoaderModal open={isLoading} />
     </div>
-  )
-}
+  );
+};
 
-export default ManualsRegionInfoReport
+export default ManualsRegionInfoReport;

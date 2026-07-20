@@ -8,6 +8,7 @@ import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
 
 import { Link } from "react-router";
 import FourMonthSelector from "./FourMonthSelector";
+import { Button } from "@/components/ui/button";
 
 export function RegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
@@ -56,7 +57,8 @@ export function RegionResume() {
               </h1>
 
               <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-                Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional.
+                Cumplimiento de actividades programadas, avances y resultados
+                del manual de mantenimiento funcional.
               </p>
             </div>
           </div>
@@ -67,64 +69,67 @@ export function RegionResume() {
         </header>
 
         {/* Selector */}
-        <FourMonthSelector selectedCuatrimestre={selectedCuatrimestre} setSelectedCuatrimestre={setSelectedCuatrimestre} />
-          {/* Cards */}
-          {Object.entries(groupedByRegion).map(
-            ([region, activities], index) => {
-              // Filtrar por cuatrimestre
-              const filteredActivities = activities.filter(
-                (item) => item.cuatrimestre === selectedCuatrimestre,
-              );
+        <FourMonthSelector
+          selectedCuatrimestre={selectedCuatrimestre}
+          setSelectedCuatrimestre={setSelectedCuatrimestre}
+        />
+        {/* Cards */}
+        {Object.entries(groupedByRegion).map(([region, activities], index) => {
+          // Filtrar por cuatrimestre
+          const filteredActivities = activities.filter(
+            (item) => item.cuatrimestre === selectedCuatrimestre,
+          );
 
-              // Agrupar por mes
-              const monthlyActivities = filteredActivities.reduce(
-                (acc, item) => {
-                  const mes = item.mes || "Sin Mes";
+          // Agrupar por mes
+          const monthlyActivities = filteredActivities.reduce(
+            (acc, item) => {
+              const mes = item.mes || "Sin Mes";
 
-                  const existingMonth = acc.find((m) => m.mes === mes);
+              const existingMonth = acc.find((m) => m.mes === mes);
 
-                  if (existingMonth) {
-                    existingMonth.programadas += 1;
+              if (existingMonth) {
+                existingMonth.programadas += 1;
 
-                    if (item.estado === "Finalizado") {
-                      existingMonth.finalizadas += 1;
-                    }
-                  } else {
-                    acc.push({
-                      mes,
-                      programadas: 1,
-                      finalizadas: item.estado === "Finalizado" ? 1 : 0,
-                    });
-                  }
+                if (item.estado === "Finalizado") {
+                  existingMonth.finalizadas += 1;
+                }
+              } else {
+                acc.push({
+                  mes,
+                  programadas: 1,
+                  finalizadas: item.estado === "Finalizado" ? 1 : 0,
+                });
+              }
 
-                  return acc;
-                },
-                [] as {
-                  mes: string;
-                  programadas: number;
-                  finalizadas: number;
-                }[],
-              );
-
-              monthlyActivities.sort(
-                (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
-              );
-
-              return (
-                <div key={index} className="mb-6">
-                  <EvidenciaMantenimientoCard
-                    key={region}
-                    title={`Dirección Regional ${region}`}
-                    region={region}
-                    monthlyActivities={monthlyActivities}
-                    cuatrimestre={selectedCuatrimestre}
-                  />
-                  <Link to={`/home/manuales/${region}`}>Ver más detalles</Link>
-                </div>
-              );
+              return acc;
             },
-          )}
-        </div>
+            [] as {
+              mes: string;
+              programadas: number;
+              finalizadas: number;
+            }[],
+          );
+
+          monthlyActivities.sort(
+            (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
+          );
+
+          return (
+            <div key={index} className="mb-6">
+              <EvidenciaMantenimientoCard
+                key={region}
+                title={`Dirección Regional ${region}`}
+                region={region}
+                monthlyActivities={monthlyActivities}
+                cuatrimestre={selectedCuatrimestre}
+              />
+              <Link to={`/home/manuales/${region}`}>
+                <Button variant={"outline"}>Ver más detalles</Button>
+              </Link>
+            </div>
+          );
+        })}
+      </div>
 
       <LoaderModal open={isLoading} />
     </div>
