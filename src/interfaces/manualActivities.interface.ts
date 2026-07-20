@@ -21,7 +21,7 @@ export interface ActivityData {
   fecha_reprogramacion:            Date | string;
   motivo_reprogramacion:           string;
   url_antes:                       string;
-  ur_despues:                      string;
+  url_despues:                      string;
   instalacion_deportiva_fomulario: string;
   region:                          Region;
   instalacion_normalizada:         string;

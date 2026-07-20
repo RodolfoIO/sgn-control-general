@@ -27,6 +27,7 @@ const ManualsFacilityInfoReport = () => {
               ) === instalacion,
           )
           .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
+
     
       const firstActivity = activities[0];
   return (
