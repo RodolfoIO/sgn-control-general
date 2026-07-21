@@ -11,6 +11,7 @@ export interface TravelActivity {
 export interface TravelComissions {
     id: string;
     viatico_id: string;
+    anio: string;
     instalacion_id: string;
     instalacion_nombre: string;
     colaborador_id: string;

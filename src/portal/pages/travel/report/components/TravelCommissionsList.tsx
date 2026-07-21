@@ -1,24 +1,62 @@
-import type { TravelComissions } from "@/interfaces/travelComissions.interface";
 import TravelCommissionCard from "./TravelCommissionCard";
+import FacilitySelector from "./NewReportDialog/components/FacilitySelector";
+import { useNewReport } from "./NewReportDialog/hooks/useNewReport";
+import { useState } from "react";
+import ViaticoCard from "./NewReportDialog/components/ViaticoCard";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import type { TravelInforms } from "@/interfaces/travels/travelInforms.interface";
 
 interface Props {
-  commission: TravelComissions;
+  commission: TravelInforms;
 }
 
 export default function TravelCommissionsList({
   commission,
 }: Props) {
-  if (!commission) {
-    return <h2>No existen comisiones.</h2>;
-  }
 
+  const {filteredFacilities, filteredViaticos} = useNewReport(Number(commission.anio))
+  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
+  const [openFacilityDialog, setOpenFacilityDialog] = useState(false);
+  const viatico = filteredViaticos.find(v=>v.correlativo===commission.viatico_id)
   return (
     <>
-      
-        <TravelCommissionCard
-          key={commission.id}
-          commission={commission}
-        />
+    <Label className="text-lg">Comision</Label>
+    <ViaticoCard viatico={viatico!} />
+    
+      <Button className="w-full mb-4" onClick={()=> setOpenFacilityDialog(true)}>
+        <Plus/>
+        Agregar instalacion
+      </Button>
+
+    {
+      selectedFacilities?.map(f=>{
+        const facility = filteredFacilities.find(ff=>ff.id===f);
+        const facilityCommission = {
+          id: facility?.id,
+          viatico_id: viatico?.correlativo,
+          anio: commission.anio,
+          instalacion_id: facility?.id,
+          instalacion_nombre: facility?.nombre_instalacion,
+          colaborador_id: commission.colaborador_id,
+          colaborador_nombre: "",
+          fecha_comision: viatico?.fechaInicio,
+        }
+        return (
+          <TravelCommissionCard commission={facilityCommission} />
+        )
+      })
+    }
+    
+      <FacilitySelector
+        facilities={filteredFacilities}
+        setFacilities={setSelectedFacilities}
+        open={openFacilityDialog}
+        setOpen={setOpenFacilityDialog}
+        fecha_inicio={viatico?.fechaInicio}
+        fecha_fin={viatico?.fechaFin}
+      />
       
     </>
   );

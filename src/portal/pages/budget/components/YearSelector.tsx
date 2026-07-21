@@ -15,7 +15,7 @@ interface Props {
 const YearSelector = ({ selectedYear, setYear, years = [] }: Props) => {
   const currentYear = selectedYear ?? new Date().getFullYear();
   return (
-    <div className="mb-4 w-45 bg-white p-2 rounded-md flex items-center justify-end gap-2">
+    <div className="mb-4 w-full bg-white p-2 rounded-md flex items-center justify-end gap-2">
       <Select
         value={currentYear.toString()}
         onValueChange={(value) => setYear(Number(value))}

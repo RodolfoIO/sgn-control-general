@@ -172,7 +172,6 @@ const TravelReportsPage = () => {
 
     return matchesSearch;
   });
-  console.log(openNewReportDialog)
   return (
     <>
       <Card className="p-10">

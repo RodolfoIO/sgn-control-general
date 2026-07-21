@@ -3,35 +3,35 @@ import ProgressBar from "./ProgressBar";
 import TravelActivitiesList from "./TravelActivitiesList";
 
 interface Props {
-  commission: TravelComissions;
+  commission: Partial<TravelComissions>;
 }
 
 export default function TravelCommissionCard({
   commission,
 }: Props) {
+  const activities = commission.actividades ?? [];
+
   return (
-    <div
-    className="mb-2 border rounded-lg bg-white p-10"
-    >
-      <h2 className="text-2xl mb-0.5">{commission.instalacion_nombre}</h2>
+    <div className="mb-2 rounded-lg border bg-white p-10">
+      <h2 className="mb-0.5 text-2xl">
+        {commission.instalacion_nombre ?? "Sin instalación"}
+      </h2>
 
       <p>
         <strong>Colaborador:</strong>{" "}
-        {commission.colaborador_nombre}
+        {commission.colaborador_nombre ?? "Sin información"}
       </p>
 
       <p>
         <strong>Fecha:</strong>{" "}
-        {commission.fecha_comision.toLocaleDateString()}
+        {commission.fecha_comision?.toLocaleDateString() ?? "Sin fecha"}
       </p>
 
-      <ProgressBar activities={commission.actividades} />
+      <ProgressBar activities={activities} />
 
-      <hr  />
+      <hr />
 
-      <TravelActivitiesList
-        activities={commission.actividades}
-      />
+      <TravelActivitiesList activities={activities} />
     </div>
   );
 }

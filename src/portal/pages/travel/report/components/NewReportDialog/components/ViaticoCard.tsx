@@ -4,12 +4,15 @@ import type { Viatico } from "@/interfaces/viatico.interface";
 import { handleDate } from "@/lib/handleDate";
 
 interface Props {
-  viatico: Viatico;
+  viatico?: Viatico;
 }
 
 export default function ViaticoCard({
   viatico,
 }: Props) {
+  if (!viatico) {
+    return null;
+}
   return (
     <Card className="my-4 p-4 space-y-3">
 

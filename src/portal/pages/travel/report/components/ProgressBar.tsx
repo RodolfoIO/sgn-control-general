@@ -1,18 +1,18 @@
 import type { TravelActivity } from "@/interfaces/travelComissions.interface";
 
 interface Props {
-  activities: TravelActivity[];
+  activities: TravelActivity[] | null;
 }
 
 export default function ProgressBar({ activities }: Props) {
-  const completed = activities.filter(
-    (a) => a.estado === "finalizada"
+  const data = activities ?? [];
+
+  const completed = data.filter(
+    (activity) => activity.estado === "finalizada"
   ).length;
 
   const progress =
-    activities.length === 0
-      ? 0
-      : (completed / activities.length) * 100;
+    data.length === 0 ? 0 : (completed / data.length) * 100;
 
   return (
     <div>
@@ -35,7 +35,7 @@ export default function ProgressBar({ activities }: Props) {
       </div>
 
       <small>
-        {completed}/{activities.length} actividades
+        {completed}/{data.length} actividades
       </small>
     </div>
   );

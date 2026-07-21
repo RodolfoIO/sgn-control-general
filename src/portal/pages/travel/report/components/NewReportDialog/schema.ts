@@ -1,10 +1,9 @@
 import { z } from "zod";
 
 export const newReportSchema = z.object({
+  anio: z.string(),
   viatico_id: z.string().min(1, "Seleccione un viático"),
-  instalaciones: z
-    .array(z.string())
-    .min(1, "Seleccione al menos una instalación"),
+  colaborador_id: z.string(),
 });
 
 export type NewReportForm = z.infer<typeof newReportSchema>;
