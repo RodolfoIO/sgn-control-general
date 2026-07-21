@@ -11,6 +11,7 @@ import { removeAccents } from "@/lib/handleString";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { LoaderModal } from "@/components/loader";
+import { LoaderModal } from "@/components/loader";
 
 const ManualsFacilityInfoReport = () => {
     const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
@@ -18,6 +19,7 @@ const ManualsFacilityInfoReport = () => {
       );
     
       const instalacion = useParams().instalacion;
+      const { data, isLoading } = useManualActivitiesQuery();
       const { data, isLoading } = useManualActivitiesQuery();
       const activities =
         data?.data
