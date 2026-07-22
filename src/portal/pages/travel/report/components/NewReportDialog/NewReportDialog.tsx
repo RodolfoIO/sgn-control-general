@@ -180,7 +180,7 @@ const maxDate = selectedViatico
                         <Input
                           type="date"
                           value={field.value ?? ""}
-                          min={minDate+1}
+                          min={minDate}
                           max={maxDate}
                           onChange={(e) => field.onChange(e.target.value)}
                         />

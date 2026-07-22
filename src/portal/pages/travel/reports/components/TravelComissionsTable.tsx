@@ -1,4 +1,5 @@
-import { handleDate } from "@/lib/handleDate";
+import type { TravelInforms } from "@/interfaces/travels/travelInforms.interface";
+import { handleDate, toInputDate } from "@/lib/handleDate";
 import {
   createColumnHelper,
   flexRender,
@@ -7,25 +8,11 @@ import {
 } from "@tanstack/react-table";
 import { useNavigate } from "react-router";
 
-interface Actividad {
-  estado: "pendiente" | "en_proceso" | "finalizada";
-}
-
-interface RowDataTableTravelInform {
-  id: string;
-  viatico_id: string;
-  nombre_colaborador: string;
-  fecha_inicio?: Date;
-  fecha_fin?: Date;
-  destino?: string;
-  actividades?: Actividad[];
-}
-
 interface CustomTableProps {
-  data?: RowDataTableTravelInform[];
+  data?: TravelInforms[];
 }
 
-const columnHelper = createColumnHelper<RowDataTableTravelInform>();
+const columnHelper = createColumnHelper<TravelInforms>();
 
 const progressColor = (porcentaje_avance: number) => {
   if (porcentaje_avance <= 25) {
@@ -61,9 +48,22 @@ const columns = [
     header: () => <span>Viatico</span>,
     footer: (info) => info.column.id,
   }),
-  columnHelper.accessor("destino", {
-    header: () => <span>Destino</span>,
+  columnHelper.accessor("fecha_elaboracion", {
+    cell: (info) => handleDate(toInputDate(info.getValue())),
+    header: () => <span>Fecha elaboracion</span>,
     footer: (info) => info.column.id,
+  }),
+  columnHelper.accessor("destino", {
+    cell: (info) => {
+      const destinos = info.getValue();
+  
+      if (!destinos?.length) {
+        return "Sin destino";
+      }
+  
+      return destinos.join(" - ");
+    },
+    header: () => <span>Destino</span>,
   }),
   columnHelper.accessor("fecha_inicio", {
     cell: (info) => handleDate(info.getValue()),

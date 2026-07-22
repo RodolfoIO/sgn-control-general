@@ -54,8 +54,10 @@ export default function TravelCommissionsList({
     }
     
       <FacilitySelectorDialog
+        travelInformId={commission.id}
         facilities={filteredFacilities}
-        setFacilities={setSelectedFacilities}
+        selectedFacilities={selectedFacilities}
+        setSelectedFacilities={setSelectedFacilities}
         open={openFacilityDialog}
         setOpen={setOpenFacilityDialog}
         fecha_inicio={viatico?.fechaInicio}

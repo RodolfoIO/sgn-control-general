@@ -17,7 +17,7 @@ export const useAddNewInformMutation = () => {
 export const useGetTravelInformsQuery = () => {
   return useQuery({
     queryKey: ["travel-informs"],
-    queryFn: () => getTravelInforms(),
+    queryFn: getTravelInforms,
     retry: false,
     staleTime: 1000 * 60 * 3600,
   });

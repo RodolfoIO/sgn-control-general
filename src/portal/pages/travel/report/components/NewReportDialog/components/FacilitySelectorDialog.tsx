@@ -21,24 +21,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toInputDate } from "@/lib/handleDate";
 
 interface Props {
+  travelInformId: string;
   facilities: Facility[];
-  setFacilities: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedFacilities: string[];
+  setSelectedFacilities: React.Dispatch<React.SetStateAction<string[]>>;
   fecha_inicio?: Date;
   fecha_fin?: Date;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
 
-const formatDate = (date?: Date) => {
-  if (!date) return "";
-  return date.toISOString().split("T")[0];
-};
-
 export default function FacilitySelectorDialog({
+  travelInformId,
   facilities,
-  setFacilities,
+  selectedFacilities,
+  setSelectedFacilities,
   open,
   setOpen,
   fecha_inicio,
@@ -49,12 +49,12 @@ export default function FacilitySelectorDialog({
   const [fechaInicio, setFechaInicio] = useState("");
   const [fechaFin, setFechaFin] = useState("");
 
-  const minDate = formatDate(fecha_inicio);
-  const maxDate = formatDate(fecha_fin);
+  const minDate = toInputDate(fecha_inicio);
+  const maxDate = toInputDate(fecha_fin);
 
   useEffect(() => {
     if (open && fecha_inicio) {
-      const inicio = formatDate(fecha_inicio);
+      const inicio = toInputDate(fecha_inicio);
 
       setFechaInicio(inicio);
       setFechaFin(inicio);
@@ -88,6 +88,11 @@ export default function FacilitySelectorDialog({
       return;
     }
 
+    if (selectedFacilities.includes(instalacion)) {
+      alert("La instalacion fue seleccionada anteriormente")
+      return;
+    }
+
     if (fechaInicio < minDate || fechaInicio > maxDate) {
       alert("La fecha de inicio está fuera del rango permitido");
       return;
@@ -104,12 +109,13 @@ export default function FacilitySelectorDialog({
     }
 
     console.log({
+      travelInformId,
       instalacion,
       fechaInicio,
       fechaFin,
     });
 
-    setFacilities((prev) => [...prev, instalacion]);
+    setSelectedFacilities((prev) => [...prev, instalacion]);
     setOpen(false);
   };
 

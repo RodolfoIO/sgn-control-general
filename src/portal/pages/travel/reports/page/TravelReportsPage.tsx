@@ -1,16 +1,8 @@
 import { useState } from "react";
 import { TravelComissionsTable } from "../components/TravelComissionsTable";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import NewTravelInformDialog from "../../report/components/NewReportDialog/NewReportDialog";
 import { useGetTravelInformsQuery } from "@/queries/travels/useTravelsQuery";
-import { useViaticos } from "@/hooks/useViaticos";
 import { LoaderModal } from "@/components/loader";
 
 // export const viaticosData: TravelComissions[] = [
@@ -148,21 +140,10 @@ import { LoaderModal } from "@/components/loader";
 
 const TravelReportsPage = () => {
   // const [search, setSearch] = useState("");
-  const [openNewTravelInformDialog, setOpenNewTravelInformDialog] = useState(false);
-  const {viaticosData, isLoading: isViaticosLoading} = useViaticos();
-  const {data: travelInformsData, isLoading: isTravelInformsLoading} = useGetTravelInformsQuery();
-  const tableData = travelInformsData?.map(inform => {
-    const currentViatico = viaticosData.find(v=>v.correlativo===inform.viatico_id);
-    return {
-    id: inform.id,
-    viatico_id: inform.viatico_id,
-    nombre_colaborador: `${inform.nombres} ${inform.apellidos}`,
-    fecha_inicio: currentViatico?.fechaInicio,
-    fecha_fin: currentViatico?.fechaFin,
-    destino: currentViatico?.destino,
-    actividades: []
-  }})
-
+  const [openNewTravelInformDialog, setOpenNewTravelInformDialog] =
+    useState(false);
+  const { data: travelInformsData, isLoading: isTravelInformsLoading } =
+    useGetTravelInformsQuery();
   // const filteredData = viaticosData?.filter((viatico) => {
   //   // Filtro por búsqueda
   //   const terms = removeAccents(search ?? "")
@@ -190,24 +171,24 @@ const TravelReportsPage = () => {
   // });
   return (
     <>
-      <Card className="p-10">
-        <CardHeader>
-          <CardTitle className="text-xl">
-            Listado de informe de comision
-          </CardTitle>
-          <CardAction>
-            {/* <Link to="/home/viaticos/informe/new"> */}
-              <Button className="p-6" onClick={()=>setOpenNewTravelInformDialog(true)}>Agregar nuevo</Button>
-            {/* </Link> */}
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          {/* <SearchInput onSearch={setSearch} /> */}
-          <TravelComissionsTable data={tableData} />
-        </CardContent>
-      </Card>
-      <NewTravelInformDialog open={openNewTravelInformDialog} setOpen={setOpenNewTravelInformDialog} />
-      <LoaderModal open={isTravelInformsLoading||isViaticosLoading} />
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl">Listado de informes de visita</h1>
+        {/* <Link to="/home/viaticos/informe/new"> */}
+        <Button
+          className="p-6"
+          onClick={() => setOpenNewTravelInformDialog(true)}
+        >
+          Agregar nuevo
+        </Button>
+        {/* </Link> */}
+      </div>
+      {/* <SearchInput onSearch={setSearch} /> */}
+      <TravelComissionsTable data={travelInformsData} />
+      <NewTravelInformDialog
+        open={openNewTravelInformDialog}
+        setOpen={setOpenNewTravelInformDialog}
+      />
+      <LoaderModal open={isTravelInformsLoading} />
     </>
   );
 };

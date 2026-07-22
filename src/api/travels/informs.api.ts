@@ -21,8 +21,8 @@ export const createNewInform = async (
 export const getTravelInforms = async (): Promise<TravelInforms[]> => {
     const { data, error } = await supabase
       .from("vw_informe_visitas")
-      .select();
-
+      .select("*");
+console.log(data)
     if (error) {
       console.error(
         `Error buscando el informe de visita de Supabase:`,
