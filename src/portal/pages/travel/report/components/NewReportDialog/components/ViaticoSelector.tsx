@@ -27,7 +27,7 @@ export default function ViaticoSelector({ control, viaticos }: Props) {
       control={control}
       name="viatico_id"
       render={({ field }) => (
-        <FormItem className="w-full">
+        <FormItem className="w-full mb-4">
           <FormLabel>Viático</FormLabel>
 
           <Select value={field.value} onValueChange={field.onChange}>

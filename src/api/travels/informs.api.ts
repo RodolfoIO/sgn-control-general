@@ -18,39 +18,19 @@ export const createNewInform = async (
   return data as TravelInforms[];
 };
 
-export const getTravelInforms = async (
-    informe_id?: string,
-): Promise<TravelInforms[]> => {
-  if (informe_id) {
+export const getTravelInforms = async (): Promise<TravelInforms[]> => {
     const { data, error } = await supabase
-    .schema("visitas")
-      .from("informes")
-      .select("*")
-      .eq("id", informe_id)
-      .single();
+      .from("vw_informe_visitas")
+      .select();
 
     if (error) {
       console.error(
-        `Error buscando el informe de visita con el id ${informe_id} de Supabase:`,
+        `Error buscando el informe de visita de Supabase:`,
         error,
       );
       throw new Error("Error fetching travel inform");
     }
-
-    return [data as TravelInforms];
-  }
-  const { data, error } = await supabase
-  .schema("visitas")
-    .from("informes")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Error fetching collaborators from Supabase:", error);
-    throw new Error("Error fetching collaborators");
-  }
-
-  return data as TravelInforms[];
+    return data;
 };
 
 // export const updatePersonalInformation = async (

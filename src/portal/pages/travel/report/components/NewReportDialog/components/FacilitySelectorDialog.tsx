@@ -36,7 +36,7 @@ const formatDate = (date?: Date) => {
   return date.toISOString().split("T")[0];
 };
 
-export default function FacilitySelector({
+export default function FacilitySelectorDialog({
   facilities,
   setFacilities,
   open,

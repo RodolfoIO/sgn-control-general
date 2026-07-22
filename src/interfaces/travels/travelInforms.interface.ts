@@ -9,5 +9,7 @@ export interface TravelInforms {
     created_at: Date;
     viatico_id: string;
     colaborador_id: string;
+    nombres: string;
+    apellidos:string;
     anio: string;
 }

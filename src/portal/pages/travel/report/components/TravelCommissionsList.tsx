@@ -1,11 +1,15 @@
-import TravelCommissionCard from "./TravelCommissionCard";
-import FacilitySelector from "./NewReportDialog/components/FacilitySelector";
-import { useNewReport } from "./NewReportDialog/hooks/useNewReport";
 import { useState } from "react";
-import ViaticoCard from "./NewReportDialog/components/ViaticoCard";
+
+import { useNewReport } from "./NewReportDialog/hooks/useNewReport";
+
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+
+import TravelCommissionCard from "./TravelCommissionCard";
+import ViaticoCard from "./NewReportDialog/components/ViaticoCard";
+import FacilitySelectorDialog from "./NewReportDialog/components/FacilitySelectorDialog";
+
 import type { TravelInforms } from "@/interfaces/travels/travelInforms.interface";
 
 interface Props {
@@ -44,12 +48,12 @@ export default function TravelCommissionsList({
           fecha_comision: viatico?.fechaInicio,
         }
         return (
-          <TravelCommissionCard commission={facilityCommission} />
+          <TravelCommissionCard key={f} commission={facilityCommission} />
         )
       })
     }
     
-      <FacilitySelector
+      <FacilitySelectorDialog
         facilities={filteredFacilities}
         setFacilities={setSelectedFacilities}
         open={openFacilityDialog}

@@ -1,4 +1,3 @@
-import type { TravelComissions } from "@/interfaces/travelComissions.interface";
 import { handleDate } from "@/lib/handleDate";
 import {
   createColumnHelper,
@@ -8,11 +7,25 @@ import {
 } from "@tanstack/react-table";
 import { useNavigate } from "react-router";
 
-interface CustomTableProps {
-  data?: TravelComissions[];
+interface Actividad {
+  estado: "pendiente" | "en_proceso" | "finalizada";
 }
 
-const columnHelper = createColumnHelper<TravelComissions>();
+interface RowDataTableTravelInform {
+  id: string;
+  viatico_id: string;
+  nombre_colaborador: string;
+  fecha_inicio?: Date;
+  fecha_fin?: Date;
+  destino?: string;
+  actividades?: Actividad[];
+}
+
+interface CustomTableProps {
+  data?: RowDataTableTravelInform[];
+}
+
+const columnHelper = createColumnHelper<RowDataTableTravelInform>();
 
 const progressColor = (porcentaje_avance: number) => {
   if (porcentaje_avance <= 25) {
@@ -48,31 +61,34 @@ const columns = [
     header: () => <span>Viatico</span>,
     footer: (info) => info.column.id,
   }),
-  columnHelper.accessor((row) => row.instalacion_nombre, {
-    id: "instalacion",
-    cell: (info) => info.getValue(),
-    header: () => <span>Instalacion</span>,
+  columnHelper.accessor("destino", {
+    header: () => <span>Destino</span>,
     footer: (info) => info.column.id,
   }),
-  columnHelper.accessor("colaborador_nombre", {
-    header: () => <span>Responsable</span>,
-    footer: (info) => info.column.id,
-  }),
-  columnHelper.accessor("fecha_comision", {
+  columnHelper.accessor("fecha_inicio", {
     cell: (info) => handleDate(info.getValue()),
-    header: () => <span>Fecha comision</span>,
+    header: () => <span>Fecha inicio</span>,
+    footer: (info) => info.column.id,
+  }),
+  columnHelper.accessor("fecha_fin", {
+    cell: (info) => handleDate(info.getValue()),
+    header: () => <span>Fecha fin</span>,
     footer: (info) => info.column.id,
   }),
   columnHelper.accessor("actividades", {
     cell: (info) => {
-      const total_actividades = info.getValue().length;
-      const actividades_finalizadas = info
-        .getValue()
-        .filter((a) => a.estado === "finalizada").length;
+      const actividades = info.getValue() ?? [];
 
-      const porcentaje_avance = Math.round(
-        (actividades_finalizadas / total_actividades) * 100,
-      );
+  const total_actividades = actividades.length;
+
+  const actividades_finalizadas = actividades.filter(
+    (a) => a.estado === "finalizada"
+  ).length;
+
+  const porcentaje_avance =
+    total_actividades === 0
+      ? 0
+      : Math.round((actividades_finalizadas / total_actividades) * 100);
       return (
         <div className="flex w-full flex-row items-center gap-2">
           <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
@@ -98,6 +114,7 @@ const columns = [
 ];
 
 export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
+  if (data.length===0) return;
   const navigate = useNavigate();
 
   const table = useReactTable({

@@ -1,5 +1,6 @@
 import { createNewInform, getTravelInforms } from "@/api/travels/informs.api";
 import type { NewTravelInformData } from "@/interfaces/travels/travelInforms.interface";
+import { travelInformMapper } from "@/mappers/travelInform.mapper";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useAddNewInformMutation = () => {
@@ -13,10 +14,11 @@ export const useAddNewInformMutation = () => {
     });
   };
 
-export const useGetTravelInformsQuery = (informe_id?: string) => {
+export const useGetTravelInformsQuery = () => {
   return useQuery({
     queryKey: ["travel-informs"],
-    queryFn: () => getTravelInforms(informe_id),
+    queryFn: () => getTravelInforms(),
+    retry: false,
     staleTime: 1000 * 60 * 3600,
   });
 };
