@@ -1,18 +1,25 @@
-import { createNewInform, getTravelInforms } from "@/api/travels/informs.api";
-import type { NewTravelInformData } from "@/interfaces/travels/travelInforms.interface";
-import { travelInformMapper } from "@/mappers/travelInform.mapper";
+import {
+  createInformFacility,
+  createNewInform,
+  getTravelInformFacility,
+  getTravelInforms,
+} from "@/api/travels/informs.api";
+import type {
+  TravelInform,
+  TravelInformFacility,
+} from "@/interfaces/travels/travelInforms.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useAddNewInformMutation = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-      mutationFn: (newInformData: NewTravelInformData) =>
-        createNewInform(newInformData),
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["travel-informs"] });
-      },
-    });
-  };
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (newInformData: Partial<TravelInform>) =>
+      createNewInform(newInformData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["travel-informs"] });
+    },
+  });
+};
 
 export const useGetTravelInformsQuery = () => {
   return useQuery({
@@ -20,5 +27,27 @@ export const useGetTravelInformsQuery = () => {
     queryFn: getTravelInforms,
     retry: false,
     staleTime: 1000 * 60 * 3600,
+  });
+};
+
+export const useGetTravelInformsFacilityQuery = (
+  informe_id: string,
+) => {
+  return useQuery({
+    queryKey: ["travel-informs-facility"],
+    queryFn: () => getTravelInformFacility(informe_id),
+    retry: false,
+    staleTime: 1000 * 60 * 3600,
+  });
+};
+
+export const useAddNewInformFacilityMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (newInformFacilityData: Partial<TravelInformFacility>) =>
+      createInformFacility(newInformFacilityData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility"] });
+    },
   });
 };

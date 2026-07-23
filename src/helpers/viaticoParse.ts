@@ -18,7 +18,7 @@ export function viaticoParse(viaticosInfo: ViaticosResponse[],estados?:EstadoVia
         fechaCreacion: new Date(item.fecha_ing),
         fechaInicio: new Date(item.fecha_ini),
         fechaFin: new Date(item.fecha_fin),
-        destino: item.destino,
+        destino: item.destino.split("-").map((d) => d.trim()),
         horaInicio: item.hora_ini,
         horaFin: item.hora_fin,
         utilizaVehiculo: item.utiliza_vehiculo === 1,

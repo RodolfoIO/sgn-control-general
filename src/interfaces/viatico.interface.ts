@@ -10,10 +10,10 @@ export interface Viatico {
     estado: string;
     totalViaticos: number;
     costoViaticos: number;
-    fechaCreacion: Date;
-    fechaInicio: Date;
-    fechaFin: Date;
-    destino: string;
+    fechaCreacion: string;
+    fechaInicio: string;
+    fechaFin: string;
+    destino: string[];
     horaInicio: number;
     horaFin: number;
     utilizaVehiculo: boolean;

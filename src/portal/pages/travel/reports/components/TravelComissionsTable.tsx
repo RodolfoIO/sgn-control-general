@@ -14,33 +14,33 @@ interface CustomTableProps {
 
 const columnHelper = createColumnHelper<TravelInforms>();
 
-const progressColor = (porcentaje_avance: number) => {
-  if (porcentaje_avance <= 25) {
-    return {
-      bar: "bg-red-400",
-      text: "text-red-600",
-    };
-  }
+// const progressColor = (porcentaje_avance: number) => {
+//   if (porcentaje_avance <= 25) {
+//     return {
+//       bar: "bg-red-400",
+//       text: "text-red-600",
+//     };
+//   }
 
-  if (porcentaje_avance <= 50) {
-    return {
-      bar: "bg-orange-400",
-      text: "text-orange-600",
-    };
-  }
+//   if (porcentaje_avance <= 50) {
+//     return {
+//       bar: "bg-orange-400",
+//       text: "text-orange-600",
+//     };
+//   }
 
-  if (porcentaje_avance < 95) {
-    return {
-      bar: "bg-yellow-300",
-      text: "text-yellow-600",
-    };
-  }
+//   if (porcentaje_avance < 95) {
+//     return {
+//       bar: "bg-yellow-300",
+//       text: "text-yellow-600",
+//     };
+//   }
 
-  return {
-    bar: "bg-green-400",
-    text: "text-green-600",
-  };
-};
+//   return {
+//     bar: "bg-green-400",
+//     text: "text-green-600",
+//   };
+// };
 
 const columns = [
   columnHelper.accessor("viatico_id", {
@@ -75,42 +75,42 @@ const columns = [
     header: () => <span>Fecha fin</span>,
     footer: (info) => info.column.id,
   }),
-  columnHelper.accessor("actividades", {
-    cell: (info) => {
-      const actividades = info.getValue() ?? [];
+  // columnHelper.accessor("actividades", {
+  //   cell: (info) => {
+  //     const actividades = info.getValue() ?? [];
 
-  const total_actividades = actividades.length;
+  // const total_actividades = actividades.length;
 
-  const actividades_finalizadas = actividades.filter(
-    (a) => a.estado === "finalizada"
-  ).length;
+  // const actividades_finalizadas = actividades.filter(
+  //   (a) => a.estado === "finalizada"
+  // ).length;
 
-  const porcentaje_avance =
-    total_actividades === 0
-      ? 0
-      : Math.round((actividades_finalizadas / total_actividades) * 100);
-      return (
-        <div className="flex w-full flex-row items-center gap-2">
-          <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
-            <div
-              className={`h-full rounded-full bg-linear-to-r transition-all duration-700 ease-in-out ${progressColor(porcentaje_avance).bar}`}
-              style={{
-                width: `${Math.min(100, Math.max(0, porcentaje_avance))}%`,
-              }}
-            />
-          </div>
+  // const porcentaje_avance =
+  //   total_actividades === 0
+  //     ? 0
+  //     : Math.round((actividades_finalizadas / total_actividades) * 100);
+  //     return (
+  //       <div className="flex w-full flex-row items-center gap-2">
+  //         <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
+  //           <div
+  //             className={`h-full rounded-full bg-linear-to-r transition-all duration-700 ease-in-out ${progressColor(porcentaje_avance).bar}`}
+  //             style={{
+  //               width: `${Math.min(100, Math.max(0, porcentaje_avance))}%`,
+  //             }}
+  //           />
+  //         </div>
 
-          <span
-            className={`min-w-12 text-right text-sm font-semibold ${progressColor(porcentaje_avance).text}`}
-          >
-            {porcentaje_avance}%
-          </span>
-        </div>
-      );
-    },
-    header: () => <span>Avance</span>,
-    footer: (info) => info.column.id,
-  }),
+  //         <span
+  //           className={`min-w-12 text-right text-sm font-semibold ${progressColor(porcentaje_avance).text}`}
+  //         >
+  //           {porcentaje_avance}%
+  //         </span>
+  //       </div>
+  //     );
+  //   },
+  //   header: () => <span>Avance</span>,
+  //   footer: (info) => info.column.id,
+  // }),
 ];
 
 export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {

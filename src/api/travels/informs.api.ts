@@ -1,12 +1,12 @@
 import type {
-  NewTravelInformData,
-  TravelInforms,
+  TravelInform,
+  TravelInformFacility,
 } from "@/interfaces/travels/travelInforms.interface";
 import { supabase } from "@/supabase/client";
 
 export const createNewInform = async (
-  payload: NewTravelInformData,
-): Promise<TravelInforms[]> => {
+  payload: Partial<TravelInform>,
+): Promise<TravelInform[]> => {
   const { data, error } = await supabase
     .schema("visitas")
     .from("informes")
@@ -15,14 +15,27 @@ export const createNewInform = async (
 
   if (error) console.error("Error al crear informe de visita", error);
 
-  return data as TravelInforms[];
+  return data as TravelInform[];
 };
 
-export const getTravelInforms = async (): Promise<TravelInforms[]> => {
+export const createInformFacility = async (
+  payload: Partial<TravelInformFacility>,
+): Promise<TravelInformFacility[]> => {
+  const { data, error } = await supabase
+    .schema("visitas")
+    .from("informe_instalaciones")
+    .insert(payload)
+    .select();
+
+  if (error) console.error("Error al crear informe de instalación", error);
+
+  return data as TravelInformFacility[];
+};
+
+export const getTravelInforms = async (): Promise<TravelInform[]> => {
     const { data, error } = await supabase
       .from("vw_informe_visitas")
       .select("*");
-console.log(data)
     if (error) {
       console.error(
         `Error buscando el informe de visita de Supabase:`,
@@ -31,6 +44,22 @@ console.log(data)
       throw new Error("Error fetching travel inform");
     }
     return data;
+};
+
+export const getTravelInformFacility = async (informe_id: string): Promise<TravelInformFacility[]> => {
+  const { data, error } = await supabase
+    .from("vw_informe_instalacion")
+    .select("*")
+    .eq("informe_id",informe_id);
+
+  if (error) {
+    console.error(
+      `Error buscando el informe de visita de Supabase:`,
+      error,
+    );
+    throw new Error("Error fetching travel inform");
+  }
+  return data;
 };
 
 // export const updatePersonalInformation = async (

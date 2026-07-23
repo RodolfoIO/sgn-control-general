@@ -10,6 +10,8 @@ export const useNewReport = (selectedYear: number) => {
   const { viaticosData, isLoading: isLoadingViaticos, years } = useViaticos();
   const { facilitiesData, isLoading: isLoadingFacilities } = useFacilities();
 
+  const isLoading = isLoadingFacilities || isLoadingViaticos;
+
   const filteredViaticos = useMemo(() => {
     if (!user) return [];
 
@@ -36,8 +38,7 @@ export const useNewReport = (selectedYear: number) => {
   return {
     filteredViaticos,
     filteredFacilities,
-    isLoadingViaticos,
-    isLoadingFacilities,
+    isLoading,
     years,
   };
 };

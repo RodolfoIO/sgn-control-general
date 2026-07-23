@@ -1,8 +1,9 @@
-import type { TravelActivity } from "@/interfaces/travelComissions.interface";
+import type { Reporte } from "@/interfaces/travels/travelInforms.interface";
 import StatusBadge from "./StatusBadge";
+import { handleDate } from "@/lib/handleDate";
 
 interface Props {
-  activity: TravelActivity;
+  activity: Reporte;
 }
 
 export default function TravelActivityItem({ activity }: Props) {
@@ -14,7 +15,7 @@ export default function TravelActivityItem({ activity }: Props) {
         <StatusBadge status={activity.estado} />
       </div>
 
-      <small>Finaliza: {activity.fecha_fin.toLocaleDateString()}</small>
+      <small>Finaliza: {handleDate(activity.fecha_fin)}</small>
     </div>
   );
 }

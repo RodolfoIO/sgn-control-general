@@ -1,26 +1,53 @@
-export interface NewTravelInformData {
-    anio: string;
-    viatico_id: string;
-    colaborador_id: string;
-    fecha_inicio: Date;
-    fecha_fin: Date;
-    destino: string[];
+export type Priority =
+    | "baja"
+    | "media"
+    | "alta"
+    | "urgente";
+
+export type ReportType =
+    | "deficiencia"
+    | "observacion"
+    | "oportunidad de mejora"
+    | "punto a favor";
+
+export type ReportStatus =
+    | "pendiente"
+    | "en curso"
+    | "en ejecucion"
+    | "finalizada"
+    | "fuera de tiempo";
+
+export interface TravelInformFacility {
+    id: string;
+    informe_id: string;
+    instalacion_id: string;
+    instalacion_nombre: string;
+    fecha_inicio: string;
+    fecha_fin: string;
 }
 
-interface Actividad {
-    estado: "pendiente" | "en_proceso" | "finalizada";
+export interface TravelInformReport {
+    id: string;
+    informe_instalacion_id: string;
+    tipo_reporte: ReportType;
+    prioridad: Priority;
+    descripcion: string;
+    observacion: string;
+    fecha_inicio: string;
+    fecha_fin: string;
+    estado: ReportStatus;
   }
 
-export interface TravelInforms {
+export interface TravelInform {
     id: string;
-    fecha_elaboracion: Date;
+    fecha_elaboracion: string;
     viatico_id: string;
     colaborador_id: string;
     nombres: string;
     apellidos:string;
+    justificacion: string;
     anio: string;
-    fecha_inicio: Date;
-    fecha_fin: Date;
+    fecha_inicio: string;
+    fecha_fin: string;
     destino: string[];
-    actividades: Actividad[];
 }

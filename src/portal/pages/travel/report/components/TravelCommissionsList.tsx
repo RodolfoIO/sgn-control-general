@@ -10,20 +10,33 @@ import TravelCommissionCard from "./TravelCommissionCard";
 import ViaticoCard from "./NewReportDialog/components/ViaticoCard";
 import FacilitySelectorDialog from "./NewReportDialog/components/FacilitySelectorDialog";
 
-import type { TravelInforms } from "@/interfaces/travels/travelInforms.interface";
+import type { TravelInform } from "@/interfaces/travels/travelInforms.interface";
+import { LoaderModal } from "@/components/loader";
+import { useGetTravelInformsFacilityQuery, useGetTravelInformsQuery } from "@/queries/travels/useTravelsQuery";
 
 interface Props {
-  commission: TravelInforms;
+  inform: TravelInform;
 }
 
 export default function TravelCommissionsList({
-  commission,
+  inform,
 }: Props) {
 
-  const {filteredFacilities, filteredViaticos} = useNewReport(Number(commission.anio))
+  const {filteredFacilities, isLoading} = useNewReport(Number(inform.anio))
+  const {data: travelsInformData} = useGetTravelInformsQuery();
+  const {data: travelInformFacilityData} = useGetTravelInformsFacilityQuery(inform.id);
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
   const [openFacilityDialog, setOpenFacilityDialog] = useState(false);
-  const viatico = filteredViaticos.find(v=>v.correlativo===commission.viatico_id)
+
+  const travelInformData = travelsInformData?.find(ti=>ti.id===inform.id)
+
+  const viatico = {
+    correlativo: travelInformData?.viatico_id,
+    fechaInicio: travelInformData?.fecha_inicio,
+    fechaFin: travelInformData?.fecha_fin,
+    destino: travelInformData?.destino,
+    justificacion: travelInformData?.justificacion,
+  }
   return (
     <>
     <Label className="text-lg">Comision</Label>
@@ -35,26 +48,11 @@ export default function TravelCommissionsList({
       </Button>
 
     {
-      selectedFacilities?.map(f=>{
-        const facility = filteredFacilities.find(ff=>ff.id===f);
-        const facilityCommission = {
-          id: facility?.id,
-          viatico_id: viatico?.correlativo,
-          anio: commission.anio,
-          instalacion_id: facility?.id,
-          instalacion_nombre: facility?.nombre_instalacion,
-          colaborador_id: commission.colaborador_id,
-          colaborador_nombre: "",
-          fecha_comision: viatico?.fechaInicio,
-        }
-        return (
-          <TravelCommissionCard key={f} commission={facilityCommission} />
-        )
-      })
+      travelInformFacilityData?.map(f=><TravelCommissionCard key={f.id} inform={f} />)
     }
     
       <FacilitySelectorDialog
-        travelInformId={commission.id}
+        travelInformId={inform.id}
         facilities={filteredFacilities}
         selectedFacilities={selectedFacilities}
         setSelectedFacilities={setSelectedFacilities}
@@ -63,7 +61,7 @@ export default function TravelCommissionsList({
         fecha_inicio={viatico?.fechaInicio}
         fecha_fin={viatico?.fechaFin}
       />
-      
+      <LoaderModal open={isLoading} />
     </>
   );
 }

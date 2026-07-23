@@ -1,4 +1,4 @@
-import type { TravelActivity } from "@/interfaces/travelComissions.interface";
+import type { TravelActivity } from "@/interfaces/travels/travelComissions.interface";
 
 interface Props {
   activities: TravelActivity[] | null;

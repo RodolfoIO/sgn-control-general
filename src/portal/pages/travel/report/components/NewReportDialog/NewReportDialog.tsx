@@ -27,6 +27,7 @@ import { useAddNewInformMutation } from "@/queries/travels/useTravelsQuery";
 import { useNavigate } from "react-router";
 import { Input } from "@/components/ui/input";
 import { toInputDate } from "@/lib/handleDate";
+import type { TravelInform } from "@/interfaces/travels/travelInforms.interface";
 
 interface Props {
   open: boolean;
@@ -45,7 +46,6 @@ const NewTravelInformDialog = ({ open, setOpen }: Props) => {
 
   // 4. Queries
   const { filteredViaticos, years } = useNewReport(selectedYear);
-
   // 5. Mutations
   const { mutateAsync } = useAddNewInformMutation();
 
@@ -59,6 +59,7 @@ const NewTravelInformDialog = ({ open, setOpen }: Props) => {
       fecha_inicio: undefined,
       fecha_fin: undefined,
       destino: [],
+      justificacion: "",
     },
   });
 
@@ -125,17 +126,25 @@ const maxDate = selectedViatico
 
     form.setValue(
       "destino",
-      selectedViatico.destino
-        .split("-")
-        .map((d) => d.trim())
-        .filter(Boolean),
+      selectedViatico.destino,
     );
+
+    form.setValue(
+      "justificacion",
+      selectedViatico.justificacion
+    )
   }, [viaticoId, selectedViatico, isWithoutViatico, form]);
 
   // 10. Handlers
   const onSubmit = (formData: NewReportForm) => {
-    mutateAsync(formData).then((inform) =>
-      navigate(`/home/viaticos/informe/${inform[0].id}`),
+    const data: Partial<TravelInform> = {
+      ...formData,
+      fecha_inicio: toInputDate(formData.fecha_inicio) ?? "",
+      fecha_fin: formData.fecha_fin ?? "",
+    };
+  
+    mutateAsync(data).then((inform) =>
+      navigate(`/home/viaticos/informe/${inform[0].id}`)
     );
   };
   const handleOpenChange = (isOpen: boolean) => {

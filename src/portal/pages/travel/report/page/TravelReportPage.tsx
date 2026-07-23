@@ -14,7 +14,7 @@ const TravelReportPage = () => {
   if (!travelInfo) return <h1>No hay información</h1>;
 
   return <div>
-    <TravelCommissionsList commission={travelInfo} />
+    <TravelCommissionsList inform={travelInfo} />
     <LoaderModal open={isLoading} />
   </div>;
 };

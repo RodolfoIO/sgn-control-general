@@ -1,39 +1,45 @@
-import type { TravelComissions } from "@/interfaces/travelComissions.interface";
 import ProgressBar from "./ProgressBar";
 import TravelActivitiesList from "./TravelActivitiesList";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { handleDate } from "@/lib/handleDate";
+import type { TravelInformFacility, TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
+import { useState } from "react";
+import AddReportDialog from "./AddReportDialog";
 
 interface Props {
-  commission: Partial<TravelComissions>;
+  inform: Partial<TravelInformFacility>;
 }
 
 export default function TravelCommissionCard({
-  commission,
+  inform,
 }: Props) {
-  const activities = commission.actividades ?? [];
+  const [open, setOpen] = useState(false);
+
+  const activities: TravelInformReport[] = [];
 
   return (
     <div className="mb-2 rounded-lg border bg-white p-10">
       <h2 className="mb-0.5 text-2xl">
-        {commission.instalacion_nombre ?? "Sin instalación"}
+        {inform.instalacion_nombre ?? "Sin instalación"}
       </h2>
 
       <p>
-        <strong>Fecha:</strong>{" "}
-        {commission.fecha_comision?.toLocaleDateString() ?? "Sin fecha"}
+        <strong>Fecha de visita:</strong>{" "}
+        {handleDate(inform.fecha_inicio) ?? "Sin fecha"}{inform.fecha_inicio===inform.fecha_fin ? "" : ` - ${handleDate(inform.fecha_fin)}`}
       </p>
 
-      <ProgressBar activities={activities} />
+      {/* <ProgressBar activities={activities} /> */}
 
       <hr />
 
-      <Button className="my-4">
+      <Button className="my-4" onClick={()=>setOpen(true)}>
         <Plus/>
         Agregar reporte
       </Button>
 
-      <TravelActivitiesList activities={activities} />
+      <TravelActivitiesList reports={activities} />
+      <AddReportDialog open={open} setOpen={setOpen} informeInstalacionId={inform.id!} fechaInicio={inform.fecha_inicio!} />
     </div>
   );
 }

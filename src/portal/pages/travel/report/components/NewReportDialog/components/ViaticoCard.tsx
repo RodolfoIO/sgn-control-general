@@ -4,7 +4,7 @@ import type { Viatico } from "@/interfaces/viatico.interface";
 import { handleDate } from "@/lib/handleDate";
 
 interface Props {
-  viatico?: Viatico;
+  viatico?: Partial<Viatico>;
 }
 
 export default function ViaticoCard({
@@ -32,7 +32,7 @@ export default function ViaticoCard({
 
       <div>
         <Label>Destino</Label>
-        <p>{viatico.destino}</p>
+        <p>{viatico.destino?.join("-")}</p>
       </div>
 
       <div>
