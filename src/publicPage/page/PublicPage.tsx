@@ -9,7 +9,7 @@ import { useFacilities } from "@/hooks/useFacilities";
 
 export const PublicPage = () => {
   const { pathname } = useLocation()
-  const {facilitiesData, loading} = useFacilities();
+  const {facilitiesData, isLoading} = useFacilities();
   const activeFacilities = facilitiesData.filter( i => i.es_activo);
   const [filters, setFilters] = useState({
     region: [] as string[],
@@ -160,7 +160,7 @@ const totalFacilities = activeFacilities.length;
           <FacilitiesTable data={filteredData} />
         </div>
       </div>
-      <LoaderModal open={loading} message="Cargando informacion..." />
+      <LoaderModal open={isLoading} message="Cargando informacion..." />
     </>
   );
 };

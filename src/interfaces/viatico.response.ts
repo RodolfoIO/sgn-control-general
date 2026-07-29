@@ -2,7 +2,7 @@ export interface ViaticosResponse {
     Accion:           string;
     Año_Solicitud:    number;
     Unidad:           string;
-    fecha_ing:        Date;
+    fecha_ing:        string;
     No_Global:        number;
     no_solicitud:     number;
     Solicitante:      null | string;
@@ -14,8 +14,8 @@ export interface ViaticosResponse {
     nit:              string;
     justificacion:    string;
     destino:          string;
-    fecha_ini:        Date;
-    fecha_fin:        Date;
+    fecha_ini:        string;
+    fecha_fin:        string;
     hora_ini:         number;
     hora_fin:         number;
     utiliza_vehiculo: number;

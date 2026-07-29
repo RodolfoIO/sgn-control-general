@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type {
-  Priority,
-  ReportStatus,
   TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
 import StatusBadge from "./StatusBadge";
@@ -15,11 +13,8 @@ interface Props {
 }
 
 export default function TravelActivityItem({ activity }: Props) {
-  const [status, setStatus] = useState<ReportStatus | Priority>("pendiente");
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    setStatus(activity.estado);
-  }, []);
+
   const handleEdit = () => {
     setOpen(true);
     console.log(activity.id);

@@ -1,4 +1,4 @@
-import type { TravelInforms } from "@/interfaces/travels/travelInforms.interface";
+import type { TravelInform } from "@/interfaces/travels/travelInforms.interface";
 import { handleDate, toInputDate } from "@/lib/handleDate";
 import {
   createColumnHelper,
@@ -9,10 +9,10 @@ import {
 import { useNavigate } from "react-router";
 
 interface CustomTableProps {
-  data?: TravelInforms[];
+  data?: TravelInform[];
 }
 
-const columnHelper = createColumnHelper<TravelInforms>();
+const columnHelper = createColumnHelper<TravelInform>();
 
 // const progressColor = (porcentaje_avance: number) => {
 //   if (porcentaje_avance <= 25) {
