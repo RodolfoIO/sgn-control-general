@@ -5,6 +5,7 @@ import {
   getTravelInformFacility,
   getTravelInformFacilityReport,
   getTravelInforms,
+  updateInformFacilityReport,
 } from "@/api/travels/informs.api";
 import type {
   TravelInform,
@@ -60,6 +61,16 @@ export const useAddNewInformFacilityReportMutation = (informe_instalacion_id: st
   return useMutation({
     mutationFn: (newInformFacilityData: Partial<TravelInformReport>) =>
       createInformFacilityReport({...newInformFacilityData,informe_instalacion_id}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
+    },
+  });
+};
+
+export const useUpdateInformFacilityReportMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reportInformation: TravelInformReport) => updateInformFacilityReport(reportInformation),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
     },

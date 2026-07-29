@@ -28,6 +28,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Textarea } from "@/components/ui/textarea";
 import { useAddNewInformFacilityReportMutation } from "@/queries/travels/useTravelsQuery";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { toast } from "sonner";
 
 const priority = ["baja", "media", "alta", "urgente"] as const;
 
@@ -54,7 +55,7 @@ const newReportSchema = z.object({
   fecha_inicio: z.string(),
   fecha_fin: z.string().optional(),
   estado: z.enum(reportStatus),
-  url_imagen: z.string(),
+  url_imagen: z.string().optional(),
 });
 
 type NewReportForm = z.infer<typeof newReportSchema>;
@@ -86,8 +87,8 @@ const AddReportDialog = ({ informeInstalacionId, open, setOpen }: Props) => {
   const handleSave = (data: NewReportForm) => {
     mutateAsync({
       ...data,
-      url_imagen: !data.url_imagen ? `${data.url_imagen.split("?")[0]}?download=1` : undefined
-    }).then(console.log);
+      url_imagen: data.url_imagen ? `${data.url_imagen.split("?")[0]}?download=1` : undefined
+    }).then(()=>toast("Reporte agregado correctamente"));
     form.reset();
     setOpen(false);
   };

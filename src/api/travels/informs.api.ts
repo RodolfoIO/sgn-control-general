@@ -48,6 +48,23 @@ export const createInformFacilityReport = async (
   return data as TravelInformReport;
 };
 
+export const updateInformFacilityReport = async (
+  payload: TravelInformReport,
+): Promise<TravelInformReport> => {
+  const {id, ...rest} = payload;
+  const { data, error } = await supabase
+    .schema("visitas")
+    .from("reportes")
+    .update(rest)
+    .eq("id",id)
+    .select()
+    .single();
+
+  if (error) console.error("Error al actualizar reporte de instalación", error);
+
+  return data as TravelInformReport;
+};
+
 export const getTravelInformFacilityReport = async (informe_instalacion_id: string): Promise<TravelInformReport[]> => {
   const { data, error } = await supabase
     .schema("visitas")

@@ -32,11 +32,12 @@ export interface TravelInformReport {
     tipo_reporte: ReportType;
     prioridad: Priority;
     descripcion: string;
-    observacion: string;
-    fecha_inicio: string;
-    fecha_fin: string;
     estado: ReportStatus;
-    url_imagen: string;
+  
+    observacion?: string;
+    fecha_inicio?: string;
+    fecha_fin?: string;
+    url_imagen?: string;
   }
 
 export interface TravelInform {
