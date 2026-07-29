@@ -32,9 +32,10 @@ import type { TravelInform } from "@/interfaces/travels/travelInforms.interface"
 interface Props {
   open: boolean;
   setOpen: (open: boolean) => void;
+  notToShowViaticos?: string[];
 }
 
-const NewTravelInformDialog = ({ open, setOpen }: Props) => {
+const NewTravelInformDialog = ({ open, setOpen, notToShowViaticos }: Props) => {
   // 1. State
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
@@ -76,6 +77,10 @@ const NewTravelInformDialog = ({ open, setOpen }: Props) => {
 
   // 8. Valores derivados (useMemo)
   const isWithoutViatico = viaticoId === "sin viatico";
+
+  const viaticosToShow = filteredViaticos.filter(
+    (v) => !(notToShowViaticos ?? []).includes(v.correlativo)
+  );
 
   const selectedViatico = useMemo(() => {
     if (isWithoutViatico) return null;
@@ -172,7 +177,7 @@ const maxDate = selectedViatico
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <ViaticoSelector
               control={form.control}
-              viaticos={filteredViaticos}
+              viaticos={viaticosToShow}
             />
 
             {selectedViatico && <ViaticoCard viatico={selectedViatico} />}

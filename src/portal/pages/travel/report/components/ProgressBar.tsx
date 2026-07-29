@@ -1,10 +1,10 @@
-import type { TravelActivity } from "@/interfaces/travels/travelComissions.interface";
+import type { TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
 
 interface Props {
-  activities: TravelActivity[] | null;
+  activities: TravelInformReport[] | undefined;
 }
 
-export default function ProgressBar({ activities }: Props) {
+export default function ProgressBar({ activities = []}: Props) {
   const data = activities ?? [];
 
   const completed = data.filter(

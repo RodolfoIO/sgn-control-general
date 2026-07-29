@@ -144,6 +144,7 @@ const TravelReportsPage = () => {
     useState(false);
   const { data: travelInformsData, isLoading: isTravelInformsLoading } =
     useGetTravelInformsQuery();
+    const viaticosWithInform = travelInformsData?.map(ti=>ti.viatico_id);
   // const filteredData = viaticosData?.filter((viatico) => {
   //   // Filtro por búsqueda
   //   const terms = removeAccents(search ?? "")
@@ -187,6 +188,7 @@ const TravelReportsPage = () => {
       <NewTravelInformDialog
         open={openNewTravelInformDialog}
         setOpen={setOpenNewTravelInformDialog}
+        notToShowViaticos={viaticosWithInform}
       />
       <LoaderModal open={isTravelInformsLoading} />
     </>

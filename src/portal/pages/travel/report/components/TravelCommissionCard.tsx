@@ -3,21 +3,19 @@ import TravelActivitiesList from "./TravelActivitiesList";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { handleDate } from "@/lib/handleDate";
-import type { TravelInformFacility, TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
+import type { TravelInformFacility } from "@/interfaces/travels/travelInforms.interface";
 import { useState } from "react";
 import AddReportDialog from "./AddReportDialog";
+import { useGetTravelInformFacilityReportQuery } from "@/queries/travels/useTravelsQuery";
 
 interface Props {
   inform: Partial<TravelInformFacility>;
 }
 
-export default function TravelCommissionCard({
-  inform,
-}: Props) {
+export default function TravelCommissionCard({ inform }: Props) {
+  if (!inform.id) return;
   const [open, setOpen] = useState(false);
-
-  const activities: TravelInformReport[] = [];
-
+  const { data: activities } = useGetTravelInformFacilityReportQuery(inform.id);
   return (
     <div className="mb-2 rounded-lg border bg-white p-10">
       <h2 className="mb-0.5 text-2xl">
@@ -26,20 +24,28 @@ export default function TravelCommissionCard({
 
       <p>
         <strong>Fecha de visita:</strong>{" "}
-        {handleDate(inform.fecha_inicio) ?? "Sin fecha"}{inform.fecha_inicio===inform.fecha_fin ? "" : ` - ${handleDate(inform.fecha_fin)}`}
+        {handleDate(inform.fecha_inicio) ?? "Sin fecha"}
+        {inform.fecha_inicio === inform.fecha_fin
+          ? ""
+          : ` - ${handleDate(inform.fecha_fin)}`}
       </p>
 
-      {/* <ProgressBar activities={activities} /> */}
+      <ProgressBar activities={activities} />
 
       <hr />
 
-      <Button className="my-4" onClick={()=>setOpen(true)}>
-        <Plus/>
+      <Button className="my-4" onClick={() => setOpen(true)}>
+        <Plus />
         Agregar reporte
       </Button>
 
       <TravelActivitiesList reports={activities} />
-      <AddReportDialog open={open} setOpen={setOpen} informeInstalacionId={inform.id!} fechaInicio={inform.fecha_inicio!} />
+      <AddReportDialog
+        open={open}
+        setOpen={setOpen}
+        informeInstalacionId={inform.id!}
+        fechaInicio={inform.fecha_inicio!}
+      />
     </div>
   );
 }

@@ -36,6 +36,7 @@ export interface TravelInformReport {
     fecha_inicio: string;
     fecha_fin: string;
     estado: ReportStatus;
+    url_imagen: string;
   }
 
 export interface TravelInform {

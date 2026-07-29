@@ -1,12 +1,15 @@
 import {
   createInformFacility,
+  createInformFacilityReport,
   createNewInform,
   getTravelInformFacility,
+  getTravelInformFacilityReport,
   getTravelInforms,
 } from "@/api/travels/informs.api";
 import type {
   TravelInform,
   TravelInformFacility,
+  TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -49,5 +52,27 @@ export const useAddNewInformFacilityMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["travel-informs-facility"] });
     },
+  });
+};
+
+export const useAddNewInformFacilityReportMutation = (informe_instalacion_id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (newInformFacilityData: Partial<TravelInformReport>) =>
+      createInformFacilityReport({...newInformFacilityData,informe_instalacion_id}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
+    },
+  });
+};
+
+export const useGetTravelInformFacilityReportQuery = (
+  informe_instalacion_id: string,
+) => {
+  return useQuery({
+    queryKey: ["travel-informs-facility-report",informe_instalacion_id],
+    queryFn: () => getTravelInformFacilityReport(informe_instalacion_id),
+    retry: false,
+    staleTime: 1000 * 60 * 3600,
   });
 };

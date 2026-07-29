@@ -1,6 +1,7 @@
 import type {
   TravelInform,
   TravelInformFacility,
+  TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
 import { supabase } from "@/supabase/client";
 
@@ -30,6 +31,39 @@ export const createInformFacility = async (
   if (error) console.error("Error al crear informe de instalación", error);
 
   return data as TravelInformFacility[];
+};
+
+export const createInformFacilityReport = async (
+  payload: Partial<TravelInformReport>,
+): Promise<TravelInformReport> => {
+  const { data, error } = await supabase
+    .schema("visitas")
+    .from("reportes")
+    .insert(payload)
+    .select()
+    .single();
+
+  if (error) console.error("Error al crear reporte de instalación", error);
+
+  return data as TravelInformReport;
+};
+
+export const getTravelInformFacilityReport = async (informe_instalacion_id: string): Promise<TravelInformReport[]> => {
+  const { data, error } = await supabase
+    .schema("visitas")
+    .from("reportes")
+    .select("*")
+    .eq("informe_instalacion_id",informe_instalacion_id);
+
+  if (error) {
+    console.error(
+      `Error buscando el reporte del informe de visita de Supabase:`,
+      error,
+    );
+    throw new Error("Error fetching travel inform report inform");
+  }
+  console.log(data)
+  return data;
 };
 
 export const getTravelInforms = async (): Promise<TravelInform[]> => {
