@@ -83,18 +83,28 @@ export const getTravelInformFacilityReport = async (informe_instalacion_id: stri
   return data;
 };
 
-export const getTravelInforms = async (): Promise<TravelInform[]> => {
-    const { data, error } = await supabase
-      .from("vw_informe_visitas")
-      .select("*");
-    if (error) {
-      console.error(
-        `Error buscando el informe de visita de Supabase:`,
-        error,
-      );
-      throw new Error("Error fetching travel inform");
-    }
-    return data;
+export const getTravelInforms = async (
+  colaborador_id?: string
+): Promise<TravelInform[]> => {
+  let query = supabase
+    .from("vw_informe_visitas")
+    .select("*");
+
+  if (colaborador_id) {
+    query = query.eq("colaborador_id", colaborador_id);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error(
+      "Error buscando los informes de visita en Supabase:",
+      error
+    );
+    throw new Error("Error fetching travel informs");
+  }
+
+  return data ?? [];
 };
 
 export const getTravelInformFacility = async (informe_id: string): Promise<TravelInformFacility[]> => {

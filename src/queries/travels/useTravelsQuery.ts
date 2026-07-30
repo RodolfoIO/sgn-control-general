@@ -25,10 +25,10 @@ export const useAddNewInformMutation = () => {
   });
 };
 
-export const useGetTravelInformsQuery = () => {
+export const useGetTravelInformsQuery = (colaborador_id?: string) => {
   return useQuery({
     queryKey: ["travel-informs"],
-    queryFn: getTravelInforms,
+    queryFn: ()=>getTravelInforms(colaborador_id),
     retry: false,
     staleTime: 1000 * 60 * 3600,
   });
