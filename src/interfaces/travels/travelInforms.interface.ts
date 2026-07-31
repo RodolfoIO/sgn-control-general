@@ -24,6 +24,7 @@ export interface TravelInformFacility {
     instalacion_nombre: string;
     fecha_inicio: string;
     fecha_fin: string;
+    reportes?: TravelInformReport[];
 }
 
 export interface TravelInformReport {
@@ -52,4 +53,6 @@ export interface TravelInform {
     fecha_inicio: string;
     fecha_fin: string;
     destino: string[];
+    porcentaje_avance: number;
+    informe_instalacion?: TravelInformFacility[];
 }

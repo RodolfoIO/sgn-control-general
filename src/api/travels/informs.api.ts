@@ -87,8 +87,21 @@ export const getTravelInforms = async (
   colaborador_id?: string
 ): Promise<TravelInform[]> => {
   let query = supabase
-    .from("vw_informe_visitas")
-    .select("*");
+  .from("vw_informe_instalacion_reporte")
+  .select(`
+    id,
+    fecha_elaboracion,
+    viatico_id,
+    colaborador_id,
+    nombres,
+    apellidos,
+    justificacion,
+    anio,
+    fecha_inicio,
+    fecha_fin,
+    destino,
+    porcentaje_avance
+  `);
 
   if (colaborador_id) {
     query = query.eq("colaborador_id", colaborador_id);
