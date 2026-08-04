@@ -49,7 +49,7 @@ export const createInformFacilityReport = async (
 };
 
 export const updateInformFacilityReport = async (
-  payload: TravelInformReport,
+  payload: Partial<TravelInformReport>,
 ): Promise<TravelInformReport> => {
   const {id, ...rest} = payload;
   const { data, error } = await supabase
@@ -79,7 +79,6 @@ export const getTravelInformFacilityReport = async (informe_instalacion_id: stri
     );
     throw new Error("Error fetching travel inform report inform");
   }
-  console.log(data)
   return data;
 };
 
@@ -100,7 +99,8 @@ export const getTravelInforms = async (
     fecha_inicio,
     fecha_fin,
     destino,
-    porcentaje_avance
+    porcentaje_avance,
+    es_confirmado
   `);
 
   if (colaborador_id) {
@@ -136,70 +136,21 @@ export const getTravelInformFacility = async (informe_id: string): Promise<Trave
   return data;
 };
 
-// export const updatePersonalInformation = async (
-//   payload: Partial<Collaborator>,
-//   id: string,
-// ): Promise<Collaborator[]> => {
-//   const { data, error } = await supabase
-//     .schema("rrhh")
-//     .from("colaboradores")
-//     .update(payload)
-//     .eq("id", id)
-//     .select();
+export const confirmTravelInform = async (informe_id: string): Promise<TravelInform> => {
+  const { data, error } = await supabase
+    .schema("visitas")
+    .from("informes")
+    .update({es_confirmado: true})
+    .eq("id",informe_id)
+    .select()
+    .single();
 
-//   if (error) console.error("Error al actualizar colaborador", error);
-
-//   return data as Collaborator[];
-// };
-
-// export const updateContactInformation = async (
-//   payload: Partial<Contacto>,
-//   id: string,
-// ): Promise<Contacto> => {
-//   let data;
-//   let error;
-
-//   if (payload.id) {
-//     ({ data, error } = await supabase
-//       .schema("rrhh")
-//       .from("contacto")
-//       .update(payload)
-//       .eq("id", payload.id)
-//       .select()
-//       .single());
-//   } else {
-//     ({ data, error } = await supabase
-//       .schema("rrhh")
-//       .from("contacto")
-//       .insert({ ...payload, colaborador_id: id })
-//       .select()
-//       .single());
-//   }
-
-//   if (error) {
-//     console.error("Error al actualizar contacto colaborador", error);
-//     throw error;
-//   }
-
-//   return data as Contacto;
-// };
-
-// export const deactivateCollaborator = async (
-//   colaborador_plaza_id: string,
-//   payload: Partial<ColaboradorPlaza>,
-// ): Promise<boolean> => {
-//   const { error } = await supabase
-//     .schema("rrhh")
-//     .rpc("registrar_retiro_colaborador", {
-//       p_id_colaborador_plaza: colaborador_plaza_id,
-//       p_fecha_fin: payload.fecha_fin,
-//       p_motivo_retiro: payload.motivo_retiro,
-//     });
-
-//   if (error) {
-//     console.error("Error al crear colaborador", error);
-//     return false;
-//   }
-
-//   return true;
-// };
+  if (error) {
+    console.error(
+      `Error confirmando el informe de visita de Supabase:`,
+      error
+    );
+    throw new Error("Error confirming travel inform");
+  }
+  return data;
+};

@@ -77,17 +77,20 @@ const columns = [
   }),
   columnHelper.accessor("porcentaje_avance", {
     cell: (info) => {
-      console.log(info.getValue());
       const porcentaje_avance = info.getValue() ?? 0;
       const porcentaje = Math.round(porcentaje_avance * 100);
       const color = progressColor(porcentaje);
-
+      
       return (
-        <div className="flex w-full items-center gap-2">
-          
-
+        <div className="flex flex-col-reverse w-full items-center gap-2">
+          <div className="w-full bg-gray-100 rounded-full h-2.5">
+            <div
+              className={`h-2.5 rounded-full ${color.bar}`}
+              style={{ width: `${porcentaje}%` }}
+            ></div>
+          </div>
           <span
-            className={`min-w-12 text-right text-sm font-semibold ${color.text}`}
+            className={`min-w-12 text-center text-sm font-semibold ${color.text}`}
           >
             {porcentaje}%
           </span>

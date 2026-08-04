@@ -10,9 +10,10 @@ import { useGetTravelInformFacilityReportQuery } from "@/queries/travels/useTrav
 
 interface Props {
   inform: Partial<TravelInformFacility>;
+  es_confirmado: boolean;
 }
 
-export default function TravelCommissionCard({ inform }: Props) {
+export default function TravelCommissionCard({ inform, es_confirmado }: Props) {
   if (!inform.id) return;
   const [open, setOpen] = useState(false);
   const { data: activities } = useGetTravelInformFacilityReportQuery(inform.id);
@@ -33,11 +34,12 @@ export default function TravelCommissionCard({ inform }: Props) {
       <ProgressBar activities={activities} />
 
       <hr />
-
-      <Button className="my-4" onClick={() => setOpen(true)}>
-        <Plus />
-        Agregar reporte
-      </Button>
+      {!es_confirmado && (
+        <Button className="my-4" onClick={() => setOpen(true)}>
+          <Plus />
+          Agregar reporte
+        </Button>
+      )}
 
       <TravelActivitiesList reports={activities} />
       <AddReportDialog

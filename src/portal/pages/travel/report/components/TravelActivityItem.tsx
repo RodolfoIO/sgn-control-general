@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type {
+  Priority,
+  ReportStatus,
   TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
 import StatusBadge from "./StatusBadge";
@@ -7,17 +9,46 @@ import { handleDate } from "@/lib/handleDate";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2 } from "lucide-react";
 import UpdateReportDialog from "./UpdateReportDialog";
+import DropdownBadge from "./DropdownBadge";
+import { toast } from "sonner";
+import { useUpdateInformFacilityReportMutation } from "@/queries/travels/useTravelsQuery";
 
 interface Props {
   activity: TravelInformReport;
+  es_confirmado?: boolean;
 }
 
-export default function TravelActivityItem({ activity }: Props) {
+export default function TravelActivityItem({ activity, es_confirmado }: Props) {
+  const [status, setStatus] = useState<ReportStatus | Priority>(
+    activity.estado,
+  );
   const [open, setOpen] = useState(false);
+
+    const { mutateAsync } = useUpdateInformFacilityReportMutation();
+  
+
+    useEffect(() => {
+      const updateStatus = async () => {
+        try {
+    
+          const data = await mutateAsync({
+            id: activity.id,
+            estado: status as ReportStatus,
+          });
+    
+          toast(`Estado actualizado: ${data.descripcion}`);
+        } catch (error) {
+          console.error("Error updating status:", error);
+          toast("Error al actualizar el estado");
+        }
+      };
+    
+      updateStatus();
+    }, [status]);
+  
 
   const handleEdit = () => {
     setOpen(true);
-    console.log(activity.id);
   };
   return (
     <div className="border rounded-lg p-4 mb-2">
@@ -33,7 +64,7 @@ export default function TravelActivityItem({ activity }: Props) {
 
           {activity.observacion && (
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium">Observaciones:</span>{" "}
+              <span className="font-medium">Observaciones:</span>
               {activity.observacion}
             </p>
           )}
@@ -43,7 +74,11 @@ export default function TravelActivityItem({ activity }: Props) {
         <div className="col-span-2 flex justify-center">
           <div className="flex gap-4">
             <StatusBadge status={activity.prioridad} />
-            <StatusBadge status={activity.estado} />
+            {!es_confirmado ? (
+              <DropdownBadge status={status} setValue={setStatus} />
+            ) : (
+              <StatusBadge status={activity.estado} />
+            )}
           </div>
         </div>
 
@@ -51,21 +86,24 @@ export default function TravelActivityItem({ activity }: Props) {
         <div className="col-span-2 flex justify-end items-center gap-3">
           {activity.url_imagen && (
             <img
+              onClick={() => window.open(activity.url_imagen, "_blank")}
               src={activity.url_imagen}
               alt="Imagen de la actividad"
-              className="h-28 rounded-lg"
+              className="h-28 rounded-lg cursor-pointer"
             />
           )}
 
-          <div className="flex flex-col gap-2">
-            <Button size="sm" variant="outline" onClick={handleEdit}>
-              <Pencil className="h-4 w-4" />
-            </Button>
+          {es_confirmado && (
+            <div className="flex flex-col gap-2">
+              <Button size="sm" variant="outline" onClick={handleEdit}>
+                <Pencil className="h-4 w-4" />
+              </Button>
 
-            <Button size="sm" variant="destructive" onClick={handleEdit}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+              <Button size="sm" variant="destructive" onClick={handleEdit}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       <UpdateReportDialog report={activity} open={open} setOpen={setOpen} />

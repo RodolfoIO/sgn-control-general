@@ -1,5 +1,7 @@
-import type { Priority, ReportStatus } from "@/interfaces/travels/travelInforms.interface";
-
+import type {
+  Priority,
+  ReportStatus,
+} from "@/interfaces/travels/travelInforms.interface";
 
 interface Props {
   status: ReportStatus | Priority;
@@ -32,15 +34,15 @@ const STATUS_CONFIG: Record<
     label: "Fuera de Tiempo",
     color: "#EF4444",
   },
-  "baja": {
+  baja: {
     label: "Baja",
     color: "#9CA3AF",
   },
-  "media": {
+  media: {
     label: "Media",
     color: "#3B82F6",
   },
-  "alta": {
+  alta: {
     label: "Alta",
     color: "#F59E0B",
   },
@@ -55,6 +57,7 @@ export default function StatusBadge({ status }: Props) {
 
   return (
     <span
+      className="cursor-pointer"
       style={{
         background: config.color,
         color: "white",

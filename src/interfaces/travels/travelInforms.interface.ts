@@ -54,5 +54,6 @@ export interface TravelInform {
     fecha_fin: string;
     destino: string[];
     porcentaje_avance: number;
+    es_confirmado: boolean;
     informe_instalacion?: TravelInformFacility[];
 }

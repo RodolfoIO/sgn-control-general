@@ -70,7 +70,7 @@ export const useAddNewInformFacilityReportMutation = (informe_instalacion_id: st
 export const useUpdateInformFacilityReportMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (reportInformation: TravelInformReport) => updateInformFacilityReport(reportInformation),
+    mutationFn: (reportInformation: Partial<TravelInformReport>) => updateInformFacilityReport(reportInformation),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
     },

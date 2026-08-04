@@ -21,7 +21,7 @@ const DropdownBadge = ({status,setValue}: Props) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         {reportStatus.map((s) => (
-          <DropdownMenuItem onClick={() => setValue(s)}>
+          <DropdownMenuItem onClick={() => setValue(s)} className="cursor-pointer" key={s}>
             <StatusBadge status={s} />
           </DropdownMenuItem>
         ))}
