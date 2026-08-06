@@ -149,7 +149,7 @@ const maxDate = selectedViatico
     };
   
     mutateAsync(data).then((inform) =>
-      navigate(`/home/viaticos/informe/${inform[0].id}`)
+      navigate(`/home/viaticos/informe/${inform.id}`)
     );
   };
   const handleOpenChange = (isOpen: boolean) => {
