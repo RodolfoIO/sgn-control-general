@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Link, useParams } from "react-router";
-import { Calendar, MapPin } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
 import FourMonthSelector from "../components/FourMonthSelector";
 
@@ -11,37 +11,42 @@ import { removeAccents } from "@/lib/handleString";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { LoaderModal } from "@/components/loader";
+import { Button } from "@/components/ui/button";
 
 const ManualsFacilityInfoReport = () => {
-    const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
-        "Primer cuatrimestre",
-      );
-    
-      const instalacion = useParams().instalacion;
-      const { data, isLoading } = useManualActivitiesQuery();
-      const activities =
-        data?.data
-          .filter(
-            (item: ActivityData) =>
-              removeAccents(
-                item.instalacion_normalizada.toLowerCase().replace(/\s+/g, "-"),
-              ) === instalacion,
-          )
-          .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
+  const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
+    "Primer cuatrimestre",
+  );
 
-    
-      const firstActivity = activities[0];
+  const instalacion = useParams().instalacion;
+  const { data, isLoading } = useManualActivitiesQuery();
+  const activities =
+    data?.data
+      .filter(
+        (item: ActivityData) =>
+          removeAccents(
+            item.instalacion_normalizada.toLowerCase().replace(/\s+/g, "-"),
+          ) === instalacion,
+      )
+      .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
+
+  const firstActivity = activities[0];
   return (
     <div>
       <div className="min-h-screen text-(--on-surface)">
         {/* Content Body */}
         <div className="p-4 md:p-8 max-w-360 mx-auto w-full">
-      <FourMonthSelector
-        selectedCuatrimestre={selectedCuatrimestre}
-        setSelectedCuatrimestre={setSelectedCuatrimestre}
-        />
-        <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-2">Volver a detalle region</Link>
-          {/* Hero Header Section */}
+          <FourMonthSelector
+            selectedCuatrimestre={selectedCuatrimestre}
+            setSelectedCuatrimestre={setSelectedCuatrimestre}
+          />
+          <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-2">
+          <Button>
+            <ArrowLeft
+             />
+            Volver a detalle region
+          </Button>
+          </Link>
           <section className="mb-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
@@ -64,21 +69,21 @@ const ManualsFacilityInfoReport = () => {
             </div>
           </section>
           <div className="space-y-12">
-            {
-              activities.length > 0 ?
-              activities.map((activity: ActivityData) => (
-                <ActivityDetails key={activity.id} activity={activity} />
-              )) :
-              <div>
-                Sin informacion
-              </div>
-            }
+            {activities.length > 0 ? (
+              activities
+                .filter((a) => a.mostrar === "VERDADERO")
+                .map((activity: ActivityData) => (
+                  <ActivityDetails key={activity.id} activity={activity} />
+                ))
+            ) : (
+              <div>Sin informacion</div>
+            )}
           </div>
         </div>
       </div>
       <LoaderModal open={isLoading} />
     </div>
-  )
-}
+  );
+};
 
-export default ManualsFacilityInfoReport
+export default ManualsFacilityInfoReport;

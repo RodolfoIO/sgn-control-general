@@ -11,6 +11,7 @@ import {
 import { Bar } from "react-chartjs-2";
 
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import type { ActivityData } from "@/interfaces/manualActivities.interface";
 
 ChartJS.register(
   CategoryScale,
@@ -32,12 +33,14 @@ interface Props {
   title: string;
   region?: string;
   monthlyActivities: MonthlyActivity[];
+  yearlyActivities: ActivityData[];
   cuatrimestre: string;
 }
 
 const EvidenciaMantenimientoCard = ({
   title,
   monthlyActivities,
+  yearlyActivities,
   cuatrimestre,
 }: Props) => {
   const totalActividades = monthlyActivities.reduce(
@@ -51,7 +54,16 @@ const EvidenciaMantenimientoCard = ({
   const cumplimiento = Math.round(
     (actividadesFinalizadas / totalActividades) * 100,
   );
-  const avanceAnual = Math.round((cumplimiento * 33.33) / 100);
+  const totalAnual = yearlyActivities.length;
+
+const finalizadasAnual = yearlyActivities.filter(
+    item => item.estado === "Finalizado"
+).length;
+
+const avanceAnual =
+    totalAnual === 0
+        ? 0
+        : Math.round((finalizadasAnual / totalAnual) * 100);
 
   const chartData = {
     labels: monthlyActivities.map((item) => item.mes),

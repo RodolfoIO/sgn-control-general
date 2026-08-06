@@ -15,13 +15,28 @@ const ManualsRegionInfoReport = () => {
   );
   const region = useParams().region;
   const { data, isLoading } = useManualActivitiesQuery();
-
   const cardInfo: ActivityData[] =
     data?.data
       .filter((item: ActivityData) => item.region === region)
       .filter(
         (item: ActivityData) => item.cuatrimestre === selectedCuatrimestre,
       ) || [];
+      const allRegionActivities =
+      data?.data.filter(
+        (item: ActivityData) => item.region === region,
+      ) || [];
+      const yearlyGroupedByFacility = allRegionActivities.reduce(
+        (acc: Record<string, ActivityData[]>, item) => {
+          if (!acc[item.instalacion_normalizada]) {
+            acc[item.instalacion_normalizada] = [];
+          }
+      
+          acc[item.instalacion_normalizada].push(item);
+      
+          return acc;
+        },
+        {},
+      );
   const groupedByFacility = cardInfo.reduce(
     (acc: Record<string, ActivityData[]>, item) => {
       if (!acc[item.instalacion_normalizada]) {
@@ -113,7 +128,7 @@ const ManualsRegionInfoReport = () => {
               }[],
             );
             monthlyActivities.sort(
-              (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
+              (a, b) => order.indexOf(a.mes.toLowerCase()) - order.indexOf(b.mes.toLowerCase()),
             );
 
             return (
@@ -123,6 +138,7 @@ const ManualsRegionInfoReport = () => {
                   title={facility}
                   region={facility}
                   monthlyActivities={monthlyActivities}
+                  yearlyActivities={yearlyGroupedByFacility[facility] ?? []}
                   cuatrimestre={selectedCuatrimestre}
                 />
                 <Link

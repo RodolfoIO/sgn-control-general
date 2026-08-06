@@ -22,6 +22,7 @@ export interface ActivityData {
   motivo_reprogramacion:           string;
   url_antes:                       string;
   url_despues:                      string;
+  mostrar: string;
   instalacion_deportiva_fomulario: string;
   region:                          Region;
   instalacion_normalizada:         string;

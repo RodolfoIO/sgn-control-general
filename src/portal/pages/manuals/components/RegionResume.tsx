@@ -111,7 +111,7 @@ export function RegionResume() {
           );
 
           monthlyActivities.sort(
-            (a, b) => order.indexOf(a.mes) - order.indexOf(b.mes),
+            (a, b) => order.indexOf(a.mes.toLowerCase()) - order.indexOf(b.mes.toLowerCase()),
           );
 
           return (
@@ -121,6 +121,7 @@ export function RegionResume() {
                 title={`Dirección Regional ${region}`}
                 region={region}
                 monthlyActivities={monthlyActivities}
+                yearlyActivities={activities}
                 cuatrimestre={selectedCuatrimestre}
               />
               <Link to={`/home/manuales/${region}`}>

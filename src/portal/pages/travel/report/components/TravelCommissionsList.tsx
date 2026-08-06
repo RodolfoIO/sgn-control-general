@@ -4,7 +4,7 @@ import { useNewReport } from "./NewReportDialog/hooks/useNewReport";
 
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Plus, SendHorizonalIcon, SendIcon } from "lucide-react";
+import { Plus, SendHorizonalIcon } from "lucide-react";
 
 import TravelCommissionCard from "./TravelCommissionCard";
 import ViaticoCard from "./NewReportDialog/components/ViaticoCard";
