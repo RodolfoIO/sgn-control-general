@@ -63,7 +63,7 @@ export default function TravelCommissionsList({ inform }: Props) {
       {travelInformFacilityData?.map((f) => (
         <TravelCommissionCard key={f.id} inform={f} es_confirmado={inform.es_confirmado} />
       ))}
-      {inform.es_confirmado && (
+      {!inform.es_confirmado && (
         <Button
           className="w-full"
           onClick={() => confirmTravelInform(inform.id)}

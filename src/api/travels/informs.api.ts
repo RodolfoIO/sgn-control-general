@@ -7,62 +7,84 @@ import { supabase } from "@/supabase/client";
 
 export const createNewInform = async (
   payload: Partial<TravelInform>,
-): Promise<TravelInform[]> => {
+): Promise<TravelInform> => {
   const { data, error } = await supabase
     .schema("visitas")
     .from("informes")
     .insert(payload)
-    .select();
+    .select()
+    .single();
 
-  if (error) console.error("Error al crear informe de visita", error);
+  if (error) {
+    console.error("Error al crear informe", error);
+    throw error;
+  }
 
-  return data as TravelInform[];
+  return data;
 };
 
 export const createInformFacility = async (
   payload: Partial<TravelInformFacility>,
-): Promise<TravelInformFacility[]> => {
+): Promise<TravelInformFacility> => {
   const { data, error } = await supabase
     .schema("visitas")
     .from("informe_instalaciones")
     .insert(payload)
-    .select();
+    .select()
+    .single();
 
-  if (error) console.error("Error al crear informe de instalación", error);
+  if (error) {
+    console.error("Error al crear instalación", error);
+    throw error;
+  }
 
-  return data as TravelInformFacility[];
+  return data;
 };
 
 export const createInformFacilityReport = async (
   payload: Partial<TravelInformReport>,
 ): Promise<TravelInformReport> => {
+
+  const cleanPayload = Object.fromEntries(
+    Object.entries(payload).filter(([_, value]) => value !== "")
+  );
+
   const { data, error } = await supabase
     .schema("visitas")
     .from("reportes")
-    .insert(payload)
+    .insert(cleanPayload)
     .select()
     .single();
 
-  if (error) console.error("Error al crear reporte de instalación", error);
+  if (error) {
+    console.error(error);
+    throw error;
+  }
 
-  return data as TravelInformReport;
+  return data;
 };
 
 export const updateInformFacilityReport = async (
   payload: Partial<TravelInformReport>,
 ): Promise<TravelInformReport> => {
-  const {id, ...rest} = payload;
+
+  const { id, ...rest } = payload;
+
+  const cleanPayload = Object.fromEntries(
+    Object.entries(rest).filter(([_, value]) => value !== "")
+  );
+
   const { data, error } = await supabase
     .schema("visitas")
     .from("reportes")
-    .update(rest)
-    .eq("id",id)
+    .update(cleanPayload)
+    .eq("id", id)
     .select()
     .single();
 
-  if (error) console.error("Error al actualizar reporte de instalación", error);
+  if (error) throw error;
 
-  return data as TravelInformReport;
+  return data;
 };
 
 export const getTravelInformFacilityReport = async (informe_instalacion_id: string): Promise<TravelInformReport[]> => {

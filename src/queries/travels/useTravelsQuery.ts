@@ -14,23 +14,47 @@ import type {
 } from "@/interfaces/travels/travelInforms.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+export const travelInformKeys = {
+  all: ["travel-informs"] as const,
+
+  lists: () => [...travelInformKeys.all, "list"] as const,
+
+  list: (colaboradorId?: string) =>
+    [...travelInformKeys.lists(), colaboradorId] as const,
+
+  facilities: (informId: string) =>
+    [...travelInformKeys.all, "facilities", informId] as const,
+
+  reports: (facilityId: string) =>
+    [...travelInformKeys.all, "reports", facilityId] as const,
+};
+
+
+
 export const useAddNewInformMutation = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (newInformData: Partial<TravelInform>) =>
       createNewInform(newInformData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["travel-informs"] });
+
+    onSuccess: (newInform) => {
+      queryClient.setQueryData<TravelInform[]>(
+        travelInformKeys.list(newInform.colaborador_id),
+        (old = []) => [...old, newInform],
+      );
     },
   });
 };
 
-export const useGetTravelInformsQuery = (colaborador_id?: string) => {
+export const useGetTravelInformsQuery = (
+  colaborador_id?: string,
+) => {
   return useQuery({
-    queryKey: ["travel-informs"],
-    queryFn: ()=>getTravelInforms(colaborador_id),
+    queryKey: travelInformKeys.list(colaborador_id),
+    queryFn: () => getTravelInforms(colaborador_id),
     retry: false,
-    staleTime: 1000 * 60 * 3600,
+    staleTime: Infinity,
   });
 };
 
@@ -38,41 +62,77 @@ export const useGetTravelInformsFacilityQuery = (
   informe_id: string,
 ) => {
   return useQuery({
-    queryKey: ["travel-informs-facility"],
+    queryKey: travelInformKeys.facilities(informe_id),
     queryFn: () => getTravelInformFacility(informe_id),
+    enabled: !!informe_id,
     retry: false,
-    staleTime: 1000 * 60 * 3600,
+    staleTime: Infinity,
   });
 };
 
 export const useAddNewInformFacilityMutation = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (newInformFacilityData: Partial<TravelInformFacility>) =>
-      createInformFacility(newInformFacilityData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility"] });
+    mutationFn: (newFacility: Partial<TravelInformFacility>) =>
+      createInformFacility(newFacility),
+
+    onSuccess: (facility) => {
+      queryClient.setQueryData<TravelInformFacility[]>(
+        travelInformKeys.facilities(facility.informe_id),
+        (old = []) => [...old, facility],
+      );
     },
   });
 };
 
-export const useAddNewInformFacilityReportMutation = (informe_instalacion_id: string) => {
+export const useAddNewInformFacilityReportMutation = (
+  informe_instalacion_id: string,
+) => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (newInformFacilityData: Partial<TravelInformReport>) =>
-      createInformFacilityReport({...newInformFacilityData,informe_instalacion_id}),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
+    mutationFn: (newReport: Partial<TravelInformReport>) =>
+      createInformFacilityReport({
+        ...newReport,
+        informe_instalacion_id,
+      }),
+
+    onSuccess: (report) => {
+      queryClient.setQueryData<TravelInformReport[]>(
+        travelInformKeys.reports(informe_instalacion_id),
+        (old = []) => [...old, report],
+      );
+      queryClient.invalidateQueries({
+        queryKey: travelInformKeys.lists(),
+      });
     },
   });
 };
 
 export const useUpdateInformFacilityReportMutation = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (reportInformation: Partial<TravelInformReport>) => updateInformFacilityReport(reportInformation),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["travel-informs-facility-report"] });
+    mutationFn: (report: Partial<TravelInformReport>) =>
+      updateInformFacilityReport(report),
+
+    onSuccess: (updatedReport) => {
+      queryClient.setQueryData<TravelInformReport[]>(
+        travelInformKeys.reports(updatedReport.informe_instalacion_id),
+        (old) => {
+          if (!old) return [];
+        
+          return old.map((report) =>
+            report.id === updatedReport.id
+              ? updatedReport
+              : report,
+          );
+        }
+      );
+      queryClient.invalidateQueries({
+        queryKey: travelInformKeys.lists(),
+      });
     },
   });
 };
@@ -81,9 +141,11 @@ export const useGetTravelInformFacilityReportQuery = (
   informe_instalacion_id: string,
 ) => {
   return useQuery({
-    queryKey: ["travel-informs-facility-report",informe_instalacion_id],
-    queryFn: () => getTravelInformFacilityReport(informe_instalacion_id),
+    queryKey: travelInformKeys.reports(informe_instalacion_id),
+    queryFn: () =>
+      getTravelInformFacilityReport(informe_instalacion_id),
+    enabled: !!informe_instalacion_id,
     retry: false,
-    staleTime: 1000 * 60 * 3600,
+    staleTime: Infinity,
   });
 };
