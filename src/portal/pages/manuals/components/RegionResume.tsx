@@ -4,7 +4,7 @@ import EvidenciaMantenimientoCard from "@/portal/pages/manuals/components/Eviden
 import { LoaderModal } from "@/components/loader";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
-import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
+import { useManualActivitiesQuery, useMejorasActivitiesQuery } from "@/queries/useManualActivitiesQuery";
 
 import { Link } from "react-router";
 import FourMonthSelector from "./FourMonthSelector";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 
 export function RegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
+    const { isLoading: isMejorasLoading } = useMejorasActivitiesQuery();
+  
 
   const cardInfo: ActivityData[] = data?.data || [];
 
@@ -132,7 +134,7 @@ export function RegionResume() {
         })}
       </div>
 
-      <LoaderModal open={isLoading} />
+      <LoaderModal open={isLoading || isMejorasLoading} />
     </div>
   );
 }

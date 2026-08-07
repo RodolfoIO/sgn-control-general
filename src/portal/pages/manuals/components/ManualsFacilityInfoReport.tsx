@@ -5,13 +5,18 @@ import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
 import FourMonthSelector from "../components/FourMonthSelector";
 
-import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
+import {
+  useManualActivitiesQuery,
+  useMejorasActivitiesQuery,
+} from "@/queries/useManualActivitiesQuery";
 import { ActivityDetails } from "../components/ActivityDetail";
 import { removeAccents } from "@/lib/handleString";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { LoaderModal } from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import type { MejorasInterface } from "@/interfaces/mejoras.interface";
+import { MejorasActivityDetails } from "./MejorasActivityDetail";
 
 const ManualsFacilityInfoReport = () => {
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
@@ -20,12 +25,23 @@ const ManualsFacilityInfoReport = () => {
 
   const instalacion = useParams().instalacion;
   const { data, isLoading } = useManualActivitiesQuery();
+  const { data: mejorasData = [], isLoading: isMejorasLoading } =
+    useMejorasActivitiesQuery();
   const activities =
     data?.data
       .filter(
         (item: ActivityData) =>
           removeAccents(
             item.instalacion_normalizada.toLowerCase().replace(/\s+/g, "-"),
+          ) === instalacion,
+      )
+      .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
+  const mejorasActivities =
+    mejorasData
+      .filter(
+        (item: MejorasInterface) =>
+          removeAccents(
+            item.instalacion_deportiva.toLowerCase().replace(/\s+/g, "-"),
           ) === instalacion,
       )
       .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
@@ -41,11 +57,10 @@ const ManualsFacilityInfoReport = () => {
             setSelectedCuatrimestre={setSelectedCuatrimestre}
           />
           <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-2">
-          <Button>
-            <ArrowLeft
-             />
-            Volver a detalle region
-          </Button>
+            <Button>
+              <ArrowLeft />
+              Volver a detalle region
+            </Button>
           </Link>
           <section className="mb-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -79,9 +94,21 @@ const ManualsFacilityInfoReport = () => {
               <div>Sin informacion</div>
             )}
           </div>
+          <div className="space-y-12">
+            {mejorasActivities.length > 0 && (
+              <h1 className="text-2xl md:text-3xl font-bold text-(--on-surface) tracking-tight mt-8">
+                Mejoras realizadas en la instalación deportiva durante el{" "}
+                {selectedCuatrimestre.toLowerCase()}:
+              </h1>
+            )}
+            {mejorasActivities.length > 0 &&
+              mejorasActivities.map((activity: MejorasInterface) => (
+                <MejorasActivityDetails key={activity.id} activity={activity} />
+              ))}
+          </div>
         </div>
       </div>
-      <LoaderModal open={isLoading} />
+      <LoaderModal open={isLoading || isMejorasLoading} />
     </div>
   );
 };
