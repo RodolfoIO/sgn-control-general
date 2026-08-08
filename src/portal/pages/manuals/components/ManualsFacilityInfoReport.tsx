@@ -34,7 +34,6 @@ const ManualsFacilityInfoReport = () => {
       removeAccents(f.nombre_instalacion.toLowerCase().replace(/\s+/g, "-")) ===
       instalacion,
   );
-  console.log(facility);
   const activities =
     data?.data
       .filter(
@@ -66,16 +65,15 @@ const ManualsFacilityInfoReport = () => {
         {/* Content Body */}
         <div className="p-4 md:p-8 max-w-360 mx-auto w-full">
           <section className="mb-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
+            <div className="flex flex-col justify-between gap-4">
                 <h3 className="text-2xl md:text-3xl font-bold text-(--on-surface) tracking-tight capitalize">
                   {facility?.nombre_instalacion ?? "Sin informacion"}
                 </h3>
                 {facility?.url_imagen && (
                   <img
                     src={facility?.url_imagen}
-                    alt="Imagen de la instalación"
-                    className="w-full h-auto mt-4 rounded-lg"
+                    alt={`Imagen de ${facility?.nombre_instalacion}`}
+                    className="block w-full h-80 md:h-100 lg:h-120 object-cover rounded-lg mt-4"
                   />
                 )}
                 <div className="flex items-center gap-4 mt-2 text-(--on-surface-variant)">
@@ -90,7 +88,6 @@ const ManualsFacilityInfoReport = () => {
                     <span className="text-sm">{selectedCuatrimestre}</span>
                   </div>
                 </div>
-              </div>
             </div>
           </section>
 
