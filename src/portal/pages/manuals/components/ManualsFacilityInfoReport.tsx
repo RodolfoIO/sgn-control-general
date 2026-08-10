@@ -108,10 +108,25 @@ const ManualsFacilityInfoReport = () => {
           </div>
           <div className="space-y-12">
             {mejorasActivities.length > 0 && (
-              <h1 className="text-2xl md:text-3xl font-bold text-(--on-surface) tracking-tight mt-8">
-                Mejoras realizadas en {facility?.nombre_instalacion ?? "la instalación deportiva"} durante el{" "}
-                {selectedCuatrimestre.toLowerCase()}:
-              </h1>
+              <header className="flex items-start justify-between my-12">
+              <div className="flex gap-4">
+                <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
+    
+                <div>
+                  <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
+                    Actividades de mejora {facility?.nombre_instalacion}
+                  </h1>
+    
+                  <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
+                    Detalle de mejoras realizadas en la instalación deportiva durante el {selectedCuatrimestre.toLowerCase()} 2026.
+                  </p>
+                </div>
+              </div>
+    
+              <div className="hidden md:flex items-center gap-3">
+                <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
+              </div>
+            </header>
             )}
             {mejorasActivities.length > 0 &&
               mejorasActivities.map((activity: MejorasInterface) => (
