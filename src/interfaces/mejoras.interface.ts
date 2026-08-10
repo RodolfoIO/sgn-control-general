@@ -4,7 +4,7 @@ type Cuatrimestre =
     "tercer cuatrimestre";
 
 export interface MejorasInterface {
-    id: number;
+    id: string;
     region: string;
     instalacion_deportiva: string;
     descripcion: string;
