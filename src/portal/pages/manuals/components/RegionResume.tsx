@@ -4,16 +4,19 @@ import EvidenciaMantenimientoCard from "@/portal/pages/manuals/components/Eviden
 import { LoaderModal } from "@/components/loader";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
-import { useManualActivitiesQuery, useMejorasActivitiesQuery } from "@/queries/useManualActivitiesQuery";
+import {
+  useManualActivitiesQuery,
+  useMejorasActivitiesQuery,
+} from "@/queries/useManualActivitiesQuery";
 
 import { Link } from "react-router";
 import FourMonthSelector from "./FourMonthSelector";
 import { Button } from "@/components/ui/button";
+import CustomHeader from "@/components/CustomHeader";
 
 export function RegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
-    const { isLoading: isMejorasLoading } = useMejorasActivitiesQuery();
-  
+  const { isLoading: isMejorasLoading } = useMejorasActivitiesQuery();
 
   const cardInfo: ActivityData[] = data?.data || [];
 
@@ -49,26 +52,10 @@ export function RegionResume() {
     <div className="min-h-screen p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <header className="flex items-start justify-between mb-6">
-          <div className="flex gap-4">
-            <div className="w-1.5 bg-[#1e3a5f] self-stretch rounded-full" />
-
-            <div>
-              <h1 className="text-[#1e3a5f] text-xl md:text-2xl font-semibold mb-2">
-                Presentación de resultados 2026
-              </h1>
-
-              <p className="text-[#1e3a5f] text-base md:text-lg font-medium max-w-2xl">
-                Cumplimiento de actividades programadas, avances y resultados
-                del manual de mantenimiento funcional.
-              </p>
-            </div>
-          </div>
-
-          <div className="hidden md:flex items-center gap-3">
-            <img src="/LOGO-CDAG.png" alt="CDAG Logo" className="h-25" />
-          </div>
-        </header>
+        <CustomHeader
+          title="Presentación de resultados 2026"
+          description="Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional."
+        />
 
         {/* Selector */}
         <FourMonthSelector
@@ -113,7 +100,9 @@ export function RegionResume() {
           );
 
           monthlyActivities.sort(
-            (a, b) => order.indexOf(a.mes.toLowerCase()) - order.indexOf(b.mes.toLowerCase()),
+            (a, b) =>
+              order.indexOf(a.mes.toLowerCase()) -
+              order.indexOf(b.mes.toLowerCase()),
           );
 
           return (

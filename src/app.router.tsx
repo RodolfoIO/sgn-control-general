@@ -20,6 +20,7 @@ import AuthorizationPage from "./auth/authorization/page/AuthorizationPage";
 import TravelComissionsLayout from "./portal/pages/travel/page/TravelComissionsLayout";
 import TravelReportPage from "./portal/pages/travel/report/page/TravelReportPage";
 import TravelReportsPage from "./portal/pages/travel/reports/page/TravelReportsPage";
+import ResultsPage from "./portal/pages/results/page/ResultsPage";
 
 export const appRouter = createHashRouter([
   {
@@ -66,6 +67,20 @@ export const appRouter = createHashRouter([
             path: "reportes",
             element: <RegionResume />,
           },
+          {
+            path: ":region",
+            element: <ManualsRegionPage />,
+          },
+          {
+            path: "instalacion/:instalacion",
+            element: <ManualsFacityPage />,
+          }
+        ],
+      },
+      {
+        path: "resultados",
+        element: <ResultsPage />,
+        children: [
           {
             path: ":region",
             element: <ManualsRegionPage />,
