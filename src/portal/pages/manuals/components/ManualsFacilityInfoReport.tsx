@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
-import FourMonthSelector from "../components/FourMonthSelector";
+import FourMonthSelector from "../../../../components/FourMonthSelector";
 
 import {
   useManualActivitiesQuery,

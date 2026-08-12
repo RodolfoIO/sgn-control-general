@@ -11,7 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import YearSelector from "@/portal/pages/budget/components/YearSelector";
+import YearSelector from "@/components/YearSelector";
 import ViaticoSelector from "./components/ViaticoSelector";
 import ViaticoCard from "./components/ViaticoCard";
 import { Button } from "@/components/ui/button";

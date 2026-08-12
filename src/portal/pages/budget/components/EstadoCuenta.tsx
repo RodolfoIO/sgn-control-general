@@ -8,7 +8,7 @@ import { useBudgetDashboard } from "@/hooks/useBudgetDashboard";
 import { Card } from "@/components/ui/card";
 import { CustomChart } from "@/components/CustomChart";
 import { formatCurrency } from "@/helpers/parseCurrency";
-import YearSelector from "./YearSelector";
+import YearSelector from "../../../../components/YearSelector";
 
 const EstadoCuenta = () => {
   const { data, loading } = useBudgetDashboard();

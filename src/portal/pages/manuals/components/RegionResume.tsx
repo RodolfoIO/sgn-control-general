@@ -10,7 +10,7 @@ import {
 } from "@/queries/useManualActivitiesQuery";
 
 import { Link } from "react-router";
-import FourMonthSelector from "./FourMonthSelector";
+import FourMonthSelector from "../../../../components/FourMonthSelector";
 import { Button } from "@/components/ui/button";
 import CustomHeader from "@/components/CustomHeader";
 
