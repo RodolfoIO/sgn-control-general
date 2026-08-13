@@ -9,10 +9,10 @@ import {
 } from "chart.js";
 
 import ChartDataLabels from "chartjs-plugin-datalabels";
-import type { ActivityData } from "@/interfaces/manualActivities.interface";
-import MiniCard from "./MiniCard";
 import { ResultCarousel } from "./ResultCarousel";
-import type { MejorasInterface } from "@/interfaces/mejoras.interface";
+import MiniCard from "./MiniCard";
+import { CustomChart } from "@/components/CustomChart";
+import { mesesOrden } from "@/hooks/useResults";
 
 ChartJS.register(
   CategoryScale,
@@ -24,58 +24,95 @@ ChartJS.register(
   ChartDataLabels,
 );
 
-interface CustomData {
+interface IngresosData {
+  cantidad: number;
+  mes: string;
+}
+
+export interface CustomData {
   total: number;
   done: number;
   inProgress: number;
+  images?: string[];
 }
 
-interface RegionData {
-  tickets: CustomData | undefined;
-  manualActivities: CustomData | undefined;
-  mejorasActivities: CustomData | undefined;
+export interface RegionData {
+  tickets?: CustomData;
+  manualActivities?: CustomData;
+  mejorasActivities?: CustomData;
+  ingresos?: IngresosData[];
+  carouselImages?: string[];
 }
 
 interface Props {
-  region: string;
+  title: string;
   regionData?: RegionData;
 }
 
-const CustomCard = ({ region, regionData }: Props) => {
+const CustomCard = ({ title, regionData }: Props) => {
+  const chartData = mesesOrden.map((mes) => {
+    const ingreso = regionData?.ingresos?.find(
+      (ingreso) => ingreso.mes === mes,
+    );
+
+    return {
+      mes,
+      cantidad: ingreso?.cantidad ?? 0,
+    };
+  });
+
+  const carouselImages = regionData?.carouselImages ?? [];
+
   return (
-    <div className="gap-6">
-      <div className="border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+    <div className="w-full min-w-0 mb-6">
+      <div className="w-full min-w-0 border border-gray-200 rounded-lg overflow-hidden shadow-sm">
         <div className="bg-[#1e3a5f] text-white px-4 py-3">
-          <h2 className="font-semibold text-lg">Dirección Regional {region}</h2>
+          <h2 className="font-semibold text-lg">{title}</h2>
         </div>
-        <div className="p-5">
-          <div className="grid grid-cols-3 gap-4 mb-4">
+
+        <div className="p-5 min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 min-w-0">
             <MiniCard
+            facility={title}
+              redirectPath="/home/manuales/instalacion/"
               title="Actividades manual de mantenimiento"
-              value={regionData?.manualActivities?.total || 0}
+              data={regionData?.manualActivities}
             />
+
             <MiniCard
               title="Actividades de mejora"
-              value={regionData?.mejorasActivities?.total || 0}
+              data={regionData?.mejorasActivities}
             />
-            <MiniCard title="Tickets" value={regionData?.tickets?.total || 0} />
+
+            <MiniCard
+              title="Tickets"
+              data={regionData?.tickets}
+            />
           </div>
 
-          <p className="text-gray-700 text-sm mb-6">
-            <span className="text-[#1e3a5f] font-semibold">Meta:</span> 100% de
-            cumplimiento de actividades programadas.
-          </p>
-          <div className="flex justify-center items-center">
-            <ResultCarousel
-              images={[
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398722/respuestas_forms_mejoras/mejora_26385667_despues.jpg",
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398723/respuestas_forms_mejoras/mejora_4f853e77_despues.jpg",
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398725/respuestas_forms_mejoras/mejora_a85391ea_despues.jpg",
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398728/respuestas_forms_mejoras/mejora_7bfdf282_despues.jpg",
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398730/respuestas_forms_mejoras/mejora_5ae5351e_despues.jpg",
-                "https://res.cloudinary.com/do8kq5u81/image/upload/v1786398732/respuestas_forms_mejoras/mejora_c6d4db10_despues.jpg",
-              ]}
-            />
+          <div className="flex flex-col lg:flex-row gap-4 mb-6 w-full min-w-0">
+            <div className="flex justify-center items-center lg:w-1/3 min-w-0">
+              <ResultCarousel images={carouselImages} />
+            </div>
+
+            <div className="w-full lg:w-2/3 min-w-0 overflow-hidden">
+              {regionData?.ingresos ? (
+                <div className="w-full h-70 min-w-0">
+                  <CustomChart
+                    data={chartData}
+                    type="bar"
+                    labelKey="mes"
+                    valueKey="cantidad"
+                    title="Ingresos"
+                    formatAsCurrency
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  No hay información de ingresos disponible.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
