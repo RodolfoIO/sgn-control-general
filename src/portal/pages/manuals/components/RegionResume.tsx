@@ -13,7 +13,6 @@ import { Link } from "react-router";
 import FourMonthSelector from "../../../../components/FourMonthSelector";
 import { Button } from "@/components/ui/button";
 import CustomHeader from "@/components/CustomHeader";
-import { useResults } from "@/hooks/useResults";
 import YearSelector from "@/components/YearSelector";
 
 export function RegionResume() {
@@ -27,10 +26,6 @@ export function RegionResume() {
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );
-  const {resultByRegion} = useResults({
-    year: selectedYear,
-    cuatrimestre: selectedCuatrimestre,
-  });
   const years = Array.from(
     { length: 5 },
     (_, i) => new Date().getFullYear() - i,

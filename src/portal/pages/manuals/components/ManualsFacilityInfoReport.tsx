@@ -7,7 +7,6 @@ import FourMonthSelector from "../../../../components/FourMonthSelector";
 
 import {
   useManualActivitiesQuery,
-  useMejorasActivitiesQuery,
 } from "@/queries/useManualActivitiesQuery";
 import { ActivityDetails } from "../components/ActivityDetail";
 import { removeAccents } from "@/lib/handleString";
@@ -15,7 +14,6 @@ import { removeAccents } from "@/lib/handleString";
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { LoaderModal } from "@/components/loader";
 import { Button } from "@/components/ui/button";
-import type { MejorasInterface } from "@/interfaces/mejoras.interface";
 import { useFacilities } from "@/hooks/useFacilities";
 import CustomHeader from "@/components/CustomHeader";
 
@@ -26,8 +24,6 @@ const ManualsFacilityInfoReport = () => {
 
   const instalacion = useParams().instalacion;
   const { data, isLoading } = useManualActivitiesQuery();
-  const { data: mejorasData = [], isLoading: isMejorasLoading } =
-    useMejorasActivitiesQuery();
   const { facilitiesData } = useFacilities();
   const facility = facilitiesData?.find(
     (f) =>
@@ -43,16 +39,6 @@ const ManualsFacilityInfoReport = () => {
           ) === instalacion,
       )
       .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
-  const mejorasActivities =
-    mejorasData
-      .filter(
-        (item: MejorasInterface) =>
-          removeAccents(
-            item.instalacion_deportiva.toLowerCase().replace(/\s+/g, "-"),
-          ) === instalacion,
-      )
-      .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
-
   return (
     <div>
       <div className="min-h-screen text-(--on-surface)">
@@ -109,7 +95,7 @@ const ManualsFacilityInfoReport = () => {
           Volver a detalle region
         </Button>
       </Link>
-      <LoaderModal open={isLoading || isMejorasLoading} />
+      <LoaderModal open={isLoading} />
     </div>
   );
 };
