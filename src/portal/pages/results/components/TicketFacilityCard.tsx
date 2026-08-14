@@ -5,7 +5,6 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import type { Ticket } from "@/interfaces/ticket.interface";
-import { handleDate } from "@/lib/handleDate";
 
 interface Props {
     ticket?: Ticket;

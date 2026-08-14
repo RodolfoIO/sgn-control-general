@@ -4,7 +4,6 @@ import FourMonthSelector from "@/components/FourMonthSelector";
 import YearSelector from "@/components/YearSelector";
 import { normalizarTexto } from "@/features/tickets/helpers/normalizacion";
 import { useFacilities } from "@/hooks/useFacilities";
-import { handleDate } from "@/lib/handleDate";
 import { removeAccents } from "@/lib/handleString";
 import { useTicketsQuery } from "@/queries/useTicketsQuery";
 import { useState } from "react";
