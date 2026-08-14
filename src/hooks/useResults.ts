@@ -37,11 +37,14 @@ export const mesesOrden = [
 ];
 
 export const useResults = ({ year, cuatrimestre, region }: Props) => {
-  const { data: manualActivities } = useManualActivitiesQuery();
-  const { data: mejorasActivities } = useMejorasActivitiesQuery();
-  const { data: tickets } = useTicketsQuery();
-  const { data: ingresosData } = useIngresosQuery();
-  const { facilitiesData } = useFacilities();
+  const { data: manualActivities, isLoading: isManualActivitiesLoading } =
+    useManualActivitiesQuery();
+  const { data: mejorasActivities, isLoading: isMejorasActivitiesLoading } =
+    useMejorasActivitiesQuery();
+  const { data: tickets, isLoading: isTicketsLoading } = useTicketsQuery();
+  const { data: ingresosData, isLoading: isIngresosDataLoading } =
+    useIngresosQuery();
+  const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
 
   const regionFacilities = facilitiesData.filter(
     (i) => i.region.toLowerCase() === region && i.es_activo,
@@ -217,7 +220,7 @@ export const useResults = ({ year, cuatrimestre, region }: Props) => {
         ?.filter((activity) => activity.instalacion_id === facility.id)
         ?.map((a) => a.imagen_despues) || [];
 
-    const carouselImages = [ ...mejorasImages, ...manualImages ];
+    const carouselImages = [...mejorasImages, ...manualImages];
 
     return {
       region,
@@ -235,5 +238,10 @@ export const useResults = ({ year, cuatrimestre, region }: Props) => {
     resultByRegion,
     regionFacilities: regionFacilities.map((i) => i.nombre_instalacion),
     resultByFacility,
+    isManualActivitiesLoading,
+    isMejorasActivitiesLoading,
+    isTicketsLoading,
+    isIngresosDataLoading,
+    isFacilitiesLoading,
   };
 };

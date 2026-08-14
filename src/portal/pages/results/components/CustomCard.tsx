@@ -24,6 +24,14 @@ ChartJS.register(
   ChartDataLabels,
 );
 
+interface Loadings {
+  isManualActivitiesLoading: boolean;
+  isMejorasActivitiesLoading: boolean;
+  isTicketsLoading: boolean;
+  isIngresosDataLoading: boolean;
+  isFacilitiesLoading: boolean;
+ }
+
 interface IngresosData {
   cantidad: number;
   mes: string;
@@ -48,9 +56,10 @@ interface Props {
   title: string;
   regionData?: RegionData;
   cuatrimestre: string;
+  loadings: Loadings;
 }
 
-const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
+const CustomCard = ({ title, regionData, cuatrimestre, loadings }: Props) => {
   const chartData = mesesOrden.map((mes) => {
     const ingreso = regionData?.ingresos?.find(
       (ingreso) => ingreso.mes === mes,
@@ -78,6 +87,7 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
               redirectPath="/home/manuales/instalacion/"
               title="Actividades manual de mantenimiento"
               data={regionData?.manualActivities}
+              isDataLoading={loadings.isManualActivitiesLoading}
             />
 
             <MiniCard
@@ -85,6 +95,7 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
               redirectPath="/home/resultados/mejoras/"
               title="Actividades de mejora"
               data={regionData?.mejorasActivities}
+              isDataLoading={loadings.isMejorasActivitiesLoading}
             />
 
             <MiniCard
@@ -92,6 +103,7 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
               redirectPath="/home/resultados/tickets/"
               title="Tickets"
               data={regionData?.tickets}
+              isDataLoading={loadings.isTicketsLoading}
             />
           </div>
 
@@ -101,7 +113,7 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
             </div>
 
             <div className="w-full lg:w-2/3 min-w-0 overflow-hidden">
-              {regionData?.ingresos ? (
+              {!loadings.isIngresosDataLoading ? (
                 <div className="w-full h-70 min-w-0">
                   <CustomChart
                     data={chartData}
@@ -109,11 +121,10 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
                     labelKey="mes"
                     valueKey="cantidad"
                     title="Ingresos"
-                    formatAsCurrency
                   />
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">
+                <p className="w-full h-70 min-w-0 text-sm text-gray-500">
                   No hay información de ingresos disponible.
                 </p>
               )}

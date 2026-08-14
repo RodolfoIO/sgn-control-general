@@ -25,11 +25,27 @@ const ResultsByFacilityPage = () => {
     (_, i) => new Date().getFullYear() - i,
   );
 
-  const { regionFacilities, resultByFacility } = useResults({
+  const { 
+    regionFacilities, 
+    resultByFacility,
+    isManualActivitiesLoading,
+    isMejorasActivitiesLoading,
+    isTicketsLoading,
+    isIngresosDataLoading,
+    isFacilitiesLoading,
+  } = useResults({
     year: selectedYear,
     cuatrimestre: selectedCuatrimestre,
     region,
   });
+
+  const loadings = {
+    isManualActivitiesLoading,
+isMejorasActivitiesLoading,
+isTicketsLoading,
+isIngresosDataLoading,
+isFacilitiesLoading,
+  }
 
   /**
    * Selecciona automáticamente la primera instalación
@@ -87,6 +103,7 @@ const ResultsByFacilityPage = () => {
           title={selectedFacility}
           regionData={selectedFacilityResult}
           cuatrimestre={selectedCuatrimestre}
+          loadings={loadings}
         />
       )}
     </>

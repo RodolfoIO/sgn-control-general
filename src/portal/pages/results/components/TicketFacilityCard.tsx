@@ -92,18 +92,6 @@ export function TicketsFacilityCard({
                                 #{ticket.id}
                             </p>
                         </div>
-
-                        <div>
-                            <p className="text-xs text-muted-foreground">
-                                Actualización
-                            </p>
-
-                            <p className="font-medium">
-                                {ticket.fechaActualizacion
-                                    ? handleDate(ticket.fechaActualizacion)
-                                    : "Sin fecha"}
-                            </p>
-                        </div>
                     </div>
                 </div>
             </CardContent>
