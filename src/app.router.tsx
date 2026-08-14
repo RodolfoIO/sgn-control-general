@@ -24,6 +24,7 @@ import ResultsByRegionPage from "./portal/pages/results/page/ResultsByRegionPage
 import ResultsByFacilityPage from "./portal/pages/results/page/ResultsByFacilityPage";
 import { ResultRegionResume } from "./portal/pages/results/components/ResultRegionResume";
 import MejorasByFacility from "./portal/pages/results/components/MejorasByFacility";
+import TicketsByFacility from "./portal/pages/results/components/TicketsByFacility";
 
 export const appRouter = createHashRouter([
   {
@@ -95,6 +96,11 @@ export const appRouter = createHashRouter([
           {
             path: "mejoras/:instalacion",
             element: <MejorasByFacility />,
+          },
+          
+          {
+            path: "tickets/:instalacion",
+            element: <TicketsByFacility />,
           },
         ],
       },

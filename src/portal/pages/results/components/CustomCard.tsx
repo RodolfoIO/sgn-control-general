@@ -89,7 +89,7 @@ const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
 
             <MiniCard
               facility={title}
-              redirectPath="/home/ticket/"
+              redirectPath="/home/resultados/tickets/"
               title="Tickets"
               data={regionData?.tickets}
             />
