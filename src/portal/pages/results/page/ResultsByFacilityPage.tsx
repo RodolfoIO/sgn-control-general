@@ -1,33 +1,70 @@
 import CustomHeader from "@/components/CustomHeader";
 import { useResults } from "@/hooks/useResults";
 import FourMonthSelector from "@/components/FourMonthSelector";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import YearSelector from "@/components/YearSelector";
 import { useParams } from "react-router";
 import CustomCard from "../components/CustomCard";
+import CustomSelector from "@/components/CustomSelector";
 
 const ResultsByFacilityPage = () => {
-  const region = useParams().region;
+  const { region } = useParams();
 
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+  const [selectedYear, setSelectedYear] = useState(
+    new Date().getFullYear(),
+  );
+
+  const [selectedFacility, setSelectedFacility] = useState("");
+
   const years = Array.from(
     { length: 5 },
     (_, i) => new Date().getFullYear() - i,
   );
+
   const { regionFacilities, resultByFacility } = useResults({
     year: selectedYear,
     cuatrimestre: selectedCuatrimestre,
-    region: region,
+    region,
   });
+
+  /**
+   * Selecciona automáticamente la primera instalación
+   * cuando regionFacilities ya tenga datos.
+   */
+  useEffect(() => {
+    if (regionFacilities.length > 0 && !selectedFacility) {
+      setSelectedFacility(regionFacilities[0]);
+    }
+  }, [regionFacilities, selectedFacility]);
+
+  /**
+   * Busca los resultados de la instalación seleccionada.
+   */
+  const selectedFacilityResult = useMemo(() => {
+    return resultByFacility.find(
+      (item) =>
+        item.instalacion.nombre_instalacion.toLowerCase() ===
+        selectedFacility.toLowerCase(),
+    );
+  }, [resultByFacility, selectedFacility]);
+
   return (
     <>
       <CustomHeader
         title={`Presentación de resultados ${selectedYear}`}
         description="Informe de cumplimiento de actividades programadas, avances y mejoras en las instalaciones deportivas."
       />
+
+      <CustomSelector
+        values={regionFacilities}
+        selectedItem={selectedFacility}
+        setItem={setSelectedFacility}
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center mb-2">
         <div className="col-span-1">
           <YearSelector
@@ -44,14 +81,13 @@ const ResultsByFacilityPage = () => {
           />
         </div>
       </div>
-      {region && (
-        regionFacilities.map((f)=>(
-          <CustomCard
-            key={f}
-            title={f}
-            regionData={resultByFacility.find((r) => r.instalacion.nombre_instalacion.toLowerCase() === f.toLowerCase())}
-          />
-        ))
+
+      {selectedFacility && selectedFacilityResult && (
+        <CustomCard
+          title={selectedFacility}
+          regionData={selectedFacilityResult}
+          cuatrimestre={selectedCuatrimestre}
+        />
       )}
     </>
   );

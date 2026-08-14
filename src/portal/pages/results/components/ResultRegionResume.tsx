@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import EvidenciaMantenimientoCard from "@/portal/pages/manuals/components/EvidenciaMantenimientoCard";
 import { LoaderModal } from "@/components/loader";
 
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
@@ -13,117 +12,181 @@ import { Link } from "react-router";
 import FourMonthSelector from "@/components/FourMonthSelector";
 import { Button } from "@/components/ui/button";
 import CustomHeader from "@/components/CustomHeader";
+import EvidenciaResultsCard from "./EvidenciaResultsCard";
+import { mesesOrden, useResults } from "@/hooks/useResults";
+import YearSelector from "@/components/YearSelector";
+import CustomSelector from "@/components/CustomSelector";
 
 export function ResultRegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
   const { isLoading: isMejorasLoading } = useMejorasActivitiesQuery();
 
-  const cardInfo: ActivityData[] = data?.data || [];
+  const [selectedYear, setSelectedYear] = useState(
+    new Date().getFullYear(),
+  );
 
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );
 
-  const groupedByRegion = {
-    Metropolitana: cardInfo.filter((item) => item.region === "Metropolitana"),
-    Central: cardInfo.filter((item) => item.region === "Central"),
-    Norte: cardInfo.filter((item) => item.region === "Norte"),
-    Oriente: cardInfo.filter((item) => item.region === "Oriente"),
-    Occidente: cardInfo.filter((item) => item.region === "Occidente"),
-    Suroccidente: cardInfo.filter((item) => item.region === "Suroccidente"),
-  };
+  const {
+    resultByRegion,
+    regiones,
+  } = useResults({
+    year: selectedYear,
+    cuatrimestre: selectedCuatrimestre,
+  });
 
-  const order = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre",
-  ];
+  const [selectedRegion, setSelectedRegion] = useState("");
+
+  /**
+   * Seleccionar automáticamente la primera región
+   * cuando regiones ya esté disponible.
+   */
+  useEffect(() => {
+    if (regiones.length > 0 && !selectedRegion) {
+      setSelectedRegion(regiones[0]);
+    }
+  }, [regiones, selectedRegion]);
+
+  const years = Array.from(
+    { length: 5 },
+    (_, i) => new Date().getFullYear() - i,
+  );
+
+  /**
+   * Todas las actividades correspondientes
+   * a la región seleccionada.
+   */
+  const cardInfo: ActivityData[] = useMemo(() => {
+    return (
+      data?.data.filter(
+        (item) =>
+          item.region?.toLowerCase() === selectedRegion.toLowerCase(),
+      ) ?? []
+    );
+  }, [data, selectedRegion]);
+
+  /**
+   * Resultado general de la región seleccionada.
+   */
+  const regionResult = useMemo(() => {
+    return resultByRegion.find(
+      (item) =>
+        item.region.toLowerCase() === selectedRegion.toLowerCase(),
+    );
+  }, [resultByRegion, selectedRegion]);
+
+  /**
+   * Actividades únicamente del cuatrimestre seleccionado.
+   */
+  const filteredActivities = useMemo(() => {
+    return cardInfo.filter(
+      (item) => item.cuatrimestre === selectedCuatrimestre,
+    );
+  }, [cardInfo, selectedCuatrimestre]);
+
+  /**
+   * Agrupar actividades por mes.
+   */
+  const monthlyActivities = useMemo(() => {
+    const grouped = filteredActivities.reduce(
+      (acc, item) => {
+        const mes = item.mes || "Sin Mes";
+
+        const existingMonth = acc.find(
+          (month) => month.mes === mes,
+        );
+
+        if (existingMonth) {
+          existingMonth.programadas += 1;
+
+          if (item.estado === "Finalizado") {
+            existingMonth.finalizadas += 1;
+          }
+        } else {
+          acc.push({
+            mes,
+            programadas: 1,
+            finalizadas:
+              item.estado === "Finalizado" ? 1 : 0,
+          });
+        }
+
+        return acc;
+      },
+      [] as {
+        mes: string;
+        programadas: number;
+        finalizadas: number;
+      }[],
+    );
+
+    return grouped.sort(
+      (a, b) =>
+        mesesOrden.map(m=>m.toLowerCase()).indexOf(a.mes.toLowerCase()) -
+        mesesOrden.map(m=>m.toLowerCase()).indexOf(b.mes.toLowerCase()),
+    );
+  }, [filteredActivities]);
 
   return (
-    <div className="min-h-screen p-6 md:p-10">
+    <div className="min-h-screen">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
         <CustomHeader
-          title="Presentación de resultados 2026"
+          title={`Presentación de resultados ${selectedYear}`}
           description="Cumplimiento de actividades programadas, avances y resultados del manual de mantenimiento funcional."
         />
 
-        {/* Selector */}
-        <FourMonthSelector
-          selectedCuatrimestre={selectedCuatrimestre}
-          setSelectedCuatrimestre={setSelectedCuatrimestre}
+        <CustomSelector
+          values={regiones}
+          selectedItem={selectedRegion}
+          setItem={setSelectedRegion}
         />
-        {/* Cards */}
-        {Object.entries(groupedByRegion).map(([region, activities], index) => {
-          // Filtrar por cuatrimestre
-          const filteredActivities = activities.filter(
-            (item) => item.cuatrimestre === selectedCuatrimestre,
-          );
 
-          // Agrupar por mes
-          const monthlyActivities = filteredActivities.reduce(
-            (acc, item) => {
-              const mes = item.mes || "Sin Mes";
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center mb-2">
+          <div className="col-span-1">
+            <YearSelector
+              selectedYear={selectedYear}
+              setYear={setSelectedYear}
+              years={years}
+            />
+          </div>
 
-              const existingMonth = acc.find((m) => m.mes === mes);
+          <div className="col-span-1 sm:col-span-2">
+            <FourMonthSelector
+              selectedCuatrimestre={selectedCuatrimestre}
+              setSelectedCuatrimestre={setSelectedCuatrimestre}
+            />
+          </div>
+        </div>
 
-              if (existingMonth) {
-                existingMonth.programadas += 1;
+        {/* Una sola card para la región seleccionada */}
+        {selectedRegion && (
+          <div className="mb-6">
+            <EvidenciaResultsCard
+              title={`Dirección Regional ${selectedRegion}`}
+              region={selectedRegion}
+              monthlyActivities={monthlyActivities}
+              yearlyActivities={cardInfo}
+              cuatrimestre={selectedCuatrimestre}
+              mejoras={regionResult?.mejorasActivities.total}
+              ticket={regionResult?.tickets}
+            />
 
-                if (item.estado === "Finalizado") {
-                  existingMonth.finalizadas += 1;
-                }
-              } else {
-                acc.push({
-                  mes,
-                  programadas: 1,
-                  finalizadas: item.estado === "Finalizado" ? 1 : 0,
-                });
-              }
-
-              return acc;
-            },
-            [] as {
-              mes: string;
-              programadas: number;
-              finalizadas: number;
-            }[],
-          );
-
-          monthlyActivities.sort(
-            (a, b) =>
-              order.indexOf(a.mes.toLowerCase()) -
-              order.indexOf(b.mes.toLowerCase()),
-          );
-
-          return (
-            <div key={index} className="mb-6">
-              <EvidenciaMantenimientoCard
-                key={region}
-                title={`Dirección Regional ${region}`}
-                region={region}
-                monthlyActivities={monthlyActivities}
-                yearlyActivities={activities}
-                cuatrimestre={selectedCuatrimestre}
-              />
-              <Link to={`/home/resultados/${region.toLocaleLowerCase()}`}>
-                <Button variant={"outline"}>Ver más detalles</Button>
-              </Link>
-            </div>
-          );
-        })}
+            <Link
+              to={`/home/resultados/${selectedRegion.toLowerCase()}`}
+            >
+              <Button variant="outline">
+                Ver más detalles
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
 
-      <LoaderModal open={isLoading || isMejorasLoading} />
+      <LoaderModal
+        open={isLoading || isMejorasLoading}
+      />
     </div>
   );
 }

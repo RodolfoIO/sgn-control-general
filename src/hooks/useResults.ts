@@ -141,18 +141,18 @@ export const useResults = ({ year, cuatrimestre, region }: Props) => {
     const ticketsInFacility = {
       total:
         filteredTickets?.filter(
-          (ticket) => ticket.organizacion === facility.nombre_instalacion,
+          (ticket) => ticket.organizacion === facility.nombre_ticket,
         ).length || 0,
       done:
         filteredTickets?.filter(
           (ticket) =>
-            ticket.organizacion === facility.nombre_instalacion &&
+            ticket.organizacion === facility.nombre_ticket &&
             (ticket.estado === "Cerrado" || ticket.estado === "Respondido"),
         ).length || 0,
       inProgress:
         filteredTickets?.filter(
           (ticket) =>
-            ticket.organizacion === facility.nombre_instalacion &&
+            ticket.organizacion === facility.nombre_ticket &&
             ticket.estado === "Abierto",
         ).length || 0,
     };
@@ -208,7 +208,7 @@ export const useResults = ({ year, cuatrimestre, region }: Props) => {
         ?.filter(
           (activity) =>
             activity.instalacion_normalizada === facility.nombre_instalacion &&
-            activity.mostrar,
+            activity.mostrar === "VERDADERO",
         )
         ?.map((a) => a.url_despues_normalizado) || [];
 
@@ -217,7 +217,7 @@ export const useResults = ({ year, cuatrimestre, region }: Props) => {
         ?.filter((activity) => activity.instalacion_id === facility.id)
         ?.map((a) => a.imagen_despues) || [];
 
-    const carouselImages = [...manualImages, ...mejorasImages];
+    const carouselImages = [ ...mejorasImages, ...manualImages ];
 
     return {
       region,

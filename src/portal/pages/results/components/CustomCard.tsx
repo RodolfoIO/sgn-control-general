@@ -47,9 +47,10 @@ export interface RegionData {
 interface Props {
   title: string;
   regionData?: RegionData;
+  cuatrimestre: string;
 }
 
-const CustomCard = ({ title, regionData }: Props) => {
+const CustomCard = ({ title, regionData, cuatrimestre }: Props) => {
   const chartData = mesesOrden.map((mes) => {
     const ingreso = regionData?.ingresos?.find(
       (ingreso) => ingreso.mes === mes,
@@ -67,24 +68,28 @@ const CustomCard = ({ title, regionData }: Props) => {
     <div className="w-full min-w-0 mb-6">
       <div className="w-full min-w-0 border border-gray-200 rounded-lg overflow-hidden shadow-sm">
         <div className="bg-[#1e3a5f] text-white px-4 py-3">
-          <h2 className="font-semibold text-lg">{title}</h2>
+          <h2 className="font-semibold text-lg">{title} - {cuatrimestre}</h2>
         </div>
 
         <div className="p-5 min-w-0">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 min-w-0">
             <MiniCard
-            facility={title}
+              facility={title}
               redirectPath="/home/manuales/instalacion/"
               title="Actividades manual de mantenimiento"
               data={regionData?.manualActivities}
             />
 
             <MiniCard
+              facility={title}
+              redirectPath="/home/resultados/mejoras/"
               title="Actividades de mejora"
               data={regionData?.mejorasActivities}
             />
 
             <MiniCard
+              facility={title}
+              redirectPath="/home/ticket/"
               title="Tickets"
               data={regionData?.tickets}
             />

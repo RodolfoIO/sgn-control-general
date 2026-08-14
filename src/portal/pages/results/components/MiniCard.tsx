@@ -1,8 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { DemiCircleChart } from "./DemiCircleChart";
-import type { CustomData } from "./CustomCardRegion";
 import { useNavigate } from "react-router";
 import { normalizarTexto } from "@/features/tickets/helpers/normalizacion";
+import { removeAccents } from "@/lib/handleString";
+import type { CustomData } from "./CustomCard";
 
 interface MiniCardProps {
   title: string;
@@ -14,7 +15,7 @@ interface MiniCardProps {
 const MiniCard = ({ title, data, redirectPath,facility }: MiniCardProps) => {
   const navigate = useNavigate()
   return (
-    <Card onClick={()=>navigate(`${redirectPath}${normalizarTexto(facility).toLowerCase().replaceAll(" ","-")}`)} className="cursor-pointer">
+    <Card onClick={()=>navigate(`${redirectPath}${normalizarTexto(removeAccents(facility)).toLowerCase().replaceAll(" ","-")}`)} className="cursor-pointer">
       <CardContent>
         <h3 className="text-gray-700 text-md mb-2 text-center">
           {title}

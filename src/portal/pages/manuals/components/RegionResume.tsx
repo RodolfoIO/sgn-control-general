@@ -13,6 +13,8 @@ import { Link } from "react-router";
 import FourMonthSelector from "../../../../components/FourMonthSelector";
 import { Button } from "@/components/ui/button";
 import CustomHeader from "@/components/CustomHeader";
+import { useResults } from "@/hooks/useResults";
+import YearSelector from "@/components/YearSelector";
 
 export function RegionResume() {
   const { data, isLoading } = useManualActivitiesQuery();
@@ -20,10 +22,19 @@ export function RegionResume() {
 
   const cardInfo: ActivityData[] = data?.data || [];
 
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
+
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
     "Primer cuatrimestre",
   );
-
+  const {resultByRegion} = useResults({
+    year: selectedYear,
+    cuatrimestre: selectedCuatrimestre,
+  });
+  const years = Array.from(
+    { length: 5 },
+    (_, i) => new Date().getFullYear() - i,
+  );
   const groupedByRegion = {
     Metropolitana: cardInfo.filter((item) => item.region === "Metropolitana"),
     Central: cardInfo.filter((item) => item.region === "Central"),
@@ -58,10 +69,22 @@ export function RegionResume() {
         />
 
         {/* Selector */}
-        <FourMonthSelector
-          selectedCuatrimestre={selectedCuatrimestre}
-          setSelectedCuatrimestre={setSelectedCuatrimestre}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center mb-2">
+        <div className="col-span-1">
+          <YearSelector
+            selectedYear={selectedYear}
+            setYear={setSelectedYear}
+            years={years}
+          />
+        </div>
+
+        <div className="col-span-1 sm:col-span-2">
+          <FourMonthSelector
+            selectedCuatrimestre={selectedCuatrimestre}
+            setSelectedCuatrimestre={setSelectedCuatrimestre}
+          />
+        </div>
+      </div>
         {/* Cards */}
         {Object.entries(groupedByRegion).map(([region, activities], index) => {
           // Filtrar por cuatrimestre

@@ -19,4 +19,5 @@ export interface Facility {
     url_ubicacion:        string;
     director_colaborador_id: string;
     url_imagen:            string;
+    nombre_ticket: string;
 }
