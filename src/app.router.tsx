@@ -20,6 +20,11 @@ import AuthorizationPage from "./auth/authorization/page/AuthorizationPage";
 import TravelComissionsLayout from "./portal/pages/travel/page/TravelComissionsLayout";
 import TravelReportPage from "./portal/pages/travel/report/page/TravelReportPage";
 import TravelReportsPage from "./portal/pages/travel/reports/page/TravelReportsPage";
+import ResultsByRegionPage from "./portal/pages/results/page/ResultsByRegionPage";
+import ResultsByFacilityPage from "./portal/pages/results/page/ResultsByFacilityPage";
+import { ResultRegionResume } from "./portal/pages/results/components/ResultRegionResume";
+import MejorasByFacility from "./portal/pages/results/components/MejorasByFacility";
+import TicketsByFacility from "./portal/pages/results/components/TicketsByFacility";
 
 export const appRouter = createHashRouter([
   {
@@ -74,6 +79,29 @@ export const appRouter = createHashRouter([
             path: "instalacion/:instalacion",
             element: <ManualsFacityPage />,
           }
+        ],
+      },
+      {
+        path: "resultados",
+        element: <ResultsByRegionPage />,
+        children: [
+          {
+            index: true,
+            element: <ResultRegionResume />,
+          },
+          {
+            path: ":region",
+            element: <ResultsByFacilityPage />,
+          },
+          {
+            path: "mejoras/:instalacion",
+            element: <MejorasByFacility />,
+          },
+          
+          {
+            path: "tickets/:instalacion",
+            element: <TicketsByFacility />,
+          },
         ],
       },
       {

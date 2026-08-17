@@ -27,4 +27,7 @@ export interface AccionesMejora {
     cuatrimestre: Cuatrimestre;
     region: string;
     instalacion_id: string;
+    url_cloudinary: string;
+    url_cloudinary_antes: string;
+    actividad_id: string;
 }

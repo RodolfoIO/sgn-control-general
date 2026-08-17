@@ -163,9 +163,21 @@ const menuGroups: MenuGroup[] = [
         name: "informe de comision",
         title: "Informes de comision",
         url: "/home/viaticos/informes",
-        icon: BriefcaseBusiness
-      }
-    ]
+        icon: BriefcaseBusiness,
+      },
+    ],
+  },
+
+  {
+    title: "Resultados",
+    items: [
+      {
+        name: "informe de resultados",
+        title: "Informe de resultados",
+        url: "/home/resultados",
+        icon: NotebookIcon,
+      },
+    ],
   },
 ];
 
@@ -185,7 +197,7 @@ const accessPages = (
     .filter((group) => group.items.length > 0);
 };
 
-const allAccessRoles = ["heroe","admin"]
+const allAccessRoles = ["heroe", "admin"];
 
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
@@ -194,7 +206,7 @@ export const AdminSidebar = () => {
   const { permissions } = usePermissionStore((state) => state);
 
   const allowedGroups = useMemo(() => {
-    if (!user) return []
+    if (!user) return [];
     if (allAccessRoles.includes(user.rol)) return menuGroups;
     return accessPages(menuGroups, permissions);
   }, [user, permissions]);

@@ -35,6 +35,8 @@ interface Props {
   monthlyActivities: MonthlyActivity[];
   yearlyActivities: ActivityData[];
   cuatrimestre: string;
+  mejoras?: number;
+  ticket?: number;
 }
 
 const EvidenciaMantenimientoCard = ({
@@ -42,6 +44,8 @@ const EvidenciaMantenimientoCard = ({
   monthlyActivities,
   yearlyActivities,
   cuatrimestre,
+  mejoras,
+  ticket
 }: Props) => {
   const totalActividades = monthlyActivities.reduce(
     (acc, item) => acc + item.programadas,
@@ -56,14 +60,12 @@ const EvidenciaMantenimientoCard = ({
   );
   const totalAnual = yearlyActivities.length;
 
-const finalizadasAnual = yearlyActivities.filter(
-    item => item.estado === "Finalizado"
-).length;
+  const finalizadasAnual = yearlyActivities.filter(
+    (item) => item.estado === "Finalizado",
+  ).length;
 
-const avanceAnual =
-    totalAnual === 0
-        ? 0
-        : Math.round((finalizadasAnual / totalAnual) * 100);
+  const avanceAnual =
+    totalAnual === 0 ? 0 : Math.round((finalizadasAnual / totalAnual) * 100);
 
   const chartData = {
     labels: monthlyActivities.map((item) => item.mes),
@@ -155,9 +157,7 @@ const avanceAnual =
     <div className="grid md:grid-cols-2 gap-6">
       <div className="border border-gray-200 rounded-lg overflow-hidden shadow-sm">
         <div className="bg-[#1e3a5f] text-white px-4 py-3">
-          <h2 className="font-semibold text-lg">
-            {title}
-          </h2>
+          <h2 className="font-semibold text-lg">{title}</h2>
         </div>
         <div className="p-5 bg-white">
           <p className="text-gray-700 text-sm mb-6">
@@ -183,7 +183,7 @@ const avanceAnual =
           </div>
 
           {/* Avance Anual */}
-          <div>
+          <div className="mb-6">
             <h3 className="text-[#c41e3a] font-semibold tracking-wider text-xs uppercase mb-2">
               Avance Anual
             </h3>
@@ -197,6 +197,24 @@ const avanceAnual =
               />
             </div>
           </div>
+          {/* Actividades de mejora */}
+          {mejoras && <div className="mb-6">
+            <h3 className="text-[#c41e3a] font-semibold tracking-wider text-xs uppercase mb-2">
+              Actividades de mejora realizadas
+            </h3>
+            <p className="text-[#1e3a5f] text-4xl font-bold mb-2">
+              {avanceAnual || 0}%
+            </p>
+          </div>}
+          {/* Ticket */}
+          {ticket && <div className="mb-6">
+            <h3 className="text-[#c41e3a] font-semibold tracking-wider text-xs uppercase mb-2">
+              Ticket generados
+            </h3>
+            <p className="text-[#1e3a5f] text-4xl font-bold mb-2">
+              {avanceAnual || 0}%
+            </p>
+          </div>}
         </div>
       </div>
 
@@ -207,7 +225,7 @@ const avanceAnual =
             Avances
           </h2>
         </div>
-        <div className="p-5 bg-white h-87.5">
+        <div className="p-5 bg-white h-100">
           <Bar data={chartData} options={chartOptions} />
         </div>
       </div>

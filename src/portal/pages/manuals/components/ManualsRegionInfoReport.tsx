@@ -3,7 +3,7 @@ import { useManualActivitiesQuery } from "@/queries/useManualActivitiesQuery";
 import { Link, useParams } from "react-router";
 import EvidenciaMantenimientoCard from "../components/EvidenciaMantenimientoCard";
 import { removeAccents } from "@/lib/handleString";
-import FourMonthSelector from "../components/FourMonthSelector";
+import FourMonthSelector from "../../../../components/FourMonthSelector";
 import { useState } from "react";
 import { LoaderModal } from "@/components/loader";
 import { Button } from "@/components/ui/button";

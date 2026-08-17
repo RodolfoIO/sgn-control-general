@@ -9,6 +9,8 @@ export interface Ticket {
   asunto: string;
   de: string;
   correo: string;
+  cuatrimestre: string;
+  anio: number;
 
   departamento: string;
   temaAyuda: string;
@@ -23,4 +25,5 @@ export interface Ticket {
 
   agente: string;
   organizacion: string;
+  region: string;
 }

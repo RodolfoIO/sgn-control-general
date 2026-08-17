@@ -7,7 +7,7 @@ interface Props {
 
 const FourMonthSelector = ({selectedCuatrimestre,setSelectedCuatrimestre}: Props) => {
   return (
-    <div className="text-lg font-semibold mb-6 w-full">
+    <div className="text-lg font-semibold mb-4 bg-white p-2 rounded-md w-full">
           <Tabs
             value={selectedCuatrimestre}
             onValueChange={setSelectedCuatrimestre}
@@ -16,15 +16,15 @@ const FourMonthSelector = ({selectedCuatrimestre,setSelectedCuatrimestre}: Props
             <TabsList
             className="w-full"
             >
-              <TabsTrigger value="Primer cuatrimestre">
+              <TabsTrigger className="cursor-pointer" value="Primer cuatrimestre">
                 Primer cuatrimestre
               </TabsTrigger>
 
-              <TabsTrigger value="Segundo cuatrimestre">
+              <TabsTrigger className="cursor-pointer" value="Segundo cuatrimestre">
                 Segundo cuatrimestre
               </TabsTrigger>
 
-              <TabsTrigger value="Tercer cuatrimestre">
+              <TabsTrigger className="cursor-pointer" value="Tercer cuatrimestre">
                 Tercer cuatrimestre
               </TabsTrigger>
             </TabsList>

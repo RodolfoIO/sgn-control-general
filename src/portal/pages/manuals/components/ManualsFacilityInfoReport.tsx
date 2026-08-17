@@ -3,11 +3,10 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
-import FourMonthSelector from "../components/FourMonthSelector";
+import FourMonthSelector from "../../../../components/FourMonthSelector";
 
 import {
   useManualActivitiesQuery,
-  useMejorasActivitiesQuery,
 } from "@/queries/useManualActivitiesQuery";
 import { ActivityDetails } from "../components/ActivityDetail";
 import { removeAccents } from "@/lib/handleString";
@@ -15,9 +14,8 @@ import { removeAccents } from "@/lib/handleString";
 import type { ActivityData } from "@/interfaces/manualActivities.interface";
 import { LoaderModal } from "@/components/loader";
 import { Button } from "@/components/ui/button";
-import type { MejorasInterface } from "@/interfaces/mejoras.interface";
-import { MejorasActivityDetails } from "./MejorasActivityDetail";
 import { useFacilities } from "@/hooks/useFacilities";
+import CustomHeader from "@/components/CustomHeader";
 
 const ManualsFacilityInfoReport = () => {
   const [selectedCuatrimestre, setSelectedCuatrimestre] = useState(
@@ -26,8 +24,6 @@ const ManualsFacilityInfoReport = () => {
 
   const instalacion = useParams().instalacion;
   const { data, isLoading } = useManualActivitiesQuery();
-  const { data: mejorasData = [], isLoading: isMejorasLoading } =
-    useMejorasActivitiesQuery();
   const { facilitiesData } = useFacilities();
   const facility = facilitiesData?.find(
     (f) =>
@@ -43,27 +39,12 @@ const ManualsFacilityInfoReport = () => {
           ) === instalacion,
       )
       .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
-  const mejorasActivities =
-    mejorasData
-      .filter(
-        (item: MejorasInterface) =>
-          removeAccents(
-            item.instalacion_deportiva.toLowerCase().replace(/\s+/g, "-"),
-          ) === instalacion,
-      )
-      .filter((a) => a.cuatrimestre === selectedCuatrimestre) ?? [];
-
   return (
     <div>
-      <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-4">
-        <Button>
-          <ArrowLeft />
-          Volver a detalle region
-        </Button>
-      </Link>
       <div className="min-h-screen text-(--on-surface)">
+        <CustomHeader title={`Actividades de mantenimiento funcional - ${facility?.nombre_instalacion}`} description="Detalle de actividades realizadas conforme el Manual de Mantenimiento Funcional." />
         {/* Content Body */}
-        <div className="p-4 md:p-8 max-w-360 mx-auto w-full">
+        <div className="max-w-360 mx-auto w-full">
           <section className="mb-8">
             <div className="flex flex-col justify-between gap-4">
                 <h3 className="text-2xl md:text-3xl font-bold text-(--on-surface) tracking-tight capitalize">
@@ -106,21 +87,15 @@ const ManualsFacilityInfoReport = () => {
               <div>Sin informacion</div>
             )}
           </div>
-          <div className="space-y-12">
-            {mejorasActivities.length > 0 && (
-              <h1 className="text-2xl md:text-3xl font-bold text-(--on-surface) tracking-tight mt-8">
-                Mejoras realizadas en {facility?.nombre_instalacion ?? "la instalación deportiva"} durante el{" "}
-                {selectedCuatrimestre.toLowerCase()}:
-              </h1>
-            )}
-            {mejorasActivities.length > 0 &&
-              mejorasActivities.map((activity: MejorasInterface) => (
-                <MejorasActivityDetails key={activity.id} activity={activity} />
-              ))}
-          </div>
         </div>
       </div>
-      <LoaderModal open={isLoading || isMejorasLoading} />
+      <Link to={`/home/manuales/${activities[0]?.region}`} className="mb-4">
+        <Button>
+          <ArrowLeft />
+          Volver a detalle region
+        </Button>
+      </Link>
+      <LoaderModal open={isLoading} />
     </div>
   );
 };
