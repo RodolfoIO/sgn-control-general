@@ -32,12 +32,25 @@ export const useNewReport = (selectedYear: number) => {
       (f) => f.director_colaborador_id === user.colaborador_id,
     );
 
-    return ownFacilities.length ? ownFacilities : facilitiesData;
+    const availableFacilities = ownFacilities.length ? ownFacilities : facilitiesData;
+
+    return [...new Map(
+      availableFacilities.map((facility) => [facility.id, facility]),
+    ).values()];
   }, [facilitiesData, user]);
+
+  const departments = useMemo(
+    () =>
+      [...new Set(facilitiesData.map((facility) => facility.departamento))]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b)),
+    [facilitiesData],
+  );
 
   return {
     filteredViaticos,
     filteredFacilities,
+    departments,
     isLoading,
     years,
   };

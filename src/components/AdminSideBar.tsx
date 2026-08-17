@@ -157,12 +157,12 @@ const menuGroups: MenuGroup[] = [
     ],
   },
   {
-    title: "Viaticos",
+    title: "Visitas",
     items: [
       {
-        name: "informe de comision",
-        title: "Informes de comision",
-        url: "/home/viaticos/informes",
+        name: "informe de visita",
+        title: "Informes de visita",
+        url: "/home/visitas/informes",
         icon: BriefcaseBusiness,
       },
     ],

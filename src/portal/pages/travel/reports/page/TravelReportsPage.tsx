@@ -3,8 +3,8 @@ import { TravelComissionsTable } from "../components/TravelComissionsTable";
 import { Button } from "@/components/ui/button";
 import NewTravelInformDialog from "../../report/components/NewReportDialog/NewReportDialog";
 import { useGetTravelInformsQuery } from "@/queries/travels/useTravelsQuery";
-import { LoaderModal } from "@/components/loader";
 import { useAuthStore } from "@/store/auth.store";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TravelReportsPage = () => {
   const {user} = useAuthStore();
@@ -51,13 +51,21 @@ const TravelReportsPage = () => {
         </Button>
       </div>
       {/* <SearchInput onSearch={setSearch} /> */}
-      <TravelComissionsTable data={travelInformsData} />
+      {isTravelInformsLoading ? (
+        <div className="space-y-2 rounded-md border p-4">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      ) : (
+        <TravelComissionsTable data={travelInformsData} />
+      )}
       <NewTravelInformDialog
         open={openNewTravelInformDialog}
         setOpen={setOpenNewTravelInformDialog}
         notToShowViaticos={viaticosWithInform}
       />
-      <LoaderModal open={isTravelInformsLoading} message="Cargando informes..." />
     </>
   );
 };

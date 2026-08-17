@@ -2,9 +2,11 @@ import {
   createInformFacility,
   createInformFacilityReport,
   createNewInform,
-  getTravelInformFacility,
-  getTravelInformFacilityReport,
+  deleteInformFacility,
+  deleteInformFacilityReport,
+  getTravelInform,
   getTravelInforms,
+  confirmTravelInform,
   updateInformFacilityReport,
 } from "@/api/travels/informs.api";
 import type {
@@ -22,14 +24,27 @@ export const travelInformKeys = {
   list: (colaboradorId?: string) =>
     [...travelInformKeys.lists(), colaboradorId] as const,
 
-  facilities: (informId: string) =>
-    [...travelInformKeys.all, "facilities", informId] as const,
-
-  reports: (facilityId: string) =>
-    [...travelInformKeys.all, "reports", facilityId] as const,
+  detail: (informId: string) =>
+    [...travelInformKeys.all, "detail", informId] as const,
 };
 
+const refreshTravelInforms = (queryClient: ReturnType<typeof useQueryClient>) =>
+  queryClient.invalidateQueries({ queryKey: travelInformKeys.all });
 
+const updateCachedTravelInforms = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  updater: (inform: TravelInform) => TravelInform,
+) => {
+  queryClient.setQueriesData<TravelInform | TravelInform[]>(
+    { queryKey: travelInformKeys.all },
+    (cached) => {
+      if (!cached) return cached;
+      return Array.isArray(cached)
+        ? cached.map(updater)
+        : updater(cached);
+    },
+  );
+};
 
 export const useAddNewInformMutation = () => {
   const queryClient = useQueryClient();
@@ -38,11 +53,8 @@ export const useAddNewInformMutation = () => {
     mutationFn: (newInformData: Partial<TravelInform>) =>
       createNewInform(newInformData),
 
-    onSuccess: (newInform) => {
-      queryClient.setQueryData<TravelInform[]>(
-        travelInformKeys.list(newInform.colaborador_id),
-        (old = []) => [...old, newInform],
-      );
+    onSuccess: async () => {
+      await refreshTravelInforms(queryClient);
     },
   });
 };
@@ -54,19 +66,17 @@ export const useGetTravelInformsQuery = (
     queryKey: travelInformKeys.list(colaborador_id),
     queryFn: () => getTravelInforms(colaborador_id),
     retry: false,
-    staleTime: Infinity,
+    staleTime: 30_000,
   });
 };
 
-export const useGetTravelInformsFacilityQuery = (
-  informe_id: string,
-) => {
+export const useGetTravelInformQuery = (informId?: string) => {
   return useQuery({
-    queryKey: travelInformKeys.facilities(informe_id),
-    queryFn: () => getTravelInformFacility(informe_id),
-    enabled: !!informe_id,
+    queryKey: travelInformKeys.detail(informId ?? ""),
+    queryFn: () => getTravelInform(informId!),
+    enabled: !!informId,
     retry: false,
-    staleTime: Infinity,
+    staleTime: 30_000,
   });
 };
 
@@ -77,11 +87,8 @@ export const useAddNewInformFacilityMutation = () => {
     mutationFn: (newFacility: Partial<TravelInformFacility>) =>
       createInformFacility(newFacility),
 
-    onSuccess: (facility) => {
-      queryClient.setQueryData<TravelInformFacility[]>(
-        travelInformKeys.facilities(facility.informe_id),
-        (old = []) => [...old, facility],
-      );
+    onSuccess: async () => {
+      await refreshTravelInforms(queryClient);
     },
   });
 };
@@ -98,14 +105,8 @@ export const useAddNewInformFacilityReportMutation = (
         informe_instalacion_id,
       }),
 
-    onSuccess: (report) => {
-      queryClient.setQueryData<TravelInformReport[]>(
-        travelInformKeys.reports(informe_instalacion_id),
-        (old = []) => [...old, report],
-      );
-      queryClient.invalidateQueries({
-        queryKey: travelInformKeys.lists(),
-      });
+    onSuccess: async () => {
+      await refreshTravelInforms(queryClient);
     },
   });
 };
@@ -117,35 +118,60 @@ export const useUpdateInformFacilityReportMutation = () => {
     mutationFn: (report: Partial<TravelInformReport>) =>
       updateInformFacilityReport(report),
 
-    onSuccess: (updatedReport) => {
-      queryClient.setQueryData<TravelInformReport[]>(
-        travelInformKeys.reports(updatedReport.informe_instalacion_id),
-        (old) => {
-          if (!old) return [];
-        
-          return old.map((report) =>
-            report.id === updatedReport.id
-              ? updatedReport
-              : report,
-          );
-        }
-      );
-      queryClient.invalidateQueries({
-        queryKey: travelInformKeys.lists(),
-      });
+    onSuccess: async () => {
+      await refreshTravelInforms(queryClient);
     },
   });
 };
 
-export const useGetTravelInformFacilityReportQuery = (
-  informe_instalacion_id: string,
-) => {
-  return useQuery({
-    queryKey: travelInformKeys.reports(informe_instalacion_id),
-    queryFn: () =>
-      getTravelInformFacilityReport(informe_instalacion_id),
-    enabled: !!informe_instalacion_id,
-    retry: false,
-    staleTime: Infinity,
+export const useDeleteInformFacilityReportMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (report: TravelInformReport) => deleteInformFacilityReport(report.id),
+    onSuccess: async (_, report) => {
+      updateCachedTravelInforms(queryClient, (inform) => ({
+        ...inform,
+        informe_instalacion: inform.informe_instalacion?.map((facility) =>
+          facility.id === report.informe_instalacion_id
+            ? {
+                ...facility,
+                reportes: facility.reportes?.filter(
+                  (item) => item.id !== report.id,
+                ),
+              }
+            : facility,
+        ),
+      }));
+      await refreshTravelInforms(queryClient);
+    },
+  });
+};
+
+export const useDeleteInformFacilityMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (facility: TravelInformFacility) => deleteInformFacility(facility.id),
+    onSuccess: async (_, facility) => {
+      updateCachedTravelInforms(queryClient, (inform) => ({
+        ...inform,
+        informe_instalacion: inform.informe_instalacion?.filter(
+          (item) => item.id !== facility.id,
+        ),
+      }));
+      await refreshTravelInforms(queryClient);
+    },
+  });
+};
+
+export const useConfirmTravelInformMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: confirmTravelInform,
+    onSuccess: async () => {
+      await refreshTravelInforms(queryClient);
+    },
   });
 };

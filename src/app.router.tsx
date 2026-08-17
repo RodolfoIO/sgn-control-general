@@ -131,7 +131,7 @@ export const appRouter = createHashRouter([
         ]
       },
       {
-        path: "viaticos",
+        path: "visitas",
         element: <TravelComissionsLayout />,
         children: [
           {

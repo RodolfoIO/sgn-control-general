@@ -13,10 +13,17 @@ import FacilitySelectorDialog from "./NewReportDialog/components/FacilitySelecto
 import type { TravelInform } from "@/interfaces/travels/travelInforms.interface";
 import { LoaderModal } from "@/components/loader";
 import {
-  useGetTravelInformsFacilityQuery,
-  useGetTravelInformsQuery,
+  useConfirmTravelInformMutation,
 } from "@/queries/travels/useTravelsQuery";
-import { confirmTravelInform } from "@/api/travels/informs.api";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Props {
   inform: TravelInform;
@@ -25,28 +32,35 @@ interface Props {
 export default function TravelCommissionsList({ inform }: Props) {
   const { filteredFacilities, isLoading: isFilteredFacilitiesLoading } =
     useNewReport(Number(inform.anio));
-  const { data: travelsInformData, isLoading: isTravelsInformDataLoading } =
-    useGetTravelInformsQuery();
-  const {
-    data: travelInformFacilityData,
-    isLoading: isTravelInformFacilityDataLoading,
-  } = useGetTravelInformsFacilityQuery(inform.id);
-  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
   const [openFacilityDialog, setOpenFacilityDialog] = useState(false);
-
-  const travelInformData = travelsInformData?.find((ti) => ti.id === inform.id);
+  const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
+  const { mutateAsync: confirmInform, isPending: isConfirming } =
+    useConfirmTravelInformMutation();
+  const facilities = inform.informe_instalacion ?? [];
+  const selectedFacilities = facilities.map((facility) => facility.instalacion_id);
 
   const viatico = {
-    correlativo: travelInformData?.viatico_id,
-    fechaInicio: travelInformData?.fecha_inicio,
-    fechaFin: travelInformData?.fecha_fin,
-    destino: travelInformData?.destino,
-    justificacion: travelInformData?.justificacion,
+    correlativo: inform.viatico_id,
+    fechaInicio: inform.fecha_inicio,
+    fechaFin: inform.fecha_fin,
+    destino: inform.destino,
+    justificacion: inform.justificacion,
+  };
+
+  const handleConfirm = async () => {
+    try {
+      await confirmInform(inform.id);
+      toast("Informe enviado para autorización correctamente");
+      setOpenConfirmDialog(false);
+    } catch (error) {
+      console.error("Error al enviar el informe:", error);
+      toast.error("No fue posible enviar el informe");
+    }
   };
 
   return (
     <>
-      <Label className="text-lg">Comision</Label>
+      <Label className="text-lg">Visita</Label>
       <ViaticoCard viatico={viatico!} />
       {!inform.es_confirmado && (
         
@@ -60,13 +74,13 @@ export default function TravelCommissionsList({ inform }: Props) {
       )}
 
 
-      {travelInformFacilityData?.map((f) => (
+      {facilities.map((f) => (
         <TravelCommissionCard key={f.id} inform={f} es_confirmado={inform.es_confirmado} />
       ))}
       {!inform.es_confirmado && (
         <Button
           className="w-full"
-          onClick={() => confirmTravelInform(inform.id)}
+          onClick={() => setOpenConfirmDialog(true)}
         >
           Enviar
           <SendHorizonalIcon />
@@ -76,19 +90,31 @@ export default function TravelCommissionsList({ inform }: Props) {
         travelInformId={inform.id}
         facilities={filteredFacilities}
         selectedFacilities={selectedFacilities}
-        setSelectedFacilities={setSelectedFacilities}
         open={openFacilityDialog}
         setOpen={setOpenFacilityDialog}
         fecha_inicio={viatico?.fechaInicio}
         fecha_fin={viatico?.fechaFin}
       />
-      <LoaderModal
-        open={
-          isFilteredFacilitiesLoading ||
-          isTravelsInformDataLoading ||
-          isTravelInformFacilityDataLoading
-        }
-      />
+      <LoaderModal open={isFilteredFacilitiesLoading} />
+      <Dialog open={openConfirmDialog} onOpenChange={setOpenConfirmDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Enviar informe para autorización?</DialogTitle>
+            <DialogDescription>
+              Al enviarlo, el informe quedará confirmado y ya no podrá editar
+              ni eliminar sus reportes.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenConfirmDialog(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleConfirm} disabled={isConfirming}>
+              {isConfirming ? "Enviando..." : "Enviar y autorizar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

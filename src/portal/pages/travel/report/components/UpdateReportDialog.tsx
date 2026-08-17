@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,7 +30,7 @@ import { useUpdateInformFacilityReportMutation } from "@/queries/travels/useTrav
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect } from "react";
 
 const priority = ["baja", "media", "alta", "urgente"] as const;
 
@@ -41,7 +41,7 @@ const reportType = [
   "punto a favor",
 ] as const;
 
-export const reportStatus = [
+const reportStatus = [
   "pendiente",
   "en curso",
   "en ejecucion",
@@ -49,7 +49,7 @@ export const reportStatus = [
   "fuera de tiempo",
 ] as const;
 
-export const updateReportSchema = z.object({
+const updateReportSchema = z.object({
   id: z.string(),
   informe_instalacion_id: z.string(),
   tipo_reporte: z.enum(reportType),
@@ -62,7 +62,7 @@ export const updateReportSchema = z.object({
   url_imagen: z.string().optional(),
 });
 
-export type UpdateReportForm = z.infer<typeof updateReportSchema>;
+type UpdateReportForm = z.infer<typeof updateReportSchema>;
 
 interface Props {
   report: TravelInformReport;
@@ -71,8 +71,7 @@ interface Props {
 }
 
 const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
-  const [enableButton, setEnableButton] = useState(false);
-  const { mutateAsync } = useUpdateInformFacilityReportMutation();
+  const { mutateAsync, isPending } = useUpdateInformFacilityReportMutation();
   const form = useForm<UpdateReportForm>({
     resolver: zodResolver(updateReportSchema),
     defaultValues: {
@@ -83,15 +82,34 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
       url_imagen: report.url_imagen ?? "",
     },
   });
-  const watch_url_imgen = form.watch("url_imagen");
-  const handleSave = (data: UpdateReportForm) => {
-    mutateAsync(data).then(() => toast("Reporte actualizado correctamente"));
-    form.reset();
-    setOpen(false);
+  const watch_url_imgen = useWatch({
+    control: form.control,
+    name: "url_imagen",
+  });
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        ...report,
+        observacion: report.observacion ?? "",
+        fecha_inicio: report.fecha_inicio ?? "",
+        fecha_fin: report.fecha_fin ?? "",
+        url_imagen: report.url_imagen ?? "",
+      });
+    }
+  }, [form, open, report]);
+
+  const handleSave = async (data: UpdateReportForm) => {
+    try {
+      await mutateAsync(data);
+      toast("Reporte actualizado correctamente");
+      setOpen(false);
+    } catch (error) {
+      console.error("Error al actualizar el reporte:", error);
+      toast.error("No fue posible actualizar el reporte");
+    }
   };
   
   const handleOpenChange = (isOpen: boolean) => {
-    if (form.formState.isDirty) setEnableButton(true);
     if (!isOpen) {
       form.reset();
     }
@@ -142,7 +160,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
 
                         <Select
                           onValueChange={field.onChange}
-                          defaultValue={field.value?.toString()}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
@@ -175,7 +193,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
 
                         <Select
                           onValueChange={field.onChange}
-                          defaultValue={field.value?.toString()}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
@@ -208,7 +226,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
 
                         <Select
                           onValueChange={field.onChange}
-                          defaultValue={field.value?.toString()}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
@@ -305,8 +323,12 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
                 )}
               </div>
 
-              <Button className="w-full col-span-2" type="submit" disabled={!enableButton}>
-                Actualizar reporte
+              <Button
+                className="w-full col-span-2"
+                type="submit"
+                disabled={!form.formState.isDirty || isPending}
+              >
+                {isPending ? "Actualizando..." : "Actualizar reporte"}
               </Button>
             </form>
           </Form>

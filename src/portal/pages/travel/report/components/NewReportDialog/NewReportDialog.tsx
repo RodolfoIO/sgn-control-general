@@ -26,8 +26,11 @@ import { useAuthStore } from "@/store/auth.store";
 import { useAddNewInformMutation } from "@/queries/travels/useTravelsQuery";
 import { useNavigate } from "react-router";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toInputDate } from "@/lib/handleDate";
 import type { TravelInform } from "@/interfaces/travels/travelInforms.interface";
+import { toast } from "sonner";
 
 interface Props {
   open: boolean;
@@ -46,9 +49,9 @@ const NewTravelInformDialog = ({ open, setOpen, notToShowViaticos }: Props) => {
   const { user } = useAuthStore();
 
   // 4. Queries
-  const { filteredViaticos, years } = useNewReport(selectedYear);
+  const { filteredViaticos, years, departments } = useNewReport(selectedYear);
   // 5. Mutations
-  const { mutateAsync } = useAddNewInformMutation();
+  const { mutateAsync, isPending } = useAddNewInformMutation();
 
   // 6. Form
   const form = useForm<NewReportForm>({
@@ -107,6 +110,7 @@ const maxDate = selectedViatico
       form.setValue("fecha_inicio", undefined);
       form.setValue("fecha_fin", undefined);
       form.setValue("destino", []);
+      form.setValue("justificacion", "");
     
       form.clearErrors([
         "fecha_inicio",
@@ -141,16 +145,21 @@ const maxDate = selectedViatico
   }, [viaticoId, selectedViatico, isWithoutViatico, form]);
 
   // 10. Handlers
-  const onSubmit = (formData: NewReportForm) => {
+  const onSubmit = async (formData: NewReportForm) => {
     const data: Partial<TravelInform> = {
       ...formData,
       fecha_inicio: toInputDate(formData.fecha_inicio) ?? "",
       fecha_fin: formData.fecha_fin ?? "",
     };
   
-    mutateAsync(data).then((inform) =>
-      navigate(`/home/viaticos/informe/${inform.id}`)
-    );
+    try {
+      const inform = await mutateAsync(data);
+      setOpen(false);
+      navigate(`/home/visitas/informe/${inform.id}`);
+    } catch (error) {
+      console.error("Error al crear el informe:", error);
+      toast.error("No fue posible crear el informe de visita");
+    }
   };
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -164,7 +173,7 @@ const maxDate = selectedViatico
         <DialogHeader>
           <DialogTitle>Nuevo informe de visita</DialogTitle>
           <DialogDescription>
-            Seleccione el viático y las instalaciones.
+            Seleccione el viático o registre una visita sin viático.
           </DialogDescription>
         </DialogHeader>
 
@@ -223,11 +232,64 @@ const maxDate = selectedViatico
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="destino"
+                  render={({ field }) => (
+                    <FormItem className="mb-4">
+                      <FormLabel>Departamentos visitados</FormLabel>
+                      <div className="grid grid-cols-2 gap-3 rounded-md border p-4 sm:grid-cols-3">
+                        {departments.map((department) => {
+                          const selected = field.value.includes(department);
+
+                          return (
+                            <label
+                              key={department}
+                              className="flex cursor-pointer items-center gap-2 text-sm"
+                            >
+                              <Checkbox
+                                checked={selected}
+                                onCheckedChange={(checked) =>
+                                  field.onChange(
+                                    checked
+                                      ? [...field.value, department]
+                                      : field.value.filter((item) => item !== department),
+                                  )
+                                }
+                              />
+                              {department}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="justificacion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Justificación de la visita</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Describa el motivo de la visita"
+                          className="min-h-24"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </>
             )}
 
-            <Button className="w-full mt-4" type="submit">
-              Crear informe
+            <Button className="w-full mt-4" type="submit" disabled={isPending}>
+              {isPending ? "Creando informe..." : "Crear informe"}
             </Button>
           </form>
         </Form>

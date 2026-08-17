@@ -46,7 +46,6 @@ interface Props {
   travelInformId: string;
   facilities: Facility[];
   selectedFacilities: string[];
-  setSelectedFacilities: React.Dispatch<React.SetStateAction<string[]>>;
   fecha_inicio?: string;
   fecha_fin?: string;
   open: boolean;
@@ -57,7 +56,6 @@ export default function FacilitySelectorDialog({
   travelInformId,
   facilities,
   selectedFacilities,
-  setSelectedFacilities,
   open,
   setOpen,
   fecha_inicio,
@@ -73,7 +71,7 @@ export default function FacilitySelectorDialog({
     },
   });
   const fechaInicio = form.watch("fecha_inicio");
-const {mutate} = useAddNewInformFacilityMutation();
+  const { mutateAsync } = useAddNewInformFacilityMutation();
   const minDate = toInputDate(fecha_inicio);
   const maxDate = toInputDate(fecha_fin);
   useEffect(() => {
@@ -114,8 +112,7 @@ const {mutate} = useAddNewInformFacilityMutation();
     form.setValue("fecha_fin", e.target.value);
   };
 
-  //TODO: agregar logica de posteo de informacion
-  const handleSave = (data: FormValues) => {
+  const handleSave = async (data: FormValues) => {
     if (selectedFacilities.includes(data.instalacion_id)) {
       alert("La instalación fue seleccionada anteriormente");
       return;
@@ -136,10 +133,13 @@ const {mutate} = useAddNewInformFacilityMutation();
       return;
     }
 
-    setSelectedFacilities((prev) => [...prev, data.instalacion_id]);
-    mutate(data);
-
-    setOpen(false);
+    try {
+      await mutateAsync(data);
+      setOpen(false);
+    } catch (error) {
+      console.error("Error al agregar la instalación:", error);
+      alert("No fue posible agregar la instalación");
+    }
   };
 
   return (

@@ -102,7 +102,6 @@ const columns = [
 ];
 
 export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
-  if (data.length === 0) return;
   const navigate = useNavigate();
 
   const table = useReactTable({
@@ -110,6 +109,8 @@ export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  if (data.length === 0) return <p>No hay informes de visita.</p>;
 
   return (
     <div className="bg-white rounded-md border border-gray-200">
@@ -138,7 +139,7 @@ export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
               key={row.id}
               className="hover:bg-slate-200 cursor-pointer"
               onClick={() =>
-                navigate(`/home/viaticos/informe/${row.original.id}`)
+                navigate(`/home/visitas/informe/${row.original.id}`)
               }
             >
               {row.getVisibleCells().map((cell) => (

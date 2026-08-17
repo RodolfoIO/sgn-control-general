@@ -15,9 +15,11 @@ import {
 } from "@/components/ui/select";
 import type { Viatico } from "@/interfaces/viatico.interface";
 import { handleDate } from "@/lib/handleDate";
+import type { Control } from "react-hook-form";
+import type { NewReportForm } from "../schema";
 
 interface Props {
-  control: any;
+  control: Control<NewReportForm>;
   viaticos: Viatico[];
 }
 

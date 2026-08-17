@@ -46,7 +46,7 @@ export const createInformFacilityReport = async (
 ): Promise<TravelInformReport> => {
 
   const cleanPayload = Object.fromEntries(
-    Object.entries(payload).filter(([_, value]) => value !== "")
+    Object.entries(payload).filter(([, value]) => value !== "")
   );
 
   const { data, error } = await supabase
@@ -71,7 +71,7 @@ export const updateInformFacilityReport = async (
   const { id, ...rest } = payload;
 
   const cleanPayload = Object.fromEntries(
-    Object.entries(rest).filter(([_, value]) => value !== "")
+    Object.entries(rest).filter(([, value]) => value !== "")
   );
 
   const { data, error } = await supabase
@@ -87,43 +87,56 @@ export const updateInformFacilityReport = async (
   return data;
 };
 
-export const getTravelInformFacilityReport = async (informe_instalacion_id: string): Promise<TravelInformReport[]> => {
-  const { data, error } = await supabase
+export const deleteInformFacilityReport = async (id: string): Promise<void> => {
+  const { error } = await supabase
     .schema("visitas")
     .from("reportes")
-    .select("*")
-    .eq("informe_instalacion_id",informe_instalacion_id);
+    .delete()
+    .eq("id", id);
 
-  if (error) {
-    console.error(
-      `Error buscando el reporte del informe de visita de Supabase:`,
-      error,
-    );
-    throw new Error("Error fetching travel inform report inform");
-  }
-  return data;
+  if (error) throw error;
 };
+
+export const deleteInformFacility = async (id: string): Promise<void> => {
+  const { error: reportsError } = await supabase
+    .schema("visitas")
+    .from("reportes")
+    .delete()
+    .eq("informe_instalacion_id", id);
+
+  if (reportsError) throw reportsError;
+
+  const { error } = await supabase
+    .schema("visitas")
+    .from("informe_instalaciones")
+    .delete()
+    .eq("id", id);
+
+  if (error) throw error;
+};
+
+const travelInformColumns = `
+  id,
+  fecha_elaboracion,
+  viatico_id,
+  colaborador_id,
+  nombres,
+  apellidos,
+  justificacion,
+  anio,
+  fecha_inicio,
+  fecha_fin,
+  destino,
+  porcentaje_avance,
+  es_confirmado
+`;
 
 export const getTravelInforms = async (
   colaborador_id?: string
 ): Promise<TravelInform[]> => {
   let query = supabase
   .from("vw_informe_instalacion_reporte")
-  .select(`
-    id,
-    fecha_elaboracion,
-    viatico_id,
-    colaborador_id,
-    nombres,
-    apellidos,
-    justificacion,
-    anio,
-    fecha_inicio,
-    fecha_fin,
-    destino,
-    porcentaje_avance,
-    es_confirmado
-  `);
+  .select(travelInformColumns);
 
   if (colaborador_id) {
     query = query.eq("colaborador_id", colaborador_id);
@@ -142,11 +155,12 @@ export const getTravelInforms = async (
   return data ?? [];
 };
 
-export const getTravelInformFacility = async (informe_id: string): Promise<TravelInformFacility[]> => {
+export const getTravelInform = async (id: string): Promise<TravelInform | null> => {
   const { data, error } = await supabase
-    .from("vw_informe_instalacion")
-    .select("*")
-    .eq("informe_id",informe_id);
+    .from("vw_informe_instalacion_reporte")
+    .select(`${travelInformColumns}, informe_instalacion`)
+    .eq("id", id)
+    .maybeSingle();
 
   if (error) {
     console.error(

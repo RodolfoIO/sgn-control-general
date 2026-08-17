@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type {
   Priority,
   ReportStatus,
@@ -11,11 +11,15 @@ import { Pencil, Trash2 } from "lucide-react";
 import UpdateReportDialog from "./UpdateReportDialog";
 import DropdownBadge from "./DropdownBadge";
 import { toast } from "sonner";
-import { useUpdateInformFacilityReportMutation } from "@/queries/travels/useTravelsQuery";
+import {
+  useDeleteInformFacilityReportMutation,
+  useUpdateInformFacilityReportMutation,
+} from "@/queries/travels/useTravelsQuery";
+import DeleteReportDialog from "./DeleteReportDialog";
 
 interface Props {
   activity: TravelInformReport;
-  es_confirmado?: boolean;
+  es_confirmado: boolean;
 }
 
 export default function TravelActivityItem({ activity, es_confirmado }: Props) {
@@ -23,29 +27,35 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
     activity.estado,
   );
   const [open, setOpen] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
-    const { mutateAsync } = useUpdateInformFacilityReportMutation();
-  
+  const { mutateAsync: updateReport } = useUpdateInformFacilityReportMutation();
+  const { mutateAsync: deleteReport, isPending: isDeleting } =
+    useDeleteInformFacilityReportMutation();
 
-    useEffect(() => {
-      const updateStatus = async () => {
-        try {
-    
-          const data = await mutateAsync({
-            id: activity.id,
-            estado: status as ReportStatus,
-          });
-    
-          toast(`Estado actualizado: ${data.descripcion}`);
-        } catch (error) {
-          console.error("Error updating status:", error);
-          toast("Error al actualizar el estado");
-        }
-      };
-    
-      updateStatus();
-    }, [status]);
-  
+  const handleStatusChange = async (newStatus: ReportStatus) => {
+    if (newStatus === activity.estado) return;
+
+    try {
+      await updateReport({ id: activity.id, estado: newStatus });
+      setStatus(newStatus);
+      toast("Estado actualizado correctamente");
+    } catch (error) {
+      console.error("Error al actualizar el estado:", error);
+      toast.error("No fue posible actualizar el estado");
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteReport(activity);
+      toast("Reporte eliminado correctamente");
+      setOpenDeleteDialog(false);
+    } catch (error) {
+      console.error("Error al eliminar el reporte:", error);
+      toast.error("No fue posible eliminar el reporte");
+    }
+  };
 
   const handleEdit = () => {
     setOpen(true);
@@ -75,7 +85,7 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
           <div className="flex gap-4">
             <StatusBadge status={activity.prioridad} />
             {!es_confirmado ? (
-              <DropdownBadge status={status} setValue={setStatus} />
+              <DropdownBadge status={status} setValue={handleStatusChange} />
             ) : (
               <StatusBadge status={activity.estado} />
             )}
@@ -93,13 +103,17 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
             />
           )}
 
-          {es_confirmado && (
+          {!es_confirmado && (
             <div className="flex flex-col gap-2">
               <Button size="sm" variant="outline" onClick={handleEdit}>
                 <Pencil className="h-4 w-4" />
               </Button>
 
-              <Button size="sm" variant="destructive" onClick={handleEdit}>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setOpenDeleteDialog(true)}
+              >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
@@ -107,6 +121,12 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
         </div>
       </div>
       <UpdateReportDialog report={activity} open={open} setOpen={setOpen} />
+      <DeleteReportDialog
+        open={openDeleteDialog}
+        isDeleting={isDeleting}
+        onOpenChange={setOpenDeleteDialog}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

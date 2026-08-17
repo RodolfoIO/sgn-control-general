@@ -1,22 +1,27 @@
 
 import { useParams } from "react-router";
 import TravelCommissionsList from "../components/TravelCommissionsList";
-import { useGetTravelInformsQuery } from "@/queries/travels/useTravelsQuery";
-import { LoaderModal } from "@/components/loader";
+import { useGetTravelInformQuery } from "@/queries/travels/useTravelsQuery";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TravelReportPage = () => {
   const { id } = useParams();
 
-  const { data, isLoading } = useGetTravelInformsQuery();
+  const { data: travelInfo, isLoading } = useGetTravelInformQuery(id);
 
-  const travelInfo = data?.find(inform=>inform.id===id)
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-36" />
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
 
   if (!travelInfo) return <h1>No hay información</h1>;
 
-  return <div>
-    <TravelCommissionsList inform={travelInfo} />
-    <LoaderModal open={isLoading} />
-  </div>;
+  return <TravelCommissionsList inform={travelInfo} />;
 };
 
 export default TravelReportPage;

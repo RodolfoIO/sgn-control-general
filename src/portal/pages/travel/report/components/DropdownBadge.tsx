@@ -10,7 +10,7 @@ import type { Priority, ReportStatus } from "@/interfaces/travels/travelInforms.
 
 interface Props {
     status: ReportStatus | Priority;
-    setValue: (status: ReportStatus | Priority)=>void;
+    setValue: (status: ReportStatus)=>void;
 }
 
 const DropdownBadge = ({status,setValue}: Props) => {
