@@ -92,7 +92,8 @@ export const deleteInformFacilityReport = async (id: string): Promise<void> => {
     .schema("visitas")
     .from("reportes")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) throw error;
 };
@@ -106,13 +107,18 @@ export const deleteInformFacility = async (id: string): Promise<void> => {
 
   if (reportsError) throw reportsError;
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .schema("visitas")
     .from("informe_instalaciones")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) throw error;
+
+  if (!data || data.length !== 1) {
+    throw new Error("No se eliminó la instalación. Verifique los permisos de Supabase.");
+  }
 };
 
 const travelInformColumns = `
@@ -128,7 +134,8 @@ const travelInformColumns = `
   fecha_fin,
   destino,
   porcentaje_avance,
-  es_confirmado
+  es_confirmado,
+  informe_instalacion
 `;
 
 export const getTravelInforms = async (

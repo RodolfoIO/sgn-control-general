@@ -12,8 +12,8 @@ export const LayoutPage = () => {
         <SidebarProvider>
           <AdminSidebar />
 
-          <div className="flex-1 flex flex-col">
-            <main className="flex-1 p-20">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <main className="min-w-0 flex-1 overflow-x-hidden p-20">
               <ScrollToTop />
               <Outlet />
             </main>

@@ -110,7 +110,7 @@ export default function TravelCommissionsList({ inform }: Props) {
               Cancelar
             </Button>
             <Button onClick={handleConfirm} disabled={isConfirming}>
-              {isConfirming ? "Enviando..." : "Enviar y autorizar"}
+              {isConfirming ? "Enviando..." : "Enviar"}
             </Button>
           </DialogFooter>
         </DialogContent>

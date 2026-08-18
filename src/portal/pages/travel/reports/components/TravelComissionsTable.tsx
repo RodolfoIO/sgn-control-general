@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useNavigate } from "react-router";
+import { Badge } from "@/components/ui/badge";
 
 interface CustomTableProps {
   data?: TravelInform[];
@@ -43,6 +44,11 @@ const progressColor = (percentage: number) => {
 };
 
 const columns = [
+  columnHelper.display({
+    id: "responsable",
+    cell: ({ row }) => `${row.original.nombres} ${row.original.apellidos}`,
+    header: () => <span>Responsable</span>,
+  }),
   columnHelper.accessor("viatico_id", {
     cell: (info) => info.getValue(),
     header: () => <span>Viatico</span>,
@@ -99,6 +105,17 @@ const columns = [
     },
     header: () => <span>Avance</span>,
   }),
+  columnHelper.accessor("es_confirmado", {
+    cell: (info) =>
+      info.getValue() ? (
+        <Badge variant="secondary">Confirmado</Badge>
+      ) : (
+        <Badge variant="outline" className="border-amber-500 text-amber-700">
+          Borrador
+        </Badge>
+      ),
+    header: () => <span>Estado</span>,
+  }),
 ];
 
 export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
@@ -113,15 +130,15 @@ export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
   if (data.length === 0) return <p>No hay informes de visita.</p>;
 
   return (
-    <div className="bg-white rounded-md border border-gray-200">
-      <table className="w-full border-separate border-spacing-0">
+    <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-md border border-gray-200 bg-white">
+      <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="bg-slate-500 text-white p-4 text-left"
+                  className="bg-slate-500 p-4 text-left text-white"
                 >
                   {flexRender(
                     header.column.columnDef.header,
@@ -143,7 +160,7 @@ export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
               }
             >
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="p-4 border-b border-gray-200">
+                <td key={cell.id} className="border-b border-gray-200 p-4 align-top">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

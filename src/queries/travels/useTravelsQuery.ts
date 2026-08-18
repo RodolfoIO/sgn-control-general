@@ -126,7 +126,6 @@ export const useUpdateInformFacilityReportMutation = () => {
 
 export const useDeleteInformFacilityReportMutation = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (report: TravelInformReport) => deleteInformFacilityReport(report.id),
     onSuccess: async (_, report) => {

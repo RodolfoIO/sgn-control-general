@@ -8,16 +8,18 @@ export const handleDate = (
   if (date instanceof Date) {
     d = date;
   } else {
-    const parts = date.split("-");
+    const normalizedDate = date.trim().split("T")[0].split(" ")[0];
+    const parts = normalizedDate.split(/[-/]/);
 
     if (parts.length === 3) {
+      const isDayFirst = parts[0].length !== 4;
       d = new Date(
-        Number(parts[0]),
+        Number(isDayFirst ? parts[2] : parts[0]),
         Number(parts[1]) - 1,
-        Number(parts[2])
+        Number(isDayFirst ? parts[0] : parts[2])
       );
     } else {
-      d = new Date(date);
+      d = new Date(normalizedDate);
     }
   }
 

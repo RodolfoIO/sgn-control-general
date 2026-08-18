@@ -23,6 +23,19 @@ interface Props {
   viaticos: Viatico[];
 }
 
+const getViaticoLabel = (viatico: Viatico) => {
+  const fechaInicio = handleDate(viatico.fechaInicio);
+  const fechaFin = handleDate(viatico.fechaFin);
+  const fecha =
+    fechaInicio === "Sin información"
+      ? "Fecha pendiente"
+      : fechaInicio === fechaFin
+        ? fechaInicio
+        : `${fechaInicio} - ${fechaFin}`;
+
+  return `${viatico.correlativo} — ${fecha}`;
+};
+
 export default function ViaticoSelector({ control, viaticos }: Props) {
   return (
     <FormField
@@ -42,7 +55,7 @@ export default function ViaticoSelector({ control, viaticos }: Props) {
             <SelectContent>
               {viaticos.map((v) => (
                 <SelectItem key={v.correlativo} value={v.correlativo}>
-                  {v.correlativo} - {handleDate(v.fechaInicio)}
+                  {getViaticoLabel(v)}
                 </SelectItem>
               ))}
               <SelectItem key={"sin viatico"} value={"sin viatico"}>
