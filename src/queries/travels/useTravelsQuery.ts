@@ -4,6 +4,7 @@ import {
   createNewInform,
   deleteInformFacility,
   deleteInformFacilityReport,
+  getConfirmedTravelInforms,
   getTravelInform,
   getTravelInforms,
   confirmTravelInform,
@@ -26,6 +27,8 @@ export const travelInformKeys = {
 
   detail: (informId: string) =>
     [...travelInformKeys.all, "detail", informId] as const,
+
+  confirmed: () => [...travelInformKeys.all, "confirmed"] as const,
 };
 
 const refreshTravelInforms = (queryClient: ReturnType<typeof useQueryClient>) =>
@@ -65,6 +68,15 @@ export const useGetTravelInformsQuery = (
   return useQuery({
     queryKey: travelInformKeys.list(colaborador_id),
     queryFn: () => getTravelInforms(colaborador_id),
+    retry: false,
+    staleTime: 30_000,
+  });
+};
+
+export const useGetConfirmedTravelInformsQuery = () => {
+  return useQuery({
+    queryKey: travelInformKeys.confirmed(),
+    queryFn: getConfirmedTravelInforms,
     retry: false,
     staleTime: 30_000,
   });

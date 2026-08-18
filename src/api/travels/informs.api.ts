@@ -162,6 +162,23 @@ export const getTravelInforms = async (
   return data ?? [];
 };
 
+export const getConfirmedTravelInforms = async (): Promise<TravelInform[]> => {
+  const { data, error } = await supabase
+    .from("vw_informe_instalacion_reporte")
+    .select(travelInformColumns)
+    .eq("es_confirmado", true);
+
+  if (error) {
+    console.error(
+      "Error buscando los informes de visita confirmados en Supabase:",
+      error,
+    );
+    throw new Error("Error fetching confirmed travel informs");
+  }
+
+  return data ?? [];
+};
+
 export const getTravelInform = async (id: string): Promise<TravelInform | null> => {
   const { data, error } = await supabase
     .from("vw_informe_instalacion_reporte")

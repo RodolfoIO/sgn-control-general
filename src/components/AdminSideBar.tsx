@@ -9,6 +9,7 @@ import {
   TicketIcon,
   UsersIcon,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import {
   Sidebar,
@@ -39,7 +40,7 @@ interface MenuItem {
   name: string;
   title: string;
   url: string;
-  icon: React.ComponentType<any>;
+  icon: LucideIcon;
 }
 
 interface MenuGroup {
@@ -164,6 +165,12 @@ const menuGroups: MenuGroup[] = [
         title: "Informes de visita",
         url: "/home/visitas/informes",
         icon: BriefcaseBusiness,
+      },
+      {
+        name: "informe de visita",
+        title: "Cronograma de reportes",
+        url: "/home/visitas/cronograma",
+        icon: CalendarIcon,
       },
     ],
   },
