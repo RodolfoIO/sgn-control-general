@@ -35,6 +35,11 @@ import {
 } from "./ui/collapsible";
 import { usePermissionStore } from "@/store/permissions.store";
 import type { PermissionResponse } from "@/interfaces/permissions.response";
+import {
+  ADMIN_ROLE,
+  HERO_ROLE,
+  PAGE_PERMISSIONS,
+} from "@/constants/pagePermissions";
 
 interface MenuItem {
   name: string;
@@ -161,13 +166,13 @@ const menuGroups: MenuGroup[] = [
     title: "Visitas",
     items: [
       {
-        name: "informe de visita",
+        name: PAGE_PERMISSIONS.travelReports,
         title: "Informes de visita",
         url: "/home/visitas/informes",
         icon: BriefcaseBusiness,
       },
       {
-        name: "informe de visita",
+        name: PAGE_PERMISSIONS.travelSchedule,
         title: "Cronograma de reportes",
         url: "/home/visitas/cronograma",
         icon: CalendarIcon,
@@ -204,8 +209,6 @@ const accessPages = (
     .filter((group) => group.items.length > 0);
 };
 
-const allAccessRoles = ["heroe", "admin"];
-
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
   const { open } = useSidebar();
@@ -214,7 +217,17 @@ export const AdminSidebar = () => {
 
   const allowedGroups = useMemo(() => {
     if (!user) return [];
-    if (allAccessRoles.includes(user.rol)) return menuGroups;
+    if (user.rol === HERO_ROLE) return menuGroups;
+    if (user.rol === ADMIN_ROLE) {
+      return menuGroups
+        .map((group) => ({
+          ...group,
+          items: group.items.filter(
+            (item) => item.name !== PAGE_PERMISSIONS.travelReports,
+          ),
+        }))
+        .filter((group) => group.items.length > 0);
+    }
     return accessPages(menuGroups, permissions);
   }, [user, permissions]);
 

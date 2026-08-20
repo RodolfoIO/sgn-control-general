@@ -1,5 +1,10 @@
 import type { AuthUser } from "@/store/auth.store";
 import { usePermissionStore } from "@/store/permissions.store";
+import {
+  ADMIN_ROLE,
+  HERO_ROLE,
+  PAGE_PERMISSIONS,
+} from "@/constants/pagePermissions";
 
 export const useGetPermissionsByPage = (
   page: string,
@@ -17,7 +22,23 @@ export const useGetPermissionsByPage = (
           canDelete: false,
       };
 
-  if (user.rol === "heroe")
+  if (user.rol === HERO_ROLE)
+      return {
+          canView: true,
+          canEdit: true,
+          canDelete: true,
+      };
+
+  // Los administradores gestionan el cronograma, pero los informes de visita
+  // quedan fuera de su alcance aunque exista un permiso antiguo en la base.
+  if (user.rol === ADMIN_ROLE && page === PAGE_PERMISSIONS.travelReports)
+      return {
+          canView: false,
+          canEdit: false,
+          canDelete: false,
+      };
+
+  if (user.rol === ADMIN_ROLE && page === PAGE_PERMISSIONS.travelSchedule)
       return {
           canView: true,
           canEdit: true,

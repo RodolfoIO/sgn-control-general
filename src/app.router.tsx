@@ -26,6 +26,8 @@ import { ResultRegionResume } from "./portal/pages/results/components/ResultRegi
 import MejorasByFacility from "./portal/pages/results/components/MejorasByFacility";
 import TicketsByFacility from "./portal/pages/results/components/TicketsByFacility";
 import FacilityReportsGanttPage from "./portal/pages/travel/gantt/page/FacilityReportsGanttPage";
+import { PermissionRoute } from "./auth/PermissionRoute";
+import { PAGE_PERMISSIONS } from "./constants/pagePermissions";
 
 export const appRouter = createHashRouter([
   {
@@ -137,15 +139,27 @@ export const appRouter = createHashRouter([
         children: [
           {
             path: "informe/:id",
-            element: <TravelReportPage />
+            element: (
+              <PermissionRoute page={PAGE_PERMISSIONS.travelReports}>
+                <TravelReportPage />
+              </PermissionRoute>
+            )
           },
           {
             path: "informes",
-            element: <TravelReportsPage />
+            element: (
+              <PermissionRoute page={PAGE_PERMISSIONS.travelReports}>
+                <TravelReportsPage />
+              </PermissionRoute>
+            )
           },
           {
             path: "cronograma",
-            element: <FacilityReportsGanttPage />
+            element: (
+              <PermissionRoute page={PAGE_PERMISSIONS.travelSchedule}>
+                <FacilityReportsGanttPage />
+              </PermissionRoute>
+            )
           }
         ]
       }
