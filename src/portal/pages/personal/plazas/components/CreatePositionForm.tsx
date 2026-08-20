@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   useAddJobPositionMutation,
+  useDeactivateJobPositionMutation,
   useJobPositionEmployeeMutation,
   useJobPositionQuery,
   useRenglonQuery,
@@ -40,8 +41,13 @@ import type {
   ColaboradorPlazaDetalle,
 } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 
-export function CreatePositionForm() {
+type CreatePositionFormProps = {
+  canDelete: boolean;
+};
+
+export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
   const [instalacion, setInstalacion] = useState("");
   const [puesto, setPuesto] = useState("");
   const [esRegional, setEsRegional] = useState(false);
@@ -50,6 +56,8 @@ export function CreatePositionForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fechaInicio, setFechaInicio] = useState("");
   const [renglonSeleccionado, setRenglonSeleccionado] = useState("");
+  const [plazaParaDesactivar, setPlazaParaDesactivar] =
+    useState<ColaboradorPlazaDetalle | null>(null);
 
   
   const { data: instalaciones = [] } = useFacilitiesQuery();
@@ -63,6 +71,8 @@ export function CreatePositionForm() {
   const addJobPositionMutation = useAddJobPositionMutation();
 
   const jobPositionEmployeeMutation = useJobPositionEmployeeMutation();
+
+  const deactivateJobPositionMutation = useDeactivateJobPositionMutation();
 
   const { data: renglones = [] } = useRenglonQuery();
 
@@ -83,6 +93,7 @@ export function CreatePositionForm() {
       puesto_id: puesto,
       es_regional: esRegional,
       plaza_jefe_id: plazaJefe,
+      es_activo: true,
     };
 
     const positions = Array.from(
@@ -130,6 +141,21 @@ export function CreatePositionForm() {
     setFechaInicio("");
   };
   const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0;
+
+  const handleDesactivarPlaza = async () => {
+    if (!canDelete || !plazaParaDesactivar) return;
+
+    try {
+      await deactivateJobPositionMutation.mutateAsync(plazaParaDesactivar.id);
+      if (plazaJefe === plazaParaDesactivar.id) {
+        setPlazaJefe("");
+      }
+      toast.success("La plaza fue desactivada correctamente.");
+      setPlazaParaDesactivar(null);
+    } catch {
+      toast.error("No fue posible desactivar la plaza.");
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -271,27 +297,29 @@ export function CreatePositionForm() {
               {plazas.length > 0 ? (
                 <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
                   {plazas.map((plaza) => (
-                    <button
+                    <div
                       key={plaza.id}
-                      type="button"
-                      onClick={() => handlePlazaClick(plaza)}
-                      className={`flex w-full items-center justify-between rounded-lg border bg-background p-3 text-left transition-colors hover:bg-muted/50 ${plaza.nombres ? "cursor-not-allowed" : "cursor-pointer"}`}
+                      className="flex w-full items-center gap-2 rounded-lg border bg-background p-2 transition-colors hover:bg-muted/50"
                     >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium">
-                          {plaza.puesto}
-                        </span>
+                      <button
+                        type="button"
+                        onClick={() => handlePlazaClick(plaza)}
+                        className={`flex min-w-0 flex-1 items-center justify-between p-1 text-left ${plaza.nombres ? "cursor-default" : "cursor-pointer"}`}
+                      >
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <span className="truncate text-sm font-medium">
+                            {plaza.puesto}
+                          </span>
+                          <span
+                            className={`truncate text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
+                          >
+                            {plaza.nombres
+                              ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}`
+                              : "Vacante"}
+                          </span>
+                        </div>
                         <span
-                          className={`text-xs ${plaza.nombres ? "text-muted-foreground" : "text-amber-600"}`}
-                        >
-                          {plaza.nombres
-                            ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}`
-                            : "Vacante"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${
                             plaza.nombres
                               ? "bg-green-100 text-green-700"
                               : "bg-amber-100 text-amber-700"
@@ -299,8 +327,20 @@ export function CreatePositionForm() {
                         >
                           {plaza.nombres ? "Ocupada" : "Vacante"}
                         </span>
-                      </div>
-                    </button>
+                      </button>
+                      {canDelete && (
+                        <Button
+                          aria-label={`Desactivar plaza ${plaza.puesto}`}
+                          className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => setPlazaParaDesactivar(plaza)}
+                          size="icon"
+                          type="button"
+                          variant="ghost"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      )}
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -415,6 +455,47 @@ export function CreatePositionForm() {
               disabled={!colaboradorSeleccionado}
             >
               Asignar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(plazaParaDesactivar)}
+        onOpenChange={(open) => !open && setPlazaParaDesactivar(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Desactivar plaza</DialogTitle>
+            <DialogDescription>
+              La plaza de {plazaParaDesactivar?.puesto} dejará de aparecer en
+              los listados y no podrá seleccionarse para nuevas asignaciones.
+              Esta acción no elimina su historial.
+            </DialogDescription>
+          </DialogHeader>
+          {plazaParaDesactivar?.nombres && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              Esta plaza está ocupada por {plazaParaDesactivar.nombres}{" "}
+              {plazaParaDesactivar.apellidos}. Verifique la asignación antes de
+              continuar.
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              disabled={deactivateJobPositionMutation.isPending}
+              onClick={() => setPlazaParaDesactivar(null)}
+              variant="outline"
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={deactivateJobPositionMutation.isPending}
+              onClick={handleDesactivarPlaza}
+              variant="destructive"
+            >
+              {deactivateJobPositionMutation.isPending
+                ? "Desactivando..."
+                : "Desactivar plaza"}
             </Button>
           </DialogFooter>
         </DialogContent>

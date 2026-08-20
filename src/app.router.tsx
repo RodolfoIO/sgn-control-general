@@ -28,6 +28,8 @@ import TicketsByFacility from "./portal/pages/results/components/TicketsByFacili
 import FacilityReportsGanttPage from "./portal/pages/travel/gantt/page/FacilityReportsGanttPage";
 import { PermissionRoute } from "./auth/PermissionRoute";
 import { PAGE_PERMISSIONS } from "./constants/pagePermissions";
+import VacantPositionsReportPage from "./portal/pages/personal/reports/page/VacantPositionsReportPage";
+import JobTitlesPage from "./portal/pages/personal/puestos/page/JobTitlesPage";
 
 export const appRouter = createHashRouter([
   {
@@ -124,12 +126,20 @@ export const appRouter = createHashRouter([
             element: <JobPositionsPage />,
           },
           {
+            path: "puestos",
+            element: <JobTitlesPage />,
+          },
+          {
             path: "colaboradores",
             element: <CollaboratorsPage />,
           },
           {
             path: "colaborador/:id",
             element: <CollaboratorPage />,
+          },
+          {
+            path: "reportes",
+            element: <VacantPositionsReportPage />,
           }
         ]
       },

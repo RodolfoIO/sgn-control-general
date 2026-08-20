@@ -10,11 +10,30 @@ export const getJobPosition = async (
     .from("vw_plazas")
     .select("*")
     .eq("instalacion_id", instalacion)
+    .eq("es_activo", true)
     .order("nombres", { ascending: true });
 
   if (error) {
     console.error("Error fetching job positions from Supabase:", error);
     throw new Error("Error fetching job positions");
+  }
+
+  return data as ColaboradorPlazaDetalle[];
+};
+
+export const getAllJobPositions = async (): Promise<
+  ColaboradorPlazaDetalle[]
+> => {
+  const { data, error } = await supabase
+    .from("vw_plazas")
+    .select("*")
+    .eq("es_activo", true)
+    .order("instalacion", { ascending: true })
+    .order("puesto", { ascending: true });
+
+  if (error) {
+    console.error("Error fetching job position report from Supabase:", error);
+    throw new Error("Error fetching job position report");
   }
 
   return data as ColaboradorPlazaDetalle[];
@@ -52,6 +71,22 @@ export const createJobPosition = async (
   }
 
   return data as JobPosition[];
+};
+
+export const deactivateJobPosition = async (id: string): Promise<void> => {
+  const { error } = await supabase
+    .schema("rrhh")
+    .from("plazas")
+    .update({ es_activo: false })
+    .eq("id", id)
+    .eq("es_activo", true)
+    .select("id")
+    .single();
+
+  if (error) {
+    console.error("Error deactivating job position in Supabase:", error);
+    throw new Error("Error deactivating job position");
+  }
 };
 
 export const createJobPositionEmployee = async ({plaza_id, colaborador_id, fecha_inicio, renglon_id}: Omit<ColaboradorPlaza, "id">): Promise<ColaboradorPlaza> => {

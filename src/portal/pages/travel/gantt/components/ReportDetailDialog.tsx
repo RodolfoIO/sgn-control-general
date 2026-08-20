@@ -50,7 +50,7 @@ const DetailItem = ({
     <Icon className="mt-0.5 size-4 shrink-0 text-slate-500" />
     <div className="min-w-0">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-0.5 break-words text-sm font-medium text-slate-800">
+      <p className="mt-0.5 wrap-break-words text-sm font-medium text-slate-800">
         {value}
       </p>
     </div>
@@ -140,7 +140,7 @@ const ReportDetailDialog = ({ task, onOpenChange }: Props) => {
                   <img
                     src={photoUrl}
                     alt={`Fotografía del reporte ${task.text}`}
-                    className="max-h-[420px] w-full object-contain"
+                    className="max-h-105 w-full object-contain"
                     loading="lazy"
                   />
                 </a>

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createJobPosition,
   createJobPositionEmployee,
+  deactivateJobPosition,
+  getAllJobPositions,
   getJobPosition,
   getRenglones,
 } from "@/api/personal/jobPosition.api";
@@ -13,6 +15,14 @@ export const useJobPositionQuery = (instalacion: string) => {
     queryKey: ["job-positions", instalacion],
     queryFn: () => getJobPosition(instalacion),
     staleTime: 1000 * 60 * 3600,
+  });
+};
+
+export const useAllJobPositionsQuery = () => {
+  return useQuery({
+    queryKey: ["job-positions", "report"],
+    queryFn: getAllJobPositions,
+    staleTime: 1000 * 60 * 15,
   });
 };
 
@@ -44,3 +54,14 @@ export const useJobPositionEmployeeMutation = () => {
     },
   });
 }
+
+export const useDeactivateJobPositionMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deactivateJobPosition,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};

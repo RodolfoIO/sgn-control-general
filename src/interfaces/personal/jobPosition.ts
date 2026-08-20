@@ -4,6 +4,7 @@ export interface JobPosition {
     instalacion_id: string;
     es_regional: boolean;
     plaza_jefe_id: string;
+    es_activo: boolean;
   }
 
   export interface Renglon {

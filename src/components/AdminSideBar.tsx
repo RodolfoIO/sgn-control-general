@@ -113,7 +113,13 @@ const menuGroups: MenuGroup[] = [
         icon: BuildingIcon,
       },
       {
-        name: "reportes de personal",
+        name: PAGE_PERMISSIONS.jobTitles,
+        title: "Puestos",
+        url: "/home/personal/puestos",
+        icon: BriefcaseBusiness,
+      },
+      {
+        name: PAGE_PERMISSIONS.personalReports,
         title: "Reportes",
         url: "/home/personal/reportes",
         icon: NotebookIcon,

@@ -1,6 +1,6 @@
 -- Separa el acceso al cronograma del acceso a los informes de visita.
 -- Los permisos existentes se copian para no cambiar el acceso de otros roles.
-insert into autorizacion.paginas (id, nombre)
+insert into public.paginas (id, nombre)
 values (
   'e8109e52-e598-4a02-9b22-8436a28dc282',
   'cronograma de informes de visita'

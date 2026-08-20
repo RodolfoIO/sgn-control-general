@@ -1,9 +1,11 @@
 export interface ColaboradorPlazaDetalle {
   id: string;
-  nombres: string;
-  apellidos: string;
+  nombres: string | null;
+  apellidos: string | null;
   puesto: string;
   instalacion: string;
+  instalacion_id: string;
+  es_activo: boolean;
 }
 
 export interface ColaboradorPlaza {
