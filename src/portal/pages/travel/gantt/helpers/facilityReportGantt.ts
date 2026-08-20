@@ -14,7 +14,11 @@ export interface FacilityReportTask {
   prioridad: string;
   instalacionId: string;
   instalacion: string;
+  region: string;
   responsable: string;
+  fechaElaboracion: string;
+  fechaInicio: string;
+  fechaFin: string;
   report: TravelInformReport;
 }
 
@@ -75,6 +79,7 @@ export const buildFacilityReportTasks = (
   informs: TravelInform[],
   allowedFacilityIds: Set<string>,
   selectedFacilityId: string,
+  facilityRegions: Map<string, string>,
 ): FacilityReportTask[] =>
   informs.flatMap((inform) =>
     (inform.informe_instalacion ?? []).flatMap((facility) => {
@@ -87,15 +92,15 @@ export const buildFacilityReportTasks = (
       }
 
       return (facility.reportes ?? []).flatMap((report) => {
-        const start =
-          parseDate(report.fecha_inicio) ??
-          parseDate(facility.fecha_inicio) ??
-          parseDate(inform.fecha_inicio);
-        const rawEnd =
-          parseDate(report.fecha_fin) ??
-          parseDate(facility.fecha_fin) ??
-          parseDate(inform.fecha_fin) ??
-          start;
+        const fechaInicio =
+          report.fecha_inicio ?? facility.fecha_inicio ?? inform.fecha_inicio;
+        const fechaFin =
+          report.fecha_fin ??
+          facility.fecha_fin ??
+          inform.fecha_fin ??
+          fechaInicio;
+        const start = parseDate(fechaInicio);
+        const rawEnd = parseDate(fechaFin) ?? start;
 
         if (!start || !rawEnd) return [];
 
@@ -111,7 +116,11 @@ export const buildFacilityReportTasks = (
           prioridad: report.prioridad,
           instalacionId: facility.instalacion_id,
           instalacion: facility.instalacion_nombre,
+          region: facilityRegions.get(facility.instalacion_id) ?? "",
           responsable: `${inform.nombres} ${inform.apellidos}`.trim(),
+          fechaElaboracion: inform.fecha_elaboracion,
+          fechaInicio,
+          fechaFin,
           report,
         }];
       });

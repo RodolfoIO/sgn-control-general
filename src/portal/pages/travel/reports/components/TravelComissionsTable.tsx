@@ -131,7 +131,7 @@ export const TravelComissionsTable = ({ data = [] }: CustomTableProps) => {
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-md border border-gray-200 bg-white">
-      <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0">
+      <table className="w-full min-w-275 table-fixed border-separate border-spacing-0">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>

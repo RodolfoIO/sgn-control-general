@@ -22,7 +22,11 @@ import {
 } from "@/queries/travels/useTravelsQuery";
 import { useAuthStore } from "@/store/auth.store";
 import { toast } from "sonner";
-import { getFacilitiesAvailableToUser } from "../helpers/facilityReportAccess";
+import {
+  belongsToPalacioDeLosDeportes,
+  getFacilitiesAvailableToUser,
+} from "../helpers/facilityReportAccess";
+import ReportDetailDialog from "../components/ReportDetailDialog";
 import {
   buildFacilityReportTasks,
   getMonthBounds,
@@ -39,31 +43,46 @@ const currentYearValue = () => String(new Date().getFullYear());
 const currentMonthValue = () =>
   String(new Date().getMonth() + 1).padStart(2, "0");
 
-const ReportTaskBar = ({ data }: { data: ITask }) => {
+const ReportTaskBar = ({
+  data,
+  onOpen,
+}: {
+  data: ITask;
+  onOpen: (task: FacilityReportTask) => void;
+}) => {
   const status = data.estado as ReportStatus;
   const progress = Number(data.progress ?? 0);
+  const task = data as FacilityReportTask;
 
   return (
-    <div
+    <button
+      type="button"
       className="relative flex h-full w-full items-center overflow-hidden rounded px-2 text-xs font-semibold text-white"
       style={{ backgroundColor: REPORT_STATUS_COLORS[status] }}
-      title={`${data.text} · ${REPORT_STATUS_LABELS[status]}`}
+      title={`${task.instalacion} · ${data.text} · ${REPORT_STATUS_LABELS[status]}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen(task);
+      }}
     >
       <span
         className="absolute inset-y-0 left-0 bg-black/15"
         style={{ width: `${progress}%` }}
       />
       <span className="relative truncate">{data.text}</span>
-    </div>
+    </button>
   );
 };
 
 const FacilityReportsGanttPage = () => {
   const user = useAuthStore((state) => state.user);
+  const [selectedRegion, setSelectedRegion] = useState("all");
   const [selectedFacilityId, setSelectedFacilityId] = useState("all");
   const [selectedYear, setSelectedYear] = useState(currentYearValue);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthValue);
   const [updatingReportId, setUpdatingReportId] = useState<string | null>(null);
+  const [selectedReport, setSelectedReport] =
+    useState<FacilityReportTask | null>(null);
 
   const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
   const {
@@ -84,14 +103,44 @@ const FacilityReportsGanttPage = () => {
     [availableFacilities],
   );
 
+  const canFilterByRegion = useMemo(
+    () => belongsToPalacioDeLosDeportes(facilitiesData, user),
+    [facilitiesData, user],
+  );
+
+  const regionOptions = useMemo(
+    () =>
+      [...new Set(availableFacilities.map((facility) => facility.region))]
+        .filter(
+          (region) =>
+            Boolean(region) &&
+            region.trim().toLowerCase() !== "oficinas centrales",
+        )
+        .sort((a, b) => a.localeCompare(b, "es")),
+    [availableFacilities],
+  );
+
+  const facilitiesForSelectedRegion = useMemo(
+    () =>
+      !canFilterByRegion || selectedRegion === "all"
+        ? availableFacilities
+        : availableFacilities.filter(
+            (facility) => facility.region === selectedRegion,
+          ),
+    [availableFacilities, canFilterByRegion, selectedRegion],
+  );
+
   const permittedTasks = useMemo(
     () =>
       buildFacilityReportTasks(
         confirmedInforms.filter((inform) => inform.es_confirmado),
         availableFacilityIds,
         "all",
+        new Map(
+          availableFacilities.map((facility) => [facility.id, facility.region]),
+        ),
       ),
-    [availableFacilityIds, confirmedInforms],
+    [availableFacilities, availableFacilityIds, confirmedInforms],
   );
 
   const yearOptions = useMemo(
@@ -107,12 +156,24 @@ const FacilityReportsGanttPage = () => {
     return permittedTasks
       .filter(
         (task) =>
+          !canFilterByRegion ||
+          selectedRegion === "all" ||
+          task.region === selectedRegion,
+      )
+      .filter(
+        (task) =>
           selectedFacilityId === "all" ||
           task.instalacionId === selectedFacilityId,
       )
       .filter((task) => taskOverlapsMonth(task, start, end))
       .sort((a, b) => a.start.getTime() - b.start.getTime());
-  }, [permittedTasks, selectedFacilityId, selectedPeriod]);
+  }, [
+    canFilterByRegion,
+    permittedTasks,
+    selectedFacilityId,
+    selectedPeriod,
+    selectedRegion,
+  ]);
 
   const summary = useMemo(
     () => ({
@@ -145,13 +206,54 @@ const FacilityReportsGanttPage = () => {
     [updateReportStatus],
   );
 
+  const openReportDetail = useCallback((task: FacilityReportTask) => {
+    setSelectedReport(task);
+  }, []);
+
+  const taskTemplate = useCallback(
+    ({ data }: { data: ITask }) => (
+      <ReportTaskBar data={data} onOpen={openReportDetail} />
+    ),
+    [openReportDetail],
+  );
+
   const columns = useMemo<IColumnConfig[]>(
     () => [
       {
         id: "text",
         header: "Reporte",
-        width: 260,
+        width: 240,
         sort: true,
+        cell: ({ row }) => {
+          const task = row as unknown as FacilityReportTask;
+          return (
+            <button
+              type="button"
+              className="w-full truncate text-left font-medium text-slate-700 hover:text-blue-700 hover:underline"
+              title={`Ver detalle de ${task.text}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                openReportDetail(task);
+              }}
+            >
+              {task.text}
+            </button>
+          );
+        },
+      },
+      {
+        id: "instalacion",
+        header: "Instalación deportiva",
+        width: 210,
+        sort: true,
+        cell: ({ row }) => {
+          const task = row as unknown as FacilityReportTask;
+          return (
+            <span className="block w-full truncate" title={task.instalacion}>
+              {task.instalacion}
+            </span>
+          );
+        },
       },
       {
         id: "prioridad",
@@ -196,7 +298,7 @@ const FacilityReportsGanttPage = () => {
         },
       },
     ],
-    [handleStatusChange, updatingReportId],
+    [handleStatusChange, openReportDetail, updatingReportId],
   );
 
   const { start: monthStart, end: monthEnd } = getMonthBounds(selectedPeriod);
@@ -204,6 +306,11 @@ const FacilityReportsGanttPage = () => {
   const allFacilitiesLabel = user?.rol.toLowerCase().includes("coordinador")
     ? "Todas las instalaciones"
     : "Todas mis instalaciones";
+
+  const handleRegionChange = (region: string) => {
+    setSelectedRegion(region);
+    setSelectedFacilityId("all");
+  };
 
   if (isLoading) {
     return (
@@ -214,7 +321,7 @@ const FacilityReportsGanttPage = () => {
             <Skeleton key={index} className="h-28 w-full" />
           ))}
         </div>
-        <Skeleton className="h-[560px] w-full" />
+        <Skeleton className="h-140 w-full" />
       </div>
     );
   }
@@ -232,7 +339,35 @@ const FacilityReportsGanttPage = () => {
           </p>
         </div>
 
-        <div className="grid w-full gap-3 sm:grid-cols-[minmax(240px,1fr)_120px_180px] xl:w-auto">
+        <div
+          className={`grid w-full gap-3 xl:w-auto ${
+            canFilterByRegion
+              ? "sm:grid-cols-2 xl:grid-cols-[180px_minmax(240px,1fr)_120px_180px]"
+              : "sm:grid-cols-[minmax(240px,1fr)_120px_180px]"
+          }`}
+        >
+          {canFilterByRegion && (
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Región</label>
+              <Select
+                value={selectedRegion}
+                onValueChange={handleRegionChange}
+              >
+                <SelectTrigger className="w-full sm:w-44">
+                  <SelectValue placeholder="Seleccione una región" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las regiones</SelectItem>
+                  {regionOptions.map((region) => (
+                    <SelectItem key={region} value={region}>
+                      {region}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label className="text-sm font-medium">Instalación</label>
             <Select
@@ -245,7 +380,7 @@ const FacilityReportsGanttPage = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{allFacilitiesLabel}</SelectItem>
-                {availableFacilities.map((facility) => (
+                {facilitiesForSelectedRegion.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id}>
                     {facility.nombre_instalacion}
                   </SelectItem>
@@ -323,12 +458,12 @@ const FacilityReportsGanttPage = () => {
         <Card className="overflow-hidden">
           <CardHeader className="border-b">
             <CardTitle className="text-base">
-              Diagrama de Gantt · {visibleTasks.length} reporte
+              Detalle de reportes · {visibleTasks.length} reporte
               {visibleTasks.length === 1 ? "" : "s"}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="facility-reports-gantt relative h-[590px] min-w-0 overflow-hidden bg-white">
+            <div className="facility-reports-gantt relative h-147.5 min-w-0 overflow-hidden bg-white">
               <Willow>
                 <Gantt
                   tasks={visibleTasks}
@@ -355,10 +490,10 @@ const FacilityReportsGanttPage = () => {
                   cellWidth={38}
                   cellHeight={48}
                   scaleHeight={32}
-                  gridWidth={520}
+                  gridWidth={730}
                   cellBorders="full"
                   readonly
-                  taskTemplate={ReportTaskBar}
+                  taskTemplate={taskTemplate}
                 />
               </Willow>
               {visibleTasks.length === 0 && (
@@ -391,6 +526,13 @@ const FacilityReportsGanttPage = () => {
           </span>
         ))}
       </div>
+
+      <ReportDetailDialog
+        task={selectedReport}
+        onOpenChange={(open) => {
+          if (!open) setSelectedReport(null);
+        }}
+      />
     </div>
   );
 };

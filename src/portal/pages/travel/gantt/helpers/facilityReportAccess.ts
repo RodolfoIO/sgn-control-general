@@ -22,6 +22,25 @@ const isDirectlyAssigned = (facility: Facility, user: AuthUser) =>
   normalize(facility.nombre_instalacion) === normalize(user.instalacion) ||
   isSamePerson(facility, user);
 
+export const belongsToPalacioDeLosDeportes = (
+  facilities: Facility[],
+  user: AuthUser | null,
+) => {
+  if (!user) return false;
+
+  const assignedFacility = facilities.find(
+    (facility) =>
+      facility.id === user.instalacion ||
+      normalize(facility.nombre_instalacion) === normalize(user.instalacion),
+  );
+
+  return (
+    normalize(user.instalacion) === "palacio de los deportes" ||
+    normalize(assignedFacility?.nombre_instalacion) ===
+      "palacio de los deportes"
+  );
+};
+
 export const getFacilitiesAvailableToUser = (
   facilities: Facility[],
   user: AuthUser | null,
