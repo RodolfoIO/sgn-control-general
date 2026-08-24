@@ -39,6 +39,9 @@ export interface TravelInformReport {
     fecha_inicio?: string;
     fecha_fin?: string;
     url_imagen?: string;
+    updated_at?: string;
+    url_imagen_despues?: string;
+    observacion_finalizado?: string;
   }
 
 export interface TravelInform {

@@ -27,6 +27,7 @@ import {
   getFacilitiesAvailableToUser,
 } from "../helpers/facilityReportAccess";
 import ReportDetailDialog from "../components/ReportDetailDialog";
+import CompleteReportDialog from "../components/CompleteReportDialog";
 import {
   buildFacilityReportTasks,
   getMonthBounds,
@@ -82,6 +83,8 @@ const FacilityReportsGanttPage = () => {
   const [selectedMonth, setSelectedMonth] = useState(currentMonthValue);
   const [updatingReportId, setUpdatingReportId] = useState<string | null>(null);
   const [selectedReport, setSelectedReport] =
+    useState<FacilityReportTask | null>(null);
+  const [reportPendingCompletion, setReportPendingCompletion] =
     useState<FacilityReportTask | null>(null);
 
   const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
@@ -191,14 +194,31 @@ const FacilityReportsGanttPage = () => {
   );
 
   const handleStatusChange = useCallback(
-    async (reportId: string, estado: ReportStatus) => {
+    async (
+      reportId: string,
+      estado: ReportStatus,
+      observacionFinalizado?: string,
+      urlImagenFinalizado?: string,
+    ): Promise<boolean> => {
       try {
         setUpdatingReportId(reportId);
-        await updateReportStatus({ id: reportId, estado });
+        await updateReportStatus({
+          id: reportId,
+          estado,
+          ...(estado === "finalizada"
+              ? {
+                observacion_finalizado: observacionFinalizado,
+                url_imagen_despues: urlImagenFinalizado,
+                updated_at: new Date().toISOString(),
+              }
+            : {}),
+        });
         toast.success("Estado del reporte actualizado");
+        return true;
       } catch (error) {
         console.error("Error actualizando el estado del reporte:", error);
         toast.error("No fue posible actualizar el estado");
+        return false;
       } finally {
         setUpdatingReportId(null);
       }
@@ -209,6 +229,21 @@ const FacilityReportsGanttPage = () => {
   const openReportDetail = useCallback((task: FacilityReportTask) => {
     setSelectedReport(task);
   }, []);
+
+  const handleCompletionConfirm = useCallback(
+    async (completedWork: string, evidenceUrl: string) => {
+      if (!reportPendingCompletion) return;
+
+      const wasUpdated = await handleStatusChange(
+        reportPendingCompletion.id,
+        "finalizada",
+        completedWork,
+        evidenceUrl,
+      );
+      if (wasUpdated) setReportPendingCompletion(null);
+    },
+    [handleStatusChange, reportPendingCompletion],
+  );
 
   const taskTemplate = useCallback(
     ({ data }: { data: ITask }) => (
@@ -282,10 +317,13 @@ const FacilityReportsGanttPage = () => {
               onClick={(event) => event.stopPropagation()}
               onChange={(event) => {
                 event.stopPropagation();
-                void handleStatusChange(
-                  task.id,
-                  event.target.value as ReportStatus,
-                );
+                const status = event.target.value as ReportStatus;
+                if (status === "finalizada" && task.estado !== "finalizada") {
+                  setReportPendingCompletion(task);
+                  return;
+                }
+
+                void handleStatusChange(task.id, status);
               }}
             >
               {REPORT_STATUS_OPTIONS.map((status) => (
@@ -532,6 +570,22 @@ const FacilityReportsGanttPage = () => {
         onOpenChange={(open) => {
           if (!open) setSelectedReport(null);
         }}
+      />
+      <CompleteReportDialog
+        key={reportPendingCompletion?.id ?? "complete-report"}
+        open={Boolean(reportPendingCompletion)}
+        reportName={reportPendingCompletion?.text ?? ""}
+        defaultUrl={reportPendingCompletion?.report.url_imagen_despues}
+        isSubmitting={
+          reportPendingCompletion !== null &&
+          updatingReportId === reportPendingCompletion.id
+        }
+        onOpenChange={(open) => {
+          if (!open && updatingReportId === null) {
+            setReportPendingCompletion(null);
+          }
+        }}
+        onConfirm={handleCompletionConfirm}
       />
     </div>
   );
