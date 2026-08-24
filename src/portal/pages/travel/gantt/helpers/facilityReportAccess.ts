@@ -49,7 +49,11 @@ export const getFacilitiesAvailableToUser = (
 
   const role = normalize(user.rol);
 
-  if (role.includes("coordinador") || role === "heroe") {
+  if (
+    role.includes("coordinador") ||
+    role === "heroe" ||
+    belongsToPalacioDeLosDeportes(facilities, user)
+  ) {
     return facilities;
   }
 
