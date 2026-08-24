@@ -1,6 +1,8 @@
 export const PAGE_PERMISSIONS = {
   jobTitles: "puestos",
   personalReports: "reportes de personal",
+  maintenanceReports: "reportes manuales mantenimiento funcional",
+  maintenanceSchedule: "cronograma manuales mantenimiento funcional",
   travelReports: "informe de visita",
   travelSchedule: "cronograma de informes de visita",
 } as const;

@@ -131,7 +131,7 @@ const menuGroups: MenuGroup[] = [
     title: "Mantenimiento",
     items: [
       {
-        name: "reportes manuales mantenimiento funcional",
+        name: PAGE_PERMISSIONS.maintenanceReports,
         title: "Reportes",
         url: "/home/manuales/reportes",
         icon: NotebookIcon,
@@ -143,7 +143,7 @@ const menuGroups: MenuGroup[] = [
         icon: CalendarIcon,
       },
       {
-        name: "cronograma manuales mantenimiento funcional",
+        name: PAGE_PERMISSIONS.maintenanceSchedule,
         title: "Cronograma",
         url: "/home/manuales/cronograma",
         icon: NotebookIcon,

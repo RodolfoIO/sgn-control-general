@@ -30,6 +30,7 @@ import { PermissionRoute } from "./auth/PermissionRoute";
 import { PAGE_PERMISSIONS } from "./constants/pagePermissions";
 import VacantPositionsReportPage from "./portal/pages/personal/reports/page/VacantPositionsReportPage";
 import JobTitlesPage from "./portal/pages/personal/puestos/page/JobTitlesPage";
+import MaintenanceSchedulePage from "./portal/pages/manuals/schedule/page/MaintenanceSchedulePage";
 
 export const appRouter = createHashRouter([
   {
@@ -73,8 +74,20 @@ export const appRouter = createHashRouter([
         element: <ManualsPage />,
         children: [
           {
+            path: "cronograma",
+            element: (
+              <PermissionRoute page={PAGE_PERMISSIONS.maintenanceSchedule}>
+                <MaintenanceSchedulePage />
+              </PermissionRoute>
+            ),
+          },
+          {
             path: "reportes",
-            element: <RegionResume />,
+            element: (
+              <PermissionRoute page={PAGE_PERMISSIONS.maintenanceReports}>
+                <RegionResume />
+              </PermissionRoute>
+            ),
           },
           {
             path: ":region",
