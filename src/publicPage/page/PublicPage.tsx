@@ -9,6 +9,7 @@ import { useFacilities } from "@/hooks/useFacilities";
 
 export const PublicPage = () => {
   const { pathname } = useLocation()
+  const isPublicDirectory = pathname === "/";
   const {facilitiesData, isLoading} = useFacilities();
   const activeFacilities = facilitiesData.filter( i => i.es_activo);
   const [filters, setFilters] = useState({
@@ -83,11 +84,15 @@ const totalFacilities = activeFacilities.length;
       <div className="flex flex-col bg-gray-100 min-h-screen">
         <div className="flex justify-between p-4">
           <div>
-            <h1 className="text-3xl">Directorio de Instalaciones Deportivas</h1>
+            <h1 className="text-3xl">
+              {isPublicDirectory
+                ? "Directorio de Instalaciones Deportivas"
+                : "Instalaciones"}
+            </h1>
             <h2 className="text-xl">Subgerencia de Gestion Nacional</h2>
           </div>
           {
-            pathname === "/" && (<div className="items-center">
+            isPublicDirectory && (<div className="items-center">
               <Link to={"/login"}>
                 <Button>Iniciar sesion</Button>
               </Link>

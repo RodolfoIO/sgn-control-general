@@ -31,6 +31,7 @@ import { PAGE_PERMISSIONS } from "./constants/pagePermissions";
 import VacantPositionsReportPage from "./portal/pages/personal/reports/page/VacantPositionsReportPage";
 import JobTitlesPage from "./portal/pages/personal/puestos/page/JobTitlesPage";
 import MaintenanceSchedulePage from "./portal/pages/manuals/schedule/page/MaintenanceSchedulePage";
+import CollaboratorsDirectoryPage from "./portal/pages/directory/collaborators/page/CollaboratorsDirectoryPage";
 
 export const appRouter = createHashRouter([
   {
@@ -62,8 +63,12 @@ export const appRouter = createHashRouter([
         element: <TicketsPage />,
       },
       {
-        path: "instalaciones",
+        path: "directorio/instalaciones",
         element: <PublicPage />,
+      },
+      {
+        path: "directorio/colaboradores",
+        element: <CollaboratorsDirectoryPage />,
       },
       {
         path: "presupuesto",

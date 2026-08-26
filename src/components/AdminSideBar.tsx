@@ -46,6 +46,7 @@ interface MenuItem {
   title: string;
   url: string;
   icon: LucideIcon;
+  requiresPermission?: boolean;
 }
 
 interface MenuGroup {
@@ -74,13 +75,20 @@ const menuGroups: MenuGroup[] = [
   },
 
   {
-    title: "Instalaciones",
+    title: "Directorio SGN",
     items: [
       {
         name: "directorio",
-        title: "Directorio",
-        url: "/home/instalaciones",
+        title: "Instalaciones",
+        url: "/home/directorio/instalaciones",
         icon: BuildingIcon,
+      },
+      {
+        name: "directorio de colaboradores",
+        title: "Colaboradores",
+        url: "/home/directorio/colaboradores",
+        icon: UsersIcon,
+        requiresPermission: false,
       },
     ],
   },
@@ -209,7 +217,10 @@ const accessPages = (
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => {
-        return permissionMap.get(item.name)?.permiso_ver;
+        return (
+          item.requiresPermission === false ||
+          permissionMap.get(item.name)?.permiso_ver
+        );
       }),
     }))
     .filter((group) => group.items.length > 0);
