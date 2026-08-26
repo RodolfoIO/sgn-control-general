@@ -70,6 +70,7 @@ export interface Collaborator {
   instalacion: string;
   instalacion_id: string;
   colaborador_plaza_id: string;
+  es_regional: boolean;
   renglon: string;
   contacto: Contacto;
   contactos_emergencia: ContactoEmergencia[];

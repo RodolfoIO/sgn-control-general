@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
 import { removeAccents } from "@/lib/handleString";
+import { useFacilities } from "@/hooks/useFacilities";
+import { useAuthStore } from "@/store/auth.store";
+import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
+import { canUserViewRegionalCollaborator } from "../helpers/collaboratorAccess";
 
 import { Link } from "react-router";
 
@@ -25,6 +29,7 @@ interface Props {
 }
 
 const CollaboratorsComponent = ({ canEdit }: Props) => {
+  const user = useAuthStore((state) => state.user);
   const [search, setSearch] = useState("");
 
   const [statusFilter, setStatusFilter] = useState<
@@ -37,9 +42,30 @@ const CollaboratorsComponent = ({ canEdit }: Props) => {
     "022",
   ]);
 
-  const { data, isLoading } = useCollaboratorsQuery();
+  const { data, isLoading: isCollaboratorsLoading } = useCollaboratorsQuery();
+  const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
+
+  const availableFacilityIds = useMemo(
+    () =>
+      new Set(
+        getFacilitiesAvailableToUser(facilitiesData, user).map(
+          (facility) => facility.id,
+        ),
+      ),
+    [facilitiesData, user],
+  );
+
+  const isLoading = isCollaboratorsLoading || isFacilitiesLoading;
 
   const filteredData = data?.filter((collaborator) => {
+    // Solo mostrar colaboradores de las instalaciones permitidas para el usuario.
+    const matchesFacility = availableFacilityIds.has(collaborator.instalacion_id);
+    const matchesRegionalVisibility = canUserViewRegionalCollaborator(
+      collaborator,
+      user,
+      facilitiesData,
+    );
+
     // Filtro por renglon
     const matchesRenglon = renglonFilter.includes(collaborator.renglon ?? "");
     // Filtro por estado
@@ -75,7 +101,13 @@ const CollaboratorsComponent = ({ canEdit }: Props) => {
             .includes(term),
       );
 
-    return matchesStatus && matchesSearch && matchesRenglon;
+    return (
+      matchesFacility &&
+      matchesRegionalVisibility &&
+      matchesStatus &&
+      matchesSearch &&
+      matchesRenglon
+    );
   });
 
   const handleToggleRenglon = (renglon: string) => {

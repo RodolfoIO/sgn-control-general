@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Avatar,
   // AvatarImage,
@@ -22,6 +22,10 @@ import DeactivateCollaborator from "./DeactivateCollaborator";
 import AsignCollaborator from "./AsignCollaborator";
 import WorkHistorySection from "./sections/WorkHistorySection";
 import ChildrenSection from "./sections/ChildrenSection";
+import { useAuthStore } from "@/store/auth.store";
+import { useFacilities } from "@/hooks/useFacilities";
+import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
+import { canUserViewRegionalCollaborator } from "../../collaborators/helpers/collaboratorAccess";
 
 // import VacationsSection from './sections/VacationsSection';
 // import JustificationsSection from './sections/JustificationsSection';
@@ -42,11 +46,29 @@ function getInitials(name: string) {
 }
 
 export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
+  const user = useAuthStore((state) => state.user);
   const [openDelete, setOpenDelete] = useState(false);
   const [openAsign, setOpenAsign] = useState(false);
 
-  const { data } = useCollaboratorsQuery();
-  const collaborator = data?.find((c) => c.id === id);
+  const { data, isLoading: isCollaboratorsLoading } = useCollaboratorsQuery();
+  const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
+  const availableFacilityIds = useMemo(
+    () =>
+      new Set(
+        getFacilitiesAvailableToUser(facilitiesData, user).map(
+          (facility) => facility.id,
+        ),
+      ),
+    [facilitiesData, user],
+  );
+  const collaborator = data?.find(
+    (candidate) =>
+      candidate.id === id &&
+      (candidate.id === user?.colaborador_id ||
+        (availableFacilityIds.has(candidate.instalacion_id) &&
+          canUserViewRegionalCollaborator(candidate, user, facilitiesData))),
+  );
+  const isLoading = isCollaboratorsLoading || isFacilitiesLoading;
   const updatePersonalInformation = usePersonalInformationMutation(id);
   const updateContactInformation = useContactInformationMutation(id);
 
@@ -59,7 +81,9 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
   };
   return (
     <div className="flex flex-col h-full">
-      {collaborator ? (
+      {isLoading ? (
+        "Cargando información del colaborador..."
+      ) : collaborator ? (
         <div>
           <div className="flex items-center justify-between px-6 py-5 bg-white border-b rounded-lg shrink-0">
             <div className="flex items-center gap-6">
