@@ -1,20 +1,19 @@
 import { formatCurrency } from "@/helpers/parseCurrency";
 import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
   ArcElement,
-  RadialLinearScale,
-  PointElement,
-  LineElement,
-  Tooltip,
-  Legend,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  type ChartData,
   type ChartOptions,
+  Legend,
+  LinearScale,
+  LineElement,
+  PointElement,
+  RadialLinearScale,
+  Tooltip,
 } from "chart.js";
-
 import ChartDataLabels from "chartjs-plugin-datalabels";
-
 import { Bar, Doughnut, Radar } from "react-chartjs-2";
 
 ChartJS.register(
@@ -37,19 +36,37 @@ interface DataLabelConfig {
   fontSize?: number;
 }
 
-interface Props {
-  data: Record<string, any>[];
+interface Props<T extends Record<string, unknown>> {
+  data: T[];
   type: ChartType;
-  labelKey: string;
-  valueKey: string;
+  labelKey: Extract<keyof T, string>;
+  valueKey: Extract<keyof T, string>;
   title?: string;
   dataLabelConfig?: DataLabelConfig;
   formatAsCurrency?: boolean;
+  tooltipValueKey?: Extract<keyof T, string>;
+  tooltipTitle?: string;
+  tooltipFormatAsCurrency?: boolean;
+  colors?: string[];
+  hideXAxisLabels?: boolean;
+  hideGrid?: boolean;
 }
 
 type ChartType = "bar" | "horizontalBar" | "doughnut" | "radar";
 
-export function CustomChart({
+const baseColors = [
+  "#000E24",
+  "#002966",
+  "#0052CC",
+  "#0066FF",
+  "#3385FF",
+  "#66A3FF",
+  "#99C2FF",
+  "#CCE0FF",
+  "#E5F2FF",
+];
+
+export function CustomChart<T extends Record<string, unknown>>({
   data,
   type,
   labelKey,
@@ -57,212 +74,184 @@ export function CustomChart({
   title = "Cantidad",
   dataLabelConfig,
   formatAsCurrency = false,
-}: Props) {
-  // 🔥 Transformación genérica (objeto -> arrays)
-  const labels = data.map((item) => item[labelKey]);
-  const values = data.map((item) => item[valueKey]);
+  tooltipValueKey = valueKey,
+  tooltipTitle = title,
+  tooltipFormatAsCurrency = formatAsCurrency,
+  colors,
+  hideXAxisLabels = false,
+  hideGrid = false,
+}: Props<T>) {
+  const labels = data.map((item) => String(item[labelKey]));
+  const values = data.map((item) => Number(item[valueKey]));
+  const tooltipValues = data.map((item) => Number(item[tooltipValueKey]));
+  const chartColors = values.map(
+    (_, index) => colors?.[index] ?? baseColors[index % baseColors.length],
+  );
 
-  const baseColors = [
-    "#000E24",
-    "#002966",
-    "#0052CC",
-    "#0066FF",
-    "#3385FF",
-    "#66A3FF",
-    "#99C2FF",
-    "#CCE0FF",
-    "#E5F2FF",
-  ];
+  const formatValue = (value: number) =>
+    formatAsCurrency ? formatCurrency(value) : value;
+  const formatTooltipValue = (value: number) =>
+    tooltipFormatAsCurrency ? formatCurrency(value) : value;
 
-  const defaultDataLabels = {
-    bar: {
-      anchor: "end",
-      align: "top",
-      color: "black",
-      font: { weight: "bold", size: 14 },
+  const dataLabels = {
+    anchor: dataLabelConfig?.anchor ?? ("end" as const),
+    align:
+      dataLabelConfig?.align ??
+      (type === "bar" ? ("top" as const) : ("right" as const)),
+    color: dataLabelConfig?.color ?? "#0f172a",
+    font: {
+      weight: "bold" as const,
+      size: dataLabelConfig?.fontSize ?? 13,
     },
-    horizontalBar: {
-      anchor: "end",
-      align: "right",
-      color: "black",
-      font: { weight: "bold", size: 14 },
-    },
-    doughnut: {
-      color: "#fff",
-      font: { weight: "bold", size: 16 },
-    },
-    radar: {
-      color: "#fff",
-      font: { weight: "bold", size: 14 },
-    },
+    formatter: formatValue,
   };
 
-  const getDataLabelsConfig = () => {
-    const defaults = defaultDataLabels[type];
+  const barData: ChartData<"bar", number[], string> = {
+    labels,
+    datasets: [
+      {
+        label: title,
+        data: values,
+        backgroundColor: chartColors,
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+    ],
+  };
 
-    return {
-      ...defaults,
-      ...(dataLabelConfig?.anchor && {
-        anchor: dataLabelConfig.anchor,
-      }),
-      ...(dataLabelConfig?.align && {
-        align: dataLabelConfig.align,
-      }),
-      ...(dataLabelConfig?.color && {
-        color: dataLabelConfig.color,
-      }),
-      ...(dataLabelConfig?.fontSize && {
-        font: {
-          ...defaults.font,
-          size: dataLabelConfig.fontSize,
+  const doughnutData: ChartData<"doughnut", number[], string> = {
+    labels,
+    datasets: [
+      {
+        data: values,
+        backgroundColor: chartColors,
+        borderWidth: 1,
+      },
+    ],
+  };
+
+  const radarData: ChartData<"radar", number[], string> = {
+    labels,
+    datasets: [
+      {
+        label: title,
+        data: values,
+        backgroundColor: chartColors[2] ?? baseColors[2],
+        borderColor: chartColors[2] ?? baseColors[2],
+        borderWidth: 3,
+        pointRadius: 15,
+        pointHoverRadius: 12,
+        pointBackgroundColor: chartColors[2] ?? baseColors[2],
+        pointBorderColor: baseColors[0],
+        pointBorderWidth: 2,
+      },
+    ],
+  };
+
+  const horizontalBarOptions: ChartOptions<"bar"> = {
+    indexAxis: "y",
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            `${tooltipTitle}: ${formatTooltipValue(
+              tooltipValues[context.dataIndex] ?? 0,
+            )}`,
         },
-      }),
-      formatter: (value: number) =>
-        formatAsCurrency ? formatCurrency(value) : value,
-    };
+      },
+      datalabels: {
+        ...dataLabels,
+        clamp: true,
+      },
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        ticks: { display: !hideXAxisLabels },
+        grid: { display: !hideGrid },
+        border: { display: !hideGrid },
+      },
+      y: {
+        ticks: {
+          autoSkip: false,
+          padding: 8,
+        },
+        grid: { display: !hideGrid },
+        border: { display: !hideGrid },
+      },
+    },
+    layout: {
+      padding: {
+        right: formatAsCurrency ? 112 : 48,
+      },
+    },
   };
 
-  // 🔥 Configuración dinámica
-  const getChartData = () => {
-    switch (type) {
-      case "doughnut":
-        return {
-          labels,
-          datasets: [
-            {
-              data: values,
-              backgroundColor: baseColors,
-              borderWidth: 1,
-            },
-          ],
-        };
-
-      case "radar":
-        return {
-          labels,
-          datasets: [
-            {
-              label: title,
-              data: values,
-              backgroundColor: baseColors[2],
-              borderColor: baseColors[2],
-              borderWidth: 3,
-
-              pointRadius: 15,
-              pointHoverRadius: 12,
-              pointBackgroundColor: baseColors[2],
-              pointBorderColor: baseColors[0],
-              pointBorderWidth: 2,
-            },
-          ],
-        };
-
-      default:
-        return {
-          labels,
-          datasets: [
-            {
-              label: title,
-              data: values,
-              backgroundColor: baseColors,
-              borderRadius: 6,
-            },
-          ],
-        };
-    }
+  const verticalBarOptions: ChartOptions<"bar"> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      datalabels: dataLabels,
+    },
+    scales: {
+      x: {
+        ticks: { display: !hideXAxisLabels },
+        grid: { display: !hideGrid },
+        border: { display: !hideGrid },
+      },
+      y: {
+        beginAtZero: true,
+        grid: { display: !hideGrid },
+        border: { display: !hideGrid },
+      },
+    },
+    layout: {
+      padding: { top: 25 },
+    },
   };
 
-  const getOptions = (): ChartOptions<any> => {
-    switch (type) {
-      case "horizontalBar":
-        return {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              ...getDataLabelsConfig(),
-              clamp: true,
-            },
-          },
-          layout: {
-            padding: {
-              right: 150,
-            },
-          },
-        };
-
-      case "doughnut":
-        return {
-          responsive: true,
-          plugins: {
-            legend: { position: "bottom" },
-            datalabels: {
-              color: "#fff",
-              font: { weight: "bold", size: 16 },
-            },
-          },
-        };
-
-      case "radar":
-        return {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              color: "#fff",
-              font: { weight: "bold", size: 14 },
-              formatter: (value: number) => value, // ✅ números en los puntos
-            },
-          },
-          scales: {
-            r: {
-              ticks: {
-                display: false, // ❌ QUITA los números del fondo (5,10,15...)
-              },
-            },
-          },
-        };
-
-      default:
-        return {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: "end",
-              align: "top",
-              color: "black",
-              font: { weight: "bold", size: 14 },
-              formatter: (value: number) => value,
-            },
-          },
-          layout: {
-            padding: {
-              top: 25,
-            },
-          },
-        };
-    }
+  const doughnutOptions: ChartOptions<"doughnut"> = {
+    responsive: true,
+    plugins: {
+      legend: { position: "bottom" },
+      datalabels: {
+        color: "#fff",
+        font: { weight: "bold", size: 16 },
+      },
+    },
   };
 
-  const chartData = getChartData();
-  const options = getOptions();
+  const radarOptions: ChartOptions<"radar"> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        color: "#fff",
+        font: { weight: "bold", size: 14 },
+        formatter: (value: number) => value,
+      },
+    },
+    scales: {
+      r: {
+        ticks: { display: false },
+      },
+    },
+  };
 
-  // 🔥 Render dinámico
   switch (type) {
     case "doughnut":
-      return <Doughnut data={chartData} options={options} />;
-
+      return <Doughnut data={doughnutData} options={doughnutOptions} />;
     case "radar":
-      return <Radar data={chartData} options={options} />;
-
+      return <Radar data={radarData} options={radarOptions} />;
     case "horizontalBar":
+      return <Bar data={barData} options={horizontalBarOptions} />;
     case "bar":
     default:
-      return <Bar data={chartData} options={options} />;
+      return <Bar data={barData} options={verticalBarOptions} />;
   }
 }
