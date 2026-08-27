@@ -49,9 +49,10 @@ type FormValues = z.infer<typeof schema>;
 interface Props {
   data: HijosColaborador[];
   colaborador_id: string;
+  canEdit?: boolean;
 }
 
-export default function ChildrenSection({ data = [], colaborador_id }: Props) {
+export default function ChildrenSection({ data = [], colaborador_id, canEdit }: Props) {
   const [open, setOpen] = useState(false);
 
   const createChild = useCreateChildrenMutation(colaborador_id)
@@ -85,6 +86,7 @@ export default function ChildrenSection({ data = [], colaborador_id }: Props) {
           setOpen(true);
         }}
         addLabel="Agregar Hijo/a"
+        canEdit={canEdit}
       >
         {data.length === 0 ? (
           <p className="text-sm text-muted-foreground">

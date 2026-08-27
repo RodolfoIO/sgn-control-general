@@ -136,7 +136,7 @@ function BudgetChartCard({
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Monto codificado
             </p>
-            <p className="mt-1 break-words text-base font-bold tabular-nums sm:text-lg">
+            <p className="mt-1 wrap-break-word text-base font-bold tabular-nums sm:text-lg">
               {formatCurrency(codedAmount)}
             </p>
           </div>

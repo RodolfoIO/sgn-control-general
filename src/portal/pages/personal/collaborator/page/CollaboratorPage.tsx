@@ -11,19 +11,20 @@ export default function CollaboratorPage() {
 
   const id = useParams().id;
 
-  let { canView, canEdit, canDelete } = useGetPermissionsByPage("colaborador", user);
-  
-  if (id === user?.colaborador_id) {
-    canView = true;
-    canEdit = true;
-  };
+  const permissions = useGetPermissionsByPage("colaborador", user);
+  const isOwnProfile = Boolean(
+    id && user?.colaborador_id && id === user.colaborador_id,
+  );
+  const canView = permissions.canView || isOwnProfile;
+  const canEdit = permissions.canEdit || isOwnProfile;
+  const canDelete = permissions.canDelete;
 
   if (!canView) {
     return <NoPermission />;
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="flex">
       {/* Main content */}
       <main className="flex-1 min-w-0">
         {id === "new" ? (

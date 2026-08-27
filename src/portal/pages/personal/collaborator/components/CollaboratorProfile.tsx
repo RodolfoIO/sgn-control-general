@@ -5,7 +5,6 @@ import {
   AvatarFallback,
 } from "@/components/ui/avatar";
 // import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from "@/components/ui/scroll-area";
 import PersonalSection from "./sections/PersonalSection";
 import {
   useCollaboratorsQuery,
@@ -150,7 +149,7 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
             </div>
           </div>
 
-          <ScrollArea className="flex-1">
+          <div>
             <div className="p-6 @container">
               <div className="grid grid-cols-1 @lg:grid-cols-2 gap-6">
                 <PersonalSection
@@ -186,10 +185,11 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
                 <ChildrenSection 
                   data={collaborator.hijos_colaborador}
                   colaborador_id={collaborator.id}
+                  canEdit={canEdit}
                 />
               </div>
             </div>
-          </ScrollArea>
+          </div>
           <DeactivateCollaborator
             collaborator={collaborator}
             open={openDelete}
