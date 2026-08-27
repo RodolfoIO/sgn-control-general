@@ -52,7 +52,11 @@ interface Props {
   canEdit?: boolean;
 }
 
-export default function ChildrenSection({ data = [], colaborador_id, canEdit }: Props) {
+export default function ChildrenSection({
+  data = [],
+  colaborador_id,
+  canEdit,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   const createChild = useCreateChildrenMutation(colaborador_id)
