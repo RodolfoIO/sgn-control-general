@@ -5,6 +5,7 @@ export const PAGE_PERMISSIONS = {
   maintenanceSchedule: "cronograma manuales mantenimiento funcional",
   travelReports: "informe de visita",
   travelSchedule: "cronograma de informes de visita",
+  travelRegionalSummary: "informe regional de visita",
 } as const;
 
 export const ADMIN_ROLE = "admin";

@@ -32,165 +32,56 @@ import VacantPositionsReportPage from "./portal/pages/personal/reports/page/Vaca
 import JobTitlesPage from "./portal/pages/personal/puestos/page/JobTitlesPage";
 import MaintenanceSchedulePage from "./portal/pages/manuals/schedule/page/MaintenanceSchedulePage";
 import CollaboratorsDirectoryPage from "./portal/pages/directory/collaborators/page/CollaboratorsDirectoryPage";
+import TravelReportsRegionalSummaryPage from "./portal/pages/travel/regional-summary/page/TravelReportsRegionalSummaryPage";
+import TravelRegionalSummaryRoute from "./portal/pages/travel/regional-summary/components/TravelRegionalSummaryRoute";
 
 export const appRouter = createHashRouter([
-  {
-    path: "/",
-    element: <PublicPage />,
-  },
-  {
-    path: "/login",
-    element: (
-      <PublicRoute>
-        <LoginPage />
-      </PublicRoute>
-    ),
-  },
+  { path: "/", element: <PublicPage /> },
+  { path: "/login", element: <PublicRoute><LoginPage /></PublicRoute> },
   {
     path: "home",
-    element: (
-      <ProtectedRoute>
-        <LayoutPage />
-      </ProtectedRoute>
-    ),
+    element: <ProtectedRoute><LayoutPage /></ProtectedRoute>,
     children: [
+      { index: true, element: <HomePage /> },
+      { path: "tickets", element: <TicketsPage /> },
+      { path: "directorio/instalaciones", element: <PublicPage /> },
+      { path: "directorio/colaboradores", element: <CollaboratorsDirectoryPage /> },
+      { path: "presupuesto", element: <BudgetPage /> },
       {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: "tickets",
-        element: <TicketsPage />,
-      },
-      {
-        path: "directorio/instalaciones",
-        element: <PublicPage />,
-      },
-      {
-        path: "directorio/colaboradores",
-        element: <CollaboratorsDirectoryPage />,
-      },
-      {
-        path: "presupuesto",
-        element: <BudgetPage />,
-      },
-      {
-        path: "manuales",
-        element: <ManualsPage />,
-        children: [
-          {
-            path: "cronograma",
-            element: (
-              <PermissionRoute page={PAGE_PERMISSIONS.maintenanceSchedule}>
-                <MaintenanceSchedulePage />
-              </PermissionRoute>
-            ),
-          },
-          {
-            path: "reportes",
-            element: (
-              <PermissionRoute page={PAGE_PERMISSIONS.maintenanceReports}>
-                <RegionResume />
-              </PermissionRoute>
-            ),
-          },
-          {
-            path: ":region",
-            element: <ManualsRegionPage />,
-          },
-          {
-            path: "instalacion/:instalacion",
-            element: <ManualsFacityPage />,
-          }
+        path: "manuales", element: <ManualsPage />, children: [
+          { path: "cronograma", element: <PermissionRoute page={PAGE_PERMISSIONS.maintenanceSchedule}><MaintenanceSchedulePage /></PermissionRoute> },
+          { path: "reportes", element: <PermissionRoute page={PAGE_PERMISSIONS.maintenanceReports}><RegionResume /></PermissionRoute> },
+          { path: ":region", element: <ManualsRegionPage /> },
+          { path: "instalacion/:instalacion", element: <ManualsFacityPage /> },
         ],
       },
       {
-        path: "resultados",
-        element: <ResultsByRegionPage />,
-        children: [
-          {
-            index: true,
-            element: <ResultRegionResume />,
-          },
-          {
-            path: ":region",
-            element: <ResultsByFacilityPage />,
-          },
-          {
-            path: "mejoras/:instalacion",
-            element: <MejorasByFacility />,
-          },
-          
-          {
-            path: "tickets/:instalacion",
-            element: <TicketsByFacility />,
-          },
+        path: "resultados", element: <ResultsByRegionPage />, children: [
+          { index: true, element: <ResultRegionResume /> },
+          { path: ":region", element: <ResultsByFacilityPage /> },
+          { path: "mejoras/:instalacion", element: <MejorasByFacility /> },
+          { path: "tickets/:instalacion", element: <TicketsByFacility /> },
+        ],
+      },
+      { path: "registro", element: <UserManagementPage /> },
+      { path: "autorizaciones", element: <AuthorizationPage /> },
+      {
+        path: "personal", element: <PersonalPage />, children: [
+          { path: "plazas", element: <JobPositionsPage /> },
+          { path: "puestos", element: <JobTitlesPage /> },
+          { path: "colaboradores", element: <CollaboratorsPage /> },
+          { path: "colaborador/:id", element: <CollaboratorPage /> },
+          { path: "reportes", element: <VacantPositionsReportPage /> },
         ],
       },
       {
-        path: "registro",
-        element: <UserManagementPage />,
+        path: "visitas", element: <TravelComissionsLayout />, children: [
+          { path: "informe/:id", element: <PermissionRoute page={PAGE_PERMISSIONS.travelReports}><TravelReportPage /></PermissionRoute> },
+          { path: "informes", element: <PermissionRoute page={PAGE_PERMISSIONS.travelReports}><TravelReportsPage /></PermissionRoute> },
+          { path: "cronograma", element: <PermissionRoute page={PAGE_PERMISSIONS.travelSchedule}><FacilityReportsGanttPage /></PermissionRoute> },
+          { path: "resumen-regional", element: <TravelRegionalSummaryRoute><TravelReportsRegionalSummaryPage /></TravelRegionalSummaryRoute> },
+        ],
       },
-      {
-        path: "autorizaciones",
-        element: <AuthorizationPage />,
-      },
-      {
-        path: "personal",
-        element: <PersonalPage />,
-        children: [
-          {
-            path: "plazas",
-            element: <JobPositionsPage />,
-          },
-          {
-            path: "puestos",
-            element: <JobTitlesPage />,
-          },
-          {
-            path: "colaboradores",
-            element: <CollaboratorsPage />,
-          },
-          {
-            path: "colaborador/:id",
-            element: <CollaboratorPage />,
-          },
-          {
-            path: "reportes",
-            element: <VacantPositionsReportPage />,
-          }
-        ]
-      },
-      {
-        path: "visitas",
-        element: <TravelComissionsLayout />,
-        children: [
-          {
-            path: "informe/:id",
-            element: (
-              <PermissionRoute page={PAGE_PERMISSIONS.travelReports}>
-                <TravelReportPage />
-              </PermissionRoute>
-            )
-          },
-          {
-            path: "informes",
-            element: (
-              <PermissionRoute page={PAGE_PERMISSIONS.travelReports}>
-                <TravelReportsPage />
-              </PermissionRoute>
-            )
-          },
-          {
-            path: "cronograma",
-            element: (
-              <PermissionRoute page={PAGE_PERMISSIONS.travelSchedule}>
-                <FacilityReportsGanttPage />
-              </PermissionRoute>
-            )
-          }
-        ]
-      }
     ],
   },
 ]);
