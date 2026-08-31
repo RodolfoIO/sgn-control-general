@@ -3,6 +3,11 @@ import type {
   TravelInform,
   TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
+import {
+  addCalendarDays,
+  parseCalendarDate,
+  resolveReportDates,
+} from "../../helpers/facilityReportDates";
 
 export interface FacilityReportTask {
   id: string;
@@ -54,19 +59,6 @@ const REPORT_STATUS_PROGRESS: Record<ReportStatus, number> = {
   "fuera de tiempo": 85,
 };
 
-const parseDate = (value?: string) => {
-  if (!value) return null;
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  if (!year || !month || !day) return null;
-  return new Date(year, month - 1, day);
-};
-
-const addDays = (date: Date, amount: number) => {
-  const result = new Date(date);
-  result.setDate(result.getDate() + amount);
-  return result;
-};
-
 export const getMonthBounds = (monthValue: string) => {
   const [year, month] = monthValue.split("-").map(Number);
   return {
@@ -92,19 +84,21 @@ export const buildFacilityReportTasks = (
       }
 
       return (facility.reportes ?? []).flatMap((report) => {
-        const fechaInicio =
-          report.fecha_inicio ?? facility.fecha_inicio ?? inform.fecha_inicio;
-        const fechaFin =
-          report.fecha_fin ??
-          facility.fecha_fin ??
-          inform.fecha_fin ??
-          fechaInicio;
-        const start = parseDate(fechaInicio);
-        const rawEnd = parseDate(fechaFin) ?? start;
+        const { fechaInicio, fechaFin: resolvedFechaFin } = resolveReportDates(
+          report,
+          facility,
+          inform,
+        );
+        const fechaFin = resolvedFechaFin ?? fechaInicio;
+        const start = parseCalendarDate(fechaInicio);
+        const rawEnd = parseCalendarDate(fechaFin) ?? start;
 
         if (!start || !rawEnd) return [];
 
-        const end = rawEnd <= start ? addDays(start, 1) : addDays(rawEnd, 1);
+        const end =
+          rawEnd <= start
+            ? addCalendarDays(start, 1)
+            : addCalendarDays(rawEnd, 1);
 
         return [{
           id: report.id,

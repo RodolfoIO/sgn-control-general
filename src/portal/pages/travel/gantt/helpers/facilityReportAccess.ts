@@ -8,6 +8,20 @@ const normalize = (value?: string) =>
     .trim()
     .toLowerCase();
 
+export const canViewTravelRegionalSummary = (
+  facilities: Facility[],
+  user: AuthUser | null,
+) => {
+  if (!user) return false;
+
+  const role = normalize(user.rol);
+  return (
+    role === "heroe" ||
+    role.includes("director") ||
+    belongsToPalacioDeLosDeportes(facilities, user)
+  );
+};
+
 const isSamePerson = (facility: Facility, user: AuthUser) => {
   const registeredName = normalize(facility.administrador);
   const fullName = normalize(`${user.nombres} ${user.apellidos}`);

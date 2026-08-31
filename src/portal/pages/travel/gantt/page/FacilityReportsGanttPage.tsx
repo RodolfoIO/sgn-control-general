@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Clock3, ListChecks } from "lucide-react";
+import { useSearchParams } from "react-router";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MonthlyTimeline } from "@/components/timeline/MonthlyTimeline";
@@ -43,8 +44,11 @@ const currentMonthValue = () =>
 
 const FacilityReportsGanttPage = () => {
   const user = useAuthStore((state) => state.user);
+  const [searchParams] = useSearchParams();
   const [selectedRegion, setSelectedRegion] = useState("all");
-  const [selectedFacilityId, setSelectedFacilityId] = useState("");
+  const [selectedFacilityId, setSelectedFacilityId] = useState(
+    () => searchParams.get("instalacion") ?? "",
+  );
   const [selectedYear, setSelectedYear] = useState(currentYearValue);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthValue);
   const [updatingReportId, setUpdatingReportId] = useState<string | null>(null);
