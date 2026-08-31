@@ -12,6 +12,7 @@ El estado persistido `fuera de tiempo` no garantiza que el vencimiento refleje e
 - Centralizar una agregación determinista y comprobable que produzca métricas excluyentes por instalación.
 - Mantener visibles las instalaciones permitidas aunque su conteo sea cero.
 - Denegar de forma consistente la navegación y el acceso directo a usuarios fuera de la audiencia.
+- Conectar cada instalación del resumen con el Cronograma sin ampliar el alcance autorizado ni alterar el período inicial del Cronograma.
 
 **Non-Goals:**
 
@@ -103,6 +104,14 @@ La página consumirá directamente el estado completo de ambas queries o ampliar
 
 Alternativa considerada: tarjetas independientes por instalación. Se descarta porque una tabla regional facilita comparar cuatro métricas repetidas entre muchas instalaciones.
 
+### 7. Transferir la instalación mediante un parámetro de consulta validado
+
+El nombre de cada instalación del resumen se presentará como un enlace accesible al Cronograma. La navegación utilizará `/home/visitas/cronograma?instalacion=<id>` y transferirá únicamente el identificador de la instalación; no incluirá el año ni el mes seleccionados en el resumen.
+
+El Cronograma leerá el parámetro `instalacion` cuando haya terminado de obtener `availableFacilities`. La preselección se aplicará una sola vez y únicamente si el identificador coincide con una instalación incluida en ese alcance autorizado. Si el parámetro está ausente, es inválido o referencia una instalación fuera del alcance, se ignorará y el Cronograma conservará su selección segura predeterminada. Los valores iniciales de año y mes seguirán siendo los definidos actualmente por el Cronograma.
+
+Alternativa considerada: transferir la instalación mediante estado de navegación de React Router. Se descarta porque el parámetro de consulta conserva la selección al recargar o compartir la URL; la validación contra `availableFacilities` evita que la URL amplíe el alcance del usuario.
+
 ## Risks / Trade-offs
 
 - [El permiso compartido con el Cronograma no permite administrar ambas vistas por separado] → La compuerta de audiencia garantiza la restricción requerida; documentar la posibilidad de crear un permiso propio si la política cambia.
@@ -110,12 +119,14 @@ Alternativa considerada: tarjetas independientes por instalación. Se descarta p
 - [El reloj o zona horaria del dispositivo puede alterar el día de consulta] → Comparar fechas de calendario a medianoche local y evitar conversiones UTC de `YYYY-MM-DD`.
 - [La agregación en cliente puede degradarse con muchos reportes] → Implementar el cálculo con mapas en una sola pasada y memorizarlo; migrar a agregación de servidor si las mediciones reales lo justifican.
 - [Regiones vacías o nombres inconsistentes pueden producir grupos inesperados] → Normalizar un rótulo de respaldo para región no especificada y ordenar de forma estable sin modificar los valores fuente.
+- [Un usuario puede manipular manualmente el identificador de instalación en la URL] → Validarlo siempre contra `availableFacilities` antes de modificar la selección y aplicar el comportamiento predeterminado cuando no esté autorizado.
 
 ## Migration Plan
 
 1. Incorporar helpers compartidos, agregación y pruebas manuales de fechas y alcance.
 2. Agregar la página, guard de audiencia, ruta y opción de navegación reutilizando el permiso del Cronograma.
-3. Validar con perfiles representativos: director de instalación, director regional, personal del Palacio, `admin`, usuario ordinario y `heroe`.
-4. Ejecutar lint, build y recorridos manuales de mes actual, mes histórico y todos los meses.
+3. Conectar las instalaciones del resumen con el Cronograma y validar allí el parámetro contra el alcance disponible.
+4. Validar con perfiles representativos: director de instalación, director regional, personal del Palacio, `admin`, usuario ordinario y `heroe`.
+5. Ejecutar lint, build y recorridos manuales de mes actual, mes histórico, todos los meses y navegación con identificadores válidos, inválidos y no autorizados.
 
-No hay migración de datos. El rollback consiste en retirar la ruta y opción de menú junto con los archivos de la vista; el permiso compartido y las fuentes existentes quedan intactos.
+No hay migración de datos. El rollback consiste en retirar el enlace desde el resumen y la lectura del parámetro en el Cronograma, o retirar por completo la ruta y opción de menú junto con los archivos de la vista; el permiso compartido y las fuentes existentes quedan intactos.

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AlertCircle, Building2, CalendarDays, CheckCircle2, Clock3, ListChecks } from "lucide-react";
+import { Link } from "react-router";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -172,7 +173,14 @@ const TravelReportsRegionalSummaryPage = () => {
                   <tbody>
                     {regionalSummary.facilities.map((summary) => (
                       <tr key={summary.facilityId} className="border-t">
-                        <td className="px-5 py-3 font-medium">{summary.facilityName}</td>
+                        <td className="px-5 py-3 font-medium">
+                          <Link
+                            className="text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            to={`/home/visitas/cronograma?instalacion=${encodeURIComponent(summary.facilityId)}`}
+                          >
+                            {summary.facilityName}
+                          </Link>
+                        </td>
                         <td className="px-5 py-3 text-right">{summary.total}</td>
                         <td className="px-5 py-3 text-right text-emerald-700">{summary.completed}</td>
                         <td className="px-5 py-3 text-right text-amber-700">{summary.inProgress}</td>

@@ -16,6 +16,7 @@
 - [x] 3.1 Crear la página de solo lectura del resumen regional con selectores de año y mes, estado inicial en el período local actual y memoización de instalaciones permitidas y métricas; verificar que cambiar filtros actualice los conteos sin nuevas operaciones de escritura.
 - [x] 3.2 Presentar una sección tabular y adaptable por región con las columnas Instalación, Reportes, Finalizados, En proceso y Fuera de tiempo; verificar orden regional/alfabético, desplazamiento en pantalla estrecha e instalaciones sin reportes con ceros.
 - [x] 3.3 Implementar esqueletos de carga, mensaje de error y aviso de período sin reportes sin ocultar las instalaciones permitidas; verificar visualmente los tres estados sin mostrar un error como métricas cero.
+- [x] 3.4 Convertir el nombre de cada instalación en un enlace accesible hacia `/home/visitas/cronograma?instalacion=<id>`, transfiriendo únicamente el identificador de la instalación y verificando la navegación desde todas las secciones regionales.
 
 ## 4. Integración y validación
 
@@ -23,3 +24,5 @@
 - [x] 4.2 Ejecutar `npm run lint` y `npm run build`, corregir cualquier error introducido y verificar que ambos comandos finalicen correctamente.
 - [x] 4.3 Probar manualmente la matriz de acceso y alcance con director de instalación, director regional, personal del Palacio, `admin`, usuario ordinario y `heroe`, verificando tanto el menú como la ruta y las instalaciones visibles.
 - [x] 4.4 Probar manualmente reportes finalizados, no vencidos, vencidos, con vencimiento hoy, con estado `fuera de tiempo` y fecha futura, y con fechas heredadas; verificar que las métricas y filtros coincidan con la especificación.
+- [x] 4.5 Hacer que el Cronograma lea el parámetro `instalacion` cuando estén disponibles las instalaciones autorizadas, lo valide contra `availableFacilities` y aplique la preselección una sola vez; verificar que un identificador ausente, inválido o fuera del alcance conserve la selección segura predeterminada.
+- [x] 4.6 Verificar la navegación con una instalación permitida, una inexistente y una fuera del alcance, confirmar que el año y el mes mantengan sus valores predeterminados, y ejecutar lint sobre los archivos afectados y `npm run build` para detectar errores introducidos por la ampliación.
