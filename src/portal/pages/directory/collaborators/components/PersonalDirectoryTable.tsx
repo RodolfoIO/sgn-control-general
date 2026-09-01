@@ -28,7 +28,7 @@ export const PersonalDirectoryTable = ({
 
   return (
     <div className="overflow-x-auto rounded-md border border-gray-200">
-      <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0">
+      <table className="w-full min-w-225 table-fixed border-separate border-spacing-0">
         <colgroup>
           <col className="w-[22%]" />
           <col className="w-[21%]" />
@@ -58,16 +58,16 @@ export const PersonalDirectoryTable = ({
         <tbody>
           {data.map((collaborator) => (
             <tr key={collaborator.id} className="hover:bg-slate-50">
-              <td className="break-words whitespace-normal border-b border-gray-200 p-4 font-medium">
+              <td className="wrap-break-word whitespace-normal border-b border-gray-200 p-4 font-medium">
                 {collaborator.nombre || EMPTY_VALUE}
               </td>
-              <td className="break-words whitespace-normal border-b border-gray-200 p-4">
+              <td className="wrap-break-word whitespace-normal border-b border-gray-200 p-4">
                 {collaborator.puesto ?? "Sin asignar"}
               </td>
-              <td className="break-words whitespace-normal border-b border-gray-200 p-4">
+              <td className="wrap-break-word whitespace-normal border-b border-gray-200 p-4">
                 {collaborator.instalacion ?? "Sin asignar"}
               </td>
-              <td className="break-words whitespace-normal border-b border-gray-200 p-4">
+              <td className="wrap-break-word whitespace-normal border-b border-gray-200 p-4">
                 {collaborator.telefono ? (
                   <div className="flex flex-col">
                     {collaborator.telefono
@@ -83,7 +83,7 @@ export const PersonalDirectoryTable = ({
                   EMPTY_VALUE
                 )}
               </td>
-              <td className="break-words whitespace-normal border-b border-gray-200 p-4">
+              <td className="wrap-break-word whitespace-normal border-b border-gray-200 p-4">
                 {collaborator.correo ?? EMPTY_VALUE}
               </td>
             </tr>
