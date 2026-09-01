@@ -1,0 +1,167 @@
+import { z } from "zod";
+
+export const normalizeInventoryNumber = (value: string) =>
+  value.replace(/\s+/g, "").toLocaleLowerCase("es");
+
+const isMoney = (value: string) => /^\d+(?:\.\d{1,2})?$/.test(value);
+
+export const isAllowedDocumentUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLocaleLowerCase("en");
+
+    return (
+      url.protocol === "https:" &&
+      url.username === "" &&
+      url.password === "" &&
+      url.port === "" &&
+      (host === "1drv.ms" ||
+        host === "onedrive.live.com" ||
+        host === "sharepoint.com" ||
+        host.endsWith(".sharepoint.com"))
+    );
+  } catch {
+    return false;
+  }
+};
+
+const requiredText = z.string().trim().min(1, "Este campo es obligatorio");
+const uuid = z.string().uuid("Seleccione una opción válida");
+const optionalDocumentUrl = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || isAllowedDocumentUrl(value), {
+    message: "Use un enlace HTTPS de OneDrive o SharePoint",
+  });
+
+export const inventoryTypeSchema = z.object({
+  name: requiredText,
+});
+
+export const bulkAssetRowSchema = z.object({
+  inventoryNumber: requiredText,
+  serialNumber: z.string().trim(),
+  value: z
+    .string()
+    .trim()
+    .refine(isMoney, "Ingrese un valor no negativo con máximo dos decimales"),
+  responsibleId: uuid,
+  facilityId: uuid,
+});
+
+export const bulkAssetSchema = z
+  .object({
+    requisitionKey: requiredText,
+    assetTypeId: uuid,
+    description: requiredText,
+    quantity: z.number().int().min(1).max(100),
+    assets: z.array(bulkAssetRowSchema).min(1),
+  })
+  .superRefine((value, context) => {
+    if (value.assets.length !== value.quantity) {
+      context.addIssue({
+        code: "custom",
+        path: ["assets"],
+        message: "La cantidad debe coincidir con las filas del lote",
+      });
+    }
+
+    const normalized = value.assets.map((asset) =>
+      normalizeInventoryNumber(asset.inventoryNumber),
+    );
+    if (new Set(normalized).size !== normalized.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["assets"],
+        message: "El lote contiene números de inventario repetidos",
+      });
+    }
+  });
+
+export const inventoryVoucherSchema = z.object({
+  destinationResponsibleId: uuid,
+  destinationFacilityId: uuid,
+  assetIds: z.array(uuid).min(1, "Seleccione al menos un bien").refine(
+    (ids) => new Set(ids).size === ids.length,
+    "Un bien no puede repetirse",
+  ),
+});
+
+export const inventoryDocumentationSchema = z
+  .object({
+    digitalSentDate: z.string(),
+    physicalReceiptDate: z.string(),
+    purchasesDeliveryDate: z.string(),
+    documentUrl: optionalDocumentUrl,
+  })
+  .superRefine((value, context) => {
+    if (value.physicalReceiptDate && !value.digitalSentDate) {
+      context.addIssue({
+        code: "custom",
+        path: ["physicalReceiptDate"],
+        message: "Primero registre el envío digital",
+      });
+    }
+    if (value.purchasesDeliveryDate && !value.physicalReceiptDate) {
+      context.addIssue({
+        code: "custom",
+        path: ["purchasesDeliveryDate"],
+        message: "Primero registre la recepción física",
+      });
+    }
+    if (
+      value.digitalSentDate &&
+      value.physicalReceiptDate &&
+      value.physicalReceiptDate < value.digitalSentDate
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["physicalReceiptDate"],
+        message: "La recepción no puede ser anterior al envío",
+      });
+    }
+    if (
+      value.physicalReceiptDate &&
+      value.purchasesDeliveryDate &&
+      value.purchasesDeliveryDate < value.physicalReceiptDate
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["purchasesDeliveryDate"],
+        message: "La entrega no puede ser anterior a la recepción",
+      });
+    }
+  });
+
+export const inventoryMaintenanceSchema = z.object({
+  assetId: uuid,
+  type: z.enum(["mantenimiento", "reparacion"]),
+  performedDate: z
+    .string()
+    .min(1, "Ingrese la fecha realizada")
+    .refine(
+      (value) => value <= new Date().toLocaleDateString("en-CA"),
+      "La fecha no puede ser futura",
+    ),
+  description: requiredText,
+  provider: requiredText,
+  cost: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || isMoney(value), {
+      message: "Ingrese un costo no negativo con máximo dos decimales",
+    }),
+  notes: z.string().trim(),
+  evidenceUrl: optionalDocumentUrl,
+});
+
+export type BulkAssetFormValues = z.infer<typeof bulkAssetSchema>;
+export type InventoryVoucherFormValues = z.infer<
+  typeof inventoryVoucherSchema
+>;
+export type InventoryDocumentationFormValues = z.infer<
+  typeof inventoryDocumentationSchema
+>;
+export type InventoryMaintenanceFormValues = z.infer<
+  typeof inventoryMaintenanceSchema
+>;

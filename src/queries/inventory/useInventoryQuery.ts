@@ -1,0 +1,216 @@
+import {
+  cancelInventoryVoucher,
+  changeInventoryTypeStatus,
+  closeInventoryVoucher,
+  confirmInventoryVoucher,
+  createInventoryAssetBatch,
+  createInventoryType,
+  createInventoryVoucher,
+  getInventoryAssetDetail,
+  getInventoryMaintenance,
+  getInventorySummary,
+  getInventoryTypes,
+  getInventoryVoucherDetail,
+  getInventoryVouchers,
+  renameInventoryType,
+  saveInventoryMaintenance,
+  searchInventoryAssets,
+  searchInventoryOperationAssets,
+  updateInventoryVoucher,
+  updateInventoryVoucherDocumentation,
+} from "@/api/inventory/inventory.api";
+import type {
+  BulkAssetInput,
+  InventoryMaintenanceInput,
+  InventoryVoucherDocumentationInput,
+  InventoryVoucherInput,
+} from "@/interfaces/inventory/inventory.interface";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+export const inventoryKeys = {
+  all: ["inventory"] as const,
+  types: () => [...inventoryKeys.all, "types"] as const,
+  assets: () => [...inventoryKeys.all, "assets"] as const,
+  search: (term: string, page: number, pageSize: number) =>
+    [...inventoryKeys.assets(), "search", term, page, pageSize] as const,
+  operationAssets: (
+    context: "vale" | "mantenimiento",
+    term: string,
+    page: number,
+    pageSize: number,
+  ) =>
+    [...inventoryKeys.assets(), "operation", context, term, page, pageSize] as const,
+  detail: (id: string) => [...inventoryKeys.assets(), "detail", id] as const,
+  summary: () => [...inventoryKeys.all, "summary"] as const,
+  vouchers: () => [...inventoryKeys.all, "vouchers"] as const,
+  voucherList: (page: number, pageSize: number) =>
+    [...inventoryKeys.vouchers(), "list", page, pageSize] as const,
+  voucherDetail: (id: string) =>
+    [...inventoryKeys.vouchers(), "detail", id] as const,
+  maintenance: () => [...inventoryKeys.all, "maintenance"] as const,
+};
+
+export const useInventoryTypesQuery = () =>
+  useQuery({
+    queryKey: inventoryKeys.types(),
+    queryFn: getInventoryTypes,
+  });
+
+export const useInventorySearchQuery = (
+  term: string,
+  page: number,
+  pageSize = 20,
+) =>
+  useQuery({
+    queryKey: inventoryKeys.search(term, page, pageSize),
+    queryFn: () => searchInventoryAssets(term, page, pageSize),
+  });
+
+export const useInventoryAssetDetailQuery = (id: string) =>
+  useQuery({
+    queryKey: inventoryKeys.detail(id),
+    queryFn: () => getInventoryAssetDetail(id),
+    enabled: Boolean(id),
+  });
+
+export const useInventoryOperationAssetsQuery = (
+  context: "vale" | "mantenimiento",
+  term: string,
+  page = 1,
+  pageSize = 50,
+) =>
+  useQuery({
+    queryKey: inventoryKeys.operationAssets(context, term, page, pageSize),
+    queryFn: () =>
+      searchInventoryOperationAssets(context, term, page, pageSize),
+  });
+
+export const useInventorySummaryQuery = () =>
+  useQuery({
+    queryKey: inventoryKeys.summary(),
+    queryFn: getInventorySummary,
+  });
+
+export const useInventoryVouchersQuery = (page = 1, pageSize = 20) =>
+  useQuery({
+    queryKey: inventoryKeys.voucherList(page, pageSize),
+    queryFn: () => getInventoryVouchers(page, pageSize),
+  });
+
+export const useInventoryVoucherDetailQuery = (id?: string) =>
+  useQuery({
+    queryKey: inventoryKeys.voucherDetail(id ?? ""),
+    queryFn: () => getInventoryVoucherDetail(id ?? ""),
+    enabled: Boolean(id),
+  });
+
+export const useInventoryMaintenanceQuery = () =>
+  useQuery({
+    queryKey: inventoryKeys.maintenance(),
+    queryFn: getInventoryMaintenance,
+  });
+
+const useInvalidateInventory = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
+};
+
+export const useCreateInventoryTypeMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: createInventoryType,
+    onSuccess: invalidate,
+  });
+};
+
+export const useRenameInventoryTypeMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) =>
+      renameInventoryType(id, name),
+    onSuccess: invalidate,
+  });
+};
+
+export const useChangeInventoryTypeStatusMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      changeInventoryTypeStatus(id, isActive),
+    onSuccess: invalidate,
+  });
+};
+
+export const useCreateInventoryAssetBatchMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: (input: BulkAssetInput) => createInventoryAssetBatch(input),
+    onSuccess: invalidate,
+  });
+};
+
+export const useCreateInventoryVoucherMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: (input: InventoryVoucherInput) => createInventoryVoucher(input),
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdateInventoryVoucherMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: InventoryVoucherInput }) =>
+      updateInventoryVoucher(id, input),
+    onSuccess: invalidate,
+  });
+};
+
+export const useConfirmInventoryVoucherMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: ({ id, date }: { id: string; date: string }) =>
+      confirmInventoryVoucher(id, date),
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdateInventoryVoucherDocumentationMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: (input: InventoryVoucherDocumentationInput) =>
+      updateInventoryVoucherDocumentation(input),
+    onSuccess: invalidate,
+  });
+};
+
+export const useCloseInventoryVoucherMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: closeInventoryVoucher,
+    onSuccess: invalidate,
+  });
+};
+
+export const useCancelInventoryVoucherMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: cancelInventoryVoucher,
+    onSuccess: invalidate,
+  });
+};
+
+export const useSaveInventoryMaintenanceMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: InventoryMaintenanceInput) =>
+      saveInventoryMaintenance(input),
+    onSuccess: (_, input) => {
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.maintenance() });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.detail(input.assetId),
+      });
+    },
+  });
+};

@@ -6,6 +6,9 @@ export const PAGE_PERMISSIONS = {
   travelReports: "informe de visita",
   travelSchedule: "cronograma de informes de visita",
   travelRegionalSummary: "informe regional de visita",
+  inventoryAssets: "bienes inventariables",
+  inventoryVouchers: "vales de inventario",
+  inventoryMaintenance: "mantenimientos de bienes",
 } as const;
 
 export const ADMIN_ROLE = "admin";

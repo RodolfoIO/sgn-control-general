@@ -34,6 +34,12 @@ import MaintenanceSchedulePage from "./portal/pages/manuals/schedule/page/Mainte
 import CollaboratorsDirectoryPage from "./portal/pages/directory/collaborators/page/CollaboratorsDirectoryPage";
 import TravelReportsRegionalSummaryPage from "./portal/pages/travel/regional-summary/page/TravelReportsRegionalSummaryPage";
 import TravelRegionalSummaryRoute from "./portal/pages/travel/regional-summary/components/TravelRegionalSummaryRoute";
+import InventoryLayout from "./portal/pages/inventory/page/InventoryLayout";
+import InventoryDashboardPage from "./portal/pages/inventory/page/InventoryDashboardPage";
+import InventoryAssetsPage from "./portal/pages/inventory/page/InventoryAssetsPage";
+import InventoryAssetDetailPage from "./portal/pages/inventory/page/InventoryAssetDetailPage";
+import InventoryVouchersPage from "./portal/pages/inventory/page/InventoryVouchersPage";
+import InventoryMaintenancePage from "./portal/pages/inventory/page/InventoryMaintenancePage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -80,6 +86,15 @@ export const appRouter = createHashRouter([
           { path: "informes", element: <PermissionRoute page={PAGE_PERMISSIONS.travelReports}><TravelReportsPage /></PermissionRoute> },
           { path: "cronograma", element: <PermissionRoute page={PAGE_PERMISSIONS.travelSchedule}><FacilityReportsGanttPage /></PermissionRoute> },
           { path: "resumen-regional", element: <TravelRegionalSummaryRoute><TravelReportsRegionalSummaryPage /></TravelRegionalSummaryRoute> },
+        ],
+      },
+      {
+        path: "inventario", element: <InventoryLayout />, children: [
+          { index: true, element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryAssets}><InventoryDashboardPage /></PermissionRoute> },
+          { path: "bienes", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryAssets}><InventoryAssetsPage /></PermissionRoute> },
+          { path: "bienes/:id", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryAssets}><InventoryAssetDetailPage /></PermissionRoute> },
+          { path: "vales", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryVouchers}><InventoryVouchersPage /></PermissionRoute> },
+          { path: "mantenimientos", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryMaintenance}><InventoryMaintenancePage /></PermissionRoute> },
         ],
       },
     ],

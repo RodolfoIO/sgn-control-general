@@ -1,0 +1,245 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useMemo } from "react";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  bulkAssetSchema,
+  type BulkAssetFormValues,
+} from "@/features/inventory/schemas";
+import { useRequisicionesQuery } from "@/queries/useRequisicionesQuery";
+import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
+import {
+  useCreateInventoryAssetBatchMutation,
+  useInventoryTypesQuery,
+} from "@/queries/inventory/useInventoryQuery";
+
+const emptyRow = {
+  inventoryNumber: "",
+  serialNumber: "",
+  value: "",
+  responsibleId: "",
+  facilityId: "",
+};
+
+interface BulkAssetsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export const BulkAssetsDialog = ({
+  open,
+  onOpenChange,
+}: BulkAssetsDialogProps) => {
+  const typesQuery = useInventoryTypesQuery();
+  const facilitiesQuery = useFacilitiesQuery();
+  const collaboratorsQuery = useCollaboratorsQuery();
+  const requisitionsQuery = useRequisicionesQuery([]);
+  const createBatch = useCreateInventoryAssetBatchMutation();
+
+  const form = useForm<BulkAssetFormValues>({
+    resolver: zodResolver(bulkAssetSchema),
+    defaultValues: {
+      requisitionKey: "",
+      assetTypeId: "",
+      description: "",
+      quantity: 1,
+      assets: [{ ...emptyRow }],
+    },
+  });
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "assets",
+  });
+  const quantity = useWatch({ control: form.control, name: "quantity" });
+
+  useEffect(() => {
+    const target = Number(quantity);
+    if (!Number.isInteger(target) || target < 1 || target > 100) return;
+    if (fields.length < target) {
+      append(
+        Array.from({ length: target - fields.length }, () => ({
+          ...emptyRow,
+        })),
+      );
+    } else if (fields.length > target) {
+      remove(
+        Array.from(
+          { length: fields.length - target },
+          (_, index) => fields.length - 1 - index,
+        ),
+      );
+    }
+  }, [append, fields.length, quantity, remove]);
+
+  const activeTypes = (typesQuery.data ?? []).filter((type) => type.isActive);
+  const activeFacilities = (facilitiesQuery.data ?? []).filter(
+    (facility) => facility.es_activo,
+  );
+  const activeCollaborators = (collaboratorsQuery.data ?? []).filter(
+    (collaborator) => collaborator.es_activo,
+  );
+  const requisitions = useMemo(
+    () => requisitionsQuery.data ?? [],
+    [requisitionsQuery.data],
+  );
+  const requisitionByKey = useMemo(
+    () =>
+      new Map(
+        requisitions.map((requisition) => [
+          requisition.correlativo ??
+            `${requisition.noGlobal}-${requisition.anio}`,
+          requisition,
+        ]),
+      ),
+    [requisitions],
+  );
+
+  const onSubmit = async (values: BulkAssetFormValues) => {
+    const requisition = requisitionByKey.get(values.requisitionKey);
+    if (!requisition) {
+      form.setError("requisitionKey", {
+        message: "Seleccione una requisición válida",
+      });
+      return;
+    }
+
+    try {
+      await createBatch.mutateAsync({
+        assetTypeId: values.assetTypeId,
+        description: values.description,
+        requisition: {
+          displayKey: values.requisitionKey,
+          year: requisition.anio,
+          globalNumber: requisition.noGlobal,
+          correlation: requisition.correlativo,
+          action: requisition.accion,
+        },
+        assets: values.assets.map((asset) => ({
+          inventoryNumber: asset.inventoryNumber,
+          serialNumber: asset.serialNumber || undefined,
+          value: Number(asset.value),
+          responsibleId: asset.responsibleId,
+          facilityId: asset.facilityId,
+        })),
+      });
+      toast.success(`Se registraron ${values.assets.length} bienes`);
+      form.reset();
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo guardar el lote");
+    }
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) form.reset();
+    onOpenChange(nextOpen);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Alta masiva de bienes</DialogTitle>
+          <DialogDescription>
+            Los datos comunes se aplican a todo el lote; cada fila conserva su
+            inventario, serie, valor, responsable e instalación.
+          </DialogDescription>
+        </DialogHeader>
+        <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <Field label="Requisición" error={form.formState.errors.requisitionKey?.message}>
+              <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("requisitionKey")}>
+                <option value="">Seleccione</option>
+                {requisitions.map((requisition) => {
+                  const key = requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`;
+                  return <option key={key} value={key}>{key} · {requisition.solicitante}</option>;
+                })}
+              </select>
+            </Field>
+            <Field label="Tipo" error={form.formState.errors.assetTypeId?.message}>
+              <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("assetTypeId")}>
+                <option value="">Seleccione</option>
+                {activeTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Descripción común" error={form.formState.errors.description?.message}>
+              <Input {...form.register("description")} />
+            </Field>
+            <Field label="Cantidad" error={form.formState.errors.quantity?.message}>
+              <Input type="number" min={1} max={100} {...form.register("quantity", { valueAsNumber: true })} />
+            </Field>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-medium">Bienes del lote</h3>
+              {form.formState.errors.assets?.root?.message && (
+                <p className="text-sm text-destructive">{form.formState.errors.assets.root.message}</p>
+              )}
+            </div>
+            {fields.map((field, index) => (
+              <div key={field.id} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2 xl:grid-cols-5">
+                <Field label={`Inventario ${index + 1}`} error={form.formState.errors.assets?.[index]?.inventoryNumber?.message}>
+                  <Input {...form.register(`assets.${index}.inventoryNumber`)} />
+                </Field>
+                <Field label="Serie (opcional)" error={form.formState.errors.assets?.[index]?.serialNumber?.message}>
+                  <Input {...form.register(`assets.${index}.serialNumber`)} />
+                </Field>
+                <Field label="Valor" error={form.formState.errors.assets?.[index]?.value?.message}>
+                  <Input inputMode="decimal" placeholder="0.00" {...form.register(`assets.${index}.value`)} />
+                </Field>
+                <Field label="Responsable" error={form.formState.errors.assets?.[index]?.responsibleId?.message}>
+                  <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register(`assets.${index}.responsibleId`)}>
+                    <option value="">Seleccione</option>
+                    {activeCollaborators.map((collaborator) => (
+                      <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Instalación" error={form.formState.errors.assets?.[index]?.facilityId?.message}>
+                  <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register(`assets.${index}.facilityId`)}>
+                    <option value="">Seleccione</option>
+                    {activeFacilities.map((facility) => (
+                      <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+            ))}
+          </div>
+          <Button className="w-full" type="submit" disabled={createBatch.isPending}>
+            {createBatch.isPending ? "Guardando lote..." : "Guardar lote completo"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const Field = ({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) => (
+  <div className="space-y-1.5">
+    <Label>{label}</Label>
+    {children}
+    {error && <p className="text-xs text-destructive">{error}</p>}
+  </div>
+);

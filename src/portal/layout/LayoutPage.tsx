@@ -13,7 +13,7 @@ export const LayoutPage = () => {
           <AdminSidebar />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <main className="min-w-0 flex-1 overflow-x-hidden p-20">
+            <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-8 xl:p-12">
               <ScrollToTop />
               <Outlet />
             </main>

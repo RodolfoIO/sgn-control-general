@@ -1,0 +1,184 @@
+import type {
+  InventoryAssetDetail,
+  InventoryAsset,
+  InventoryMaintenance,
+  InventorySearchResult,
+  InventorySummary,
+  InventoryTransfer,
+  InventoryType,
+  InventoryVoucher,
+  InventoryVoucherDetail,
+} from "@/interfaces/inventory/inventory.interface";
+import type {
+  InventoryAssetDetailResponse,
+  InventoryAssetResponse,
+  InventoryMaintenanceResponse,
+  InventorySearchResponse,
+  InventorySummaryResponse,
+  InventoryTransferResponse,
+  InventoryTypeResponse,
+  InventoryVoucherDetailResponse,
+  InventoryVoucherResponse,
+} from "@/interfaces/inventory/inventory.response";
+
+const toNumber = (value: number | string | null) =>
+  value === null ? null : Number(value);
+
+export const mapInventoryType = (
+  response: InventoryTypeResponse,
+): InventoryType => ({
+  id: response.id,
+  name: response.nombre,
+  isActive: response.es_activo,
+});
+
+export const mapInventoryAsset = (
+  response: InventoryAssetResponse,
+): InventoryAsset => ({
+  id: response.id,
+  entryGroupId: response.grupo_ingreso_id,
+  inventoryNumber: response.numero_inventario,
+  assetTypeId: response.tipo_bien_id,
+  assetType: response.tipo_bien,
+  description: response.descripcion,
+  serialNumber: response.serie,
+  value: Number(response.valor),
+  operatorId: response.operador_id,
+  responsibleId: response.responsable_id,
+  responsibleName: response.responsable,
+  facilityId: response.instalacion_id,
+  facilityName: response.instalacion,
+  requisition: {
+    displayKey: response.requisicion_clave,
+    year: response.requisicion_anio,
+    globalNumber: response.requisicion_numero_global,
+    correlation: response.requisicion_correlativo,
+    action: response.requisicion_accion,
+  },
+  lastTransferDate: response.ultima_fecha_traslado,
+  createdAt: response.created_at,
+  updatedAt: response.updated_at,
+});
+
+export const mapInventoryVoucher = (
+  response: InventoryVoucherResponse,
+): InventoryVoucher => ({
+  id: response.id,
+  year: response.anio,
+  number: response.numero,
+  correlation: response.correlativo,
+  destinationResponsibleId: response.destino_responsable_id,
+  destinationResponsibleName: response.destino_responsable,
+  destinationFacilityId: response.destino_instalacion_id,
+  destinationFacilityName: response.destino_instalacion,
+  transferDate: response.fecha_traslado,
+  digitalSentDate: response.fecha_envio_digital,
+  physicalReceiptDate: response.fecha_recepcion_fisica,
+  purchasesDeliveryDate: response.fecha_entrega_compras,
+  documentUrl: response.enlace_onedrive,
+  status: response.estado,
+  assetCount: response.cantidad_bienes,
+  createdAt: response.created_at,
+  updatedAt: response.updated_at,
+});
+
+export const mapInventoryMaintenance = (
+  response: InventoryMaintenanceResponse,
+): InventoryMaintenance => ({
+  id: response.id,
+  assetId: response.bien_id,
+  inventoryNumber: response.numero_inventario,
+  assetDescription: response.bien_descripcion,
+  type: response.tipo,
+  performedDate: response.fecha_realizada,
+  description: response.descripcion,
+  provider: response.proveedor_taller,
+  cost: toNumber(response.costo),
+  notes: response.observaciones,
+  evidenceUrl: response.evidencia_url,
+  createdAt: response.created_at,
+  updatedAt: response.updated_at,
+});
+
+export const mapInventoryTransfer = (
+  response: InventoryTransferResponse,
+): InventoryTransfer => ({
+  voucherId: response.vale_id,
+  assetId: response.bien_id,
+  inventoryNumber: response.numero_inventario,
+  correlation: response.correlativo,
+  transferDate: response.fecha_traslado,
+  originResponsibleName: response.origen_responsable,
+  originFacilityName: response.origen_instalacion,
+  destinationResponsibleName: response.destino_responsable,
+  destinationFacilityName: response.destino_instalacion,
+  status: response.estado,
+});
+
+export const mapInventorySearch = (
+  response: InventorySearchResponse,
+): InventorySearchResult => ({
+  items: response.items.map(mapInventoryAsset),
+  total: response.total,
+  page: response.pagina,
+  pageSize: response.tamano,
+});
+
+export const mapInventoryAssetDetail = (
+  response: InventoryAssetDetailResponse,
+): InventoryAssetDetail => ({
+  asset: mapInventoryAsset(response.bien),
+  transfers: response.traslados.map(mapInventoryTransfer),
+  maintenance: response.mantenimientos.map(mapInventoryMaintenance),
+});
+
+export const mapInventoryVoucherDetail = (
+  response: InventoryVoucherDetailResponse,
+): InventoryVoucherDetail => ({
+  voucher: mapInventoryVoucher(response.vale),
+  assets: response.bienes.map((asset) => ({
+    assetId: asset.bien_id,
+    inventoryNumber: asset.numero_inventario,
+    description: asset.descripcion,
+    originResponsibleId: asset.origen_responsable_id,
+    originResponsibleName: asset.origen_responsable,
+    originFacilityId: asset.origen_instalacion_id,
+    originFacilityName: asset.origen_instalacion,
+  })),
+});
+
+export const mapInventorySummary = (
+  response: InventorySummaryResponse,
+): InventorySummary => ({
+  totalAssets: response.total_bienes,
+  totalValue: Number(response.valor_total),
+  byType: response.por_tipo.map((group) => ({
+    id: group.tipo_bien_id,
+    name: group.tipo_bien,
+    quantity: group.cantidad,
+    value: Number(group.valor),
+  })),
+  byFacility: response.por_instalacion.map((group) => ({
+    id: group.instalacion_id,
+    name: group.instalacion,
+    quantity: group.cantidad,
+    value: Number(group.valor),
+  })),
+  recentTransfers: response.ultimos_traslados.map((transfer) => ({
+    id: transfer.id,
+    correlation: transfer.correlativo,
+    transferDate: transfer.fecha_traslado,
+    destinationResponsibleName: transfer.destino_responsable,
+    destinationFacilityName: transfer.destino_instalacion,
+    assetCount: transfer.cantidad_bienes,
+  })),
+  pendingDocumentation: response.documentacion_pendiente.map((voucher) => ({
+    id: voucher.id,
+    correlation: voucher.correlativo,
+    transferDate: voucher.fecha_traslado,
+    digitalSentDate: voucher.fecha_envio_digital,
+    physicalReceiptDate: voucher.fecha_recepcion_fisica,
+    purchasesDeliveryDate: voucher.fecha_entrega_compras,
+    documentUrl: voucher.enlace_onedrive,
+  })),
+});

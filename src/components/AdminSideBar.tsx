@@ -6,8 +6,10 @@ import {
   ChevronRight,
   LinkIcon,
   NotebookIcon,
+  PackageSearch,
   TicketIcon,
   UsersIcon,
+  Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
@@ -41,6 +43,7 @@ interface MenuItem {
   url: string;
   icon: LucideIcon;
   requiresPermission?: boolean;
+  requiresExplicitPermission?: boolean;
   requiresTravelRegionalSummaryAccess?: boolean;
 }
 
@@ -81,6 +84,11 @@ const menuGroups: MenuGroup[] = [
     { name: PAGE_PERMISSIONS.travelSchedule, title: "Cronograma de reportes", url: "/home/visitas/cronograma", icon: CalendarIcon },
     { name: PAGE_PERMISSIONS.travelSchedule, title: "Resumen regional", url: "/home/visitas/resumen-regional", icon: ChartAreaIcon, requiresTravelRegionalSummaryAccess: true },
   ] },
+  { title: "Inventario", items: [
+    { name: PAGE_PERMISSIONS.inventoryAssets, title: "Bienes", url: "/home/inventario/bienes", icon: PackageSearch, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.inventoryVouchers, title: "Vales", url: "/home/inventario/vales", icon: NotebookIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.inventoryMaintenance, title: "Mantenimientos", url: "/home/inventario/mantenimientos", icon: Wrench, requiresExplicitPermission: true },
+  ] },
   { title: "Resultados", items: [
     { name: "informe de resultados", title: "Informe de resultados", url: "/home/resultados", icon: NotebookIcon },
   ] },
@@ -115,9 +123,13 @@ export const AdminSidebar = () => {
     if (user.rol === HERO_ROLE) return filterRegionalSummaryAccess(menuGroups, canViewSummary);
 
     if (user.rol === ADMIN_ROLE) {
+      const permissionMap = new Map(permissions.map((permission) => [permission.pagina, permission]));
       const groupsWithoutTravelReports = removeEmptyGroups(menuGroups.map((group) => ({
         ...group,
-        items: group.items.filter((item) => item.name !== PAGE_PERMISSIONS.travelReports),
+        items: group.items.filter((item) =>
+          item.name !== PAGE_PERMISSIONS.travelReports &&
+          (!item.requiresExplicitPermission || permissionMap.get(item.name)?.permiso_ver),
+        ),
       })));
       return filterRegionalSummaryAccess(groupsWithoutTravelReports, canViewSummary);
     }
