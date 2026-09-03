@@ -80,3 +80,5 @@ left join lateral (
     from infraestructura.nombres_externos as nombre
     where nombre.instalacion_id = i.id
 ) as nombre_ext on true;
+
+grant select on public.vw_instalaciones_deportivas to authenticated;
