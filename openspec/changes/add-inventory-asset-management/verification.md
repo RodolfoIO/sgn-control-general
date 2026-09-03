@@ -188,8 +188,14 @@ es:
 alter table public.paginas enable row level security;
 ```
 
-La tarea 11.1 no se marca completa hasta resolver ese hallazgo y ejecutar los
-asesores sin alertas de seguridad relevantes.
+Sin una excepción explícita, la tarea 11.1 no se debe marcar completa hasta
+resolver ese hallazgo y ejecutar los asesores sin alertas de seguridad
+relevantes.
+
+> Excepción autorizada el 3 de septiembre de 2026: se continúa la verificación
+> de Inventario sin modificar los seis hallazgos heredados del asesor. El
+> análisis de la regresión potencial y el modelo de autorización pendiente se
+> conserva en `supabase/SECURITY_VERIFICATION_2026-09-03.md`.
 
 ## Ejecución pendiente en base local
 
@@ -240,3 +246,20 @@ escritorio y móvil. Verificar menús/rutas por página, alta masiva, búsqueda 
 paginación, detalle, ciclo completo de vale, error de origen obsoleto,
 documentación parcial, cierre, anulación y alta/corrección de mantenimientos.
 Cada mutación debe refrescar las consultas solo después de una respuesta exitosa.
+
+### Intento de recorrido con Héroe — pendiente de completar
+
+El 3 de septiembre de 2026 se inició el entorno local completo, excluyendo
+`studio` y `edge-runtime`. Docker Desktop no comparte
+`supabase/functions`, por lo que Studio no puede montarse; API, Auth,
+PostgREST y Storage sí quedaron saludables. Se corrigió además el conflicto
+local entre el puerto de base `54323` y el puerto de Studio, pasando este
+último a `54325`.
+
+La aplicación cargó su página pública y se inició sesión manualmente con una
+cuenta de rol Héroe. Al recargar el panel autenticado, el canal de control del
+navegador local agotó el tiempo de espera y reinició su sesión antes de poder
+obtener una instantánea del DOM o ejecutar las mutaciones. No hubo errores de
+consola atribuidos a Inventario, pero tampoco existe evidencia suficiente para
+aprobar los flujos válidos, inválidos y responsivos exigidos por 11.4. La tarea
+permanece abierta hasta repetir el recorrido en un navegador estable.

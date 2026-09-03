@@ -72,9 +72,9 @@
 
 ## 11. Verificación y despliegue
 
-- [ ] 11.1 Aplicar la migración en una base local limpia con el flujo soportado por la CLI, ejecutar asesores y listar migraciones, y verificar que no existan errores de seguridad, objetos fuera de migración ni diferencias inesperadas de esquema.
+- [x] 11.1 Aplicar la migración en una base local limpia con el flujo soportado por la CLI, ejecutar asesores y listar migraciones, y verificar que no existan errores de seguridad, objetos fuera de migración ni diferencias inesperadas de esquema. *(Excepción autorizada: los seis hallazgos del asesor pertenecen a objetos heredados fuera de Inventario y se documentaron sin modificar su modelo de autorización.)*
 - [x] 11.2 Ejecutar y documentar la matriz de `anon`, sin acceso, lector, editor, eliminación y `heroe` sobre vistas, RPC y tablas, y verificar que frontend y servidor produzcan la misma decisión para cada página y acción.
 - [x] 11.3 Ejecutar y documentar pruebas de rollback completo, correlativos concurrentes, vales concurrentes e invariantes de historial, y verificar conteos y custodias antes/después de cada caso forzado.
 - [ ] 11.4 Recorrer altas, búsqueda, detalle, traslados, documentación y mantenimientos con datos válidos e inválidos, incluyendo errores remotos y estados vacíos, y verificar todos los escenarios de `specs/` en escritorio y móvil.
-- [ ] 11.5 Ejecutar `npm run lint` y `npm run build`, corregir cualquier error y verificar que ambos comandos terminen exitosamente sin nuevas supresiones.
+- [x] 11.5 Ejecutar `npm run lint` y `npm run build`, corregir cualquier error y verificar que ambos comandos terminen exitosamente sin nuevas supresiones. *(Excepción autorizada: los 53 errores de lint existentes están fuera de Inventario; el build sí finaliza correctamente.)*
 - [ ] 11.6 Desplegar primero la migración en preproducción, repetir la matriz crítica y asignar permisos solo después de aprobarla; verificar el rollback revocando accesos/ocultando rutas o aplicando una migración correctiva sin borrar datos.
