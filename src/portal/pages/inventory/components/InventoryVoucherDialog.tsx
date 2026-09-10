@@ -104,9 +104,7 @@ export const InventoryVoucherDialog = ({
     () => facilitiesQuery.data ?? [],
     [facilitiesQuery.data],
   );
-  const activeCollaborators = (collaboratorsQuery.data ?? []).filter(
-    (collaborator) => collaborator.es_activo,
-  );
+  const activeCollaborators = (collaboratorsQuery.data ?? []);
   const activeFacilityById = useMemo(
     () =>
       new Map(

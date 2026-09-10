@@ -13,14 +13,15 @@ const InventoryVoucherPrintPage = () => {
   const { voucher, assets } = detailQuery.data;
   if (!voucher.transferDate) return <div className="space-y-4"><Button asChild variant="ghost"><Link to="/home/inventario/vales"><ArrowLeft className="h-4 w-4" /> Volver a vales</Link></Button><p className="rounded-lg border p-5">El vale debe confirmarse antes de imprimirse.</p></div>;
   const printDate = voucher.transferDate.split("-").reverse().join("/");
-  return <><style>{`@page { size: Letter; margin: 12mm; }
+  return <><style>{`@page { size: Letter portrait; margin: 0; }
     .voucher-sheet thead { display: table-header-group; }
     .voucher-sheet tr, .voucher-signatures { break-inside: avoid; page-break-inside: avoid; }
     @media print {
+      html, body { margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
       .voucher-sheet, .voucher-sheet * { visibility: visible; }
       .voucher-controls { display: none !important; }
-      .voucher-sheet { position: absolute; left: 0; top: 0; width: 100%; max-width: none !important; margin: 0 !important; box-shadow: none !important; }
+      .voucher-sheet { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 100%; max-width: none !important; margin: 0 !important; padding: 12mm !important; box-shadow: none !important; }
     }`}</style>
     <div className="voucher-controls mx-auto mb-4 flex max-w-[8.5in] justify-between"><Button asChild variant="ghost"><Link to="/home/inventario/vales"><ArrowLeft className="h-4 w-4" /> Volver</Link></Button><Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Imprimir</Button></div>
     <main className="voucher-sheet mx-auto max-w-[8.5in] bg-white p-6 text-[12px] text-black shadow print:p-0">
