@@ -55,7 +55,9 @@ const InventoryLayout = () => {
     <section className="mx-auto w-full max-w-7xl space-y-6">
       <header className="space-y-4">
         <div>
-          <p className="text-sm font-medium text-primary">Control patrimonial</p>
+          <p className="text-sm font-medium text-primary">
+            Control de bienes muebles y activos fijos
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight">Inventario</h1>
           <p className="text-sm text-muted-foreground">
             Consulta la situación, traslados e historial técnico de los bienes.

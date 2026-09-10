@@ -1,6 +1,9 @@
 import type { InventoryVoucherStatus } from "@/interfaces/inventory/inventory.interface";
 
-export const formatInventoryCurrency = (value: number) =>
+export const formatInventoryCurrency = (value: number | null) =>
+  value === null
+    ? "Sin valor"
+    :
   new Intl.NumberFormat("es-GT", {
     style: "currency",
     currency: "GTQ",

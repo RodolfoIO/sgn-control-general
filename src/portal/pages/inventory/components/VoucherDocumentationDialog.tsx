@@ -22,7 +22,7 @@ export const VoucherDocumentationDialog = ({ voucher, open, onOpenChange }: Vouc
   const closeVoucher = useCloseInventoryVoucherMutation();
   const form = useForm<InventoryDocumentationFormValues>({
     resolver: zodResolver(inventoryDocumentationSchema),
-    defaultValues: { digitalSentDate: "", physicalReceiptDate: "", purchasesDeliveryDate: "", documentUrl: "" },
+    defaultValues: { digitalSentDate: "", physicalReceiptDate: "", inventoryDeliveryDate: "", documentUrl: "" },
   });
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export const VoucherDocumentationDialog = ({ voucher, open, onOpenChange }: Vouc
     form.reset({
       digitalSentDate: voucher.digitalSentDate ?? "",
       physicalReceiptDate: voucher.physicalReceiptDate ?? "",
-      purchasesDeliveryDate: voucher.purchasesDeliveryDate ?? "",
+      inventoryDeliveryDate: voucher.inventoryDeliveryDate ?? "",
       documentUrl: voucher.documentUrl ?? "",
     });
   }, [form, voucher]);
@@ -41,7 +41,7 @@ export const VoucherDocumentationDialog = ({ voucher, open, onOpenChange }: Vouc
       voucherId: voucher.id,
       digitalSentDate: values.digitalSentDate || null,
       physicalReceiptDate: values.physicalReceiptDate || null,
-      purchasesDeliveryDate: values.purchasesDeliveryDate || null,
+      inventoryDeliveryDate: values.inventoryDeliveryDate || null,
       documentUrl: values.documentUrl || null,
     });
   };
@@ -58,7 +58,7 @@ export const VoucherDocumentationDialog = ({ voucher, open, onOpenChange }: Vouc
 
   const onCloseVoucher = form.handleSubmit(async (values) => {
     if (!voucher) return;
-    if (!values.digitalSentDate || !values.physicalReceiptDate || !values.purchasesDeliveryDate || !values.documentUrl) {
+    if (!values.digitalSentDate || !values.physicalReceiptDate || !values.inventoryDeliveryDate || !values.documentUrl) {
       toast.error("Complete los tres hitos y el enlace antes de cerrar");
       return;
     }
@@ -80,7 +80,7 @@ export const VoucherDocumentationDialog = ({ voucher, open, onOpenChange }: Vouc
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Envío digital" error={form.formState.errors.digitalSentDate?.message}><Input type="date" {...form.register("digitalSentDate")} /></Field>
             <Field label="Recepción física" error={form.formState.errors.physicalReceiptDate?.message}><Input type="date" {...form.register("physicalReceiptDate")} /></Field>
-            <Field label="Entrega a Compras" error={form.formState.errors.purchasesDeliveryDate?.message}><Input type="date" {...form.register("purchasesDeliveryDate")} /></Field>
+            <Field label="Entrega a Inventario" error={form.formState.errors.inventoryDeliveryDate?.message}><Input type="date" {...form.register("inventoryDeliveryDate")} /></Field>
           </div>
           <Field label="Enlace documental" error={form.formState.errors.documentUrl?.message}><Input type="url" placeholder="https://..." {...form.register("documentUrl")} /></Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

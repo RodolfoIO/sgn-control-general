@@ -15,18 +15,21 @@ export interface InventoryType {
 export interface InventoryAsset {
   id: string;
   entryGroupId: string;
-  inventoryNumber: string;
+  inventoryNumber: string | null;
   assetTypeId: string;
   assetType: string;
   description: string;
+  brand: string | null;
+  model: string | null;
   serialNumber: string | null;
-  value: number;
+  value: number | null;
   operatorId: string;
-  responsibleId: string;
-  responsibleName: string;
-  facilityId: string;
-  facilityName: string;
-  requisition: RequisitionSnapshot;
+  responsibleId: string | null;
+  responsibleName: string | null;
+  facilityId: string | null;
+  facilityName: string | null;
+  requisition: RequisitionSnapshot | null;
+  isFungible: boolean;
   lastTransferDate: string | null;
   createdAt: string;
   updatedAt: string;
@@ -51,6 +54,9 @@ export interface BulkAssetRowInput {
 export interface BulkAssetInput {
   assetTypeId: string;
   description: string;
+  brand?: string;
+  model?: string;
+  isFungible: boolean;
   requisition: RequisitionSnapshot;
   assets: BulkAssetRowInput[];
 }
@@ -60,6 +66,10 @@ export interface InventoryVoucher {
   year: number;
   number: number;
   correlation: string;
+  sourceResponsibleId: string;
+  sourceResponsibleName: string;
+  sourceFacilityId: string;
+  sourceFacilityName: string;
   destinationResponsibleId: string;
   destinationResponsibleName: string;
   destinationFacilityId: string;
@@ -67,7 +77,7 @@ export interface InventoryVoucher {
   transferDate: string | null;
   digitalSentDate: string | null;
   physicalReceiptDate: string | null;
-  purchasesDeliveryDate: string | null;
+  inventoryDeliveryDate: string | null;
   documentUrl: string | null;
   status: InventoryVoucherStatus;
   assetCount: number;
@@ -83,16 +93,33 @@ export interface InventoryVoucherPage {
 }
 
 export interface InventoryVoucherInput {
+  sourceResponsibleId: string;
+  sourceFacilityId: string;
   destinationResponsibleId: string;
   destinationFacilityId: string;
   assetIds: string[];
+}
+
+export interface InventoryAssetUpdateInput {
+  id: string;
+  inventoryNumber: string;
+  assetTypeId: string;
+  description: string;
+  brand?: string;
+  model?: string;
+  serialNumber?: string;
+  value: number;
+  responsibleId: string;
+  facilityId: string;
+  requisition: RequisitionSnapshot | null;
+  isFungible: boolean;
 }
 
 export interface InventoryVoucherDocumentationInput {
   voucherId: string;
   digitalSentDate: string | null;
   physicalReceiptDate: string | null;
-  purchasesDeliveryDate: string | null;
+  inventoryDeliveryDate: string | null;
   documentUrl: string | null;
 }
 
@@ -191,7 +218,7 @@ export interface InventorySummary {
     transferDate: string;
     digitalSentDate: string | null;
     physicalReceiptDate: string | null;
-    purchasesDeliveryDate: string | null;
+    inventoryDeliveryDate: string | null;
     documentUrl: string | null;
   }>;
 }

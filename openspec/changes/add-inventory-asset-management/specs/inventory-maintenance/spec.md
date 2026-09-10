@@ -52,6 +52,14 @@ El sistema SHALL permitir que un usuario autorizado corrija los datos de un mant
 ### Requirement: Consultar el historial técnico
 El sistema SHALL ofrecer una lista general de mantenimientos y reparaciones y SHALL incluir los trabajos de un bien dentro de su detalle, mostrando los datos registrados y la referencia del bien correspondiente.
 
+#### Scenario: Consultar el historial técnico de un bien
+- **WHEN** un usuario autorizado abre un bien que tiene trabajos registrados
+- **THEN** el sistema muestra sus mantenimientos y reparaciones con los datos registrados y la referencia del bien
+
+### Requirement: Filtrar bienes operativos
+
+La búsqueda de bienes para registrar un trabajo SHALL aceptar término, instalación y tipo de bien opcionales y combinables, reiniciar la página al cambiar filtros y conservar la selección vigente.
+
 #### Scenario: Consultar la lista general
 - **WHEN** un usuario con permiso de visualización abre la página de mantenimientos
 - **THEN** el sistema muestra los trabajos registrados con su bien, tipo, fecha, proveedor o taller, costo y evidencia disponible
@@ -59,4 +67,3 @@ El sistema SHALL ofrecer una lista general de mantenimientos y reparaciones y SH
 #### Scenario: Consultar el detalle de un bien
 - **WHEN** un usuario autorizado abre un bien que tiene trabajos registrados
 - **THEN** el sistema muestra su historial técnico completo junto al historial de traslados
-

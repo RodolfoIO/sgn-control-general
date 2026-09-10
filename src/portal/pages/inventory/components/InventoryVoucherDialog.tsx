@@ -41,7 +41,6 @@ export const InventoryVoucherDialog = ({
 }: InventoryVoucherDialogProps) => {
   const [assetSearch, setAssetSearch] = useState("");
   const detailQuery = useInventoryVoucherDetailQuery(voucherId);
-  const assetsQuery = useInventoryOperationAssetsQuery("vale", assetSearch, 1, 100);
   const facilitiesQuery = useFacilitiesQuery();
   const collaboratorsQuery = useCollaboratorsQuery();
   const createVoucher = useCreateInventoryVoucherMutation();
@@ -49,19 +48,38 @@ export const InventoryVoucherDialog = ({
   const form = useForm<InventoryVoucherFormValues>({
     resolver: zodResolver(inventoryVoucherSchema),
     defaultValues: {
+      sourceResponsibleId: "",
+      sourceFacilityId: "",
       destinationResponsibleId: "",
       destinationFacilityId: "",
       assetIds: [],
     },
   });
+  const sourceResponsibleId = useWatch({
+    control: form.control,
+    name: "sourceResponsibleId",
+  });
+  const sourceFacilityId = useWatch({ control: form.control, name: "sourceFacilityId" });
+  const destinationFacilityId = useWatch({ control: form.control, name: "destinationFacilityId" });
   const selectedAssetIds = useWatch({
     control: form.control,
     name: "assetIds",
   });
+  const assetsQuery = useInventoryOperationAssetsQuery(
+    "vale",
+    sourceResponsibleId || undefined,
+    sourceFacilityId || undefined,
+    undefined,
+    assetSearch,
+    1,
+    100,
+  );
 
   useEffect(() => {
     if (voucherId && detailQuery.data) {
       form.reset({
+        sourceResponsibleId: detailQuery.data.voucher.sourceResponsibleId,
+        sourceFacilityId: detailQuery.data.voucher.sourceFacilityId,
         destinationResponsibleId:
           detailQuery.data.voucher.destinationResponsibleId,
         destinationFacilityId: detailQuery.data.voucher.destinationFacilityId,
@@ -69,6 +87,8 @@ export const InventoryVoucherDialog = ({
       });
     } else if (!voucherId && open) {
       form.reset({
+        sourceResponsibleId: "",
+        sourceFacilityId: "",
         destinationResponsibleId: "",
         destinationFacilityId: "",
         assetIds: [],
@@ -76,42 +96,48 @@ export const InventoryVoucherDialog = ({
     }
   }, [detailQuery.data, form, open, voucherId]);
 
-  const activeFacilities = (facilitiesQuery.data ?? []).filter(
-    (facility) => facility.es_activo,
-  );
+  const activeFacilities = (facilitiesQuery.data ?? []);
   const activeCollaborators = (collaboratorsQuery.data ?? []).filter(
     (collaborator) => collaborator.es_activo,
   );
+  const activeFacilityById = useMemo(
+    () =>
+      new Map(
+        activeFacilities.map((facility) => [
+          facility.id,
+          facility.nombre_instalacion,
+        ]),
+      ),
+    [activeFacilities],
+  );
+  const sourceResponsible = activeCollaborators.find((collaborator) => collaborator.id === sourceResponsibleId);
+  const sourceFacilityName = activeFacilityById.get(sourceFacilityId);
   const assets = useMemo(
     () => assetsQuery.data?.items ?? [],
     [assetsQuery.data?.items],
   );
-  const originSummary = useMemo(() => {
+  const staleSelectedAssets = useMemo(() => {
+    if (!detailQuery.data) return [];
+    const availableIds = new Set(assets.map((asset) => asset.id));
     const selectedIds = new Set(selectedAssetIds);
-    const groups = new Map<string, number>();
-    assets.forEach((asset) => {
-      if (!selectedIds.has(asset.id)) return;
-      const origin = `${asset.responsibleName} · ${asset.facilityName}`;
-      groups.set(origin, (groups.get(origin) ?? 0) + 1);
-    });
-    return [...groups.entries()];
-  }, [assets, selectedAssetIds]);
+    return detailQuery.data.assets.filter(
+      (asset) => selectedIds.has(asset.assetId) && !availableIds.has(asset.assetId),
+    );
+  }, [assets, detailQuery.data, selectedAssetIds]);
 
   const onSubmit = async (values: InventoryVoucherFormValues) => {
-    const unchangedAsset = assets.find(
-      (asset) =>
-        values.assetIds.includes(asset.id) &&
-        asset.responsibleId === values.destinationResponsibleId &&
-        asset.facilityId === values.destinationFacilityId,
-    );
-    if (unchangedAsset) {
-      toast.error(
-        `El bien ${unchangedAsset.inventoryNumber} ya tiene ese responsable e instalación`,
-      );
+    if (!values.sourceFacilityId || !values.destinationFacilityId) {
+      toast.error("Seleccione las instalaciones de origen y destino");
+      return;
+    }
+    if (staleSelectedAssets.length > 0) {
+      toast.error("Retira los bienes cuyo origen cambió antes de guardar");
       return;
     }
 
     const input = {
+      sourceResponsibleId: values.sourceResponsibleId,
+      sourceFacilityId: values.sourceFacilityId,
       destinationResponsibleId: values.destinationResponsibleId,
       destinationFacilityId: values.destinationFacilityId,
       assetIds: values.assetIds,
@@ -132,31 +158,65 @@ export const InventoryVoucherDialog = ({
   };
 
   const isLoading =
-    assetsQuery.isLoading ||
     facilitiesQuery.isLoading ||
     collaboratorsQuery.isLoading ||
     (Boolean(voucherId) && detailQuery.isLoading);
+  const sourceRegistration = form.register("sourceResponsibleId");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-none overflow-y-auto sm:w-[calc(100vw-3rem)] sm:max-w-[calc(100vw-3rem)] xl:max-w-6xl">
         <DialogHeader>
           <DialogTitle>{voucherId ? "Editar borrador" : "Nuevo vale de traslado"}</DialogTitle>
-          <DialogDescription>Selecciona un destino común y los bienes que se trasladarán.</DialogDescription>
+          <DialogDescription>
+            Las instalaciones se proponen según cada responsable y pueden ajustarse.
+            Los bienes se filtran por el responsable y la instalación de origen.
+          </DialogDescription>
         </DialogHeader>
         {isLoading ? <InventoryLoadingState /> : (
           <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Responsable de destino" error={form.formState.errors.destinationResponsibleId?.message}>
-                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("destinationResponsibleId")}>
+            <div className="grid gap-4 rounded-xl border p-4 md:grid-cols-2">
+              <Field label="Emisor" error={form.formState.errors.sourceResponsibleId?.message}>
+                <select
+                  className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                  {...sourceRegistration}
+                  onChange={(event) => {
+                    sourceRegistration.onChange(event);
+                    form.setValue("assetIds", [], { shouldValidate: true });
+                    setAssetSearch("");
+                    const collaborator = activeCollaborators.find((item) => item.id === event.target.value);
+                    form.setValue("sourceFacilityId", collaborator?.instalacion_id ?? "", { shouldValidate: true });
+                    if (
+                      form.getValues("destinationResponsibleId") ===
+                      event.target.value
+                    ) {
+                      form.setValue("destinationResponsibleId", "");
+                    }
+                  }}
+                >
                   <option value="">Seleccione</option>
                   {activeCollaborators.map((collaborator) => <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>)}
                 </select>
               </Field>
+              <Field label="Instalación de origen" error={form.formState.errors.sourceFacilityId?.message}>
+                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("sourceFacilityId", { onChange: () => form.setValue("assetIds", [], { shouldValidate: true }) })}>
+                  <option value="">Seleccione</option>{activeFacilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
+                </select>
+              </Field>
+              <Field label="Receptor" error={form.formState.errors.destinationResponsibleId?.message}>
+                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("destinationResponsibleId", { onChange: (event) => {
+                  const collaborator = activeCollaborators.find((item) => item.id === event.target.value);
+                  form.setValue("destinationFacilityId", collaborator?.instalacion_id ?? "", { shouldValidate: true });
+                } })}>
+                  <option value="">Seleccione</option>
+                  {activeCollaborators
+                    .filter((collaborator) => collaborator.id !== sourceResponsibleId)
+                    .map((collaborator) => <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>)}
+                </select>
+              </Field>
               <Field label="Instalación de destino" error={form.formState.errors.destinationFacilityId?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("destinationFacilityId")}>
-                  <option value="">Seleccione</option>
-                  {activeFacilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
+                  <option value="">Seleccione</option>{activeFacilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
                 </select>
               </Field>
             </div>
@@ -169,10 +229,27 @@ export const InventoryVoucherDialog = ({
                   <Input
                     value={assetSearch}
                     onChange={(event) => setAssetSearch(event.target.value)}
-                    placeholder="Buscar por inventario, serie, responsable o instalación"
+                    placeholder={sourceResponsibleId ? "Buscar por inventario, descripción, marca, modelo o serie" : "Selecciona primero un emisor"}
                     aria-label="Buscar bienes para el vale"
+                    disabled={!sourceResponsibleId || !sourceFacilityId}
                   />
                   <div className="max-h-80 space-y-2 overflow-y-auto rounded-lg border p-3">
+                    {!sourceResponsibleId && (
+                      <p className="py-6 text-center text-sm text-muted-foreground">
+                        Selecciona al emisor para ver sus bienes.
+                      </p>
+                    )}
+                    {sourceResponsibleId && assetsQuery.isLoading && (
+                      <p className="py-6 text-center text-sm text-muted-foreground">
+                        Cargando bienes del emisor...
+                      </p>
+                    )}
+                    {staleSelectedAssets.map((asset) => (
+                      <label key={asset.assetId} className="flex cursor-pointer items-start gap-3 rounded-md bg-destructive/10 p-2">
+                        <Checkbox checked onCheckedChange={() => field.onChange(field.value.filter((id) => id !== asset.assetId))} />
+                        <span className="min-w-0"><span className="block font-medium">{asset.inventoryNumber}</span><span className="block text-xs text-destructive">Su responsable o instalación de origen cambió. Retíralo del vale.</span></span>
+                      </label>
+                    ))}
                     {assets.map((asset) => {
                       const selected = field.value.includes(asset.id);
                       return (
@@ -182,20 +259,22 @@ export const InventoryVoucherDialog = ({
                         </label>
                       );
                     })}
+                    {sourceResponsibleId && !assetsQuery.isLoading && assets.length === 0 && staleSelectedAssets.length === 0 && (
+                      <p className="py-6 text-center text-sm text-muted-foreground">
+                        No hay bienes disponibles para este emisor e instalación.
+                      </p>
+                    )}
                   </div>
                   {form.formState.errors.assetIds?.message && <p className="text-xs text-destructive">{form.formState.errors.assetIds.message}</p>}
-                  {originSummary.length > 0 && (
-                    <div className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
-                      <p className="mb-1 font-medium text-foreground">Resumen de orígenes</p>
-                      {originSummary.map(([origin, quantity]) => (
-                        <p key={origin}>{origin}: {quantity} {quantity === 1 ? "bien" : "bienes"}</p>
-                      ))}
-                    </div>
+                  {selectedAssetIds.length > 0 && sourceResponsible && sourceFacilityName && (
+                    <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                      {selectedAssetIds.length} {selectedAssetIds.length === 1 ? "bien seleccionado" : "bienes seleccionados"} de {sourceResponsible.nombres} {sourceResponsible.apellidos} · {sourceFacilityName}
+                    </p>
                   )}
                 </div>
               )}
             />
-            <Button className="w-full" type="submit" disabled={createVoucher.isPending || updateVoucher.isPending}>
+            <Button className="w-full" type="submit" disabled={createVoucher.isPending || updateVoucher.isPending || staleSelectedAssets.length > 0 || !sourceFacilityId || !destinationFacilityId}>
               {createVoucher.isPending || updateVoucher.isPending ? "Guardando..." : "Guardar borrador"}
             </Button>
           </form>

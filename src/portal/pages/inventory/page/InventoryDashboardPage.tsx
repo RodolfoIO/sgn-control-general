@@ -1,4 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import {
   formatInventoryCurrency,
   formatInventoryDate,
@@ -13,6 +15,8 @@ import {
 
 const InventoryDashboardPage = () => {
   const summaryQuery = useInventorySummaryQuery();
+  const [typePage, setTypePage] = useState(1);
+  const [facilityPage, setFacilityPage] = useState(1);
 
   if (summaryQuery.isLoading) return <InventoryLoadingState />;
   if (summaryQuery.isError || !summaryQuery.data) {
@@ -60,8 +64,8 @@ const InventoryDashboardPage = () => {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <SummaryTable title="Por tipo de bien" rows={summary.byType} />
-        <SummaryTable title="Por instalación" rows={summary.byFacility} />
+        <SummaryTable title="Por tipo de bien" rows={summary.byType} page={typePage} onPageChange={setTypePage} />
+        <SummaryTable title="Por instalación" rows={summary.byFacility} page={facilityPage} onPageChange={setFacilityPage} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -101,7 +105,7 @@ const InventoryDashboardPage = () => {
                 </div>
                 <p className="mt-1 text-sm text-amber-700">
                   {[voucher.digitalSentDate, voucher.physicalReceiptDate,
-                    voucher.purchasesDeliveryDate, voucher.documentUrl]
+                    voucher.inventoryDeliveryDate, voucher.documentUrl]
                     .filter(Boolean).length} de 4 requisitos completos
                 </p>
               </div>
@@ -116,10 +120,19 @@ const InventoryDashboardPage = () => {
 const SummaryTable = ({
   title,
   rows,
+  page,
+  onPageChange,
 }: {
   title: string;
   rows: Array<{ id: string; name: string; quantity: number; value: number }>;
-}) => (
+  page: number;
+  onPageChange: (page: number) => void;
+}) => {
+  const sortedRows = [...rows].sort((left, right) => right.value - left.value || left.name.localeCompare(right.name, "es"));
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / 20));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = sortedRows.slice((currentPage - 1) * 20, currentPage * 20);
+  return (
   <Card>
     <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
     <CardContent className="overflow-x-auto">
@@ -130,7 +143,7 @@ const SummaryTable = ({
           <th className="pb-2 text-right font-medium">Valor</th>
         </tr></thead>
         <tbody>
-          {rows.map((row) => (
+          {pageRows.map((row) => (
             <tr key={row.id} className="border-b last:border-0">
               <td className="py-3">{row.name || "Sin nombre"}</td>
               <td className="py-3 text-right">{row.quantity}</td>
@@ -139,8 +152,10 @@ const SummaryTable = ({
           ))}
         </tbody>
       </table>
+      <div className="mt-4 flex items-center justify-between text-sm"><Button type="button" size="sm" variant="outline" disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)}>Anterior</Button><span>Página {currentPage} de {totalPages}</span><Button type="button" size="sm" variant="outline" disabled={currentPage === totalPages} onClick={() => onPageChange(currentPage + 1)}>Siguiente</Button></div>
     </CardContent>
   </Card>
-);
+  );
+};
 
 export default InventoryDashboardPage;

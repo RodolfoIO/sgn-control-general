@@ -9,22 +9,25 @@ export interface InventoryTypeResponse {
 export interface InventoryAssetResponse {
   id: string;
   grupo_ingreso_id: string;
-  numero_inventario: string;
+  numero_inventario: string | null;
   tipo_bien_id: string;
   tipo_bien: string;
   descripcion: string;
+  marca: string | null;
+  modelo: string | null;
   serie: string | null;
-  valor: number | string;
+  valor: number | string | null;
   operador_id: string;
-  responsable_id: string;
-  responsable: string;
-  instalacion_id: string;
-  instalacion: string;
-  requisicion_clave: string;
-  requisicion_anio: number;
-  requisicion_numero_global: number;
+  responsable_id: string | null;
+  responsable: string | null;
+  instalacion_id: string | null;
+  instalacion: string | null;
+  requisicion_clave: string | null;
+  requisicion_anio: number | null;
+  requisicion_numero_global: number | null;
   requisicion_correlativo: string | null;
-  requisicion_accion: string;
+  requisicion_accion: string | null;
+  es_fungible: boolean | null;
   ultima_fecha_traslado: string | null;
   created_at: string;
   updated_at: string;
@@ -35,6 +38,10 @@ export interface InventoryVoucherResponse {
   anio: number;
   numero: number;
   correlativo: string;
+  origen_responsable_id: string;
+  origen_responsable: string;
+  origen_instalacion_id: string;
+  origen_instalacion: string;
   destino_responsable_id: string;
   destino_responsable: string;
   destino_instalacion_id: string;
@@ -42,7 +49,7 @@ export interface InventoryVoucherResponse {
   fecha_traslado: string | null;
   fecha_envio_digital: string | null;
   fecha_recepcion_fisica: string | null;
-  fecha_entrega_compras: string | null;
+  fecha_entrega_inventario: string | null;
   enlace_onedrive: string | null;
   estado: "borrador" | "trasladado" | "cerrado" | "anulado";
   creado_por: string;
@@ -143,7 +150,7 @@ export interface InventorySummaryResponse {
     fecha_traslado: string;
     fecha_envio_digital: string | null;
     fecha_recepcion_fisica: string | null;
-    fecha_entrega_compras: string | null;
+    fecha_entrega_inventario: string | null;
     enlace_onedrive: string | null;
   }>;
 }

@@ -3,13 +3,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatInventoryCurrency, formatInventoryDate } from "@/features/inventory/format";
 import { useInventoryAssetDetailQuery } from "@/queries/inventory/useInventoryQuery";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { useAuthStore } from "@/store/auth.store";
+import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 import { Link, useParams } from "react-router";
+import { useState } from "react";
 import { InventoryEmptyState, InventoryErrorState, InventoryLoadingState } from "../components/InventoryPageState";
+import { InventoryAssetEditDialog } from "../components/InventoryAssetEditDialog";
 
 const InventoryAssetDetailPage = () => {
   const { id = "" } = useParams();
   const detailQuery = useInventoryAssetDetailQuery(id);
+  const user = useAuthStore((state) => state.user);
+  const { canEdit } = useGetPermissionsByPage(PAGE_PERMISSIONS.inventoryAssets, user);
+  const [editOpen, setEditOpen] = useState(false);
 
   if (detailQuery.isLoading) return <InventoryLoadingState />;
   if (detailQuery.isError || !detailQuery.data) {
@@ -21,21 +29,23 @@ const InventoryAssetDetailPage = () => {
     <div className="space-y-6">
       <Button asChild variant="ghost" className="px-0"><Link to="/home/inventario/bienes"><ArrowLeft className="h-4 w-4" /> Volver a bienes</Link></Button>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div><p className="text-sm text-muted-foreground">Número de inventario</p><h2 className="text-2xl font-semibold">{asset.inventoryNumber}</h2><p className="text-muted-foreground">{asset.description}</p></div>
-        <Badge variant="outline" className="w-fit">{asset.assetType}</Badge>
+        <div><p className="text-sm text-muted-foreground">Número de inventario</p><h2 className="text-2xl font-semibold">{asset.inventoryNumber ?? "Sin número"}</h2><p className="text-muted-foreground">{asset.description}</p></div>
+        <div className="flex gap-2"><Badge variant="outline" className="w-fit">{asset.assetType}</Badge>{canEdit && <Button type="button" variant="outline" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /> Editar</Button>}</div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <InfoCard label="Valor" value={formatInventoryCurrency(asset.value)} />
-        <InfoCard label="Responsable actual" value={asset.responsibleName} />
-        <InfoCard label="Instalación actual" value={asset.facilityName} />
+        <InfoCard label="Responsable actual" value={asset.responsibleName ?? "Sin responsable"} />
+        <InfoCard label="Instalación actual" value={asset.facilityName ?? "Sin instalación"} />
         <InfoCard label="Última entrega" value={formatInventoryDate(asset.lastTransferDate)} />
       </div>
 
       <Card><CardHeader><CardTitle>Datos de alta</CardTitle></CardHeader><CardContent className="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-4">
+        <Info label="Marca" value={asset.brand || "Sin marca"} />
+        <Info label="Modelo" value={asset.model || "Sin modelo"} />
         <Info label="Serie" value={asset.serialNumber || "Sin serie"} />
-        <Info label="Requisición" value={asset.requisition.displayKey} />
-        <Info label="Acción" value={asset.requisition.action} />
+        <Info label="Requisición" value={asset.requisition?.displayKey ?? "Sin requisición"} />
+        <Info label="Acción" value={asset.requisition?.action ?? "—"} />
         <Info label="Fecha de registro" value={new Date(asset.createdAt).toLocaleDateString("es-GT")} />
       </CardContent></Card>
 
@@ -60,6 +70,7 @@ const InventoryAssetDetailPage = () => {
           ))}
         </CardContent></Card>
       </div>
+      <InventoryAssetEditDialog open={editOpen} onOpenChange={setEditOpen} asset={asset} />
     </div>
   );
 };

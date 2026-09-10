@@ -23,6 +23,8 @@ import {
   useInventoryOperationAssetsQuery,
   useSaveInventoryMaintenanceMutation,
 } from "@/queries/inventory/useInventoryQuery";
+import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useInventoryTypesQuery } from "@/queries/inventory/useInventoryQuery";
 
 interface InventoryMaintenanceDialogProps {
   open: boolean;
@@ -49,11 +51,19 @@ export const InventoryMaintenanceDialog = ({
   const [assetSearch, setAssetSearch] = useState(
     maintenance?.inventoryNumber ?? "",
   );
+  const [facilityId, setFacilityId] = useState("");
+  const [assetTypeId, setAssetTypeId] = useState("");
+  const [assetPage, setAssetPage] = useState(1);
+  const facilitiesQuery = useFacilitiesQuery();
+  const typesQuery = useInventoryTypesQuery();
   const assetsQuery = useInventoryOperationAssetsQuery(
     "mantenimiento",
+    undefined,
+    facilityId || undefined,
+    assetTypeId || undefined,
     assetSearch.trim(),
-    1,
-    50,
+    assetPage,
+    20,
   );
   const saveMaintenance = useSaveInventoryMaintenanceMutation();
   const form = useForm<InventoryMaintenanceFormValues>({
@@ -102,7 +112,7 @@ export const InventoryMaintenanceDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-none overflow-y-auto sm:w-[calc(100vw-3rem)] sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>
             {maintenance ? "Corregir trabajo realizado" : "Registrar trabajo realizado"}
@@ -117,10 +127,20 @@ export const InventoryMaintenanceDialog = ({
             <Input
               id="maintenance-asset-search"
               value={assetSearch}
-              onChange={(event) => setAssetSearch(event.target.value)}
+              onChange={(event) => { setAssetSearch(event.target.value); setAssetPage(1); }}
               placeholder="Inventario, serie, responsable o instalación"
               disabled={Boolean(maintenance)}
             />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={facilityId} onChange={(event) => { setFacilityId(event.target.value); setAssetPage(1); }} disabled={Boolean(maintenance)}>
+                <option value="">Todas las instalaciones</option>
+                {(facilitiesQuery.data ?? []).filter((facility) => facility.es_activo).map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
+              </select>
+              <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={assetTypeId} onChange={(event) => { setAssetTypeId(event.target.value); setAssetPage(1); }} disabled={Boolean(maintenance)}>
+                <option value="">Todos los tipos de bien</option>
+                {(typesQuery.data ?? []).filter((type) => type.isActive).map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+              </select>
+            </div>
             <select
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
               aria-label="Bien inventariable"
@@ -140,6 +160,13 @@ export const InventoryMaintenanceDialog = ({
               ))}
             </select>
             <FieldError message={form.formState.errors.assetId?.message} />
+            {(assetsQuery.data?.total ?? 0) > 20 && (
+              <div className="flex items-center justify-between text-sm">
+                <Button type="button" variant="outline" size="sm" disabled={assetPage === 1} onClick={() => setAssetPage((page) => page - 1)}>Anterior</Button>
+                <span>Página {assetPage}</span>
+                <Button type="button" variant="outline" size="sm" disabled={assetPage * 20 >= (assetsQuery.data?.total ?? 0)} onClick={() => setAssetPage((page) => page + 1)}>Siguiente</Button>
+              </div>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

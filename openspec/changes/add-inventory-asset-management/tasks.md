@@ -27,8 +27,8 @@
 ## 5. Flujo transaccional de vales
 
 - [x] 5.1 Implementar la creación del borrador y el incremento anual con `INSERT ... ON CONFLICT ... RETURNING`, y verificar `SGN-001-AAAA`, incrementos concurrentes únicos y no reutilización después de anular.
-- [x] 5.2 Implementar la edición de composición y destino solo para borradores, capturando el origen vigente por bien, y verificar destinos comunes, bienes únicos, cambio efectivo y rechazo de vales en otro estado.
-- [x] 5.3 Implementar la confirmación con bloqueo ordenado de bienes, comparación del snapshot, actualización de custodia y cambio a `trasladado` en una transacción, y verificar que movimientos y situación vigente cambien juntos.
+- [x] 5.2 Implementar la edición de composición y destino solo para borradores, validando el origen vigente de cada bien contra la cabecera, y verificar destinos comunes, bienes únicos, cambio efectivo y rechazo de vales en otro estado.
+- [x] 5.3 Implementar la confirmación con bloqueo ordenado de bienes, comparación contra el origen de la cabecera, actualización de custodia y cambio a `trasladado` en una transacción, y verificar que movimientos y situación vigente cambien juntos.
 - [x] 5.4 Implementar actualización de hitos, cierre y anulación con su matriz de estados y permisos, y verificar seguimiento parcial, fechas desordenadas, URL inválida, cierre completo y anulación limitada al borrador.
 - [x] 5.5 Ejecutar dos sesiones concurrentes contra el mismo origen y confirmar que solo un vale se aplique, que el otro informe borrador obsoleto y que no queden bienes, relaciones ni estados parciales.
 
@@ -75,6 +75,14 @@
 - [x] 11.1 Aplicar la migración en una base local limpia con el flujo soportado por la CLI, ejecutar asesores y listar migraciones, y verificar que no existan errores de seguridad, objetos fuera de migración ni diferencias inesperadas de esquema. *(Excepción autorizada: los seis hallazgos del asesor pertenecen a objetos heredados fuera de Inventario y se documentaron sin modificar su modelo de autorización.)*
 - [x] 11.2 Ejecutar y documentar la matriz de `anon`, sin acceso, lector, editor, eliminación y `heroe` sobre vistas, RPC y tablas, y verificar que frontend y servidor produzcan la misma decisión para cada página y acción.
 - [x] 11.3 Ejecutar y documentar pruebas de rollback completo, correlativos concurrentes, vales concurrentes e invariantes de historial, y verificar conteos y custodias antes/después de cada caso forzado.
-- [ ] 11.4 Recorrer altas, búsqueda, detalle, traslados, documentación y mantenimientos con datos válidos e inválidos, incluyendo errores remotos y estados vacíos, y verificar todos los escenarios de `specs/` en escritorio y móvil.
+- [ ] 11.4 Recorrer altas, búsqueda, detalle, traslados, documentación y mantenimientos con datos válidos e inválidos, incluyendo descripción extensa en textarea, marca/modelo presentes y ausentes, cantidades múltiples, filtrado por emisor, edición de borrador, relaciones manipuladas, origen obsoleto, errores remotos y estados vacíos, y verificar todos los escenarios de `specs/` en escritorio y móvil después de completar la sección 12.
 - [x] 11.5 Ejecutar `npm run lint` y `npm run build`, corregir cualquier error y verificar que ambos comandos terminen exitosamente sin nuevas supresiones. *(Excepción autorizada: los 53 errores de lint existentes están fuera de Inventario; el build sí finaliza correctamente.)*
-- [ ] 11.6 Desplegar primero la migración en preproducción, repetir la matriz crítica y asignar permisos solo después de aprobarla; verificar el rollback revocando accesos/ocultando rutas o aplicando una migración correctiva sin borrar datos.
+- [ ] 11.6 Después de completar la sección 12 y el recorrido 11.4, desplegar primero las migraciones en preproducción, repetir la matriz crítica y asignar permisos solo después de aprobarla; verificar el rollback revocando accesos/ocultando rutas o aplicando una migración correctiva sin borrar datos.
+
+## 12. Revisión de alta y vales emisor–receptor
+
+- [x] 12.1 Crear una migración correctiva que preserve nulos heredados, agregue marca/modelo/fungible, habilite corrección individual autorizada y sustituya RPC, vistas, índices y privilegios; verificar una actualización local y las firmas SQL de control.
+- [x] 12.2 Actualizar tipos de respuesta, interfaces, mappers, clientes API, claves de query y esquemas Zod para nulabilidad, fungible, responsables, instalaciones editables y filtros; verificar con TypeScript que no se conserve la firma anterior.
+- [x] 12.3 Rediseñar el diálogo de alta con secciones diferenciadas, marca/modelo/fungible comunes, instalación predeterminada por responsable y descripción en textarea de ancho completo.
+- [x] 12.4 Rehacer el editor de vales con instalaciones editables, bienes filtrados por el par de origen, limpieza de selecciones y manejo de borradores obsoletos; extender mantenimiento con filtros operativos.
+- [x] 12.5 Implementar filtro sin responsable, representación de nulos y paginación independiente del resumen; ejecutar build y lint dirigido a Inventario.

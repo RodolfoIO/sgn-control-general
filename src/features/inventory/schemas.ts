@@ -54,6 +54,9 @@ export const bulkAssetSchema = z
     requisitionKey: requiredText,
     assetTypeId: uuid,
     description: requiredText,
+    brand: z.string().trim(),
+    model: z.string().trim(),
+    isFungible: z.boolean(),
     quantity: z.number().int().min(1).max(100),
     assets: z.array(bulkAssetRowSchema).min(1),
   })
@@ -78,20 +81,31 @@ export const bulkAssetSchema = z
     }
   });
 
-export const inventoryVoucherSchema = z.object({
-  destinationResponsibleId: uuid,
-  destinationFacilityId: uuid,
-  assetIds: z.array(uuid).min(1, "Seleccione al menos un bien").refine(
-    (ids) => new Set(ids).size === ids.length,
-    "Un bien no puede repetirse",
-  ),
-});
+export const inventoryVoucherSchema = z
+  .object({
+    sourceResponsibleId: uuid,
+    sourceFacilityId: uuid,
+    destinationResponsibleId: uuid,
+    destinationFacilityId: uuid,
+    assetIds: z.array(uuid).min(1, "Seleccione al menos un bien").refine(
+      (ids) => new Set(ids).size === ids.length,
+      "Un bien no puede repetirse",
+    ),
+  })
+  .refine(
+    (value) =>
+      value.sourceResponsibleId !== value.destinationResponsibleId,
+    {
+      path: ["destinationResponsibleId"],
+      message: "El receptor debe ser distinto del emisor",
+    },
+  );
 
 export const inventoryDocumentationSchema = z
   .object({
     digitalSentDate: z.string(),
     physicalReceiptDate: z.string(),
-    purchasesDeliveryDate: z.string(),
+    inventoryDeliveryDate: z.string(),
     documentUrl: optionalDocumentUrl,
   })
   .superRefine((value, context) => {
@@ -102,10 +116,10 @@ export const inventoryDocumentationSchema = z
         message: "Primero registre el envío digital",
       });
     }
-    if (value.purchasesDeliveryDate && !value.physicalReceiptDate) {
+    if (value.inventoryDeliveryDate && !value.physicalReceiptDate) {
       context.addIssue({
         code: "custom",
-        path: ["purchasesDeliveryDate"],
+        path: ["inventoryDeliveryDate"],
         message: "Primero registre la recepción física",
       });
     }
@@ -122,12 +136,12 @@ export const inventoryDocumentationSchema = z
     }
     if (
       value.physicalReceiptDate &&
-      value.purchasesDeliveryDate &&
-      value.purchasesDeliveryDate < value.physicalReceiptDate
+      value.inventoryDeliveryDate &&
+      value.inventoryDeliveryDate < value.physicalReceiptDate
     ) {
       context.addIssue({
         code: "custom",
-        path: ["purchasesDeliveryDate"],
+        path: ["inventoryDeliveryDate"],
         message: "La entrega no puede ser anterior a la recepción",
       });
     }
@@ -155,6 +169,20 @@ export const inventoryMaintenanceSchema = z.object({
   evidenceUrl: optionalDocumentUrl,
 });
 
+export const inventoryAssetUpdateSchema = z.object({
+  inventoryNumber: requiredText,
+  assetTypeId: uuid,
+  description: requiredText,
+  brand: z.string().trim(),
+  model: z.string().trim(),
+  serialNumber: z.string().trim(),
+  value: z.string().trim().refine(isMoney, "Ingrese un valor válido"),
+  responsibleId: uuid,
+  facilityId: uuid,
+  requisitionKey: z.string().trim(),
+  isFungible: z.boolean(),
+});
+
 export type BulkAssetFormValues = z.infer<typeof bulkAssetSchema>;
 export type InventoryVoucherFormValues = z.infer<
   typeof inventoryVoucherSchema
@@ -164,4 +192,7 @@ export type InventoryDocumentationFormValues = z.infer<
 >;
 export type InventoryMaintenanceFormValues = z.infer<
   typeof inventoryMaintenanceSchema
+>;
+export type InventoryAssetUpdateFormValues = z.infer<
+  typeof inventoryAssetUpdateSchema
 >;

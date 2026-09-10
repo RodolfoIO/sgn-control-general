@@ -41,20 +41,29 @@ export const mapInventoryAsset = (
   assetTypeId: response.tipo_bien_id,
   assetType: response.tipo_bien,
   description: response.descripcion,
+  brand: response.marca,
+  model: response.modelo,
   serialNumber: response.serie,
-  value: Number(response.valor),
+  value: toNumber(response.valor),
   operatorId: response.operador_id,
   responsibleId: response.responsable_id,
   responsibleName: response.responsable,
   facilityId: response.instalacion_id,
   facilityName: response.instalacion,
-  requisition: {
-    displayKey: response.requisicion_clave,
-    year: response.requisicion_anio,
-    globalNumber: response.requisicion_numero_global,
-    correlation: response.requisicion_correlativo,
-    action: response.requisicion_accion,
-  },
+  requisition:
+    response.requisicion_clave !== null &&
+    response.requisicion_anio !== null &&
+    response.requisicion_numero_global !== null &&
+    response.requisicion_accion !== null
+      ? {
+          displayKey: response.requisicion_clave,
+          year: response.requisicion_anio,
+          globalNumber: response.requisicion_numero_global,
+          correlation: response.requisicion_correlativo,
+          action: response.requisicion_accion,
+        }
+      : null,
+  isFungible: response.es_fungible ?? false,
   lastTransferDate: response.ultima_fecha_traslado,
   createdAt: response.created_at,
   updatedAt: response.updated_at,
@@ -67,6 +76,10 @@ export const mapInventoryVoucher = (
   year: response.anio,
   number: response.numero,
   correlation: response.correlativo,
+  sourceResponsibleId: response.origen_responsable_id,
+  sourceResponsibleName: response.origen_responsable,
+  sourceFacilityId: response.origen_instalacion_id,
+  sourceFacilityName: response.origen_instalacion,
   destinationResponsibleId: response.destino_responsable_id,
   destinationResponsibleName: response.destino_responsable,
   destinationFacilityId: response.destino_instalacion_id,
@@ -74,7 +87,7 @@ export const mapInventoryVoucher = (
   transferDate: response.fecha_traslado,
   digitalSentDate: response.fecha_envio_digital,
   physicalReceiptDate: response.fecha_recepcion_fisica,
-  purchasesDeliveryDate: response.fecha_entrega_compras,
+  inventoryDeliveryDate: response.fecha_entrega_inventario,
   documentUrl: response.enlace_onedrive,
   status: response.estado,
   assetCount: response.cantidad_bienes,
@@ -178,7 +191,7 @@ export const mapInventorySummary = (
     transferDate: voucher.fecha_traslado,
     digitalSentDate: voucher.fecha_envio_digital,
     physicalReceiptDate: voucher.fecha_recepcion_fisica,
-    purchasesDeliveryDate: voucher.fecha_entrega_compras,
+    inventoryDeliveryDate: voucher.fecha_entrega_inventario,
     documentUrl: voucher.enlace_onedrive,
   })),
 });

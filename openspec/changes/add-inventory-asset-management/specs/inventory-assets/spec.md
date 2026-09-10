@@ -20,7 +20,7 @@ El sistema SHALL permitir que un usuario autorizado cree y edite tipos de bien c
 - **THEN** el tipo deja de estar disponible para nuevas altas y permanece visible en los bienes ya registrados
 
 ### Requirement: Preparar un lote de bienes con datos comunes e individuales
-El sistema SHALL permitir definir para un lote un tipo activo, una descripción común, una requisición externa y una cantidad, y SHALL generar exactamente una fila por cada bien con número de inventario, serie opcional, valor, responsable e instalación individuales.
+El sistema SHALL permitir definir para un lote un tipo activo, una descripción común, una marca opcional, un modelo opcional, una requisición externa y una cantidad, y SHALL generar exactamente una fila por cada bien con número de inventario, serie opcional, valor, responsable e instalación individuales. Cada bien registrado SHALL conservar la marca y el modelo comunes del lote, normalizando los valores vacíos como ausencia de dato.
 
 #### Scenario: Generar filas según la cantidad
 - **WHEN** el usuario indica una cantidad válida para el lote
@@ -29,6 +29,25 @@ El sistema SHALL permitir definir para un lote un tipo activo, una descripción 
 #### Scenario: Conservar la referencia externa de requisición
 - **WHEN** se registra el lote usando una requisición seleccionada de la API existente
 - **THEN** cada bien conserva como referencia estable la clave mostrada, año, número global, correlativo y acción de esa requisición
+
+#### Scenario: Registrar marca y modelo comunes
+- **WHEN** el usuario proporciona una marca y un modelo al preparar el lote
+- **THEN** todos los bienes del lote conservan ambos valores
+
+#### Scenario: Omitir marca y modelo
+- **WHEN** el usuario deja vacíos la marca o el modelo
+- **THEN** el sistema permite registrar el lote y conserva esos campos sin un valor sustituto
+
+### Requirement: Presentar un alta legible y responsiva
+El sistema SHALL presentar el diálogo de alta con los datos comunes y los bienes individuales en secciones visualmente diferenciadas, espaciadas y adaptables al ancho disponible. La descripción común MUST capturarse mediante un área de texto multilínea que ocupe una fila completa de la sección común.
+
+#### Scenario: Capturar una descripción extensa
+- **WHEN** el usuario escribe una descripción que ocupa varias líneas
+- **THEN** el diálogo conserva el texto completo en un área de texto sin comprimir los demás campos comunes
+
+#### Scenario: Usar el alta en diferentes anchos
+- **WHEN** el diálogo se abre en escritorio o en una pantalla estrecha
+- **THEN** los campos y las filas de bienes se redistribuyen sin superponerse ni impedir la captura y revisión de sus valores
 
 ### Requirement: Registrar el lote completo de forma atómica
 El sistema MUST validar todas las filas antes de persistir y SHALL crear todos los bienes del lote en una sola operación atómica, asignándoles un identificador común de grupo, la identidad del usuario autenticado como operador y la fecha de alta del sistema.
@@ -69,13 +88,12 @@ Cada bien MUST tener un número de inventario obligatorio y único al comparar s
 - **THEN** el sistema rechaza el lote completo aunque el catálogo hubiera estado activo al abrir el formulario
 
 ### Requirement: Preservar los bienes y su situación vigente
-El sistema MUST impedir la eliminación física de bienes. Después del alta, el responsable y la instalación vigentes MUST cambiar únicamente como consecuencia de la confirmación de un vale de traslado y no mediante una edición directa del bien.
+El sistema MUST impedir la eliminación física de bienes. Un usuario con permiso de edición podrá corregir individualmente número, tipo, descripción, marca, modelo, serie, valor, responsable, instalación, requisición opcional y condición fungible mediante una RPC protegida, sin generar traslado histórico. La corrección MUST exigir número, tipo, descripción, valor, responsable e instalación activos; los nulos históricos podrán visualizarse y una requisición heredada podrá permanecer vacía.
 
 #### Scenario: Intentar eliminar un bien
 - **WHEN** un usuario intenta eliminar físicamente un bien registrado
 - **THEN** el sistema deniega la operación y conserva sus datos e historiales
 
-#### Scenario: Intentar editar directamente la custodia
-- **WHEN** un usuario intenta cambiar directamente el responsable o la instalación vigente de un bien
-- **THEN** el sistema rechaza el cambio y exige utilizar un vale de traslado
-
+#### Scenario: Corregir una asignación heredada
+- **WHEN** un usuario edita un bien heredado sin responsable desde el formulario autorizado
+- **THEN** el sistema guarda responsable e instalación válidos sin crear un vale

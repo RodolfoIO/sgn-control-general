@@ -5,7 +5,7 @@ Definir consultas operativas consistentes para localizar bienes, revisar su traz
 ## ADDED Requirements
 
 ### Requirement: Buscar bienes globalmente con paginación de servidor
-El sistema SHALL permitir una búsqueda paginada en servidor por número de inventario, serie, descripción, tipo, responsable vigente, instalación vigente o referencia de requisición, y SHALL devolver el total de coincidencias junto con la página solicitada.
+El sistema SHALL permitir una búsqueda paginada en servidor por número de inventario, serie, descripción, marca, modelo, tipo, responsable vigente, instalación vigente o referencia de requisición, con un filtro adicional de bienes sin responsable, y SHALL devolver el total de coincidencias junto con la página solicitada.
 
 #### Scenario: Buscar por cualquier campo soportado
 - **WHEN** el usuario envía un término que coincide con cualquiera de los campos admitidos
@@ -20,7 +20,7 @@ El sistema SHALL permitir una búsqueda paginada en servidor por número de inve
 - **THEN** el sistema devuelve una colección vacía válida y no presenta el resultado como un error
 
 ### Requirement: Mostrar la situación vigente y la última entrega
-Cada resultado de búsqueda SHALL mostrar el número de inventario, descripción, tipo, responsable vigente, instalación vigente y última fecha de traslado confirmada. Cuando el bien no tenga movimientos, el sistema MUST mostrar “Sin traslados” y MUST NOT usar la fecha de alta como fecha de entrega.
+Cada resultado de búsqueda SHALL mostrar el número de inventario, descripción, marca y modelo cuando existan, tipo, responsable vigente, instalación vigente y última fecha de traslado confirmada. Cuando el bien no tenga movimientos, el sistema MUST mostrar “Sin traslados” y MUST NOT usar la fecha de alta como fecha de entrega.
 
 #### Scenario: Bien trasladado varias veces
 - **WHEN** un bien tiene múltiples movimientos confirmados
@@ -31,7 +31,7 @@ Cada resultado de búsqueda SHALL mostrar el número de inventario, descripción
 - **THEN** el resultado muestra “Sin traslados” aunque exista una fecha de creación
 
 ### Requirement: Consultar el detalle y los historiales completos de un bien
-El sistema SHALL mostrar en el detalle de un bien sus datos de alta y situación vigente, la referencia externa de requisición, todos sus traslados confirmados y todos sus mantenimientos o reparaciones.
+El sistema SHALL mostrar en el detalle de un bien sus datos de alta, incluida la marca y el modelo cuando existan, su situación vigente, la referencia externa de requisición, todos sus traslados confirmados y todos sus mantenimientos o reparaciones.
 
 #### Scenario: Bien con múltiples historiales
 - **WHEN** el usuario abre el detalle de un bien con varios traslados y trabajos técnicos
@@ -42,7 +42,7 @@ El sistema SHALL mostrar en el detalle de un bien sus datos de alta y situación
 - **THEN** el sistema muestra sus datos vigentes y estados vacíos claros para ambos historiales
 
 ### Requirement: Presentar un resumen operativo del inventario
-El sistema SHALL mostrar el total de bienes, el valor acumulado, la cantidad y el valor agrupados por tipo e instalación, los últimos traslados confirmados y los vales `trasladado` con documentación pendiente.
+El sistema SHALL mostrar el total de bienes, el valor acumulado, la cantidad y el valor agrupados por tipo e instalación, los últimos traslados confirmados y los vales `trasladado` con documentación pendiente. Las agrupaciones por tipo e instalación se ordenarán por valor descendente, con nombre como desempate, y tendrán paginación independiente de veinte filas.
 
 #### Scenario: Calcular agregados
 - **WHEN** el usuario abre o actualiza el resumen operativo
@@ -77,4 +77,3 @@ Después de completar una mutación, el sistema MUST actualizar o invalidar el r
 #### Scenario: Fallar una mutación atómica
 - **WHEN** una alta, traslado o corrección falla y se revierte
 - **THEN** las consultas continúan mostrando el último estado confirmado y no datos parciales optimistas
-

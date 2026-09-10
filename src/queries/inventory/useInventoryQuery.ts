@@ -17,11 +17,13 @@ import {
   searchInventoryAssets,
   searchInventoryOperationAssets,
   updateInventoryVoucher,
+  updateInventoryAsset,
   updateInventoryVoucherDocumentation,
 } from "@/api/inventory/inventory.api";
 import type {
   BulkAssetInput,
   InventoryMaintenanceInput,
+  InventoryAssetUpdateInput,
   InventoryVoucherDocumentationInput,
   InventoryVoucherInput,
 } from "@/interfaces/inventory/inventory.interface";
@@ -31,15 +33,28 @@ export const inventoryKeys = {
   all: ["inventory"] as const,
   types: () => [...inventoryKeys.all, "types"] as const,
   assets: () => [...inventoryKeys.all, "assets"] as const,
-  search: (term: string, page: number, pageSize: number) =>
-    [...inventoryKeys.assets(), "search", term, page, pageSize] as const,
+  search: (term: string, hasNoResponsible: boolean, page: number, pageSize: number) =>
+    [...inventoryKeys.assets(), "search", term, hasNoResponsible, page, pageSize] as const,
   operationAssets: (
     context: "vale" | "mantenimiento",
+    responsibleId: string | undefined,
+    facilityId: string | undefined,
+    assetTypeId: string | undefined,
     term: string,
     page: number,
     pageSize: number,
   ) =>
-    [...inventoryKeys.assets(), "operation", context, term, page, pageSize] as const,
+    [
+      ...inventoryKeys.assets(),
+      "operation",
+      context,
+      responsibleId,
+      facilityId,
+      assetTypeId,
+      term,
+      page,
+      pageSize,
+    ] as const,
   detail: (id: string) => [...inventoryKeys.assets(), "detail", id] as const,
   summary: () => [...inventoryKeys.all, "summary"] as const,
   vouchers: () => [...inventoryKeys.all, "vouchers"] as const,
@@ -60,10 +75,11 @@ export const useInventorySearchQuery = (
   term: string,
   page: number,
   pageSize = 20,
+  hasNoResponsible = false,
 ) =>
   useQuery({
-    queryKey: inventoryKeys.search(term, page, pageSize),
-    queryFn: () => searchInventoryAssets(term, page, pageSize),
+    queryKey: inventoryKeys.search(term, hasNoResponsible, page, pageSize),
+    queryFn: () => searchInventoryAssets(term, hasNoResponsible, page, pageSize),
   });
 
 export const useInventoryAssetDetailQuery = (id: string) =>
@@ -75,14 +91,34 @@ export const useInventoryAssetDetailQuery = (id: string) =>
 
 export const useInventoryOperationAssetsQuery = (
   context: "vale" | "mantenimiento",
+  responsibleId: string | undefined,
+  facilityId: string | undefined,
+  assetTypeId: string | undefined,
   term: string,
   page = 1,
   pageSize = 50,
 ) =>
   useQuery({
-    queryKey: inventoryKeys.operationAssets(context, term, page, pageSize),
+    queryKey: inventoryKeys.operationAssets(
+      context,
+      responsibleId,
+      facilityId,
+      assetTypeId,
+      term,
+      page,
+      pageSize,
+    ),
     queryFn: () =>
-      searchInventoryOperationAssets(context, term, page, pageSize),
+      searchInventoryOperationAssets(
+        context,
+        responsibleId,
+        facilityId,
+        assetTypeId,
+        term,
+        page,
+        pageSize,
+      ),
+    enabled: context === "mantenimiento" || Boolean(responsibleId && facilityId),
   });
 
 export const useInventorySummaryQuery = () =>
@@ -146,6 +182,14 @@ export const useCreateInventoryAssetBatchMutation = () => {
   const invalidate = useInvalidateInventory();
   return useMutation({
     mutationFn: (input: BulkAssetInput) => createInventoryAssetBatch(input),
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdateInventoryAssetMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: (input: InventoryAssetUpdateInput) => updateInventoryAsset(input),
     onSuccess: invalidate,
   });
 };

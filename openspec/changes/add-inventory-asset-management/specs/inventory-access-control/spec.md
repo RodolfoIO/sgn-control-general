@@ -20,7 +20,7 @@ El sistema SHALL registrar las páginas `bienes inventariables`, `vales de inven
 - **THEN** esa concesión no habilita las otras dos páginas
 
 ### Requirement: Proteger navegación y rutas por permiso de visualización
-El grupo “Inventario” SHALL aparecer en el menú cuando el usuario pueda visualizar al menos una de sus páginas, y cada opción SHALL aparecer únicamente con el permiso de su página. El resumen `/home/inventario`, la búsqueda `/home/inventario/bienes` y el detalle `/home/inventario/bienes/:id` MUST requerir visualización de `bienes inventariables`; `/home/inventario/vales` MUST requerir visualización de `vales de inventario`; y `/home/inventario/mantenimientos` MUST requerir visualización de `mantenimientos de bienes`.
+El grupo “Inventario” SHALL aparecer en el menú cuando el usuario pueda visualizar al menos una de sus páginas, y cada opción SHALL aparecer únicamente con el permiso de su página. El encabezado visible del módulo SHALL identificarlo como “Control de bienes muebles y activos fijos”. El resumen `/home/inventario`, la búsqueda `/home/inventario/bienes` y el detalle `/home/inventario/bienes/:id` MUST requerir visualización de `bienes inventariables`; `/home/inventario/vales` MUST requerir visualización de `vales de inventario`; y `/home/inventario/mantenimientos` MUST requerir visualización de `mantenimientos de bienes`.
 
 #### Scenario: Ocultar una opción sin permiso
 - **WHEN** un usuario puede ver mantenimientos pero no bienes ni vales
@@ -33,6 +33,10 @@ El grupo “Inventario” SHALL aparecer en el menú cuando el usuario pueda vis
 #### Scenario: Acceder al resumen
 - **WHEN** un usuario tiene permiso de visualización de `bienes inventariables`
 - **THEN** puede abrir el resumen operativo del inventario
+
+#### Scenario: Identificar el módulo
+- **WHEN** un usuario autorizado abre cualquier ruta de Inventario
+- **THEN** el encabezado muestra “Control de bienes muebles y activos fijos” sin cambiar las rutas ni las claves de autorización existentes
 
 ### Requirement: Autorizar cada acción con el permiso correspondiente
 El sistema MUST comprobar permisos tanto en la interfaz como en el servidor. En bienes, edición SHALL habilitar altas y creación o edición de tipos, mientras eliminación SHALL habilitar activar o desactivar tipos. En vales, edición SHALL habilitar crear, modificar, confirmar, documentar y cerrar, mientras eliminación SHALL habilitar únicamente anular borradores. En mantenimientos, edición SHALL habilitar registrar y corregir trabajos; ningún permiso SHALL habilitar la eliminación física de mantenimientos, bienes, vales o movimientos.
@@ -74,4 +78,3 @@ Las políticas y funciones del inventario MUST resolver el perfil y los accesos 
 #### Scenario: Invocar una función sin permiso de edición
 - **WHEN** un lector autenticado llama directamente a una función de escritura
 - **THEN** el sistema rechaza la llamada y no deja cambios parciales
-
