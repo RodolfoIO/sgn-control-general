@@ -7,6 +7,7 @@ El flujo actual de vales duplica la fecha de traslado como un envío digital sep
 - Tratar la confirmación del traslado como el envío digital del vale, usando `fecha_traslado` como única fecha y eliminando el hito, campo y captura separados de `fecha_envio_digital`.
 - Permitir que el seguimiento documental guarde un solo hito pendiente por operación, preserve los hitos ya registrados y habilite progresivamente la recepción física, la entrega a Inventario y el enlace de OneDrive o SharePoint.
 - Incorporar una vista HTML imprimible del formulario oficial SGN-FOR-13, poblada con el correlativo, fecha, instalaciones, colaboradores, bienes, valores, cantidades y observaciones del vale.
+- Permitir capturar y editar observaciones opcionales en el borrador para trasladarlas al espacio correspondiente del formulario impreso.
 - Cambiar la tabla de vales para mostrar el nombre del colaborador como dato principal y la instalación como información secundaria, sin alterar los datos ni los filtros.
 - Mantener el diálogo de creación/edición de vales dentro de un ancho máximo estable, envolver las descripciones largas y evitar que la lista de bienes ensanche horizontalmente el formulario.
 - Agregar una acción contextual para seleccionar todos los bienes visibles/disponibles o deseleccionarlos todos, respetando filtros, bienes obsoletos y la exigencia de al menos un bien al guardar.
@@ -24,7 +25,7 @@ El flujo actual de vales duplica la fecha de traslado como un envío digital sep
 
 ## Impact
 
-- Requiere una migración de Supabase para retirar `fecha_envio_digital`, ajustar restricciones, vistas, resumen y RPC de confirmación, seguimiento y cierre sin perder los demás hitos existentes.
+- Requiere una migración de Supabase para retirar `fecha_envio_digital`, agregar observaciones opcionales y ajustar restricciones, vistas, resumen y RPC de creación, edición, confirmación, seguimiento y cierre sin perder los demás datos existentes.
 - Cambia interfaces, tipos de respuesta, mappers, esquemas Zod, clientes API y hooks relacionados con vales y documentación.
 - Afecta `InventoryVouchersPage`, `InventoryVoucherDialog` y `VoucherDocumentationDialog`, y agrega una vista/componente de impresión que reutiliza el detalle autorizado del vale y los logotipos locales.
 - La impresión será HTML/CSS tamaño carta mediante las capacidades del navegador; no se generará ni almacenará un PDF y no se agregará un servicio externo.
