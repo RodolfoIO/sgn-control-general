@@ -74,11 +74,13 @@ export interface InventoryVoucher {
   destinationResponsibleName: string;
   destinationFacilityId: string;
   destinationFacilityName: string;
+  sourceJobTitle: string | null;
+  destinationJobTitle: string | null;
   transferDate: string | null;
-  digitalSentDate: string | null;
   physicalReceiptDate: string | null;
   inventoryDeliveryDate: string | null;
   documentUrl: string | null;
+  observations: string | null;
   status: InventoryVoucherStatus;
   assetCount: number;
   createdAt: string;
@@ -98,6 +100,7 @@ export interface InventoryVoucherInput {
   destinationResponsibleId: string;
   destinationFacilityId: string;
   assetIds: string[];
+  observations?: string;
 }
 
 export interface InventoryAssetUpdateInput {
@@ -115,12 +118,16 @@ export interface InventoryAssetUpdateInput {
   isFungible: boolean;
 }
 
+export type InventoryVoucherDocumentationMilestone =
+  | "recepcion_fisica"
+  | "entrega_inventario"
+  | "enlace_documental";
+
 export interface InventoryVoucherDocumentationInput {
   voucherId: string;
-  digitalSentDate: string | null;
-  physicalReceiptDate: string | null;
-  inventoryDeliveryDate: string | null;
-  documentUrl: string | null;
+  milestone: InventoryVoucherDocumentationMilestone;
+  date?: string;
+  documentUrl?: string;
 }
 
 export interface InventoryMaintenance {
@@ -174,6 +181,8 @@ export interface InventoryVoucherAsset {
   assetId: string;
   inventoryNumber: string;
   description: string;
+  serialNumber: string | null;
+  value: number | null;
   originResponsibleId: string;
   originResponsibleName: string;
   originFacilityId: string;
@@ -216,7 +225,6 @@ export interface InventorySummary {
     id: string;
     correlation: string;
     transferDate: string;
-    digitalSentDate: string | null;
     physicalReceiptDate: string | null;
     inventoryDeliveryDate: string | null;
     documentUrl: string | null;

@@ -40,17 +40,19 @@ export interface InventoryVoucherResponse {
   correlativo: string;
   origen_responsable_id: string;
   origen_responsable: string;
+  origen_puesto: string | null;
   origen_instalacion_id: string;
   origen_instalacion: string;
   destino_responsable_id: string;
   destino_responsable: string;
+  destino_puesto: string | null;
   destino_instalacion_id: string;
   destino_instalacion: string;
   fecha_traslado: string | null;
-  fecha_envio_digital: string | null;
   fecha_recepcion_fisica: string | null;
   fecha_entrega_inventario: string | null;
   enlace_onedrive: string | null;
+  observaciones: string | null;
   estado: "borrador" | "trasladado" | "cerrado" | "anulado";
   creado_por: string;
   cantidad_bienes: number;
@@ -110,6 +112,8 @@ export interface InventoryVoucherAssetResponse {
   bien_id: string;
   numero_inventario: string;
   descripcion: string;
+  serie: string | null;
+  valor: number | string | null;
   origen_responsable_id: string;
   origen_responsable: string;
   origen_instalacion_id: string;
@@ -148,7 +152,6 @@ export interface InventorySummaryResponse {
     id: string;
     correlativo: string;
     fecha_traslado: string;
-    fecha_envio_digital: string | null;
     fecha_recepcion_fisica: string | null;
     fecha_entrega_inventario: string | null;
     enlace_onedrive: string | null;

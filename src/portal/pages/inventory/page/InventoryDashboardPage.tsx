@@ -104,7 +104,7 @@ const InventoryDashboardPage = () => {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-amber-700">
-                  {[voucher.digitalSentDate, voucher.physicalReceiptDate,
+                  {[voucher.transferDate, voucher.physicalReceiptDate,
                     voucher.inventoryDeliveryDate, voucher.documentUrl]
                     .filter(Boolean).length} de 4 requisitos completos
                 </p>

@@ -332,6 +332,7 @@ export const createInventoryVoucher = async (input: InventoryVoucherInput) => {
     p_destino_responsable_id: input.destinationResponsibleId,
     p_destino_instalacion_id: input.destinationFacilityId,
     p_bienes: input.assetIds,
+    p_observaciones: input.observations ?? null,
   });
   throwIfError(error);
   return data;
@@ -348,6 +349,7 @@ export const updateInventoryVoucher = async (
     p_destino_responsable_id: input.destinationResponsibleId,
     p_destino_instalacion_id: input.destinationFacilityId,
     p_bienes: input.assetIds,
+    p_observaciones: input.observations ?? null,
   });
   throwIfError(error);
   return data;
@@ -366,13 +368,12 @@ export const updateInventoryVoucherDocumentation = async (
   input: InventoryVoucherDocumentationInput,
 ) => {
   const { data, error } = await supabase.rpc(
-    "inventario_actualizar_documentacion_vale",
+    "inventario_actualizar_hito_vale",
     {
       p_vale_id: input.voucherId,
-      p_fecha_envio_digital: input.digitalSentDate,
-      p_fecha_recepcion_fisica: input.physicalReceiptDate,
-      p_fecha_entrega_inventario: input.inventoryDeliveryDate,
-      p_enlace_onedrive: input.documentUrl,
+      p_hito: input.milestone,
+      p_fecha: input.date ?? null,
+      p_enlace_onedrive: input.documentUrl ?? null,
     },
   );
   throwIfError(error);

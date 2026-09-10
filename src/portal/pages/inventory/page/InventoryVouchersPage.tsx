@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { FileCheck2, Pencil, Plus, Send, XCircle } from "lucide-react";
+import { FileCheck2, Pencil, Plus, Printer, Send, XCircle } from "lucide-react";
+import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,11 +72,12 @@ const InventoryVouchersPage = () => {
         <Card><CardContent className="overflow-x-auto p-0"><table className="w-full min-w-[1080px] text-sm"><thead><tr className="border-b bg-muted/40 text-left text-muted-foreground">
           <th className="p-3 font-medium">Correlativo</th><th className="p-3 font-medium">Emisor</th><th className="p-3 font-medium">Receptor</th><th className="p-3 font-medium">Bienes</th><th className="p-3 font-medium">Traslado</th><th className="p-3 font-medium">Documentación</th><th className="p-3 font-medium">Estado</th><th className="p-3 text-right font-medium">Acciones</th>
         </tr></thead><tbody>{vouchersQuery.data?.items.map((voucher) => {
-          const documentationCount = [voucher.digitalSentDate, voucher.physicalReceiptDate, voucher.inventoryDeliveryDate, voucher.documentUrl].filter(Boolean).length;
-          return <tr key={voucher.id} className="border-b last:border-0"><td className="p-3 font-medium">{voucher.correlation}</td><td className="p-3"><p>{voucher.sourceFacilityName}</p><p className="text-xs text-muted-foreground">{voucher.sourceResponsibleName}</p></td><td className="p-3"><p>{voucher.destinationFacilityName}</p><p className="text-xs text-muted-foreground">{voucher.destinationResponsibleName}</p></td><td className="p-3">{voucher.assetCount}</td><td className="p-3">{voucher.transferDate ? formatInventoryDate(voucher.transferDate) : "Pendiente"}</td><td className="p-3">{documentationCount}/4</td><td className="p-3"><Badge className={voucherStatusClass[voucher.status]}>{voucherStatusLabel[voucher.status]}</Badge></td><td className="p-3"><div className="flex justify-end gap-1">
+          const documentationCount = [voucher.transferDate, voucher.physicalReceiptDate, voucher.inventoryDeliveryDate, voucher.documentUrl].filter(Boolean).length;
+          return <tr key={voucher.id} className="border-b last:border-0"><td className="p-3 font-medium">{voucher.correlation}</td><td className="p-3"><p className="font-medium">{voucher.sourceResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.sourceFacilityName}</p></td><td className="p-3"><p className="font-medium">{voucher.destinationResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.destinationFacilityName}</p></td><td className="p-3">{voucher.assetCount}</td><td className="p-3">{voucher.transferDate ? formatInventoryDate(voucher.transferDate) : "Pendiente"}</td><td className="p-3">{documentationCount}/4</td><td className="p-3"><Badge className={voucherStatusClass[voucher.status]}>{voucherStatusLabel[voucher.status]}</Badge></td><td className="p-3"><div className="flex justify-end gap-1">
             {canEdit && voucher.status === "borrador" && <><Button type="button" size="icon" variant="ghost" aria-label="Editar borrador" onClick={() => openEdit(voucher.id)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label="Confirmar traslado" onClick={() => void handleConfirm(voucher)}><Send className="h-4 w-4" /></Button></>}
             {canDelete && voucher.status === "borrador" && <Button type="button" size="icon" variant="ghost" aria-label="Anular vale" onClick={() => void handleCancel(voucher)}><XCircle className="h-4 w-4" /></Button>}
             {canEdit && voucher.status === "trasladado" && <Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button>}
+            {voucher.transferDate && <Button asChild type="button" size="icon" variant="ghost" aria-label="Imprimir vale"><Link to={`/home/inventario/vales/${voucher.id}/imprimir`}><Printer className="h-4 w-4" /></Link></Button>}
           </div></td></tr>;
         })}</tbody></table></CardContent></Card>
       )}
@@ -88,7 +90,7 @@ const InventoryVouchersPage = () => {
         </div>
       </div>
       {editorOpen && <InventoryVoucherDialog open={editorOpen} onOpenChange={setEditorOpen} voucherId={editingId} />}
-      {documenting && <VoucherDocumentationDialog open={Boolean(documenting)} onOpenChange={(open) => { if (!open) setDocumenting(undefined); }} voucher={documenting} />}
+      {documenting && <VoucherDocumentationDialog key={documenting.id} open={Boolean(documenting)} onOpenChange={(open) => { if (!open) setDocumenting(undefined); }} voucher={documenting} />}
     </div>
   );
 };

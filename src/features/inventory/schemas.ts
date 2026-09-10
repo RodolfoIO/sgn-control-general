@@ -87,6 +87,7 @@ export const inventoryVoucherSchema = z
     sourceFacilityId: uuid,
     destinationResponsibleId: uuid,
     destinationFacilityId: uuid,
+    observations: z.string().trim(),
     assetIds: z.array(uuid).min(1, "Seleccione al menos un bien").refine(
       (ids) => new Set(ids).size === ids.length,
       "Un bien no puede repetirse",
@@ -103,35 +104,16 @@ export const inventoryVoucherSchema = z
 
 export const inventoryDocumentationSchema = z
   .object({
-    digitalSentDate: z.string(),
     physicalReceiptDate: z.string(),
     inventoryDeliveryDate: z.string(),
     documentUrl: optionalDocumentUrl,
   })
   .superRefine((value, context) => {
-    if (value.physicalReceiptDate && !value.digitalSentDate) {
-      context.addIssue({
-        code: "custom",
-        path: ["physicalReceiptDate"],
-        message: "Primero registre el envío digital",
-      });
-    }
     if (value.inventoryDeliveryDate && !value.physicalReceiptDate) {
       context.addIssue({
         code: "custom",
         path: ["inventoryDeliveryDate"],
         message: "Primero registre la recepción física",
-      });
-    }
-    if (
-      value.digitalSentDate &&
-      value.physicalReceiptDate &&
-      value.physicalReceiptDate < value.digitalSentDate
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["physicalReceiptDate"],
-        message: "La recepción no puede ser anterior al envío",
       });
     }
     if (
@@ -143,6 +125,16 @@ export const inventoryDocumentationSchema = z
         code: "custom",
         path: ["inventoryDeliveryDate"],
         message: "La entrega no puede ser anterior a la recepción",
+      });
+    }
+    if (
+      value.documentUrl &&
+      (!value.physicalReceiptDate || !value.inventoryDeliveryDate)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["documentUrl"],
+        message: "Primero registre recepción física y entrega a Inventario",
       });
     }
   });

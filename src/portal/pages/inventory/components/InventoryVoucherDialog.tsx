@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   inventoryVoucherSchema,
   type InventoryVoucherFormValues,
@@ -53,6 +54,7 @@ export const InventoryVoucherDialog = ({
       destinationResponsibleId: "",
       destinationFacilityId: "",
       assetIds: [],
+      observations: "",
     },
   });
   const sourceResponsibleId = useWatch({
@@ -84,6 +86,7 @@ export const InventoryVoucherDialog = ({
           detailQuery.data.voucher.destinationResponsibleId,
         destinationFacilityId: detailQuery.data.voucher.destinationFacilityId,
         assetIds: detailQuery.data.assets.map((asset) => asset.assetId),
+        observations: detailQuery.data.voucher.observations ?? "",
       });
     } else if (!voucherId && open) {
       form.reset({
@@ -92,11 +95,15 @@ export const InventoryVoucherDialog = ({
         destinationResponsibleId: "",
         destinationFacilityId: "",
         assetIds: [],
+        observations: "",
       });
     }
   }, [detailQuery.data, form, open, voucherId]);
 
-  const activeFacilities = (facilitiesQuery.data ?? []);
+  const activeFacilities = useMemo(
+    () => facilitiesQuery.data ?? [],
+    [facilitiesQuery.data],
+  );
   const activeCollaborators = (collaboratorsQuery.data ?? []).filter(
     (collaborator) => collaborator.es_activo,
   );
@@ -141,6 +148,7 @@ export const InventoryVoucherDialog = ({
       destinationResponsibleId: values.destinationResponsibleId,
       destinationFacilityId: values.destinationFacilityId,
       assetIds: values.assetIds,
+      observations: values.observations,
     };
 
     try {
@@ -165,7 +173,7 @@ export const InventoryVoucherDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-none overflow-y-auto sm:w-[calc(100vw-3rem)] sm:max-w-[calc(100vw-3rem)] xl:max-w-6xl">
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-none overflow-x-hidden overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{voucherId ? "Editar borrador" : "Nuevo vale de traslado"}</DialogTitle>
           <DialogDescription>
@@ -226,6 +234,10 @@ export const InventoryVoucherDialog = ({
               render={({ field }) => (
                 <div className="space-y-2">
                   <Label>Bienes</Label>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" disabled={assets.length === 0} onClick={() => field.onChange([...new Set([...field.value, ...assets.map((asset) => asset.id)])])}>Seleccionar todos</Button>
+                    <Button type="button" size="sm" variant="outline" disabled={field.value.length === 0} onClick={() => field.onChange([])}>Deseleccionar todos</Button>
+                  </div>
                   <Input
                     value={assetSearch}
                     onChange={(event) => setAssetSearch(event.target.value)}
@@ -253,9 +265,9 @@ export const InventoryVoucherDialog = ({
                     {assets.map((asset) => {
                       const selected = field.value.includes(asset.id);
                       return (
-                        <label key={asset.id} className="flex cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-muted">
+                        <label key={asset.id} className="flex min-w-0 cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-muted">
                           <Checkbox checked={selected} onCheckedChange={(checked) => field.onChange(checked ? [...field.value, asset.id] : field.value.filter((id) => id !== asset.id))} />
-                          <span className="min-w-0"><span className="block font-medium">{asset.inventoryNumber}</span><span className="block truncate text-xs text-muted-foreground">{asset.description} · {asset.responsibleName} · {asset.facilityName}</span></span>
+                          <span className="min-w-0"><span className="block font-medium">{asset.inventoryNumber}</span><span className="block break-words text-xs text-muted-foreground">{asset.description} · {asset.responsibleName} · {asset.facilityName}</span></span>
                         </label>
                       );
                     })}
@@ -274,6 +286,9 @@ export const InventoryVoucherDialog = ({
                 </div>
               )}
             />
+            <Field label="Observaciones" error={form.formState.errors.observations?.message}>
+              <Textarea rows={3} placeholder="Observaciones que aparecerán en el vale impreso" {...form.register("observations")} />
+            </Field>
             <Button className="w-full" type="submit" disabled={createVoucher.isPending || updateVoucher.isPending || staleSelectedAssets.length > 0 || !sourceFacilityId || !destinationFacilityId}>
               {createVoucher.isPending || updateVoucher.isPending ? "Guardando..." : "Guardar borrador"}
             </Button>

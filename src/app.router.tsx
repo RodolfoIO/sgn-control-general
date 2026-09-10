@@ -40,6 +40,7 @@ import InventoryAssetsPage from "./portal/pages/inventory/page/InventoryAssetsPa
 import InventoryAssetDetailPage from "./portal/pages/inventory/page/InventoryAssetDetailPage";
 import InventoryVouchersPage from "./portal/pages/inventory/page/InventoryVouchersPage";
 import InventoryMaintenancePage from "./portal/pages/inventory/page/InventoryMaintenancePage";
+import InventoryVoucherPrintPage from "./portal/pages/inventory/page/InventoryVoucherPrintPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -94,6 +95,7 @@ export const appRouter = createHashRouter([
           { path: "bienes", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryAssets}><InventoryAssetsPage /></PermissionRoute> },
           { path: "bienes/:id", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryAssets}><InventoryAssetDetailPage /></PermissionRoute> },
           { path: "vales", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryVouchers}><InventoryVouchersPage /></PermissionRoute> },
+          { path: "vales/:id/imprimir", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryVouchers}><InventoryVoucherPrintPage /></PermissionRoute> },
           { path: "mantenimientos", element: <PermissionRoute page={PAGE_PERMISSIONS.inventoryMaintenance}><InventoryMaintenancePage /></PermissionRoute> },
         ],
       },
