@@ -31,17 +31,17 @@ The function will expose a recipient-preview mode (or a companion protected read
 
 The data query will select only the minimal contact and collaborator fields required for display. A frontend-only contact query was rejected because recipient preference and access policy must be enforced consistently at the delivery boundary.
 
-### PDF generation before dispatch
+### PDF generation, preview and dispatch
 
-Extract the SGN-FOR-13 content into a reusable voucher-document component/model and generate a letter-sized PDF while the draft is still valid. The browser sends the base64 PDF with a correlation-based filename to the Edge Function, which validates its type, size and base64 decoding before forwarding it as the sole Apps Script attachment. The document generator must use the current draft data and an automatic current transfer date for the rendered date; after delivery, the persisted date is the same date.
+Extract the SGN-FOR-13 content into a reusable voucher-document component/model and generate a letter-sized PDF on demand, independently of email delivery. The user can open the PDF from a draft or transferred voucher without sending it. The browser sends the same PDF with a correlation-based filename to the Edge Function, which validates its type, size and base64 decoding before forwarding it as the sole Apps Script attachment. The document generator uses the current Guatemala date for a draft preview and the persisted `fecha_traslado` for a transferred voucher.
 
 Server-side rendering was rejected because the current Deno Edge Function runtime has no established HTML-to-PDF renderer and a headless browser would add substantial deployment weight. Sharing the document data/component prevents a separate, divergent email attachment layout.
 
 ### State transition and idempotency
 
-Add a protected database operation that reserves a draft voucher for delivery, validates the selected assets/origins under lock, and associates the attempt with an idempotency key. The function calls the provider only for the active attempt. When Apps Script returns JSON with `success: true`, it completes the existing voucher confirmation logic in one database transaction: use the server's current Guatemala calendar date, move assets and change the voucher to `trasladado`. A false/invalid provider result marks the attempt failed and leaves the voucher in `borrador`.
+Add a protected database operation that reserves a voucher for delivery and associates the attempt with an idempotency key. For a draft, it validates the selected assets/origins under lock and performs the initial transition. For an already transferred voucher, it reserves a new send-only attempt without moving assets or changing `fecha_traslado`. The function calls the provider only for the active attempt. When Apps Script returns JSON with `success: true`, it completes the initial transfer in one database transaction for a draft, or marks only the resend attempt as sent for a transferred voucher. A false/invalid provider result marks the attempt failed and leaves the voucher state unchanged.
 
-The confirmation endpoint will accept only the matching active attempt and `borrador` state. Retried browser requests with the same key return the established outcome; concurrent/different attempts are rejected. This preserves the externally visible rule that no failed request records a transfer and avoids duplicate sends in normal retry and concurrency paths. The existing manual `inventario_confirmar_vale` UI path will be replaced or restricted so it cannot bypass delivery.
+The confirmation endpoint will accept only the matching active attempt. Retried browser requests with the same key return the established outcome; concurrent/different attempts are rejected. A new idempotency key on a transferred voucher is an explicit resend, recorded independently from the original delivery. This preserves the rule that a failed request records no transfer and prevents duplicate transfers while allowing intentional email resends. The existing manual `inventario_confirmar_vale` UI path will be replaced or restricted so it cannot bypass delivery.
 
 ### Institutional email content
 

@@ -15,6 +15,10 @@ Cada vale confirmado MUST utilizar `fecha_traslado` como única fuente de verdad
 - **WHEN** se consulta un vale trasladado o cerrado
 - **THEN** el progreso utiliza `fecha_traslado` como primer hito y no devuelve un campo separado de envío digital
 
+#### Scenario: Reenviar un vale trasladado
+- **WHEN** un usuario autorizado solicita un nuevo envío de un vale ya trasladado con una nueva clave de idempotencia
+- **THEN** el sistema registra un nuevo intento de correo y, al confirmarse, lo marca enviado sin volver a mover bienes ni modificar `fecha_traslado`
+
 #### Scenario: Normalizar vales existentes
 - **WHEN** se migra un vale que ya contiene `fecha_traslado` y una `fecha_envio_digital` separada
 - **THEN** el sistema conserva `fecha_traslado` como fecha autoritativa, preserva los demás hitos y deja de almacenar o exponer `fecha_envio_digital`

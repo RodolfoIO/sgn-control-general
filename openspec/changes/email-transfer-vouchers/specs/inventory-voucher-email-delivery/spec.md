@@ -35,12 +35,12 @@ El sistema MUST enviar el vale solamente a través de un servicio de servidor au
 - **THEN** el sistema informa que el correo no fue enviado y no registra el traslado del vale
 
 ### Requirement: Registrar el traslado tras el envío confirmado
-El sistema MUST permitir enviar solamente vales que estén en `borrador` y que contengan datos y bienes válidos. Al obtener una confirmación exitosa del proveedor, MUST registrar automáticamente la fecha actual como `fecha_traslado`, trasladar los bienes y cambiar el vale a `trasladado`; no SHALL solicitar una fecha manual. Si el vale ya fue enviado o cambió de estado antes de completar la operación, el sistema MUST rechazar una segunda entrega y no duplicar el envío ni el traslado.
+El sistema MUST permitir el envío inicial de vales en `borrador` que contengan datos y bienes válidos. Al obtener una confirmación exitosa del proveedor, MUST registrar automáticamente la fecha actual como `fecha_traslado`, trasladar los bienes y cambiar el vale a `trasladado`; no SHALL solicitar una fecha manual. Un vale `trasladado` MAY enviarse nuevamente por correo mediante un intento nuevo, pero ese reenvío MUST NOT mover bienes ni modificar su fecha. Si el vale cambió a un estado no enviable antes de completar la operación, el sistema MUST rechazar la entrega y no duplicar el traslado.
 
 #### Scenario: Confirmar por envío de correo
 - **WHEN** el proveedor confirma el envío de un vale en borrador válido
 - **THEN** el sistema registra automáticamente la fecha del día, actualiza los bienes y deja el vale en estado `trasladado`
 
-#### Scenario: Reintento sobre un vale ya trasladado
-- **WHEN** un usuario intenta enviar un vale que ya no está en borrador
-- **THEN** el sistema rechaza la operación y muestra que el vale ya fue trasladado o no está disponible para envío
+#### Scenario: Reenviar un vale trasladado
+- **WHEN** un usuario autorizado confirma el reenvío de un vale trasladado
+- **THEN** los destinatarios reciben el correo y PDF, se registra un nuevo intento enviado y se conservan los bienes y `fecha_traslado` existentes

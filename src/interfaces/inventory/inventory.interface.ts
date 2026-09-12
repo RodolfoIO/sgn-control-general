@@ -87,6 +87,13 @@ export interface InventoryVoucher {
   updatedAt: string;
 }
 
+export interface InventoryVoucherEmailContact {
+  collaboratorId: string;
+  name: string;
+  institutionalEmail: string | null;
+  personalEmail: string | null;
+}
+
 export interface InventoryVoucherPage {
   items: InventoryVoucher[];
   total: number;
@@ -192,6 +199,14 @@ export interface InventoryVoucherAsset {
 export interface InventoryVoucherDetail {
   voucher: InventoryVoucher;
   assets: InventoryVoucherAsset[];
+}
+
+export interface InventoryVoucherRecipient {
+  collaboratorId: string;
+  name: string;
+  email: string | null;
+  emailType: "institucional" | "personal" | null;
+  isDestination: boolean;
 }
 
 export interface InventorySearchResult {

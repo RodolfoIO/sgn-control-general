@@ -11,6 +11,8 @@ import type {
   InventoryVoucherDocumentationInput,
   InventoryVoucherInput,
   InventoryVoucherPage,
+  InventoryVoucherRecipient,
+  InventoryVoucherEmailContact,
 } from "@/interfaces/inventory/inventory.interface";
 import type {
   InventoryAssetDetailResponse,
@@ -325,6 +327,35 @@ export const getInventoryVoucherDetail = async (
   return mapInventoryVoucherDetail(data as InventoryVoucherDetailResponse);
 };
 
+export const getInventoryVoucherRecipients = async (id: string): Promise<InventoryVoucherRecipient[]> => {
+  const { data, error } = await supabase.rpc("inventario_obtener_contactos_vale", { p_vale_id: id });
+  throwIfError(error);
+  return ((data?.contactos ?? []) as Array<{ colaborador_id: string; nombre: string; correo: string | null; tipo_correo: "institucional" | "personal" | null; es_destino: boolean }>).map((contact) => ({ collaboratorId: contact.colaborador_id, name: contact.nombre, email: contact.correo, emailType: contact.tipo_correo, isDestination: contact.es_destino }));
+};
+
+export const getInventoryVoucherEmailContacts = async (): Promise<InventoryVoucherEmailContact[]> => {
+  const { data, error } = await supabase
+    .from("vw_colaboradores")
+    .select("id, nombres, apellidos, correo_institucional:contacto->>correo_institucional, correo_personal:contacto->>correo_personal")
+    .eq("es_activo", true)
+    .order("nombres")
+    .order("apellidos");
+  throwIfError(error);
+  return (data ?? []).map((contact) => ({
+    collaboratorId: contact.id as string,
+    name: [contact.nombres, contact.apellidos].filter(Boolean).join(" "),
+    institutionalEmail: typeof contact.correo_institucional === "string" && contact.correo_institucional.trim() ? contact.correo_institucional.trim() : null,
+    personalEmail: typeof contact.correo_personal === "string" && contact.correo_personal.trim() ? contact.correo_personal.trim() : null,
+  }));
+};
+
+export const sendInventoryVoucherEmail = async (input: { voucherId: string; to: string[]; cc: string[]; pdfBase64: string; fileName: string; idempotencyKey: string }) => {
+  const { data, error } = await supabase.functions.invoke("enviar-vale-inventario", { body: { ...input, mimeType: "application/pdf" } });
+  if (error) throw new Error(error.message);
+  if (!data?.ok) throw new Error(data?.error ?? "No fue posible enviar el vale.");
+  return data as { ok: true; transferDate: string };
+};
+
 export const createInventoryVoucher = async (input: InventoryVoucherInput) => {
   const { data, error } = await supabase.rpc("inventario_crear_vale", {
     p_origen_responsable_id: input.sourceResponsibleId,
@@ -350,15 +381,6 @@ export const updateInventoryVoucher = async (
     p_destino_instalacion_id: input.destinationFacilityId,
     p_bienes: input.assetIds,
     p_observaciones: input.observations ?? null,
-  });
-  throwIfError(error);
-  return data;
-};
-
-export const confirmInventoryVoucher = async (id: string, date: string) => {
-  const { data, error } = await supabase.rpc("inventario_confirmar_vale", {
-    p_vale_id: id,
-    p_fecha_traslado: date,
   });
   throwIfError(error);
   return data;

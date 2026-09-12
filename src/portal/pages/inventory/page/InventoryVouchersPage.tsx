@@ -1,35 +1,41 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ExternalLink, Eye, FileCheck2, Pencil, Plus, Printer, Send, XCircle } from "lucide-react";
 import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Card, CardContent } from "@/components/ui/card";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { formatInventoryDate, voucherStatusClass, voucherStatusLabel } from "@/features/inventory/format";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import type { InventoryVoucher } from "@/interfaces/inventory/inventory.interface";
-import { useCancelInventoryVoucherMutation, useConfirmInventoryVoucherMutation, useInventoryVouchersQuery } from "@/queries/inventory/useInventoryQuery";
+import { inventoryKeys, useCancelInventoryVoucherMutation, useInventoryVouchersQuery } from "@/queries/inventory/useInventoryQuery";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/auth.store";
 import { InventoryEmptyState, InventoryErrorState, InventoryLoadingState } from "../components/InventoryPageState";
 import { InventoryVoucherDialog } from "../components/InventoryVoucherDialog";
 import { InventoryVoucherDetailsDialog } from "../components/InventoryVoucherDetailsDialog";
 import { VoucherDocumentationDialog } from "../components/VoucherDocumentationDialog";
+import { VoucherEmailDialog } from "../components/VoucherEmailDialog";
 
 const PAGE_SIZE = 20;
+
+const VoucherAction = ({ label, children }: { label: string; children: ReactNode }) => <Tooltip><TooltipTrigger asChild>{children}</TooltipTrigger><TooltipContent>{label}</TooltipContent></Tooltip>;
 
 const InventoryVouchersPage = () => {
   const user = useAuthStore((state) => state.user);
   const { canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.inventoryVouchers, user);
   const [page, setPage] = useState(1);
   const vouchersQuery = useInventoryVouchersQuery(page, PAGE_SIZE);
-  const confirmVoucher = useConfirmInventoryVoucherMutation();
+  const queryClient = useQueryClient();
   const cancelVoucher = useCancelInventoryVoucherMutation();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string>();
   const [documenting, setDocumenting] = useState<InventoryVoucher>();
   const [viewing, setViewing] = useState<InventoryVoucher>();
+  const [emailing, setEmailing] = useState<InventoryVoucher>();
   const totalPages = Math.max(
     1,
     Math.ceil((vouchersQuery.data?.total ?? 0) / PAGE_SIZE),
@@ -37,22 +43,6 @@ const InventoryVouchersPage = () => {
 
   const openNew = () => { setEditingId(undefined); setEditorOpen(true); };
   const openEdit = (id: string) => { setEditingId(id); setEditorOpen(true); };
-
-  const handleConfirm = async (voucher: InventoryVoucher) => {
-    const today = new Date().toLocaleDateString("en-CA");
-    const date = window.prompt(`Fecha de traslado para ${voucher.correlation}`, today);
-    if (!date) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      toast.error("Ingrese una fecha con formato AAAA-MM-DD");
-      return;
-    }
-    try {
-      await confirmVoucher.mutateAsync({ id: voucher.id, date });
-      toast.success("Traslado confirmado");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo confirmar el traslado");
-    }
-  };
 
   const handleCancel = async (voucher: InventoryVoucher) => {
     if (!window.confirm(`¿Anular ${voucher.correlation}? El correlativo no se reutilizará.`)) return;
@@ -75,13 +65,14 @@ const InventoryVouchersPage = () => {
           <th className="p-3 font-medium">Correlativo</th><th className="p-3 font-medium">Emisor</th><th className="p-3 font-medium">Receptor</th><th className="p-3 font-medium">Bienes</th><th className="p-3 font-medium">Traslado</th><th className="p-3 font-medium">Entrega a Inventario</th><th className="p-3 font-medium">Documentación</th><th className="p-3 font-medium">Estado</th><th className="p-3 text-right font-medium">Acciones</th>
         </tr></thead><tbody>{vouchersQuery.data?.items.map((voucher) => {
           const documentationCount = [voucher.transferDate, voucher.physicalReceiptDate, voucher.inventoryDeliveryDate, voucher.documentUrl].filter(Boolean).length;
-          return <tr key={voucher.id} className="border-b last:border-0"><td className="p-3 font-medium">{voucher.correlation}</td><td className="p-3"><p className="font-medium">{voucher.sourceResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.sourceFacilityName}</p></td><td className="p-3"><p className="font-medium">{voucher.destinationResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.destinationFacilityName}</p></td><td className="p-3">{voucher.assetCount}</td><td className="p-3">{voucher.transferDate ? formatInventoryDate(voucher.transferDate) : "Pendiente"}</td><td className="p-3">{voucher.status === "cerrado" && voucher.inventoryDeliveryDate ? formatInventoryDate(voucher.inventoryDeliveryDate) : "—"}</td><td className="p-3">{documentationCount}/4</td><td className="p-3"><Badge className={voucherStatusClass[voucher.status]}>{voucherStatusLabel[voucher.status]}</Badge></td><td className="p-3"><div className="flex justify-end gap-1">
-            <Button type="button" size="icon" variant="ghost" aria-label="Ver seguimiento del vale" onClick={() => setViewing(voucher)}><Eye className="h-4 w-4" /></Button>
-            {canEdit && voucher.status === "borrador" && <><Button type="button" size="icon" variant="ghost" aria-label="Editar borrador" onClick={() => openEdit(voucher.id)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label="Confirmar traslado" onClick={() => void handleConfirm(voucher)}><Send className="h-4 w-4" /></Button></>}
-            {canDelete && voucher.status === "borrador" && <Button type="button" size="icon" variant="ghost" aria-label="Anular vale" onClick={() => void handleCancel(voucher)}><XCircle className="h-4 w-4" /></Button>}
-            {canEdit && voucher.status === "trasladado" && <Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button>}
-            {voucher.documentUrl && <Button asChild type="button" size="icon" variant="ghost"><a href={voucher.documentUrl} target="_blank" rel="noreferrer" aria-label="Abrir documento de evidencia"><ExternalLink className="h-4 w-4" /></a></Button>}
-            {voucher.transferDate && <Button asChild type="button" size="icon" variant="ghost" aria-label="Imprimir vale"><Link to={`/home/inventario/vales/${voucher.id}/imprimir`}><Printer className="h-4 w-4" /></Link></Button>}
+          return <tr key={voucher.id} className="group border-b last:border-0"><td className="p-3 font-medium">{voucher.correlation}</td><td className="p-3"><p className="font-medium">{voucher.sourceResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.sourceFacilityName}</p></td><td className="p-3"><p className="font-medium">{voucher.destinationResponsibleName}</p><p className="text-xs text-muted-foreground">{voucher.destinationFacilityName}</p></td><td className="p-3">{voucher.assetCount}</td><td className="p-3">{voucher.transferDate ? formatInventoryDate(voucher.transferDate) : "Pendiente"}</td><td className="p-3">{voucher.status === "cerrado" && voucher.inventoryDeliveryDate ? formatInventoryDate(voucher.inventoryDeliveryDate) : "—"}</td><td className="p-3">{documentationCount}/4</td><td className="p-3"><Badge className={voucherStatusClass[voucher.status]}>{voucherStatusLabel[voucher.status]}</Badge></td><td className="p-3"><div className="flex justify-end gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+            <VoucherAction label="Seguimiento"><Button type="button" size="icon" variant="ghost" aria-label="Ver seguimiento del vale" onClick={() => setViewing(voucher)}><Eye className="h-4 w-4" /></Button></VoucherAction>
+            {canEdit && voucher.status === "borrador" && <VoucherAction label="Editar"><Button type="button" size="icon" variant="ghost" aria-label="Editar borrador" onClick={() => openEdit(voucher.id)}><Pencil className="h-4 w-4" /></Button></VoucherAction>}
+            {canEdit && (voucher.status === "borrador" || voucher.status === "trasladado") && <VoucherAction label={voucher.status === "trasladado" ? "Reenviar" : "Enviar"}><Button type="button" size="icon" variant="ghost" aria-label={voucher.status === "trasladado" ? "Reenviar vale por correo" : "Enviar vale por correo"} onClick={() => setEmailing(voucher)}><Send className="h-4 w-4" /></Button></VoucherAction>}
+            {canDelete && voucher.status === "borrador" && <VoucherAction label="Anular"><Button type="button" size="icon" variant="ghost" aria-label="Anular vale" onClick={() => void handleCancel(voucher)}><XCircle className="h-4 w-4" /></Button></VoucherAction>}
+            {canEdit && voucher.status === "trasladado" && <VoucherAction label="Documentar"><Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button></VoucherAction>}
+            {voucher.documentUrl && <VoucherAction label="Evidencia"><Button asChild type="button" size="icon" variant="ghost"><a href={voucher.documentUrl} target="_blank" rel="noreferrer" aria-label="Abrir documento de evidencia"><ExternalLink className="h-4 w-4" /></a></Button></VoucherAction>}
+            {(voucher.status === "borrador" || voucher.transferDate) && <VoucherAction label="PDF"><Button asChild type="button" size="icon" variant="ghost" aria-label="Ver o imprimir PDF"><Link to={`/home/inventario/vales/${voucher.id}/imprimir`}><Printer className="h-4 w-4" /></Link></Button></VoucherAction>}
           </div></td></tr>;
         })}</tbody></table></CardContent></Card>
       )}
@@ -96,6 +87,7 @@ const InventoryVouchersPage = () => {
       {editorOpen && <InventoryVoucherDialog open={editorOpen} onOpenChange={setEditorOpen} voucherId={editingId} />}
       {documenting && <VoucherDocumentationDialog key={documenting.id} open={Boolean(documenting)} onOpenChange={(open) => { if (!open) setDocumenting(undefined); }} voucher={documenting} />}
       {viewing && <InventoryVoucherDetailsDialog key={viewing.id} open={Boolean(viewing)} onOpenChange={(open) => { if (!open) setViewing(undefined); }} voucher={viewing} />}
+      {emailing && <VoucherEmailDialog key={emailing.id} open={Boolean(emailing)} voucher={emailing} onOpenChange={(open) => { if (!open) setEmailing(undefined); }} onSent={() => { toast.success(emailing.status === "trasladado" ? "Vale reenviado por correo" : "Vale enviado y traslado registrado"); void queryClient.invalidateQueries({ queryKey: inventoryKeys.all }); }} />}
     </div>
   );
 };

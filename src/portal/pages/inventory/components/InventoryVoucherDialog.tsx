@@ -100,23 +100,30 @@ export const InventoryVoucherDialog = ({
     }
   }, [detailQuery.data, form, open, voucherId]);
 
-  const activeFacilities = useMemo(
+  const facilities = useMemo(
     () => facilitiesQuery.data ?? [],
     [facilitiesQuery.data],
   );
-  const activeCollaborators = (collaboratorsQuery.data ?? []);
-  const activeFacilityById = useMemo(
+  const collaborators = useMemo(
+    () => collaboratorsQuery.data ?? [],
+    [collaboratorsQuery.data],
+  );
+  const activeDestinationCollaborators = useMemo(
+    () => collaborators.filter((collaborator) => collaborator.es_activo),
+    [collaborators],
+  );
+  const facilityById = useMemo(
     () =>
       new Map(
-        activeFacilities.map((facility) => [
+        facilities.map((facility) => [
           facility.id,
           facility.nombre_instalacion,
         ]),
       ),
-    [activeFacilities],
+    [facilities],
   );
-  const sourceResponsible = activeCollaborators.find((collaborator) => collaborator.id === sourceResponsibleId);
-  const sourceFacilityName = activeFacilityById.get(sourceFacilityId);
+  const sourceResponsible = collaborators.find((collaborator) => collaborator.id === sourceResponsibleId);
+  const sourceFacilityName = facilityById.get(sourceFacilityId);
   const assets = useMemo(
     () => assetsQuery.data?.items ?? [],
     [assetsQuery.data?.items],
@@ -190,7 +197,7 @@ export const InventoryVoucherDialog = ({
                     sourceRegistration.onChange(event);
                     form.setValue("assetIds", [], { shouldValidate: true });
                     setAssetSearch("");
-                    const collaborator = activeCollaborators.find((item) => item.id === event.target.value);
+                    const collaborator = collaborators.find((item) => item.id === event.target.value);
                     form.setValue("sourceFacilityId", collaborator?.instalacion_id ?? "", { shouldValidate: true });
                     if (
                       form.getValues("destinationResponsibleId") ===
@@ -201,28 +208,28 @@ export const InventoryVoucherDialog = ({
                   }}
                 >
                   <option value="">Seleccione</option>
-                  {activeCollaborators.map((collaborator) => <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>)}
+                  {collaborators.map((collaborator) => <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>)}
                 </select>
               </Field>
               <Field label="Instalación de origen" error={form.formState.errors.sourceFacilityId?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("sourceFacilityId", { onChange: () => form.setValue("assetIds", [], { shouldValidate: true }) })}>
-                  <option value="">Seleccione</option>{activeFacilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
+                  <option value="">Seleccione</option>{facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
                 </select>
               </Field>
               <Field label="Receptor" error={form.formState.errors.destinationResponsibleId?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("destinationResponsibleId", { onChange: (event) => {
-                  const collaborator = activeCollaborators.find((item) => item.id === event.target.value);
+                  const collaborator = activeDestinationCollaborators.find((item) => item.id === event.target.value);
                   form.setValue("destinationFacilityId", collaborator?.instalacion_id ?? "", { shouldValidate: true });
                 } })}>
                   <option value="">Seleccione</option>
-                  {activeCollaborators
+                  {activeDestinationCollaborators
                     .filter((collaborator) => collaborator.id !== sourceResponsibleId)
                     .map((collaborator) => <option key={collaborator.id} value={collaborator.id}>{collaborator.nombres} {collaborator.apellidos}</option>)}
                 </select>
               </Field>
               <Field label="Instalación de destino" error={form.formState.errors.destinationFacilityId?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("destinationFacilityId")}>
-                  <option value="">Seleccione</option>{activeFacilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
+                  <option value="">Seleccione</option>{facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.nombre_instalacion}</option>)}
                 </select>
               </Field>
             </div>

@@ -4,10 +4,10 @@ Los vales de traslado confirmados se imprimen y se controlan dentro de la aplica
 
 ## What Changes
 
-- Incorporar una acción de envío por correo para vales de inventario en borrador, con un diálogo para elegir el destinatario y agregar copias.
+- Incorporar una acción de envío y reenvío por correo para vales de inventario, con un diálogo para elegir el destinatario y agregar copias, sin duplicar el traslado de bienes.
 - Sugerir los correos institucionales de los colaboradores relacionados con el vale; usar el correo personal únicamente como alternativa cuando el institucional no exista, y permitir escribir direcciones adicionales válidas.
 - Implementar una Edge Function de Supabase que autorice al usuario, recupere los datos confiables del vale, genere el mensaje institucional y entregue el PDF y la solicitud al API de Google Apps Script sin exponer su API key al navegador.
-- Adjuntar el PDF ya generado del vale y enviar una tabla de sus bienes e instrucciones para remitir el original cuando exista envío o comisión hacia el Palacio de los Deportes.
+- Permitir consultar el PDF oficial del vale sin enviar correo y adjuntarlo al envío, junto con una tabla de sus bienes e instrucciones para remitir el original cuando exista envío o comisión hacia el Palacio de los Deportes.
 - Copiar siempre a `jose.ruiz@cdag.com.gt` y actualizar la fecha de traslado y el estado del vale de forma atómica solamente tras la confirmación exitosa del proveedor de correo.
 
 ## Capabilities

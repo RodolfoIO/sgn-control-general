@@ -2,7 +2,6 @@ import {
   cancelInventoryVoucher,
   changeInventoryTypeStatus,
   closeInventoryVoucher,
-  confirmInventoryVoucher,
   createInventoryAssetBatch,
   createInventoryType,
   createInventoryVoucher,
@@ -11,6 +10,8 @@ import {
   getInventorySummary,
   getInventoryTypes,
   getInventoryVoucherDetail,
+  getInventoryVoucherRecipients,
+  getInventoryVoucherEmailContacts,
   getInventoryVouchers,
   renameInventoryType,
   saveInventoryMaintenance,
@@ -140,6 +141,20 @@ export const useInventoryVoucherDetailQuery = (id?: string) =>
     enabled: Boolean(id),
   });
 
+export const useInventoryVoucherRecipientsQuery = (id?: string) =>
+  useQuery({
+    queryKey: [...inventoryKeys.vouchers(), "recipients", id ?? ""],
+    queryFn: () => getInventoryVoucherRecipients(id ?? ""),
+    enabled: Boolean(id),
+  });
+
+export const useInventoryVoucherEmailContactsQuery = () =>
+  useQuery({
+    queryKey: [...inventoryKeys.vouchers(), "email-contacts"],
+    queryFn: getInventoryVoucherEmailContacts,
+    staleTime: 1000 * 60 * 15,
+  });
+
 export const useInventoryMaintenanceQuery = () =>
   useQuery({
     queryKey: inventoryKeys.maintenance(),
@@ -207,15 +222,6 @@ export const useUpdateInventoryVoucherMutation = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: InventoryVoucherInput }) =>
       updateInventoryVoucher(id, input),
-    onSuccess: invalidate,
-  });
-};
-
-export const useConfirmInventoryVoucherMutation = () => {
-  const invalidate = useInvalidateInventory();
-  return useMutation({
-    mutationFn: ({ id, date }: { id: string; date: string }) =>
-      confirmInventoryVoucher(id, date),
     onSuccess: invalidate,
   });
 };
