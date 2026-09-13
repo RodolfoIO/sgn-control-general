@@ -6,6 +6,21 @@ Definir una experiencia clara y contenida para crear, revisar e imprimir vales d
 
 ## Requirements
 
+### Requirement: Generar un PDF oficial para la entrega digital
+El sistema SHALL generar un PDF descargable y adjuntable del formulario SGN-FOR-13 para un vale válido, independientemente de que el usuario lo envíe por correo. El archivo MUST contener la misma información oficial de la vista imprimible, identificarse de forma legible con el correlativo del vale y no MUST incluir controles propios de la aplicación.
+
+#### Scenario: Consultar el PDF sin enviar correo
+- **WHEN** un usuario abre la acción de PDF de un vale en borrador o trasladado
+- **THEN** el sistema genera y muestra el PDF oficial sin solicitar ni registrar un envío de correo
+
+#### Scenario: Adjuntar un vale listo para enviar
+- **WHEN** el usuario confirma el envío de un vale válido desde el diálogo de correo
+- **THEN** el sistema genera el PDF oficial del vale y lo incorpora como adjunto de la entrega digital
+
+#### Scenario: Fallar al generar el documento
+- **WHEN** el sistema no puede generar el PDF antes de solicitar el envío
+- **THEN** no solicita el correo ni registra el traslado y comunica el error al usuario
+
 ### Requirement: Generar una vista HTML imprimible del SGN-FOR-13
 El sistema SHALL ofrecer a los usuarios con permiso de visualización una vista HTML tamaño carta del vale SGN-FOR-13 cuando el vale tenga fecha de traslado. La vista MUST incluir el encabezado y metadatos fijos del formato adjunto, correlativo, lugar y fecha, partes de la entrega, bienes, firmas y observaciones, y SHALL permitir iniciar la impresión del navegador sin generar ni almacenar un PDF.
 
@@ -37,11 +52,45 @@ La vista imprimible MUST mostrar la instalación de origen y `fecha_traslado` co
 - **THEN** el navegador puede continuar en hojas adicionales sin cortar una fila de bien ni superponer firmas o contenido
 
 ### Requirement: Priorizar al colaborador en la tabla de vales
-En las columnas de emisor y receptor, el sistema MUST mostrar el nombre del colaborador como información principal y su instalación como información secundaria. Este cambio SHALL conservar las mismas columnas, datos, acciones y criterios funcionales del listado.
+En las columnas de emisor y receptor, el sistema MUST mostrar el nombre del colaborador como información principal y su instalación como información secundaria. Para un vale con estado `cerrado`, el listado MUST mostrar también la fecha de entrega a Inventario. El listado SHALL conservar los demás datos y criterios funcionales existentes, y SHALL ofrecer una acción de consulta para los vales que el usuario tenga permiso de ver.
 
 #### Scenario: Consultar emisor y receptor
 - **WHEN** un usuario visualiza una fila de la tabla de vales
 - **THEN** identifica primero el nombre de cada colaborador y debajo su instalación con menor jerarquía visual
+
+#### Scenario: Mostrar la entrega de un vale cerrado
+- **WHEN** un usuario consulta una fila cuyo vale está en estado `cerrado`
+- **THEN** el listado muestra su fecha de entrega a Inventario en un formato legible
+
+#### Scenario: No atribuir una entrega a un vale no cerrado
+- **WHEN** un usuario consulta un vale cuyo estado no es `cerrado`
+- **THEN** el listado no lo presenta como entregado a Inventario mediante la fecha reservada para el cierre
+
+### Requirement: Consultar el seguimiento documental de un vale
+El sistema SHALL permitir que un usuario con permiso de visualización abra una consulta de un vale desde el módulo de inventario. La consulta MUST mostrar `fecha_traslado`, `fecha_recepcion_fisica` y `fecha_entrega_inventario`, identificando de forma legible los hitos que aún no estén registrados. Esta consulta MUST ser de solo lectura y no alterar el estado ni los datos del vale.
+
+#### Scenario: Abrir un vale con seguimiento completo
+- **WHEN** un usuario autorizado abre un vale que tiene los tres hitos documentales registrados
+- **THEN** la consulta muestra las fechas de traslado, recepción física y entrega a Inventario correspondientes a ese vale
+
+#### Scenario: Abrir un vale con hitos pendientes
+- **WHEN** un usuario autorizado abre un vale trasladado que todavía no registra uno o más hitos posteriores
+- **THEN** la consulta conserva visibles todos los hitos e identifica cada valor ausente como pendiente
+
+### Requirement: Abrir evidencia documental disponible
+El sistema MUST mostrar una acción para abrir el documento de evidencia únicamente cuando el vale tenga un enlace documental registrado. Al usar la acción, el sistema SHALL abrir el enlace HTTPS de OneDrive o SharePoint como recurso externo, sin modificar el vale. La acción SHALL estar disponible tanto en el listado como en la consulta del vale cuando corresponda.
+
+#### Scenario: Abrir la evidencia desde el listado
+- **WHEN** un usuario autorizado consulta un vale con un enlace documental registrado
+- **THEN** el listado muestra una acción para abrir ese documento de evidencia
+
+#### Scenario: Abrir la evidencia desde la consulta del vale
+- **WHEN** un usuario autorizado abre la consulta de un vale con un enlace documental registrado
+- **THEN** la consulta muestra una acción para abrir ese mismo documento de evidencia
+
+#### Scenario: Ocultar la acción sin evidencia
+- **WHEN** un vale no tiene un enlace documental registrado
+- **THEN** el listado y la consulta no muestran una acción para abrir evidencia
 
 ### Requirement: Contener descripciones extensas dentro del diálogo
 El diálogo de creación o edición del vale SHALL mantener un ancho máximo estable respecto del viewport y MUST envolver las descripciones de los bienes en varias líneas. Ninguna descripción SHALL ampliar horizontalmente el diálogo ni exigir desplazamiento horizontal para completar el formulario.
