@@ -1,13 +1,24 @@
 import { Button } from "@/components/ui/button";
+import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { formatInventoryCurrency } from "@/features/inventory/format";
-import { useInventoryVoucherDetailQuery } from "@/queries/inventory/useInventoryQuery";
-import { ArrowLeft, Printer } from "lucide-react";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import { inventoryKeys, useInventoryVoucherDetailQuery } from "@/queries/inventory/useInventoryQuery";
+import { useAuthStore } from "@/store/auth.store";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Printer, Send } from "lucide-react";
 import { Link, useParams } from "react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 import { InventoryErrorState, InventoryLoadingState } from "../components/InventoryPageState";
+import { VoucherEmailDialog } from "../components/VoucherEmailDialog";
 
 const InventoryVoucherPrintPage = () => {
   const { id = "" } = useParams();
   const detailQuery = useInventoryVoucherDetailQuery(id);
+  const user = useAuthStore((state) => state.user);
+  const { canEdit } = useGetPermissionsByPage(PAGE_PERMISSIONS.inventoryVouchers, user);
+  const queryClient = useQueryClient();
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   if (detailQuery.isLoading) return <InventoryLoadingState />;
   if (detailQuery.isError || !detailQuery.data) return <InventoryErrorState message="No fue posible cargar el vale." onRetry={() => void detailQuery.refetch()} />;
   const { voucher, assets } = detailQuery.data;
@@ -31,7 +42,7 @@ const InventoryVoucherPrintPage = () => {
       .voucher-controls { display: none !important; }
       .voucher-sheet { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 100%; max-width: none !important; margin: 0 !important; padding: 12mm !important; box-shadow: none !important; }
     }`}</style>
-    <div className="voucher-controls mx-auto mb-4 flex max-w-[8.5in] justify-between"><Button asChild variant="ghost"><Link to="/home/inventario/vales"><ArrowLeft className="h-4 w-4" /> Volver</Link></Button><Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Ver/guardar PDF</Button></div>
+    <div className="voucher-controls mx-auto mb-4 flex max-w-[8.5in] justify-between gap-2"><Button asChild variant="ghost"><Link to="/home/inventario/vales"><ArrowLeft className="h-4 w-4" /> Volver</Link></Button><div className="flex gap-2">{canEdit && (voucher.status === "borrador" || voucher.status === "trasladado") && <Button type="button" variant="outline" onClick={() => setEmailDialogOpen(true)}><Send className="h-4 w-4" /> {voucher.status === "trasladado" ? "Reenviar por correo" : "Enviar por correo"}</Button>}<Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Ver/guardar PDF</Button></div></div>
     <main className="voucher-sheet mx-auto max-w-[8.5in] bg-white p-6 text-[12px] text-black shadow print:p-0">
       <table className="voucher-header w-full border-collapse"><tbody><tr><td className="border p-2 text-center"><img className="mx-auto h-10" src="/LOGO-CDAG.png" alt="CDAG" /></td><td className="border p-2 text-center font-bold">FORMULARIO<br />VALE DE ENTREGA DE BIENES O INSUMOS PARA INSTALACIONES DEPORTIVAS</td></tr></tbody></table>
       <table className="voucher-meta w-full border-collapse"><colgroup><col className="w-[29%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[26%]" /><col className="w-[16%]" /></colgroup><tbody><tr>{[["Del proceso:", "Instalaciones Deportivas"], ["Código:", "SGN-FOR-13"], ["Versión:", "1"], ["Fecha de aprobación:", "18/07/2016"], ["Página:", "1 de 1"]].map(([label, value]) => <td key={label} className="border p-1"><strong>{label}</strong> {value}</td>)}</tr></tbody></table>
@@ -42,6 +53,7 @@ const InventoryVoucherPrintPage = () => {
       <div className="mt-5 grid grid-cols-2 gap-12"><Party name={voucher.sourceResponsibleName} job={voucher.sourceJobTitle} facility={voucher.sourceFacilityName} label="UNIDAD ADMINISTRATIVA" /><Party name={voucher.destinationResponsibleName} job={voucher.destinationJobTitle} facility={voucher.destinationFacilityName} label="LUGAR E INSTALACIÓN" /></div>
       <div className="mt-6"><strong>OBSERVACIONES:</strong><p className="min-h-6 border-b">{voucher.observations ?? ""}</p></div>
     </main>
+    <VoucherEmailDialog open={emailDialogOpen} voucher={voucher} onOpenChange={setEmailDialogOpen} onSent={() => { toast.success(voucher.status === "trasladado" ? "Vale reenviado por correo" : "Vale enviado y traslado registrado"); void queryClient.invalidateQueries({ queryKey: inventoryKeys.all }); void detailQuery.refetch(); }} />
   </>;
 };
 

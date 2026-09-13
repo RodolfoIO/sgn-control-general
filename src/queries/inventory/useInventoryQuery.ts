@@ -7,14 +7,17 @@ import {
   createInventoryVoucher,
   getInventoryAssetDetail,
   getInventoryMaintenance,
+  getInventoryMaintenanceAssetTypes,
   getInventorySummary,
   getInventoryTypes,
   getInventoryVoucherDetail,
   getInventoryVoucherRecipients,
   getInventoryVoucherEmailContacts,
+  getInventoryVoucherYears,
   getInventoryVouchers,
   renameInventoryType,
   saveInventoryMaintenance,
+  saveInventoryMaintenanceBatch,
   searchInventoryAssets,
   searchInventoryOperationAssets,
   updateInventoryVoucher,
@@ -24,8 +27,10 @@ import {
 import type {
   BulkAssetInput,
   InventoryMaintenanceInput,
+  InventoryMaintenanceBatchInput,
   InventoryAssetUpdateInput,
   InventoryVoucherDocumentationInput,
+  InventoryVoucherFilters,
   InventoryVoucherInput,
 } from "@/interfaces/inventory/inventory.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -59,11 +64,14 @@ export const inventoryKeys = {
   detail: (id: string) => [...inventoryKeys.assets(), "detail", id] as const,
   summary: () => [...inventoryKeys.all, "summary"] as const,
   vouchers: () => [...inventoryKeys.all, "vouchers"] as const,
-  voucherList: (page: number, pageSize: number) =>
-    [...inventoryKeys.vouchers(), "list", page, pageSize] as const,
+  voucherList: (page: number, pageSize: number, filters: InventoryVoucherFilters) =>
+    [...inventoryKeys.vouchers(), "list", page, pageSize, filters] as const,
+  voucherYears: () => [...inventoryKeys.vouchers(), "years"] as const,
   voucherDetail: (id: string) =>
     [...inventoryKeys.vouchers(), "detail", id] as const,
   maintenance: () => [...inventoryKeys.all, "maintenance"] as const,
+  maintenanceAssetTypes: (facilityId: string) =>
+    [...inventoryKeys.maintenance(), "asset-types", facilityId] as const,
 };
 
 export const useInventoryTypesQuery = () =>
@@ -119,7 +127,9 @@ export const useInventoryOperationAssetsQuery = (
         page,
         pageSize,
       ),
-    enabled: context === "mantenimiento" || Boolean(responsibleId && facilityId),
+    enabled: context === "mantenimiento"
+      ? Boolean(facilityId && assetTypeId)
+      : Boolean(responsibleId && facilityId),
   });
 
 export const useInventorySummaryQuery = () =>
@@ -128,10 +138,20 @@ export const useInventorySummaryQuery = () =>
     queryFn: getInventorySummary,
   });
 
-export const useInventoryVouchersQuery = (page = 1, pageSize = 20) =>
+export const useInventoryVouchersQuery = (
+  page = 1,
+  pageSize = 20,
+  filters: InventoryVoucherFilters = {},
+) =>
   useQuery({
-    queryKey: inventoryKeys.voucherList(page, pageSize),
-    queryFn: () => getInventoryVouchers(page, pageSize),
+    queryKey: inventoryKeys.voucherList(page, pageSize, filters),
+    queryFn: () => getInventoryVouchers(page, pageSize, filters),
+  });
+
+export const useInventoryVoucherYearsQuery = () =>
+  useQuery({
+    queryKey: inventoryKeys.voucherYears(),
+    queryFn: getInventoryVoucherYears,
   });
 
 export const useInventoryVoucherDetailQuery = (id?: string) =>
@@ -159,6 +179,13 @@ export const useInventoryMaintenanceQuery = () =>
   useQuery({
     queryKey: inventoryKeys.maintenance(),
     queryFn: getInventoryMaintenance,
+  });
+
+export const useInventoryMaintenanceAssetTypesQuery = (facilityId: string) =>
+  useQuery({
+    queryKey: inventoryKeys.maintenanceAssetTypes(facilityId),
+    queryFn: () => getInventoryMaintenanceAssetTypes(facilityId),
+    enabled: Boolean(facilityId),
   });
 
 const useInvalidateInventory = () => {
@@ -262,5 +289,14 @@ export const useSaveInventoryMaintenanceMutation = () => {
         queryKey: inventoryKeys.detail(input.assetId),
       });
     },
+  });
+};
+
+export const useSaveInventoryMaintenanceBatchMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: InventoryMaintenanceBatchInput) =>
+      saveInventoryMaintenanceBatch(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: inventoryKeys.all }),
   });
 };

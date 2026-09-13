@@ -4,11 +4,13 @@ import type {
   InventoryAssetDetail,
   InventoryMaintenance,
   InventoryMaintenanceInput,
+  InventoryMaintenanceBatchInput,
   InventorySearchResult,
   InventorySummary,
   InventoryType,
   InventoryVoucherDetail,
   InventoryVoucherDocumentationInput,
+  InventoryVoucherFilters,
   InventoryVoucherInput,
   InventoryVoucherPage,
   InventoryVoucherRecipient,
@@ -299,15 +301,39 @@ export const getInventorySummary = async (): Promise<InventorySummary> => {
 export const getInventoryVouchers = async (
   page: number,
   pageSize: number,
+  filters: InventoryVoucherFilters = {},
 ): Promise<InventoryVoucherPage> => {
   const safePage = Math.max(page, 1);
   const safePageSize = Math.min(Math.max(pageSize, 1), 100);
   const from = (safePage - 1) * safePageSize;
-  const { data, error, count } = await supabase
+  let query = supabase
     .from("vw_inventario_vales")
     .select("*", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, from + safePageSize - 1);
+    .order("created_at", { ascending: false });
+
+  if (filters.year) query = query.eq("anio", filters.year);
+  if (filters.status) query = query.eq("estado", filters.status);
+  if (filters.facilityId) {
+    query = query.or(
+      `origen_instalacion_id.eq.${filters.facilityId},destino_instalacion_id.eq.${filters.facilityId}`,
+    );
+  }
+  if (filters.term?.trim()) {
+    const term = filters.term.trim().replace(/[,%()]/g, "");
+    if (term) {
+      const voucherNumberFilter = /^\d+$/.test(term)
+        ? `,numero.eq.${Number(term)}`
+        : "";
+      query = query.or(
+        `correlativo.ilike.%${term}%,numeros_inventario.ilike.%${term}%${voucherNumberFilter}`,
+      );
+    }
+  }
+
+  const { data, error, count } = await query.range(
+    from,
+    from + safePageSize - 1,
+  );
   throwIfError(error);
   return {
     items: ((data ?? []) as InventoryVoucherResponse[]).map(mapInventoryVoucher),
@@ -315,6 +341,15 @@ export const getInventoryVouchers = async (
     page: safePage,
     pageSize: safePageSize,
   };
+};
+
+export const getInventoryVoucherYears = async (): Promise<number[]> => {
+  const { data, error } = await supabase
+    .from("vw_inventario_vales")
+    .select("anio")
+    .order("anio", { ascending: false });
+  throwIfError(error);
+  return [...new Set((data ?? []).map((item) => item.anio as number))];
 };
 
 export const getInventoryVoucherDetail = async (
@@ -450,4 +485,35 @@ export const saveInventoryMaintenance = async (
   );
   throwIfError(error);
   return data;
+};
+
+export const getInventoryMaintenanceAssetTypes = async (facilityId: string) => {
+  const { data, error } = await supabase.rpc(
+    "inventario_obtener_tipos_bien_mantenimiento",
+    { p_instalacion_id: facilityId },
+  );
+  throwIfError(error);
+  return (data ?? []) as Array<{ id: string; nombre: string }>;
+};
+
+export const saveInventoryMaintenanceBatch = async (
+  input: InventoryMaintenanceBatchInput,
+) => {
+  const { data, error } = await supabase.rpc(
+    "inventario_guardar_mantenimientos_lote",
+    {
+      p_bienes: input.assetIds,
+      p_instalacion_id: input.facilityId,
+      p_tipo_bien_id: input.assetTypeId,
+      p_tipo: input.type,
+      p_fecha_realizada: input.performedDate,
+      p_descripcion: input.description,
+      p_proveedor_taller: input.provider,
+      p_costo: input.cost,
+      p_observaciones: input.notes,
+      p_evidencia_url: input.evidenceUrl,
+    },
+  );
+  throwIfError(error);
+  return data as { cantidad: number };
 };

@@ -101,6 +101,13 @@ export interface InventoryVoucherPage {
   pageSize: number;
 }
 
+export interface InventoryVoucherFilters {
+  year?: number;
+  facilityId?: string;
+  status?: InventoryVoucherStatus;
+  term?: string;
+}
+
 export interface InventoryVoucherInput {
   sourceResponsibleId: string;
   sourceFacilityId: string;
@@ -156,6 +163,19 @@ export interface InventoryMaintenance {
 export interface InventoryMaintenanceInput {
   id?: string;
   assetId: string;
+  type: InventoryMaintenanceType;
+  performedDate: string;
+  description: string;
+  provider: string;
+  cost: number | null;
+  notes: string | null;
+  evidenceUrl: string | null;
+}
+
+export interface InventoryMaintenanceBatchInput {
+  assetIds: string[];
+  facilityId: string;
+  assetTypeId: string;
   type: InventoryMaintenanceType;
   performedDate: string;
   description: string;

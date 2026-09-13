@@ -25,6 +25,8 @@ import {
   useCreateInventoryAssetBatchMutation,
   useInventoryTypesQuery,
 } from "@/queries/inventory/useInventoryQuery";
+import { getInventoryFacilitiesInScope } from "@/features/inventory/facilityScope";
+import { useAuthStore } from "@/store/auth.store";
 
 const emptyRow = {
   inventoryNumber: "",
@@ -48,6 +50,7 @@ export const BulkAssetsDialog = ({
   const collaboratorsQuery = useCollaboratorsQuery();
   const requisitionsQuery = useRequisicionesQuery([]);
   const createBatch = useCreateInventoryAssetBatchMutation();
+  const user = useAuthStore((state) => state.user);
 
   const form = useForm<BulkAssetFormValues>({
     resolver: zodResolver(bulkAssetSchema),
@@ -88,7 +91,7 @@ export const BulkAssetsDialog = ({
   }, [append, fields.length, quantity, remove]);
 
   const activeTypes = (typesQuery.data ?? []).filter((type) => type.isActive);
-  const activeFacilities = (facilitiesQuery.data ?? []).filter(
+  const activeFacilities = getInventoryFacilitiesInScope(facilitiesQuery.data ?? [], user).filter(
     (facility) => facility.es_activo,
   );
   const activeCollaborators = (collaboratorsQuery.data ?? []).filter(

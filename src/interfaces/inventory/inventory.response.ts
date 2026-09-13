@@ -56,6 +56,7 @@ export interface InventoryVoucherResponse {
   estado: "borrador" | "trasladado" | "cerrado" | "anulado";
   creado_por: string;
   cantidad_bienes: number;
+  numeros_inventario?: string | null;
   created_at: string;
   updated_at: string;
 }
