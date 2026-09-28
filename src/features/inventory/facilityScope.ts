@@ -8,6 +8,9 @@ const normalize = (value?: string) =>
     .trim()
     .toLowerCase();
 
+const isPalacioDeLosDeportes = (facility: Facility) =>
+  normalize(facility.nombre_instalacion) === "palacio de los deportes";
+
 export const getInventoryFacilitiesInScope = (
   facilities: Facility[],
   user: AuthUser | null,
@@ -21,15 +24,20 @@ export const getInventoryFacilitiesInScope = (
   );
   const isGlobal =
     normalize(user.rol) === "heroe" ||
-    normalize(assignedFacility?.nombre_instalacion) === "palacio de los deportes" ||
+    (assignedFacility ? isPalacioDeLosDeportes(assignedFacility) : false) ||
     normalize(user.instalacion) === "palacio de los deportes";
 
   if (isGlobal) return facilities;
   if (!assignedFacility) return [];
   if (user.es_regional) {
     return facilities.filter(
-      (facility) => facility.region === assignedFacility.region,
+      (facility) =>
+        facility.region === assignedFacility.region ||
+        isPalacioDeLosDeportes(facility),
     );
   }
-  return [assignedFacility];
+  return facilities.filter(
+    (facility) =>
+      facility.id === assignedFacility.id || isPalacioDeLosDeportes(facility),
+  );
 };
