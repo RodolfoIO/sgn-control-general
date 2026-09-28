@@ -71,7 +71,7 @@ const InventoryAssetsPage = () => {
           )}
           {canEdit && (
             <Button type="button" onClick={() => { setDraftId(undefined); setBatchOpen(true); }}>
-              <PackagePlus className="h-4 w-4" /> Alta masiva
+              <PackagePlus className="h-4 w-4" /> Ingresar bienes
             </Button>
           )}
         </div>
@@ -106,7 +106,7 @@ const InventoryAssetsPage = () => {
       ) : (
         <Card>
           <CardContent className="overflow-x-auto p-0">
-            <table className="w-full min-w-[900px] text-sm">
+            <table className="w-full min-w-225 text-sm">
               <thead><tr className="border-b bg-muted/40 text-left text-muted-foreground">
                 <th className="p-3 font-medium">Inventario</th>
                 <th className="p-3 font-medium">Descripción</th>
