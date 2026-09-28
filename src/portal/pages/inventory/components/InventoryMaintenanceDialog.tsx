@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getInventoryFacilitiesInScope } from "@/features/inventory/facilityScope";
+import { getSelectableInventoryFacilities } from "@/features/inventory/facilityScope";
 import { inventoryMaintenanceSchema, type InventoryMaintenanceFormValues } from "@/features/inventory/schemas";
 import type { InventoryMaintenance } from "@/interfaces/inventory/inventory.interface";
 import { useInventoryMaintenanceAssetTypesQuery, useInventoryOperationAssetsQuery, useSaveInventoryMaintenanceBatchMutation, useSaveInventoryMaintenanceMutation } from "@/queries/inventory/useInventoryQuery";
@@ -27,7 +27,7 @@ export const InventoryMaintenanceDialog = ({ open, onOpenChange, maintenance }: 
   const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>([]);
   const facilitiesQuery = useFacilitiesQuery();
   const user = useAuthStore((state) => state.user);
-  const facilitiesInScope = getInventoryFacilitiesInScope(facilitiesQuery.data ?? [], user).filter((facility) => facility.es_activo);
+  const facilitiesInScope = getSelectableInventoryFacilities(facilitiesQuery.data ?? [], user);
   const maintenanceTypesQuery = useInventoryMaintenanceAssetTypesQuery(facilityId);
   const assetsQuery = useInventoryOperationAssetsQuery("mantenimiento", undefined, facilityId || undefined, assetTypeId || undefined, "", assetPage, 20);
   const saveMaintenance = useSaveInventoryMaintenanceMutation();

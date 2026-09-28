@@ -81,6 +81,28 @@ export const bulkAssetSchema = z
     }
   });
 
+export const bulkAssetDraftSchema = z.object({
+  requisitionKey: z.string(),
+  assetTypeId: z.string(),
+  description: z.string(),
+  brand: z.string(),
+  model: z.string(),
+  isFungible: z.boolean(),
+  quantity: z.number().int().min(1, "Ingrese al menos un bien").max(100),
+  assets: z
+    .array(
+      z.object({
+        inventoryNumber: z.string(),
+        serialNumber: z.string(),
+        value: z.string(),
+        responsibleId: z.string(),
+        facilityId: z.string(),
+      }),
+    )
+    .min(1)
+    .max(100),
+});
+
 export const inventoryVoucherSchema = z
   .object({
     sourceResponsibleId: uuid,

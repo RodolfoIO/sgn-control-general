@@ -7,6 +7,7 @@ import type { InventoryAsset } from "@/interfaces/inventory/inventory.interface"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import {
   formatInventoryCurrency,
@@ -17,6 +18,7 @@ import { useInventorySearchQuery } from "@/queries/inventory/useInventoryQuery";
 import { useAuthStore } from "@/store/auth.store";
 import { BulkAssetsDialog } from "../components/BulkAssetsDialog";
 import { InventoryAssetEditDialog } from "../components/InventoryAssetEditDialog";
+import { InventoryAssetDrafts } from "../components/InventoryAssetDrafts";
 import {
   InventoryEmptyState,
   InventoryErrorState,
@@ -38,6 +40,8 @@ const InventoryAssetsPage = () => {
   const [hasNoResponsible, setHasNoResponsible] = useState(false);
   const [editingAsset, setEditingAsset] = useState<InventoryAsset | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
+  const [draftId, setDraftId] = useState<string>();
+  const [activeView, setActiveView] = useState("assets");
   const [typesOpen, setTypesOpen] = useState(false);
   const searchQuery = useInventorySearchQuery(term, page, PAGE_SIZE, hasNoResponsible);
 
@@ -66,13 +70,24 @@ const InventoryAssetsPage = () => {
             </Button>
           )}
           {canEdit && (
-            <Button type="button" onClick={() => setBatchOpen(true)}>
+            <Button type="button" onClick={() => { setDraftId(undefined); setBatchOpen(true); }}>
               <PackagePlus className="h-4 w-4" /> Alta masiva
             </Button>
           )}
         </div>
       </div>
 
+      {canEdit && (
+        <Tabs value={activeView} onValueChange={setActiveView}>
+          <TabsList className="w-full">
+            <TabsTrigger value="assets">Bienes confirmados</TabsTrigger>
+            <TabsTrigger value="drafts">Borradores de alta</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+
+      {activeView === "assets" || !canEdit ? (
+      <>
       <form className="flex gap-2" onSubmit={submitSearch}>
         <Input value={draftTerm} onChange={(event) => setDraftTerm(event.target.value)} placeholder="Buscar en todo el inventario" aria-label="Buscar bienes" />
         <Button type="submit"><Search className="h-4 w-4" /> Buscar</Button>
@@ -130,7 +145,19 @@ const InventoryAssetsPage = () => {
         </div>
       </div>
 
-      <BulkAssetsDialog open={batchOpen} onOpenChange={setBatchOpen} />
+      </>
+      ) : (
+        <InventoryAssetDrafts onEdit={(id) => { setDraftId(id); setBatchOpen(true); }} />
+      )}
+
+      <BulkAssetsDialog
+        open={batchOpen}
+        draftId={draftId}
+        onOpenChange={(open) => {
+          setBatchOpen(open);
+          if (!open) setDraftId(undefined);
+        }}
+      />
       <InventoryTypesDialog open={typesOpen} onOpenChange={setTypesOpen} canEdit={canEdit} canDelete={canDelete} />
       <InventoryAssetEditDialog open={Boolean(editingAsset)} onOpenChange={(open) => !open && setEditingAsset(null)} asset={editingAsset} />
     </div>

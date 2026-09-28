@@ -1,5 +1,9 @@
 import type {
   BulkAssetInput,
+  InventoryAssetDraft,
+  InventoryAssetDraftConfirmation,
+  InventoryAssetDraftInput,
+  InventoryAssetDraftSummary,
   InventoryAssetUpdateInput,
   InventoryAssetDetail,
   InventoryMaintenance,
@@ -111,6 +115,68 @@ export const createInventoryAssetBatch = async (input: BulkAssetInput) => {
         instalacion_id: asset.facilityId,
       })),
     },
+  );
+  throwIfError(error);
+  return data;
+};
+
+export const getInventoryAssetDrafts = async (): Promise<
+  InventoryAssetDraftSummary[]
+> => {
+  const { data, error } = await supabase.rpc(
+    "inventario_listar_borradores_alta",
+  );
+  throwIfError(error);
+  return (data ?? []) as unknown as InventoryAssetDraftSummary[];
+};
+
+export const getInventoryAssetDraft = async (
+  id: string,
+): Promise<InventoryAssetDraft> => {
+  const { data, error } = await supabase.rpc(
+    "inventario_obtener_borrador_alta",
+    { p_borrador_id: id },
+  );
+  throwIfError(error);
+  return data as unknown as InventoryAssetDraft;
+};
+
+export const saveInventoryAssetDraft = async (input: {
+  id?: string;
+  version?: number;
+  data: InventoryAssetDraftInput;
+}): Promise<InventoryAssetDraft> => {
+  const { data, error } = await supabase.rpc(
+    "inventario_guardar_borrador_alta",
+    {
+      p_borrador_id: input.id ?? null,
+      p_version: input.version ?? null,
+      p_datos: input.data,
+    },
+  );
+  throwIfError(error);
+  return data as unknown as InventoryAssetDraft;
+};
+
+export const confirmInventoryAssetDraft = async (input: {
+  id: string;
+  version: number;
+}): Promise<InventoryAssetDraftConfirmation> => {
+  const { data, error } = await supabase.rpc(
+    "inventario_confirmar_borrador_alta",
+    { p_borrador_id: input.id, p_version: input.version },
+  );
+  throwIfError(error);
+  return data as unknown as InventoryAssetDraftConfirmation;
+};
+
+export const discardInventoryAssetDraft = async (input: {
+  id: string;
+  version: number;
+}) => {
+  const { data, error } = await supabase.rpc(
+    "inventario_descartar_borrador_alta",
+    { p_borrador_id: input.id, p_version: input.version },
   );
   throwIfError(error);
   return data;

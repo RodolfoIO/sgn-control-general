@@ -2,9 +2,13 @@ import {
   cancelInventoryVoucher,
   changeInventoryTypeStatus,
   closeInventoryVoucher,
+  confirmInventoryAssetDraft,
   createInventoryAssetBatch,
   createInventoryType,
   createInventoryVoucher,
+  discardInventoryAssetDraft,
+  getInventoryAssetDraft,
+  getInventoryAssetDrafts,
   getInventoryAssetDetail,
   getInventoryMaintenance,
   getInventoryMaintenanceAssetTypes,
@@ -16,6 +20,7 @@ import {
   getInventoryVoucherYears,
   getInventoryVouchers,
   renameInventoryType,
+  saveInventoryAssetDraft,
   saveInventoryMaintenance,
   saveInventoryMaintenanceBatch,
   searchInventoryAssets,
@@ -26,6 +31,7 @@ import {
 } from "@/api/inventory/inventory.api";
 import type {
   BulkAssetInput,
+  InventoryAssetDraftInput,
   InventoryMaintenanceInput,
   InventoryMaintenanceBatchInput,
   InventoryAssetUpdateInput,
@@ -39,6 +45,8 @@ export const inventoryKeys = {
   all: ["inventory"] as const,
   types: () => [...inventoryKeys.all, "types"] as const,
   assets: () => [...inventoryKeys.all, "assets"] as const,
+  drafts: () => [...inventoryKeys.assets(), "drafts"] as const,
+  draft: (id: string) => [...inventoryKeys.drafts(), id] as const,
   search: (term: string, hasNoResponsible: boolean, page: number, pageSize: number) =>
     [...inventoryKeys.assets(), "search", term, hasNoResponsible, page, pageSize] as const,
   operationAssets: (
@@ -95,6 +103,20 @@ export const useInventoryAssetDetailQuery = (id: string) =>
   useQuery({
     queryKey: inventoryKeys.detail(id),
     queryFn: () => getInventoryAssetDetail(id),
+    enabled: Boolean(id),
+  });
+
+export const useInventoryAssetDraftsQuery = (enabled = true) =>
+  useQuery({
+    queryKey: inventoryKeys.drafts(),
+    queryFn: getInventoryAssetDrafts,
+    enabled,
+  });
+
+export const useInventoryAssetDraftQuery = (id?: string) =>
+  useQuery({
+    queryKey: inventoryKeys.draft(id ?? ""),
+    queryFn: () => getInventoryAssetDraft(id ?? ""),
     enabled: Boolean(id),
   });
 
@@ -225,6 +247,38 @@ export const useCreateInventoryAssetBatchMutation = () => {
   return useMutation({
     mutationFn: (input: BulkAssetInput) => createInventoryAssetBatch(input),
     onSuccess: invalidate,
+  });
+};
+
+export const useSaveInventoryAssetDraftMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      id?: string;
+      version?: number;
+      data: InventoryAssetDraftInput;
+    }) => saveInventoryAssetDraft(input),
+    onSuccess: (draft) => {
+      queryClient.setQueryData(inventoryKeys.draft(draft.id), draft);
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.drafts() });
+    },
+  });
+};
+
+export const useConfirmInventoryAssetDraftMutation = () => {
+  const invalidate = useInvalidateInventory();
+  return useMutation({
+    mutationFn: confirmInventoryAssetDraft,
+    onSuccess: invalidate,
+  });
+};
+
+export const useDiscardInventoryAssetDraftMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: discardInventoryAssetDraft,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.drafts() }),
   });
 };
 

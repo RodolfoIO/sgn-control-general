@@ -28,6 +28,8 @@ import {
   useUpdateInventoryVoucherMutation,
 } from "@/queries/inventory/useInventoryQuery";
 import { InventoryLoadingState } from "./InventoryPageState";
+import { getSelectableInventoryFacilities } from "@/features/inventory/facilityScope";
+import { useAuthStore } from "@/store/auth.store";
 
 interface InventoryVoucherDialogProps {
   open: boolean;
@@ -46,6 +48,7 @@ export const InventoryVoucherDialog = ({
   const collaboratorsQuery = useCollaboratorsQuery();
   const createVoucher = useCreateInventoryVoucherMutation();
   const updateVoucher = useUpdateInventoryVoucherMutation();
+  const user = useAuthStore((state) => state.user);
   const form = useForm<InventoryVoucherFormValues>({
     resolver: zodResolver(inventoryVoucherSchema),
     defaultValues: {
@@ -100,10 +103,30 @@ export const InventoryVoucherDialog = ({
     }
   }, [detailQuery.data, form, open, voucherId]);
 
-  const facilities = useMemo(
-    () => facilitiesQuery.data ?? [],
-    [facilitiesQuery.data],
-  );
+  const facilities = useMemo(() => {
+    const allFacilities = facilitiesQuery.data ?? [];
+    const selectable = getSelectableInventoryFacilities(allFacilities, user);
+    const selectedIds = new Set([
+      sourceFacilityId,
+      destinationFacilityId,
+      detailQuery.data?.voucher.sourceFacilityId,
+      detailQuery.data?.voucher.destinationFacilityId,
+    ]);
+    return [
+      ...selectable,
+      ...allFacilities.filter(
+        (facility) =>
+          selectedIds.has(facility.id) &&
+          !selectable.some((item) => item.id === facility.id),
+      ),
+    ];
+  }, [
+    destinationFacilityId,
+    detailQuery.data,
+    facilitiesQuery.data,
+    sourceFacilityId,
+    user,
+  ]);
   const collaborators = useMemo(
     () => collaboratorsQuery.data ?? [],
     [collaboratorsQuery.data],

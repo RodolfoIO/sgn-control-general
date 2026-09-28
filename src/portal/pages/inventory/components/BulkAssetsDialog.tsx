@@ -1,6 +1,10 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import {
+  type FieldPath,
+  useFieldArray,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -16,16 +20,21 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   bulkAssetSchema,
+  bulkAssetDraftSchema,
   type BulkAssetFormValues,
 } from "@/features/inventory/schemas";
+import type { InventoryAssetDraftInput } from "@/interfaces/inventory/inventory.interface";
 import { useRequisicionesQuery } from "@/queries/useRequisicionesQuery";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
 import {
   useCreateInventoryAssetBatchMutation,
+  useConfirmInventoryAssetDraftMutation,
+  useInventoryAssetDraftQuery,
   useInventoryTypesQuery,
+  useSaveInventoryAssetDraftMutation,
 } from "@/queries/inventory/useInventoryQuery";
-import { getInventoryFacilitiesInScope } from "@/features/inventory/facilityScope";
+import { getSelectableInventoryFacilities } from "@/features/inventory/facilityScope";
 import { useAuthStore } from "@/store/auth.store";
 
 const emptyRow = {
@@ -39,21 +48,25 @@ const emptyRow = {
 interface BulkAssetsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  draftId?: string;
 }
 
 export const BulkAssetsDialog = ({
   open,
   onOpenChange,
+  draftId,
 }: BulkAssetsDialogProps) => {
   const typesQuery = useInventoryTypesQuery();
   const facilitiesQuery = useFacilitiesQuery();
   const collaboratorsQuery = useCollaboratorsQuery();
   const requisitionsQuery = useRequisicionesQuery([]);
   const createBatch = useCreateInventoryAssetBatchMutation();
+  const saveDraft = useSaveInventoryAssetDraftMutation();
+  const confirmDraft = useConfirmInventoryAssetDraftMutation();
+  const draftQuery = useInventoryAssetDraftQuery(open ? draftId : undefined);
   const user = useAuthStore((state) => state.user);
 
   const form = useForm<BulkAssetFormValues>({
-    resolver: zodResolver(bulkAssetSchema),
     defaultValues: {
       requisitionKey: "",
       assetTypeId: "",
@@ -90,13 +103,44 @@ export const BulkAssetsDialog = ({
     }
   }, [append, fields.length, quantity, remove]);
 
-  const activeTypes = (typesQuery.data ?? []).filter((type) => type.isActive);
-  const activeFacilities = getInventoryFacilitiesInScope(facilitiesQuery.data ?? [], user).filter(
-    (facility) => facility.es_activo,
+  const activeTypesBase = (typesQuery.data ?? []).filter((type) => type.isActive);
+  const draftType = (typesQuery.data ?? []).find(
+    (type) => type.id === draftQuery.data?.data.assetTypeId,
   );
-  const activeCollaborators = (collaboratorsQuery.data ?? []).filter(
+  const activeTypes =
+    draftType && !activeTypesBase.some((type) => type.id === draftType.id)
+      ? [...activeTypesBase, draftType]
+      : activeTypesBase;
+  const allFacilities = facilitiesQuery.data ?? [];
+  const selectableFacilities = getSelectableInventoryFacilities(
+    allFacilities,
+    user,
+  );
+  const draftFacilityIds = new Set(
+    (draftQuery.data?.data.assets ?? []).map((asset) => asset.facilityId),
+  );
+  const activeFacilities = [
+    ...selectableFacilities,
+    ...allFacilities.filter(
+      (facility) =>
+        draftFacilityIds.has(facility.id) &&
+        !selectableFacilities.some((item) => item.id === facility.id),
+    ),
+  ];
+  const activeCollaboratorsBase = (collaboratorsQuery.data ?? []).filter(
     (collaborator) => collaborator.es_activo,
   );
+  const draftResponsibleIds = new Set(
+    (draftQuery.data?.data.assets ?? []).map((asset) => asset.responsibleId),
+  );
+  const activeCollaborators = [
+    ...activeCollaboratorsBase,
+    ...(collaboratorsQuery.data ?? []).filter(
+      (collaborator) =>
+        draftResponsibleIds.has(collaborator.id) &&
+        !activeCollaboratorsBase.some((item) => item.id === collaborator.id),
+    ),
+  ];
   const requisitions = useMemo(
     () => requisitionsQuery.data ?? [],
     [requisitionsQuery.data],
@@ -113,9 +157,120 @@ export const BulkAssetsDialog = ({
     [requisitions],
   );
 
-  const onSubmit = async (values: BulkAssetFormValues) => {
-    const requisition = requisitionByKey.get(values.requisitionKey);
-    if (!requisition) {
+  useEffect(() => {
+    if (!open) return;
+    if (!draftId) {
+      form.reset({
+        requisitionKey: "",
+        assetTypeId: "",
+        description: "",
+        brand: "",
+        model: "",
+        isFungible: false,
+        quantity: 1,
+        assets: [{ ...emptyRow }],
+      });
+      return;
+    }
+    if (!draftQuery.data) return;
+
+    const data = draftQuery.data.data;
+    const assets = data.assets.length > 0 ? data.assets : [{ ...emptyRow }];
+    form.reset({
+      requisitionKey: data.requisition?.displayKey ?? "",
+      assetTypeId: data.assetTypeId ?? "",
+      description: data.description ?? "",
+      brand: data.brand ?? "",
+      model: data.model ?? "",
+      isFungible: data.isFungible ?? false,
+      quantity: assets.length,
+      assets,
+    });
+  }, [draftId, draftQuery.data, form, open]);
+
+  const applyValidationErrors = (
+    result: ReturnType<typeof bulkAssetSchema.safeParse>,
+  ) => {
+    if (result.success) return;
+    result.error.issues.forEach((issue) => {
+      const path = issue.path.join(".") as FieldPath<BulkAssetFormValues>;
+      form.setError(path, { message: issue.message });
+    });
+  };
+
+  const getRequisitionSnapshot = (key: string) => {
+    const requisition = requisitionByKey.get(key);
+    if (requisition) {
+      return {
+        displayKey: key,
+        year: requisition.anio,
+        globalNumber: requisition.noGlobal,
+        correlation: requisition.correlativo,
+        action: requisition.accion,
+      };
+    }
+    if (draftQuery.data?.data.requisition?.displayKey === key) {
+      return draftQuery.data.data.requisition;
+    }
+    return null;
+  };
+
+  const toDraftInput = (
+    values: BulkAssetFormValues,
+  ): InventoryAssetDraftInput => ({
+    requisition: getRequisitionSnapshot(values.requisitionKey),
+    assetTypeId: values.assetTypeId,
+    description: values.description,
+    brand: values.brand,
+    model: values.model,
+    isFungible: values.isFungible,
+    quantity: values.assets.length,
+    assets: values.assets,
+  });
+
+  const closeAfterSave = () => {
+    form.reset(form.getValues());
+    onOpenChange(false);
+  };
+
+  const handleSaveDraft = async () => {
+    form.clearErrors();
+    const result = bulkAssetDraftSchema.safeParse(form.getValues());
+    if (!result.success) {
+      result.error.issues.forEach((issue) => {
+        form.setError(issue.path.join(".") as FieldPath<BulkAssetFormValues>, {
+          message: issue.message,
+        });
+      });
+      return;
+    }
+
+    try {
+      await saveDraft.mutateAsync({
+        id: draftQuery.data?.id,
+        version: draftQuery.data?.version,
+        data: toDraftInput(result.data),
+      });
+      toast.success(draftId ? "Borrador actualizado" : "Borrador guardado");
+      closeAfterSave();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "No se pudo guardar el borrador",
+      );
+    }
+  };
+
+  const handleConfirm = async () => {
+    form.clearErrors();
+    const result = bulkAssetSchema.safeParse(form.getValues());
+    if (!result.success) {
+      applyValidationErrors(result);
+      toast.error("Complete los campos obligatorios antes de confirmar");
+      return;
+    }
+
+    const requisition = getRequisitionSnapshot(result.data.requisitionKey);
+    if (!requisition?.displayKey || requisition.year === undefined || requisition.globalNumber === undefined || !requisition.action) {
       form.setError("requisitionKey", {
         message: "Seleccione una requisición válida",
       });
@@ -123,39 +278,62 @@ export const BulkAssetsDialog = ({
     }
 
     try {
-      await createBatch.mutateAsync({
-        assetTypeId: values.assetTypeId,
-        description: values.description,
-        brand: values.brand || undefined,
-        model: values.model || undefined,
-        isFungible: values.isFungible,
-        requisition: {
-          displayKey: values.requisitionKey,
-          year: requisition.anio,
-          globalNumber: requisition.noGlobal,
-          correlation: requisition.correlativo,
-          action: requisition.accion,
-        },
-        assets: values.assets.map((asset) => ({
-          inventoryNumber: asset.inventoryNumber,
-          serialNumber: asset.serialNumber || undefined,
-          value: Number(asset.value),
-          responsibleId: asset.responsibleId,
-          facilityId: asset.facilityId,
-        })),
-      });
-      toast.success(`Se registraron ${values.assets.length} bienes`);
-      form.reset();
-      onOpenChange(false);
+      if (draftQuery.data) {
+        const saved = await saveDraft.mutateAsync({
+          id: draftQuery.data.id,
+          version: draftQuery.data.version,
+          data: toDraftInput(result.data),
+        });
+        const confirmed = await confirmDraft.mutateAsync({
+          id: saved.id,
+          version: saved.version,
+        });
+        toast.success(`Se confirmaron ${confirmed.assetCount} bienes`);
+      } else {
+        await createBatch.mutateAsync({
+          assetTypeId: result.data.assetTypeId,
+          description: result.data.description,
+          brand: result.data.brand || undefined,
+          model: result.data.model || undefined,
+          isFungible: result.data.isFungible,
+          requisition: {
+            displayKey: requisition.displayKey,
+            year: requisition.year,
+            globalNumber: requisition.globalNumber,
+            correlation: requisition.correlation ?? null,
+            action: requisition.action,
+          },
+          assets: result.data.assets.map((asset) => ({
+            inventoryNumber: asset.inventoryNumber,
+            serialNumber: asset.serialNumber || undefined,
+            value: Number(asset.value),
+            responsibleId: asset.responsibleId,
+            facilityId: asset.facilityId,
+          })),
+        });
+        toast.success(`Se registraron ${result.data.assets.length} bienes`);
+      }
+      closeAfterSave();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo guardar el lote");
+      toast.error(
+        error instanceof Error ? error.message : "No se pudo confirmar el alta",
+      );
     }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && form.formState.isDirty) {
+      const shouldClose = window.confirm(
+        "Hay cambios sin guardar. ¿Desea cerrar el formulario?",
+      );
+      if (!shouldClose) return;
+    }
     if (!nextOpen) form.reset();
     onOpenChange(nextOpen);
   };
+
+  const isPending =
+    createBatch.isPending || saveDraft.isPending || confirmDraft.isPending;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -167,7 +345,12 @@ export const BulkAssetsDialog = ({
             inventario, serie, valor, responsable e instalación.
           </DialogDescription>
         </DialogHeader>
-        <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+        {draftId && draftQuery.isLoading ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Cargando borrador...
+          </p>
+        ) : (
+        <form className="space-y-8" onSubmit={(event) => event.preventDefault()}>
           <section className="space-y-5 rounded-xl border bg-muted/20 p-4 sm:p-6">
             <div>
               <h3 className="font-medium">Datos comunes del lote</h3>
@@ -179,6 +362,14 @@ export const BulkAssetsDialog = ({
               <Field label="Requisición" error={form.formState.errors.requisitionKey?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("requisitionKey")}>
                   <option value="">Seleccione</option>
+                  {draftQuery.data?.data.requisition?.displayKey &&
+                    !requisitionByKey.has(
+                      draftQuery.data.data.requisition.displayKey,
+                    ) && (
+                      <option value={draftQuery.data.data.requisition.displayKey}>
+                        {draftQuery.data.data.requisition.displayKey} · No disponible
+                      </option>
+                    )}
                   {requisitions.map((requisition) => {
                     const key = requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`;
                     return <option key={key} value={key}>{key} · {requisition.solicitante}</option>;
@@ -261,10 +452,27 @@ export const BulkAssetsDialog = ({
               </div>
             ))}
           </section>
-          <Button className="w-full" type="submit" disabled={createBatch.isPending}>
-            {createBatch.isPending ? "Guardando lote..." : "Guardar lote completo"}
-          </Button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={() => void handleSaveDraft()}
+            >
+              {saveDraft.isPending ? "Guardando..." : "Guardar borrador"}
+            </Button>
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={() => void handleConfirm()}
+            >
+              {createBatch.isPending || confirmDraft.isPending
+                ? "Confirmando..."
+                : "Confirmar alta"}
+            </Button>
+          </div>
         </form>
+        )}
       </DialogContent>
     </Dialog>
   );

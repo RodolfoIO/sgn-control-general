@@ -8,8 +8,11 @@ const normalize = (value?: string) =>
     .trim()
     .toLowerCase();
 
-const isPalacioDeLosDeportes = (facility: Facility) =>
+export const isPalacioDeLosDeportes = (facility: Facility) =>
   normalize(facility.nombre_instalacion) === "palacio de los deportes";
+
+export const isInventoryFacilitySelectable = (facility: Facility) =>
+  facility.es_activo || isPalacioDeLosDeportes(facility);
 
 export const getInventoryFacilitiesInScope = (
   facilities: Facility[],
@@ -41,3 +44,11 @@ export const getInventoryFacilitiesInScope = (
       facility.id === assignedFacility.id || isPalacioDeLosDeportes(facility),
   );
 };
+
+export const getSelectableInventoryFacilities = (
+  facilities: Facility[],
+  user: AuthUser | null,
+) =>
+  getInventoryFacilitiesInScope(facilities, user).filter(
+    isInventoryFacilitySelectable,
+  );

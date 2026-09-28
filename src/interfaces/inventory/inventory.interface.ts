@@ -61,6 +61,48 @@ export interface BulkAssetInput {
   assets: BulkAssetRowInput[];
 }
 
+export interface InventoryAssetDraftRowInput {
+  inventoryNumber: string;
+  serialNumber: string;
+  value: string;
+  responsibleId: string;
+  facilityId: string;
+}
+
+export interface InventoryAssetDraftInput {
+  requisition: Partial<RequisitionSnapshot> | null;
+  assetTypeId: string;
+  description: string;
+  brand: string;
+  model: string;
+  isFungible: boolean;
+  quantity: number;
+  assets: InventoryAssetDraftRowInput[];
+}
+
+export interface InventoryAssetDraftSummary {
+  id: string;
+  description: string | null;
+  requisitionKey: string | null;
+  assetCount: number;
+  version: number;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InventoryAssetDraft extends InventoryAssetDraftSummary {
+  data: InventoryAssetDraftInput;
+}
+
+export interface InventoryAssetDraftConfirmation {
+  draftId: string;
+  entryGroupId: string;
+  assetCount: number;
+  alreadyConfirmed: boolean;
+}
+
 export interface InventoryVoucher {
   id: string;
   year: number;
