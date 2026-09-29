@@ -41,7 +41,16 @@ import {
 import { supabase } from "@/supabase/client";
 
 const throwIfError = (error: { message: string } | null) => {
-  if (error) throw new Error(error.message);
+  if (!error) return;
+  if (
+    error.message.includes("inventario_guardar_borrador_alta") &&
+    error.message.includes("schema cache")
+  ) {
+    throw new Error(
+      "La base de datos aún no tiene instalada la migración de borradores de Inventarios.",
+    );
+  }
+  throw new Error(error.message);
 };
 
 const isMissingRpcSignature = (error: { code?: string; message: string } | null) =>

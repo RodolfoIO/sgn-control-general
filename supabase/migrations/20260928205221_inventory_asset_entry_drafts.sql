@@ -680,3 +680,6 @@ grant execute on function public.inventario_listar_borradores_alta(),
   to authenticated;
 
 commit;
+
+-- Fuerza a PostgREST a descubrir inmediatamente las RPC recién creadas.
+notify pgrst, 'reload schema';
