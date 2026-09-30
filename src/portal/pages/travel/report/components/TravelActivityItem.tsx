@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type {
-  Priority,
   ReportStatus,
   TravelInformReport,
 } from "@/interfaces/travels/travelInforms.interface";
@@ -16,6 +15,8 @@ import {
   useUpdateInformFacilityReportMutation,
 } from "@/queries/travels/useTravelsQuery";
 import DeleteReportDialog from "./DeleteReportDialog";
+import VisitReportEvidence from "../../components/VisitReportEvidence";
+import { getEffectiveReportStatus } from "../../helpers/reportStatus";
 
 interface Props {
   activity: TravelInformReport;
@@ -23,9 +24,8 @@ interface Props {
 }
 
 export default function TravelActivityItem({ activity, es_confirmado }: Props) {
-  const [status, setStatus] = useState<ReportStatus | Priority>(
-    activity.estado,
-  );
+  const effectiveStatus = getEffectiveReportStatus(activity);
+  const [status, setStatus] = useState<ReportStatus>(activity.estado);
   const [open, setOpen] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
@@ -62,9 +62,9 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
   };
   return (
     <div className="border rounded-lg p-4 mb-2">
-      <div className="grid grid-cols-7 gap-4 items-center">
+      <div className="grid gap-4 lg:grid-cols-7 lg:items-center">
         {/* Descripción */}
-        <div className="col-span-3 flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:col-span-3">
           <strong className="text-lg">{activity.descripcion}</strong>
 
           <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
@@ -81,28 +81,24 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
         </div>
 
         {/* Estados */}
-        <div className="col-span-2 flex justify-center">
-          <div className="flex gap-4">
+        <div className="flex justify-center lg:col-span-2">
+          <div className="flex flex-wrap justify-center gap-4">
             <StatusBadge status={activity.prioridad} />
             {!es_confirmado ? (
-              <DropdownBadge status={status} setValue={handleStatusChange} />
+              <>
+                <DropdownBadge status={status} setValue={handleStatusChange} />
+                {effectiveStatus !== activity.estado && (
+                  <StatusBadge status={effectiveStatus} />
+                )}
+              </>
             ) : (
-              <StatusBadge status={activity.estado} />
+              <StatusBadge status={effectiveStatus} />
             )}
           </div>
         </div>
 
-        {/* Imagen + acciones */}
-        <div className="col-span-2 flex justify-end items-center gap-3">
-          {activity.url_imagen && (
-            <img
-              onClick={() => window.open(activity.url_imagen, "_blank")}
-              src={activity.url_imagen}
-              alt="Imagen de la actividad"
-              className="h-28 rounded-lg cursor-pointer"
-            />
-          )}
-
+        {/* Acciones */}
+        <div className="flex items-center justify-end gap-3 lg:col-span-2">
           {!es_confirmado && (
             <div className="flex flex-col gap-2">
               <Button size="sm" variant="outline" onClick={handleEdit}>
@@ -119,6 +115,9 @@ export default function TravelActivityItem({ activity, es_confirmado }: Props) {
             </div>
           )}
         </div>
+      </div>
+      <div className="mt-4">
+        <VisitReportEvidence report={activity} />
       </div>
       <UpdateReportDialog report={activity} open={open} setOpen={setOpen} />
       <DeleteReportDialog

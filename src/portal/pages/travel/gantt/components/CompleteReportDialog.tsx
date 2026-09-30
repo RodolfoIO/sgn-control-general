@@ -12,6 +12,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  getEvidenceUrlError,
+  normalizeEvidenceUrl,
+} from "@/helpers/normalizeEvidenceUrl";
 
 interface Props {
   defaultUrl?: string;
@@ -21,15 +25,6 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onConfirm: (completedWork: string, evidenceUrl: string) => Promise<void>;
 }
-
-const getValidImageUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-};
 
 const CompleteReportDialog = ({
   defaultUrl = "",
@@ -46,24 +41,24 @@ const CompleteReportDialog = ({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const completedWork = String(formData.get("completed-work") ?? "").trim();
-    const validUrl = getValidImageUrl(evidenceUrl.trim());
+    const urlErrorMessage = getEvidenceUrlError(evidenceUrl);
 
-    if (!validUrl) {
-      setUrlError("Ingresa una URL válida que inicie con http:// o https://.");
+    if (urlErrorMessage) {
+      setUrlError(urlErrorMessage);
       return;
     }
 
-    await onConfirm(completedWork, validUrl);
+    await onConfirm(completedWork, evidenceUrl);
   };
 
   const handleUrlChange = (value: string) => {
     setEvidenceUrl(value);
-    setUrlError(value.trim() && !getValidImageUrl(value.trim())
-      ? "Ingresa una URL válida que inicie con http:// o https://."
-      : "");
+    setUrlError(getEvidenceUrlError(value) ?? "");
   };
 
-  const previewUrl = getValidImageUrl(evidenceUrl.trim());
+  const previewUrl = getEvidenceUrlError(evidenceUrl)
+    ? null
+    : normalizeEvidenceUrl(evidenceUrl);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -34,6 +34,7 @@ export interface TravelInformReport {
     prioridad: Priority;
     descripcion: string;
     estado: ReportStatus;
+    estado_actual?: ReportStatus;
   
     observacion?: string;
     fecha_inicio?: string;

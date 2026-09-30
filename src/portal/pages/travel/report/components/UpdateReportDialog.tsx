@@ -31,6 +31,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
 import { toast } from "sonner";
 import { useEffect } from "react";
+import {
+  EDITABLE_REPORT_STATUSES,
+  toEditableReportStatus,
+} from "../../helpers/reportStatus";
+import { getEvidenceUrlError } from "@/helpers/normalizeEvidenceUrl";
 
 const priority = ["baja", "media", "alta", "urgente"] as const;
 
@@ -41,25 +46,19 @@ const reportType = [
   "punto a favor",
 ] as const;
 
-const reportStatus = [
-  "pendiente",
-  "en curso",
-  "en ejecucion",
-  "finalizada",
-  "fuera de tiempo",
-] as const;
-
 const updateReportSchema = z.object({
   id: z.string(),
   informe_instalacion_id: z.string(),
   tipo_reporte: z.enum(reportType),
   prioridad: z.enum(priority),
   descripcion: z.string(),
-  estado: z.enum(reportStatus),
+  estado: z.enum(EDITABLE_REPORT_STATUSES),
   observacion: z.string().optional(),
   fecha_inicio: z.string().optional(),
   fecha_fin: z.string().optional(),
-  url_imagen: z.string().optional(),
+  url_imagen: z.string().optional().refine((value) => !getEvidenceUrlError(value), {
+    message: "La evidencia debe ser un enlace de OneDrive o SharePoint.",
+  }),
 });
 
 type UpdateReportForm = z.infer<typeof updateReportSchema>;
@@ -76,6 +75,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
     resolver: zodResolver(updateReportSchema),
     defaultValues: {
       ...report,
+      estado: toEditableReportStatus(report.estado),
       observacion: report.observacion ?? "",
       fecha_inicio: report.fecha_inicio ?? "",
       fecha_fin: report.fecha_fin ?? "",
@@ -90,6 +90,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
     if (open) {
       form.reset({
         ...report,
+        estado: toEditableReportStatus(report.estado),
         observacion: report.observacion ?? "",
         fecha_inicio: report.fecha_inicio ?? "",
         fecha_fin: report.fecha_fin ?? "",
@@ -202,7 +203,7 @@ const UpdateReportDialog = ({ report, open, setOpen }: Props) => {
                           </FormControl>
 
                           <SelectContent>
-                            {reportStatus.map((t) => (
+                            {EDITABLE_REPORT_STATUSES.map((t) => (
                               <SelectItem
                                 className="capitalize"
                                 key={t}

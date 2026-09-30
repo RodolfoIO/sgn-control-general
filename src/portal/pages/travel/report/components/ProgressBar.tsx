@@ -1,4 +1,5 @@
 import type { TravelInformReport } from "@/interfaces/travels/travelInforms.interface";
+import { getEffectiveReportStatus } from "../../helpers/reportStatus";
 
 interface Props {
   activities: TravelInformReport[] | undefined;
@@ -8,7 +9,7 @@ export default function ProgressBar({ activities = []}: Props) {
   const data = activities ?? [];
 
   const completed = data.filter(
-    (activity) => activity.estado === "finalizada"
+    (activity) => getEffectiveReportStatus(activity) === "finalizada"
   ).length;
 
   const progress =

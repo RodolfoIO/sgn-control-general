@@ -1,7 +1,6 @@
 import {
   CalendarDays,
   CalendarRange,
-  Camera,
   MapPin,
   UserRound,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import {
   REPORT_STATUS_COLORS,
   REPORT_STATUS_LABELS,
 } from "../helpers/facilityReportGantt";
+import VisitReportEvidence from "../../components/VisitReportEvidence";
 
 interface Props {
   task: FacilityReportTask | null;
@@ -58,8 +58,6 @@ const DetailItem = ({
 );
 
 const ReportDetailDialog = ({ task, onOpenChange }: Props) => {
-  const photoUrl = task?.report.url_imagen?.trim();
-
   return (
     <Dialog open={Boolean(task)} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -124,33 +122,7 @@ const ReportDetailDialog = ({ task, onOpenChange }: Props) => {
               </div>
             )}
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Camera className="size-4 text-slate-500" />
-                Fotografía
-              </div>
-              {photoUrl ? (
-                <a
-                  href={photoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block overflow-hidden rounded-xl border bg-slate-100"
-                  title="Abrir fotografía en una pestaña nueva"
-                >
-                  <img
-                    src={photoUrl}
-                    alt={`Fotografía del reporte ${task.text}`}
-                    className="max-h-105 w-full object-contain"
-                    loading="lazy"
-                  />
-                </a>
-              ) : (
-                <div className="flex min-h-32 flex-col items-center justify-center rounded-xl border border-dashed bg-slate-50 text-sm text-muted-foreground">
-                  <Camera className="mb-2 size-7 text-slate-400" />
-                  Este reporte no tiene fotografía.
-                </div>
-              )}
-            </div>
+            <VisitReportEvidence report={task.report} />
           </>
         )}
       </DialogContent>

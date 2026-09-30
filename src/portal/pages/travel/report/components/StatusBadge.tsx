@@ -2,38 +2,16 @@ import type {
   Priority,
   ReportStatus,
 } from "@/interfaces/travels/travelInforms.interface";
+import {
+  REPORT_STATUS_COLORS,
+  REPORT_STATUS_LABELS,
+} from "../../helpers/reportStatus";
 
 interface Props {
   status: ReportStatus | Priority;
 }
 
-const STATUS_CONFIG: Record<
-  ReportStatus | Priority,
-  {
-    label: string;
-    color: string;
-  }
-> = {
-  pendiente: {
-    label: "Pendiente",
-    color: "#9CA3AF",
-  },
-  "en curso": {
-    label: "En curso",
-    color: "#3B82F6",
-  },
-  "en ejecucion": {
-    label: "En ejecucion",
-    color: "#F59E0B",
-  },
-  finalizada: {
-    label: "Finalizada",
-    color: "#22C55E",
-  },
-  "fuera de tiempo": {
-    label: "Fuera de Tiempo",
-    color: "#EF4444",
-  },
+const PRIORITY_CONFIG: Record<Priority, { label: string; color: string }> = {
   baja: {
     label: "Baja",
     color: "#9CA3AF",
@@ -53,7 +31,12 @@ const STATUS_CONFIG: Record<
 };
 
 export default function StatusBadge({ status }: Props) {
-  const config = STATUS_CONFIG[status];
+  const config = status in PRIORITY_CONFIG
+    ? PRIORITY_CONFIG[status as Priority]
+    : {
+        label: REPORT_STATUS_LABELS[status as ReportStatus],
+        color: REPORT_STATUS_COLORS[status as ReportStatus],
+      };
 
   return (
     <span

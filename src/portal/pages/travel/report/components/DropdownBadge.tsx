@@ -4,12 +4,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { reportStatus } from "./AddReportDialog";
 import StatusBadge from "./StatusBadge";
-import type { Priority, ReportStatus } from "@/interfaces/travels/travelInforms.interface";
+import type { ReportStatus } from "@/interfaces/travels/travelInforms.interface";
+import { EDITABLE_REPORT_STATUSES } from "../../helpers/reportStatus";
 
 interface Props {
-    status: ReportStatus | Priority;
+    status: ReportStatus;
     setValue: (status: ReportStatus)=>void;
 }
 
@@ -20,7 +20,7 @@ const DropdownBadge = ({status,setValue}: Props) => {
         <StatusBadge status={status} />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        {reportStatus.map((s) => (
+        {EDITABLE_REPORT_STATUSES.map((s) => (
           <DropdownMenuItem onClick={() => setValue(s)} className="cursor-pointer" key={s}>
             <StatusBadge status={s} />
           </DropdownMenuItem>

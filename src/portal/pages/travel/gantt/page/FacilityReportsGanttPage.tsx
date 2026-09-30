@@ -26,6 +26,7 @@ import {
 } from "../helpers/facilityReportAccess";
 import ReportDetailDialog from "../components/ReportDetailDialog";
 import CompleteReportDialog from "../components/CompleteReportDialog";
+import { EDITABLE_REPORT_STATUSES } from "../../helpers/reportStatus";
 import {
   buildFacilityReportTasks,
   getMonthBounds,
@@ -410,7 +411,16 @@ const FacilityReportsGanttPage = () => {
                     void handleStatusChange(task.id, status);
                   }}
                 >
-                  {REPORT_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{REPORT_STATUS_LABELS[status]}</option>)}
+                  {task.estado === "fuera de tiempo" && (
+                    <option value="fuera de tiempo" disabled>
+                      Fuera de tiempo (automático)
+                    </option>
+                  )}
+                  {EDITABLE_REPORT_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {REPORT_STATUS_LABELS[status]}
+                    </option>
+                  ))}
                 </select>
               )}
             />

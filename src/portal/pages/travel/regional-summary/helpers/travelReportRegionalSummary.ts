@@ -9,8 +9,8 @@ import {
   getPeriodBounds,
   parseCalendarDate,
   resolveReportDates,
-  startOfLocalDay,
 } from "../../helpers/facilityReportDates";
+import { getEffectiveReportStatus } from "../../helpers/reportStatus";
 
 export const ALL_MONTHS = "all";
 
@@ -60,15 +60,10 @@ const isInPeriod = (
 
 const getReportCategory = (
   report: TravelInformReport,
-  facility: TravelInformFacility,
-  inform: TravelInform,
-  today: Date,
 ) => {
-  if (report.estado === "finalizada") return "completed" as const;
-
-  const { fechaFin } = resolveReportDates(report, facility, inform);
-  const endDate = parseCalendarDate(fechaFin);
-  if (endDate && endDate < startOfLocalDay(today)) return "overdue" as const;
+  const status = getEffectiveReportStatus(report);
+  if (status === "finalizada") return "completed" as const;
+  if (status === "fuera de tiempo") return "overdue" as const;
 
   return "inProgress" as const;
 };
@@ -78,7 +73,6 @@ export const buildFacilityReportSummaries = (
   informs: TravelInform[],
   year: string,
   month: string,
-  today = new Date(),
 ): FacilityReportSummary[] => {
   const summaries = new Map(
     facilities.map((facility) => [
@@ -106,7 +100,7 @@ export const buildFacilityReportSummaries = (
           if (!isInPeriod(report, facility, inform, year, month)) return;
 
           summary.total += 1;
-          summary[getReportCategory(report, facility, inform, today)] += 1;
+          summary[getReportCategory(report)] += 1;
         });
       });
     });

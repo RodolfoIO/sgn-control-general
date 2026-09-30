@@ -8,6 +8,15 @@ import {
   parseCalendarDate,
   resolveReportDates,
 } from "../../helpers/facilityReportDates";
+import {
+  ALL_REPORT_STATUSES,
+  getEffectiveReportStatus,
+  REPORT_STATUS_COLORS,
+  REPORT_STATUS_LABELS,
+  REPORT_STATUS_PROGRESS,
+} from "../../helpers/reportStatus";
+
+export { REPORT_STATUS_COLORS, REPORT_STATUS_LABELS };
 
 export interface FacilityReportTask {
   id: string;
@@ -27,37 +36,8 @@ export interface FacilityReportTask {
   report: TravelInformReport;
 }
 
-export const REPORT_STATUS_OPTIONS: ReportStatus[] = [
-  "pendiente",
-  "en curso",
-  "en ejecucion",
-  "finalizada",
-  "fuera de tiempo",
-];
-
-export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
-  pendiente: "Pendiente",
-  "en curso": "En curso",
-  "en ejecucion": "En ejecución",
-  finalizada: "Finalizada",
-  "fuera de tiempo": "Fuera de tiempo",
-};
-
-export const REPORT_STATUS_COLORS: Record<ReportStatus, string> = {
-  pendiente: "#94a3b8",
-  "en curso": "#3b82f6",
-  "en ejecucion": "#f59e0b",
-  finalizada: "#22c55e",
-  "fuera de tiempo": "#ef4444",
-};
-
-const REPORT_STATUS_PROGRESS: Record<ReportStatus, number> = {
-  pendiente: 5,
-  "en curso": 35,
-  "en ejecucion": 70,
-  finalizada: 100,
-  "fuera de tiempo": 85,
-};
+export const REPORT_STATUS_OPTIONS: readonly ReportStatus[] =
+  ALL_REPORT_STATUSES;
 
 export const getMonthBounds = (monthValue: string) => {
   const [year, month] = monthValue.split("-").map(Number);
@@ -84,6 +64,7 @@ export const buildFacilityReportTasks = (
       }
 
       return (facility.reportes ?? []).flatMap((report) => {
+        const effectiveStatus = getEffectiveReportStatus(report);
         const { fechaInicio, fechaFin: resolvedFechaFin } = resolveReportDates(
           report,
           facility,
@@ -102,11 +83,11 @@ export const buildFacilityReportTasks = (
 
         return [{
           id: report.id,
-          text: report.descripcion || REPORT_STATUS_LABELS[report.estado],
+          text: report.descripcion || REPORT_STATUS_LABELS[effectiveStatus],
           start,
           end,
-          progress: REPORT_STATUS_PROGRESS[report.estado],
-          estado: report.estado,
+          progress: REPORT_STATUS_PROGRESS[effectiveStatus],
+          estado: effectiveStatus,
           prioridad: report.prioridad,
           instalacionId: facility.instalacion_id,
           instalacion: facility.instalacion_nombre,

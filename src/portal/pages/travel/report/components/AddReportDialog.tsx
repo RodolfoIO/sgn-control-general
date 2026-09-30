@@ -29,6 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAddNewInformFacilityReportMutation } from "@/queries/travels/useTravelsQuery";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
+import { EDITABLE_REPORT_STATUSES } from "../../helpers/reportStatus";
+import { getEvidenceUrlError } from "@/helpers/normalizeEvidenceUrl";
 
 const priority = ["baja", "media", "alta", "urgente"] as const;
 
@@ -39,14 +41,6 @@ const reportType = [
   "punto a favor",
 ] as const;
 
-export const reportStatus = [
-  "pendiente",
-  "en curso",
-  "en ejecucion",
-  "finalizada",
-  "fuera de tiempo",
-] as const;
-
 const newReportSchema = z.object({
   tipo_reporte: z.enum(reportType),
   prioridad: z.enum(priority),
@@ -54,8 +48,10 @@ const newReportSchema = z.object({
   observacion: z.string().optional(),
   fecha_inicio: z.string(),
   fecha_fin: z.string().optional(),
-  estado: z.enum(reportStatus),
-  url_imagen: z.string().optional(),
+  estado: z.enum(EDITABLE_REPORT_STATUSES),
+  url_imagen: z.string().optional().refine((value) => !getEvidenceUrlError(value), {
+    message: "La evidencia debe ser un enlace de OneDrive o SharePoint.",
+  }),
 });
 
 type NewReportForm = z.infer<typeof newReportSchema>;
@@ -87,7 +83,6 @@ const AddReportDialog = ({ informeInstalacionId, open, setOpen }: Props) => {
   const handleSave = (data: NewReportForm) => {
     mutateAsync({
       ...data,
-      url_imagen: data.url_imagen ? `${data.url_imagen.split("?")[0]}?download=1` : undefined
     }).then(()=>toast("Reporte agregado correctamente"));
     form.reset();
     setOpen(false);
@@ -185,7 +180,7 @@ const AddReportDialog = ({ informeInstalacionId, open, setOpen }: Props) => {
                           </FormControl>
 
                           <SelectContent>
-                            {reportStatus.map((t) => (
+                            {EDITABLE_REPORT_STATUSES.map((t) => (
                               <SelectItem
                                 className="capitalize"
                                 key={t}
