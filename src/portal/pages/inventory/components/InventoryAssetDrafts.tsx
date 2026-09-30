@@ -91,7 +91,7 @@ export const InventoryAssetDrafts = ({
                     {draft.description || "Sin descripción"}
                   </p>
                 </td>
-                <td className="p-3">{draft.requisitionKey || "Sin seleccionar"}</td>
+                <td className="p-3">{draft.requisitionKey || draft.purchaseVoucherKey || "Sin seleccionar"}</td>
                 <td className="p-3 text-center">{draft.assetCount}</td>
                 <td className="p-3">
                   {dateFormatter.format(new Date(draft.updatedAt))}

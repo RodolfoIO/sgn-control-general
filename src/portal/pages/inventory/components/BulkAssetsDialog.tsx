@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   type FieldPath,
   useFieldArray,
@@ -25,6 +25,7 @@ import {
 } from "@/features/inventory/schemas";
 import type { InventoryAssetDraftInput } from "@/interfaces/inventory/inventory.interface";
 import { useRequisicionesQuery } from "@/queries/useRequisicionesQuery";
+import { usePurchaseVouchersQuery } from "@/queries/useValesQuery";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
 import {
@@ -60,15 +61,19 @@ export const BulkAssetsDialog = ({
   const facilitiesQuery = useFacilitiesQuery();
   const collaboratorsQuery = useCollaboratorsQuery();
   const requisitionsQuery = useRequisicionesQuery([]);
+  const purchaseVouchersQuery = usePurchaseVouchersQuery();
   const createBatch = useCreateInventoryAssetBatchMutation();
   const saveDraft = useSaveInventoryAssetDraftMutation();
   const confirmDraft = useConfirmInventoryAssetDraftMutation();
   const draftQuery = useInventoryAssetDraftQuery(open ? draftId : undefined);
   const user = useAuthStore((state) => state.user);
+  const [purchaseYear, setPurchaseYear] = useState(() => String(new Date().getFullYear()));
 
   const form = useForm<BulkAssetFormValues>({
     defaultValues: {
+      purchaseMethod: "requisition",
       requisitionKey: "",
+      purchaseVoucherKey: "",
       assetTypeId: "",
       description: "",
       brand: "",
@@ -83,6 +88,7 @@ export const BulkAssetsDialog = ({
     name: "assets",
   });
   const quantity = useWatch({ control: form.control, name: "quantity" });
+  const purchaseMethod = useWatch({ control: form.control, name: "purchaseMethod" });
 
   useEffect(() => {
     const target = Number(quantity);
@@ -156,12 +162,25 @@ export const BulkAssetsDialog = ({
       ),
     [requisitions],
   );
+  const purchaseVoucherByKey = useMemo(
+    () => new Map((purchaseVouchersQuery.data ?? []).map((voucher) => [voucher.displayKey, voucher])),
+    [purchaseVouchersQuery.data],
+  );
+  const availablePurchaseYears = useMemo(() => [...new Set([
+    new Date().getFullYear(),
+    ...requisitions.map((item) => item.anio),
+    ...(purchaseVouchersQuery.data ?? []).map((item) => item.year),
+  ])].sort((a, b) => b - a), [purchaseVouchersQuery.data, requisitions]);
+  const visibleRequisitions = purchaseYear ? requisitions.filter((item) => String(item.anio) === purchaseYear) : requisitions;
+  const visiblePurchaseVouchers = (purchaseVouchersQuery.data ?? []).filter((item) => !purchaseYear || String(item.year) === purchaseYear);
 
   useEffect(() => {
     if (!open) return;
     if (!draftId) {
       form.reset({
+        purchaseMethod: "requisition",
         requisitionKey: "",
+        purchaseVoucherKey: "",
         assetTypeId: "",
         description: "",
         brand: "",
@@ -177,7 +196,9 @@ export const BulkAssetsDialog = ({
     const data = draftQuery.data.data;
     const assets = data.assets.length > 0 ? data.assets : [{ ...emptyRow }];
     form.reset({
+      purchaseMethod: data.purchaseMethod ?? "requisition",
       requisitionKey: data.requisition?.displayKey ?? "",
+      purchaseVoucherKey: data.purchaseVoucher?.displayKey ?? "",
       assetTypeId: data.assetTypeId ?? "",
       description: data.description ?? "",
       brand: data.brand ?? "",
@@ -218,7 +239,9 @@ export const BulkAssetsDialog = ({
   const toDraftInput = (
     values: BulkAssetFormValues,
   ): InventoryAssetDraftInput => ({
-    requisition: getRequisitionSnapshot(values.requisitionKey),
+    purchaseMethod: values.purchaseMethod,
+    requisition: values.purchaseMethod === "requisition" ? getRequisitionSnapshot(values.requisitionKey) : null,
+    purchaseVoucher: values.purchaseMethod === "voucher" ? purchaseVoucherByKey.get(values.purchaseVoucherKey) ?? draftQuery.data?.data.purchaseVoucher ?? null : null,
     assetTypeId: values.assetTypeId,
     description: values.description,
     brand: values.brand,
@@ -269,11 +292,21 @@ export const BulkAssetsDialog = ({
       return;
     }
 
-    const requisition = getRequisitionSnapshot(result.data.requisitionKey);
-    if (!requisition?.displayKey || requisition.year === undefined || requisition.globalNumber === undefined || !requisition.action) {
-      form.setError("requisitionKey", {
-        message: "Seleccione una requisición válida",
-      });
+    const selectedRequisition = result.data.purchaseMethod === "requisition" ? getRequisitionSnapshot(result.data.requisitionKey) : null;
+    const purchaseVoucher = result.data.purchaseMethod === "voucher" ? purchaseVoucherByKey.get(result.data.purchaseVoucherKey) ?? draftQuery.data?.data.purchaseVoucher ?? null : null;
+    if (result.data.purchaseMethod === "requisition" && (!selectedRequisition?.displayKey || selectedRequisition.year === undefined || selectedRequisition.globalNumber === undefined || !selectedRequisition.action)) {
+      form.setError("requisitionKey", { message: "Seleccione una requisición válida" });
+      return;
+    }
+    const requisition = selectedRequisition ? {
+      displayKey: selectedRequisition.displayKey!,
+      year: selectedRequisition.year!,
+      globalNumber: selectedRequisition.globalNumber!,
+      correlation: selectedRequisition.correlation ?? null,
+      action: selectedRequisition.action!,
+    } : null;
+    if (result.data.purchaseMethod === "voucher" && (!purchaseVoucher?.displayKey || !purchaseVoucher.action)) {
+      form.setError("purchaseVoucherKey", { message: "Seleccione un vale de compra válido" });
       return;
     }
 
@@ -296,13 +329,9 @@ export const BulkAssetsDialog = ({
           brand: result.data.brand || undefined,
           model: result.data.model || undefined,
           isFungible: result.data.isFungible,
-          requisition: {
-            displayKey: requisition.displayKey,
-            year: requisition.year,
-            globalNumber: requisition.globalNumber,
-            correlation: requisition.correlation ?? null,
-            action: requisition.action,
-          },
+          purchaseMethod: result.data.purchaseMethod,
+          requisition,
+          purchaseVoucher,
           assets: result.data.assets.map((asset) => ({
             inventoryNumber: asset.inventoryNumber,
             serialNumber: asset.serialNumber || undefined,
@@ -359,7 +388,23 @@ export const BulkAssetsDialog = ({
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <Field label="Requisición" error={form.formState.errors.requisitionKey?.message}>
+              <Field label="Año de compra">
+                <select aria-label="Filtrar compras por año" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={purchaseYear} onChange={(event) => {
+                  setPurchaseYear(event.target.value);
+                  if (purchaseMethod === "requisition") form.setValue("requisitionKey", "");
+                  else form.setValue("purchaseVoucherKey", "");
+                }}>
+                  <option value="">Todos los años</option>
+                  {availablePurchaseYears.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </Field>
+              <Field label="Método de compra" error={undefined}>
+                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("purchaseMethod")}>
+                  <option value="requisition">Requisición</option>
+                  <option value="voucher">Vale de compra</option>
+                </select>
+              </Field>
+              {purchaseMethod === "requisition" ? <Field label="Requisición" error={form.formState.errors.requisitionKey?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("requisitionKey")}>
                   <option value="">Seleccione</option>
                   {draftQuery.data?.data.requisition?.displayKey &&
@@ -370,12 +415,18 @@ export const BulkAssetsDialog = ({
                         {draftQuery.data.data.requisition.displayKey} · No disponible
                       </option>
                     )}
-                  {requisitions.map((requisition) => {
+                  {visibleRequisitions.map((requisition) => {
                     const key = requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`;
                     return <option key={key} value={key}>{key} · {requisition.solicitante}</option>;
                   })}
                 </select>
-              </Field>
+              </Field> : <Field label="Vale de compra" error={form.formState.errors.purchaseVoucherKey?.message}>
+                <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("purchaseVoucherKey")}>
+                  <option value="">Seleccione</option>
+                  {draftQuery.data?.data.purchaseVoucher?.displayKey && !purchaseVoucherByKey.has(draftQuery.data.data.purchaseVoucher.displayKey) && <option value={draftQuery.data.data.purchaseVoucher.displayKey}>Vale {draftQuery.data.data.purchaseVoucher.displayKey} · {draftQuery.data.data.purchaseVoucher.applicant || "Solicitante no disponible"}</option>}
+                  {visiblePurchaseVouchers.map((voucher) => <option key={voucher.displayKey} value={voucher.displayKey}>Vale {voucher.number}-{voucher.year} · {voucher.applicant || "Solicitante no disponible"}</option>)}
+                </select>
+              </Field>}
               <Field label="Tipo" error={form.formState.errors.assetTypeId?.message}>
                 <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" {...form.register("assetTypeId")}>
                   <option value="">Seleccione</option>

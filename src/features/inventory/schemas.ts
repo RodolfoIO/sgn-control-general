@@ -51,7 +51,9 @@ export const bulkAssetRowSchema = z.object({
 
 export const bulkAssetSchema = z
   .object({
-    requisitionKey: requiredText,
+    purchaseMethod: z.enum(["requisition", "voucher"]),
+    requisitionKey: z.string(),
+    purchaseVoucherKey: z.string(),
     assetTypeId: uuid,
     description: requiredText,
     brand: z.string().trim(),
@@ -61,6 +63,12 @@ export const bulkAssetSchema = z
     assets: z.array(bulkAssetRowSchema).min(1),
   })
   .superRefine((value, context) => {
+    if (value.purchaseMethod === "requisition" && !value.requisitionKey.trim()) {
+      context.addIssue({ code: "custom", path: ["requisitionKey"], message: "Seleccione una requisición" });
+    }
+    if (value.purchaseMethod === "voucher" && !value.purchaseVoucherKey.trim()) {
+      context.addIssue({ code: "custom", path: ["purchaseVoucherKey"], message: "Seleccione un vale de compra" });
+    }
     if (value.assets.length !== value.quantity) {
       context.addIssue({
         code: "custom",
@@ -82,7 +90,9 @@ export const bulkAssetSchema = z
   });
 
 export const bulkAssetDraftSchema = z.object({
+  purchaseMethod: z.enum(["requisition", "voucher"]),
   requisitionKey: z.string(),
+  purchaseVoucherKey: z.string(),
   assetTypeId: z.string(),
   description: z.string(),
   brand: z.string(),
@@ -193,7 +203,9 @@ export const inventoryAssetUpdateSchema = z.object({
   value: z.string().trim().refine(isMoney, "Ingrese un valor válido"),
   responsibleId: uuid,
   facilityId: uuid,
+  purchaseMethod: z.enum(["requisition", "voucher"]),
   requisitionKey: z.string().trim(),
+  purchaseVoucherKey: z.string().trim(),
   isFungible: z.boolean(),
 });
 

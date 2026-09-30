@@ -27,6 +27,10 @@ export interface InventoryAssetResponse {
   requisicion_numero_global: number | null;
   requisicion_correlativo: string | null;
   requisicion_accion: string | null;
+  metodo_compra?: "requisition" | "voucher";
+  vale_compra_anio?: number | null;
+  vale_compra_numero?: number | null;
+  vale_compra_accion?: string | null;
   es_fungible: boolean | null;
   ultima_fecha_traslado: string | null;
   created_at: string;

@@ -61,7 +61,7 @@ const InventoryAssetsPage = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Bienes inventariables</h2>
-          <p className="text-sm text-muted-foreground">Busca por inventario, serie, descripción, marca, modelo, tipo, responsable, instalación o requisición.</p>
+          <p className="text-sm text-muted-foreground">Busca por inventario, serie, descripción, marca, modelo, tipo, responsable, instalación, requisición o vale de compra.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {(canEdit || canDelete) && (

@@ -50,6 +50,7 @@ export const mapInventoryAsset = (
   responsibleName: response.responsable,
   facilityId: response.instalacion_id,
   facilityName: response.instalacion,
+  purchaseMethod: response.metodo_compra ?? (response.vale_compra_numero != null ? "voucher" : "requisition"),
   requisition:
     response.requisicion_clave !== null &&
     response.requisicion_anio !== null &&
@@ -61,6 +62,15 @@ export const mapInventoryAsset = (
           globalNumber: response.requisicion_numero_global,
           correlation: response.requisicion_correlativo,
           action: response.requisicion_accion,
+        }
+      : null,
+  purchaseVoucher:
+    response.vale_compra_anio != null && response.vale_compra_numero != null
+      ? {
+          displayKey: `${response.vale_compra_numero}-${response.vale_compra_anio}`,
+          year: response.vale_compra_anio,
+          number: response.vale_compra_numero,
+          action: response.vale_compra_accion ?? "",
         }
       : null,
   isFungible: response.es_fungible ?? false,

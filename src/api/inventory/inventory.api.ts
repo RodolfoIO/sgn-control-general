@@ -111,11 +111,19 @@ export const createInventoryAssetBatch = async (input: BulkAssetInput) => {
       p_modelo: input.model ?? "",
       p_es_fungible: input.isFungible,
       p_requisicion: {
-        clave: input.requisition.displayKey,
-        anio: input.requisition.year,
-        numero_global: input.requisition.globalNumber,
-        correlativo: input.requisition.correlation,
-        accion: input.requisition.action,
+        metodo_compra: input.purchaseMethod,
+        requisicion: input.requisition ? {
+          clave: input.requisition.displayKey,
+          anio: input.requisition.year,
+          numero_global: input.requisition.globalNumber,
+          correlativo: input.requisition.correlation,
+          accion: input.requisition.action,
+        } : null,
+        vale_compra: input.purchaseVoucher ? {
+          anio: input.purchaseVoucher.year,
+          numero: input.purchaseVoucher.number,
+          accion: input.purchaseVoucher.action,
+        } : null,
       },
       p_bienes: input.assets.map((asset) => ({
         numero_inventario: asset.inventoryNumber,
@@ -352,6 +360,7 @@ export const updateInventoryAsset = async (input: InventoryAssetUpdateInput) => 
       valor: input.value,
       responsable_id: input.responsibleId,
       instalacion_id: input.facilityId,
+      metodo_compra: input.purchaseMethod,
       requisicion: input.requisition
         ? {
             clave: input.requisition.displayKey,
@@ -361,6 +370,11 @@ export const updateInventoryAsset = async (input: InventoryAssetUpdateInput) => 
             accion: input.requisition.action,
           }
         : null,
+      vale_compra: input.purchaseVoucher ? {
+        anio: input.purchaseVoucher.year,
+        numero: input.purchaseVoucher.number,
+        accion: input.purchaseVoucher.action,
+      } : null,
       es_fungible: input.isFungible,
     },
   });

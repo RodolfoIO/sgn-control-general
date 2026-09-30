@@ -28,7 +28,9 @@ export interface InventoryAsset {
   responsibleName: string | null;
   facilityId: string | null;
   facilityName: string | null;
+  purchaseMethod: PurchaseMethod;
   requisition: RequisitionSnapshot | null;
+  purchaseVoucher: PurchaseVoucherSnapshot | null;
   isFungible: boolean;
   lastTransferDate: string | null;
   createdAt: string;
@@ -42,6 +44,16 @@ export interface RequisitionSnapshot {
   correlation: string | null;
   action: string;
 }
+
+export interface PurchaseVoucherSnapshot {
+  displayKey: string;
+  year: number;
+  number: number;
+  action: string;
+  applicant?: string;
+}
+
+export type PurchaseMethod = "requisition" | "voucher";
 
 export interface BulkAssetRowInput {
   inventoryNumber: string;
@@ -57,7 +69,9 @@ export interface BulkAssetInput {
   brand?: string;
   model?: string;
   isFungible: boolean;
-  requisition: RequisitionSnapshot;
+  purchaseMethod: PurchaseMethod;
+  requisition: RequisitionSnapshot | null;
+  purchaseVoucher: PurchaseVoucherSnapshot | null;
   assets: BulkAssetRowInput[];
 }
 
@@ -70,7 +84,9 @@ export interface InventoryAssetDraftRowInput {
 }
 
 export interface InventoryAssetDraftInput {
+  purchaseMethod: PurchaseMethod;
   requisition: Partial<RequisitionSnapshot> | null;
+  purchaseVoucher: PurchaseVoucherSnapshot | null;
   assetTypeId: string;
   description: string;
   brand: string;
@@ -84,6 +100,7 @@ export interface InventoryAssetDraftSummary {
   id: string;
   description: string | null;
   requisitionKey: string | null;
+  purchaseVoucherKey: string | null;
   assetCount: number;
   version: number;
   createdBy: string;
@@ -170,7 +187,9 @@ export interface InventoryAssetUpdateInput {
   value: number;
   responsibleId: string;
   facilityId: string;
+  purchaseMethod: PurchaseMethod;
   requisition: RequisitionSnapshot | null;
+  purchaseVoucher: PurchaseVoucherSnapshot | null;
   isFungible: boolean;
 }
 

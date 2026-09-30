@@ -45,6 +45,8 @@ const InventoryAssetDetailPage = () => {
         <Info label="Modelo" value={asset.model || "Sin modelo"} />
         <Info label="Serie" value={asset.serialNumber || "Sin serie"} />
         <Info label="Requisición" value={asset.requisition?.displayKey ?? "Sin requisición"} />
+        <Info label="Vale de compra" value={asset.purchaseVoucher?.displayKey ?? "Sin vale de compra"} />
+        <Info label="Método de compra" value={asset.purchaseMethod === "voucher" ? "Vale de compra" : "Requisición"} />
         <Info label="Acción" value={asset.requisition?.action ?? "—"} />
         <Info label="Fecha de registro" value={new Date(asset.createdAt).toLocaleDateString("es-GT")} />
       </CardContent></Card>
