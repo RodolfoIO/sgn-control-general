@@ -1,0 +1,95 @@
+begin;
+
+create or replace function public.inventario_reservar_entrega_vale_interna(
+  p_vale_id uuid,
+  p_clave_idempotencia uuid,
+  p_solicitado_por uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_vale inventario.vales_traslado%rowtype;
+  v_intento inventario.vales_entregas_correo%rowtype;
+begin
+  if p_solicitado_por is null or p_clave_idempotencia is null then
+    raise exception using errcode = '22023', message = 'El usuario y la clave de idempotencia son obligatorios';
+  end if;
+
+  select * into v_vale
+  from inventario.vales_traslado
+  where id = p_vale_id
+  for update;
+
+  if v_vale.id is null or v_vale.estado not in ('borrador', 'trasladado') then
+    raise exception using errcode = 'P0001', message = 'El vale no está disponible para envío';
+  end if;
+
+  select * into v_intento
+  from inventario.vales_entregas_correo
+  where vale_id = p_vale_id and clave_idempotencia = p_clave_idempotencia
+  for update;
+
+  if v_intento.id is not null then
+    return jsonb_build_object(
+      'intento_id', v_intento.id,
+      'estado', v_intento.estado,
+      'fecha_traslado', v_vale.fecha_traslado
+    );
+  end if;
+
+  select * into v_intento
+  from inventario.vales_entregas_correo
+  where vale_id = p_vale_id and estado = 'confirmado_proveedor'
+  order by created_at desc
+  limit 1
+  for update;
+
+  if v_intento.id is not null then
+    return jsonb_build_object(
+      'intento_id', v_intento.id,
+      'estado', v_intento.estado,
+      'fecha_traslado', v_vale.fecha_traslado
+    );
+  end if;
+
+  select * into v_intento
+  from inventario.vales_entregas_correo
+  where vale_id = p_vale_id and estado = 'reservado'
+  for update;
+
+  if v_intento.id is not null then
+    if v_intento.created_at > statement_timestamp() - interval '10 minutes' then
+      raise exception using errcode = '55P03', message = 'El vale ya tiene un envío en curso; espere unos minutos antes de volver a intentar';
+    end if;
+
+    update inventario.vales_entregas_correo
+    set estado = 'fallido',
+        error = 'Reserva vencida recuperada automáticamente'
+    where id = v_intento.id;
+  end if;
+
+  if v_vale.estado = 'borrador' and not exists (
+    select 1 from inventario.vales_bienes where vale_id = p_vale_id
+  ) then
+    raise exception using errcode = '22023', message = 'El vale no contiene bienes';
+  end if;
+
+  insert into inventario.vales_entregas_correo (
+    vale_id, clave_idempotencia, solicitado_por, estado
+  ) values (
+    p_vale_id, p_clave_idempotencia, p_solicitado_por, 'reservado'
+  ) returning * into v_intento;
+
+  return jsonb_build_object('intento_id', v_intento.id, 'estado', v_intento.estado);
+end;
+$$;
+
+revoke all on function public.inventario_reservar_entrega_vale_interna(uuid, uuid, uuid) from public, anon, authenticated;
+grant execute on function public.inventario_reservar_entrega_vale_interna(uuid, uuid, uuid) to service_role;
+
+notify pgrst, 'reload schema';
+
+commit;
