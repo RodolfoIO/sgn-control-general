@@ -327,7 +327,8 @@ export const useCloseInventoryVoucherMutation = () => {
 export const useCancelInventoryVoucherMutation = () => {
   const invalidate = useInvalidateInventory();
   return useMutation({
-    mutationFn: cancelInventoryVoucher,
+    mutationFn: (input: { id: string; reason: string }) =>
+      cancelInventoryVoucher(input.id, input.reason),
     onSuccess: invalidate,
   });
 };

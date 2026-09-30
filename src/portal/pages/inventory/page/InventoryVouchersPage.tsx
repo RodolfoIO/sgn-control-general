@@ -14,12 +14,13 @@ import { formatInventoryDate, voucherStatusClass, voucherStatusLabel } from "@/f
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import type { InventoryVoucher, InventoryVoucherStatus } from "@/interfaces/inventory/inventory.interface";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
-import { inventoryKeys, useCancelInventoryVoucherMutation, useInventoryVoucherYearsQuery, useInventoryVouchersQuery } from "@/queries/inventory/useInventoryQuery";
+import { inventoryKeys, useInventoryVoucherYearsQuery, useInventoryVouchersQuery } from "@/queries/inventory/useInventoryQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/auth.store";
 import { InventoryEmptyState, InventoryErrorState, InventoryLoadingState } from "../components/InventoryPageState";
 import { InventoryVoucherDialog } from "../components/InventoryVoucherDialog";
 import { InventoryVoucherDetailsDialog } from "../components/InventoryVoucherDetailsDialog";
+import { InventoryVoucherCancellationDialog } from "../components/InventoryVoucherCancellationDialog";
 import { VoucherDocumentationDialog } from "../components/VoucherDocumentationDialog";
 import { VoucherEmailDialog } from "../components/VoucherEmailDialog";
 
@@ -57,12 +58,12 @@ const InventoryVouchersPage = () => {
     [facilitiesQuery.data, user],
   );
   const queryClient = useQueryClient();
-  const cancelVoucher = useCancelInventoryVoucherMutation();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string>();
   const [documenting, setDocumenting] = useState<InventoryVoucher>();
   const [viewing, setViewing] = useState<InventoryVoucher>();
   const [emailing, setEmailing] = useState<InventoryVoucher>();
+  const [cancelling, setCancelling] = useState<InventoryVoucher>();
   const totalPages = Math.max(
     1,
     Math.ceil((vouchersQuery.data?.total ?? 0) / PAGE_SIZE),
@@ -71,16 +72,6 @@ const InventoryVouchersPage = () => {
   const openNew = () => { setEditingId(undefined); setEditorOpen(true); };
   const openEdit = (id: string) => { setEditingId(id); setEditorOpen(true); };
   const submitSearch = () => { setTerm(draftTerm); setPage(1); };
-
-  const handleCancel = async (voucher: InventoryVoucher) => {
-    if (!window.confirm(`¿Anular ${voucher.correlation}? El correlativo no se reutilizará.`)) return;
-    try {
-      await cancelVoucher.mutateAsync(voucher.id);
-      toast.success("Vale anulado");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo anular el vale");
-    }
-  };
 
   return (
     <div className="space-y-5">
@@ -103,7 +94,7 @@ const InventoryVouchersPage = () => {
             <VoucherAction label="Seguimiento"><Button type="button" size="icon" variant="ghost" aria-label="Ver seguimiento del vale" onClick={() => setViewing(voucher)}><Eye className="h-4 w-4" /></Button></VoucherAction>
             {canEdit && voucher.status === "borrador" && <VoucherAction label="Editar"><Button type="button" size="icon" variant="ghost" aria-label="Editar borrador" onClick={() => openEdit(voucher.id)}><Pencil className="h-4 w-4" /></Button></VoucherAction>}
             {canEdit && (voucher.status === "borrador" || voucher.status === "trasladado") && <VoucherAction label={voucher.status === "trasladado" ? "Reenviar" : "Enviar"}><Button type="button" size="icon" variant="ghost" aria-label={voucher.status === "trasladado" ? "Reenviar vale por correo" : "Enviar vale por correo"} onClick={() => setEmailing(voucher)}><Send className="h-4 w-4" /></Button></VoucherAction>}
-            {canDelete && voucher.status === "borrador" && <VoucherAction label="Anular"><Button type="button" size="icon" variant="ghost" aria-label="Anular vale" onClick={() => void handleCancel(voucher)}><XCircle className="h-4 w-4" /></Button></VoucherAction>}
+            {canDelete && voucher.status !== "anulado" && <VoucherAction label="Anular"><Button type="button" size="icon" variant="ghost" aria-label={`Anular vale ${voucher.correlation}`} onClick={() => setCancelling(voucher)}><XCircle className="h-4 w-4" /></Button></VoucherAction>}
             {canEdit && voucher.status === "trasladado" && <VoucherAction label="Documentar"><Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button></VoucherAction>}
             {voucher.documentUrl && <VoucherAction label="Evidencia"><Button asChild type="button" size="icon" variant="ghost"><a href={voucher.documentUrl} target="_blank" rel="noreferrer" aria-label="Abrir documento de evidencia"><ExternalLink className="h-4 w-4" /></a></Button></VoucherAction>}
             {(voucher.status === "borrador" || voucher.transferDate) && <VoucherAction label="PDF"><Button asChild type="button" size="icon" variant="ghost" aria-label="Ver o imprimir PDF"><Link to={`/home/inventario/vales/${voucher.id}/imprimir`}><Printer className="h-4 w-4" /></Link></Button></VoucherAction>}
@@ -121,6 +112,7 @@ const InventoryVouchersPage = () => {
       {editorOpen && <InventoryVoucherDialog open={editorOpen} onOpenChange={setEditorOpen} voucherId={editingId} />}
       {documenting && <VoucherDocumentationDialog key={documenting.id} open={Boolean(documenting)} onOpenChange={(open) => { if (!open) setDocumenting(undefined); }} voucher={documenting} />}
       {viewing && <InventoryVoucherDetailsDialog key={viewing.id} open={Boolean(viewing)} onOpenChange={(open) => { if (!open) setViewing(undefined); }} voucher={viewing} />}
+      {cancelling && <InventoryVoucherCancellationDialog key={cancelling.id} open={Boolean(cancelling)} onOpenChange={(open) => { if (!open) setCancelling(undefined); }} voucher={cancelling} />}
       {emailing && <VoucherEmailDialog key={emailing.id} open={Boolean(emailing)} voucher={emailing} onOpenChange={(open) => { if (!open) setEmailing(undefined); }} onSent={() => { toast.success(emailing.status === "trasladado" ? "Vale reenviado por correo" : "Vale enviado y traslado registrado"); void queryClient.invalidateQueries({ queryKey: inventoryKeys.all }); }} />}
     </div>
   );

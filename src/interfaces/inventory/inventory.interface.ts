@@ -141,6 +141,10 @@ export interface InventoryVoucher {
   documentUrl: string | null;
   observations: string | null;
   status: InventoryVoucherStatus;
+  cancellationDate: string | null;
+  cancellationReason: string | null;
+  cancelledBy: string | null;
+  cancelledByName: string | null;
   assetCount: number;
   createdAt: string;
   updatedAt: string;

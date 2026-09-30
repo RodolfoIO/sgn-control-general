@@ -547,9 +547,10 @@ export const closeInventoryVoucher = async (id: string) => {
   return data;
 };
 
-export const cancelInventoryVoucher = async (id: string) => {
+export const cancelInventoryVoucher = async (id: string, reason: string) => {
   const { data, error } = await supabase.rpc("inventario_anular_vale", {
     p_vale_id: id,
+    p_motivo: reason,
   });
   throwIfError(error);
   return data;

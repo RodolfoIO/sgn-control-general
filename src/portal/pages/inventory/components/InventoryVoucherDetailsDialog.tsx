@@ -37,6 +37,19 @@ export const InventoryVoucherDetailsDialog = ({
           label="Entrega a Inventario"
           value={voucher?.inventoryDeliveryDate}
         />
+        {voucher?.status === "anulado" && (
+          <>
+            <Milestone label="Fecha de anulación" value={voucher.cancellationDate} />
+            <div className="space-y-1 p-3">
+              <dt className="font-medium">Anulado por</dt>
+              <dd>{voucher.cancelledByName || voucher.cancelledBy || "Usuario no disponible"}</dd>
+            </div>
+            <div className="space-y-1 p-3">
+              <dt className="font-medium">Motivo de anulación</dt>
+              <dd className="whitespace-pre-wrap">{voucher.cancellationReason || "No registrado"}</dd>
+            </div>
+          </>
+        )}
       </dl>
       {voucher?.documentUrl && (
         <Button asChild type="button" variant="outline" className="w-full">
