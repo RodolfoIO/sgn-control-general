@@ -62,7 +62,16 @@ const handler = withSupabase({ auth: "user" }, async (request, ctx) => {
     if (reservation.data.estado !== "reservado") return json(request, { error: "El intento anterior no está disponible para reenvío." }, 409);
     const creator = await ctx.supabaseAdmin.auth.admin.getUserById(voucher.creado_por); const creatorEmail = creator.data.user?.email?.trim().toLowerCase();
     const cc = [...new Set([...requestedCc, requiredCc, ...(creatorEmail && emailPattern.test(creatorEmail) ? [creatorEmail] : [])])].filter((email) => !to.includes(email));
-    const response = await fetch(Deno.env.get("GOOGLE_APPS_SCRIPT_URL") ?? "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: Deno.env.get("GOOGLE_APPS_SCRIPT_API_KEY"), to: to.join(","), cc: cc.join(","), subject: `Vale de entrega de bienes ${voucher.correlativo}`, htmlBody: buildHtml(voucher, assets), senderName: Deno.env.get("EMAIL_SENDER_NAME") ?? "CDAG - Gestión de Instalaciones", ...(Deno.env.get("EMAIL_REPLY_TO") ? { replyTo: Deno.env.get("EMAIL_REPLY_TO") } : {}), attachments: [{ fileName: payload.fileName, mimeType: "application/pdf", base64: pdf }] }) });
+    const providerUrl = Deno.env.get("GOOGLE_APPS_SCRIPT_URL")?.trim();
+    const providerApiKey = Deno.env.get("GOOGLE_APPS_SCRIPT_API_KEY")?.trim();
+    if (!providerUrl || !providerApiKey) throw new Error("El servicio de correo no está configurado en Supabase.");
+    try {
+      const parsedProviderUrl = new URL(providerUrl);
+      if (parsedProviderUrl.protocol !== "https:") throw new Error();
+    } catch {
+      throw new Error("La URL configurada para el servicio de correo no es válida.");
+    }
+    const response = await fetch(providerUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: providerApiKey, to: to.join(","), cc: cc.join(","), subject: `Vale de entrega de bienes ${voucher.correlativo}`, htmlBody: buildHtml(voucher, assets), senderName: Deno.env.get("EMAIL_SENDER_NAME") ?? "CDAG - Gestión de Instalaciones", ...(Deno.env.get("EMAIL_REPLY_TO") ? { replyTo: Deno.env.get("EMAIL_REPLY_TO") } : {}), attachments: [{ fileName: payload.fileName, mimeType: "application/pdf", base64: pdf }] }) });
     const providerText = await response.text();
     const provider = (() => {
       try {
@@ -71,7 +80,7 @@ const handler = withSupabase({ auth: "user" }, async (request, ctx) => {
         return null;
       }
     })();
-    if (provider?.success !== true) {
+    if (!response.ok || provider?.success !== true) {
       const contentType = response.headers.get("content-type") ?? "sin tipo de contenido";
       throw new Error(provider?.message || `El servicio de correo no confirmó el envío (HTTP ${response.status}; ${contentType}).`);
     }

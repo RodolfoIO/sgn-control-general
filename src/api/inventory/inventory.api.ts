@@ -29,6 +29,7 @@ import type {
   InventoryVoucherDetailResponse,
   InventoryVoucherResponse,
 } from "@/interfaces/inventory/inventory.response";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import {
   mapInventoryAssetDetail,
   mapInventoryMaintenance,
@@ -461,6 +462,18 @@ export const getInventoryVoucherEmailContacts = async (): Promise<InventoryVouch
 
 export const sendInventoryVoucherEmail = async (input: { voucherId: string; to: string[]; cc: string[]; pdfBase64: string; fileName: string; idempotencyKey: string }) => {
   const { data, error } = await supabase.functions.invoke("enviar-vale-inventario", { body: { ...input, mimeType: "application/pdf" } });
+  if (error instanceof FunctionsHttpError) {
+    let response: { error?: unknown; deliveryAccepted?: unknown } | undefined;
+    try {
+      response = await error.context.json() as { error?: unknown; deliveryAccepted?: unknown };
+    } catch { /* La respuesta del relay no siempre contiene JSON. */ }
+    if (typeof response?.error === "string" && response.error.trim()) {
+      const prefix = response.deliveryAccepted === true
+        ? "El correo fue aceptado, pero no se pudo registrar el traslado: "
+        : "";
+      throw new Error(`${prefix}${response.error}`);
+    }
+  }
   if (error) throw new Error(error.message);
   if (!data?.ok) throw new Error(data?.error ?? "No fue posible enviar el vale.");
   return data as { ok: true; transferDate: string };
