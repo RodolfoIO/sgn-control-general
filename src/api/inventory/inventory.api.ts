@@ -41,8 +41,22 @@ import {
 } from "@/mappers/inventory/inventory.mapper";
 import { supabase } from "@/supabase/client";
 
-const throwIfError = (error: { message: string } | null) => {
+const throwIfError = (error: {
+  code?: string;
+  details?: string | null;
+  message: string;
+} | null) => {
   if (!error) return;
+  if (
+    error.code === "23505" &&
+    [error.message, error.details ?? ""].some((value) =>
+      value.includes("bienes_numero_inventario"),
+    )
+  ) {
+    throw new Error(
+      "Uno o más números de inventario ya están registrados. Verifique los números ingresados e inténtelo de nuevo.",
+    );
+  }
   if (
     error.message.includes("inventario_guardar_borrador_alta") &&
     error.message.includes("schema cache")
