@@ -32,6 +32,12 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ChartDataLabels);
 
+const NO_REGION = "__sin_region__";
+const MONTHS = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+
 const getTodayInGuatemala = () =>
   new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Guatemala",
@@ -61,12 +67,27 @@ const DailyAdmissionsPage = () => {
   const user = useAuthStore((state) => state.user);
   const { canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.dailyAdmissions, user);
   const facilitiesQuery = useAdmissionsFacilitiesQuery();
-  const facilities = facilitiesQuery.data ?? [];
+  const facilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
+  const regions = useMemo(
+    () => [...new Set(facilities.map((facility) => facility.region ?? NO_REGION))]
+      .sort((left, right) => left.localeCompare(right, "es")),
+    [facilities],
+  );
+  const [selectedRegion, setSelectedRegion] = useState("");
   const [selectedFacilityId, setSelectedFacilityId] = useState("");
-  const facilityId = facilities.some((facility) => facility.id === selectedFacilityId)
+  const region = regions.includes(selectedRegion) ? selectedRegion : regions[0] ?? "";
+  const facilitiesInRegion = facilities.filter(
+    (facility) => (facility.region ?? NO_REGION) === region,
+  );
+  const facilityId = facilitiesInRegion.some((facility) => facility.id === selectedFacilityId)
     ? selectedFacilityId
-    : facilities[0]?.id ?? "";
-  const [month, setMonth] = useState(getCurrentMonth);
+    : facilitiesInRegion[0]?.id ?? "";
+  const currentMonth = getCurrentMonth();
+  const currentYear = Number(currentMonth.slice(0, 4));
+  const [year, setYear] = useState(currentYear);
+  const [monthNumber, setMonthNumber] = useState(currentMonth.slice(5, 7));
+  const month = `${year}-${monthNumber}`;
+  const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<DailyAdmission | null>(null);
   const [newReportDate, setNewReportDate] = useState("");
@@ -185,17 +206,42 @@ const DailyAdmissionsPage = () => {
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="admissions-facility">Instalación</Label>
-          <Select value={facilityId} onValueChange={setSelectedFacilityId}>
-            <SelectTrigger id="admissions-facility" className="w-full"><SelectValue placeholder="Selecciona una instalación" /></SelectTrigger>
+          <Label htmlFor="admissions-region">Región</Label>
+          <Select
+            value={region}
+            onValueChange={(value) => {
+              setSelectedRegion(value);
+              setSelectedFacilityId("");
+            }}
+          >
+            <SelectTrigger id="admissions-region" className="w-full"><SelectValue placeholder="Selecciona una región" /></SelectTrigger>
             <SelectContent>
-              {facilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}{facility.region ? ` · ${facility.region}` : ""}</SelectItem>)}
+              {regions.map((regionOption) => <SelectItem key={regionOption} value={regionOption}>{regionOption === NO_REGION ? "Sin región" : regionOption}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="admissions-month">Mes del reporte</Label>
-          <Input id="admissions-month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+          <Label htmlFor="admissions-facility">Instalación deportiva</Label>
+          <Select value={facilityId} onValueChange={setSelectedFacilityId}>
+            <SelectTrigger id="admissions-facility" className="w-full"><SelectValue placeholder="Selecciona una instalación" /></SelectTrigger>
+            <SelectContent>
+              {facilitiesInRegion.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="admissions-year">Año</Label>
+          <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
+            <SelectTrigger id="admissions-year" className="w-full"><SelectValue placeholder="Selecciona un año" /></SelectTrigger>
+            <SelectContent>{years.map((yearOption) => <SelectItem key={yearOption} value={String(yearOption)}>{yearOption}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="admissions-month">Mes</Label>
+          <Select value={monthNumber} onValueChange={setMonthNumber}>
+            <SelectTrigger id="admissions-month" className="w-full"><SelectValue placeholder="Selecciona un mes" /></SelectTrigger>
+            <SelectContent>{MONTHS.map((monthName, index) => <SelectItem key={monthName} value={String(index + 1).padStart(2, "0")}>{monthName}</SelectItem>)}</SelectContent>
+          </Select>
         </div>
       </section>
 
@@ -267,7 +313,7 @@ const DailyAdmissionsPage = () => {
         <CardHeader><CardTitle>Detalle diario</CardTitle></CardHeader>
         <CardContent>
           {reportsQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando reportes…</p> : reportsQuery.isError ? (
-            <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los reportes.</p><Button className="mt-3" variant="outline" onClick={() => void reportsQuery.refetch()}>Reintentar</Button></div>
+            <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los reportes.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{asMessage(reportsQuery.error)}</p><Button className="mt-3" variant="outline" onClick={() => void reportsQuery.refetch()}>Reintentar</Button></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-sm">

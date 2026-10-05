@@ -18,6 +18,11 @@ export interface AdmissionsFacility {
   region: string | null;
 }
 
+export interface MonthlyAdmissionRecord extends DailyAdmission {
+  nombre_instalacion: string;
+  region: string | null;
+}
+
 export interface DailyAdmissionInput {
   instalacion_id: string;
   fecha: string;

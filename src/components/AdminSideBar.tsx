@@ -95,6 +95,7 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Control de ingresos", items: [
     { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon, requiresExplicitPermission: true },
   ] },
 ];
 
