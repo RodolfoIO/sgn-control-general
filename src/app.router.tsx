@@ -41,6 +41,7 @@ import InventoryAssetDetailPage from "./portal/pages/inventory/page/InventoryAss
 import InventoryVouchersPage from "./portal/pages/inventory/page/InventoryVouchersPage";
 import InventoryMaintenancePage from "./portal/pages/inventory/page/InventoryMaintenancePage";
 import InventoryVoucherPrintPage from "./portal/pages/inventory/page/InventoryVoucherPrintPage";
+import DailyAdmissionsPage from "./portal/pages/admissions/page/DailyAdmissionsPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -72,6 +73,7 @@ export const appRouter = createHashRouter([
       },
       { path: "registro", element: <UserManagementPage /> },
       { path: "autorizaciones", element: <AuthorizationPage /> },
+      { path: "ingresos-diarios", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><DailyAdmissionsPage /></PermissionRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [
           { path: "plazas", element: <JobPositionsPage /> },

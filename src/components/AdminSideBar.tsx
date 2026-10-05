@@ -3,6 +3,7 @@ import {
   BuildingIcon,
   CalendarIcon,
   ChartAreaIcon,
+  ChartNoAxesCombined,
   ChevronRight,
   LinkIcon,
   NotebookIcon,
@@ -91,6 +92,9 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Resultados", items: [
     { name: "informe de resultados", title: "Informe de resultados", url: "/home/resultados", icon: NotebookIcon },
+  ] },
+  { title: "Control de ingresos", items: [
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
   ] },
 ];
 
