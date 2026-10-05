@@ -19,6 +19,7 @@ export const fetchDailyAdmissions = async (
   const firstDay = `${month}-01`;
   const lastDay = `${month}-${new Date(year, monthNumber, 0).getDate().toString().padStart(2, "0")}`;
   const { data, error } = await supabase
+    .schema("ingresos")
     .from("ingresos_diarios")
     .select("*")
     .eq("instalacion_id", facilityId)
@@ -51,7 +52,7 @@ export const fetchDailyAdmissions = async (
 };
 
 export const createDailyAdmission = async (input: DailyAdmissionInput) => {
-  const { data, error } = await supabase.from("ingresos_diarios").insert(input).select().single();
+  const { data, error } = await supabase.schema("ingresos").from("ingresos_diarios").insert(input).select().single();
   if (error) throw error;
   return data as DailyAdmission;
 };
@@ -61,6 +62,7 @@ export const updateDailyAdmission = async (
   input: Pick<DailyAdmissionInput, "hombres" | "mujeres">,
 ) => {
   const { data, error } = await supabase
+    .schema("ingresos")
     .from("ingresos_diarios")
     .update(input)
     .eq("id", id)
@@ -71,6 +73,6 @@ export const updateDailyAdmission = async (
 };
 
 export const deleteDailyAdmission = async (id: string) => {
-  const { error } = await supabase.from("ingresos_diarios").delete().eq("id", id);
+  const { error } = await supabase.schema("ingresos").from("ingresos_diarios").delete().eq("id", id);
   if (error) throw error;
 };
