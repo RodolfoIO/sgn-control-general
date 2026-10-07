@@ -4,6 +4,7 @@ import {
   CalendarIcon,
   ChartAreaIcon,
   ChartNoAxesCombined,
+  CalendarCheck2,
   ChevronRight,
   LinkIcon,
   NotebookIcon,
@@ -96,6 +97,9 @@ const menuGroups: MenuGroup[] = [
   { title: "Control de ingresos", items: [
     { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
     { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon, requiresExplicitPermission: true },
+  ] },
+  { title: "Control de eventos", items: [
+    { name: PAGE_PERMISSIONS.authorizedEvents, title: "Eventos autorizados", url: "/home/eventos-autorizados", icon: CalendarCheck2, requiresExplicitPermission: true },
   ] },
 ];
 

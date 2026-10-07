@@ -43,6 +43,7 @@ import InventoryMaintenancePage from "./portal/pages/inventory/page/InventoryMai
 import InventoryVoucherPrintPage from "./portal/pages/inventory/page/InventoryVoucherPrintPage";
 import DailyAdmissionsPage from "./portal/pages/admissions/page/DailyAdmissionsPage";
 import MonthlyAdmissionsPage from "./portal/pages/admissions/page/MonthlyAdmissionsPage";
+import AuthorizedEventsPage from "./portal/pages/events/page/AuthorizedEventsPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -76,6 +77,7 @@ export const appRouter = createHashRouter([
       { path: "autorizaciones", element: <AuthorizationPage /> },
       { path: "ingresos-diarios", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><DailyAdmissionsPage /></PermissionRoute> },
       { path: "ingresos-mensuales", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><MonthlyAdmissionsPage /></PermissionRoute> },
+      { path: "eventos-autorizados", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><AuthorizedEventsPage /></PermissionRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [
           { path: "plazas", element: <JobPositionsPage /> },

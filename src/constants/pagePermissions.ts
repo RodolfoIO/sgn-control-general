@@ -10,6 +10,7 @@ export const PAGE_PERMISSIONS = {
   inventoryVouchers: "vales de inventario",
   inventoryMaintenance: "mantenimientos de bienes",
   dailyAdmissions: "control diario de ingresos",
+  authorizedEvents: "control de eventos autorizados",
 } as const;
 
 export const ADMIN_ROLE = "admin";
