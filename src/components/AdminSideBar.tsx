@@ -5,6 +5,7 @@ import {
   ChartAreaIcon,
   ChartNoAxesCombined,
   CalendarCheck2,
+  ClipboardList,
   ChevronRight,
   LinkIcon,
   NotebookIcon,
@@ -94,12 +95,15 @@ const menuGroups: MenuGroup[] = [
   { title: "Resultados", items: [
     { name: "informe de resultados", title: "Informe de resultados", url: "/home/resultados", icon: NotebookIcon },
   ] },
-  { title: "Control de ingresos", items: [
+  { title: "Ingreso de personas", items: [
     { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
     { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon, requiresExplicitPermission: true },
   ] },
-  { title: "Control de eventos", items: [
+  { title: "Calendario de eventos", items: [
     { name: PAGE_PERMISSIONS.authorizedEvents, title: "Eventos autorizados", url: "/home/eventos-autorizados", icon: CalendarCheck2, requiresExplicitPermission: true },
+  ] },
+  { title: "Intervenciones", items: [
+    { name: PAGE_PERMISSIONS.scheduledInfrastructureWorks, title: "Trabajos programados", url: "/home/trabajos-programados", icon: ClipboardList, requiresExplicitPermission: true },
   ] },
 ];
 
