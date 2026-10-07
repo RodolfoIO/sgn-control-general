@@ -215,7 +215,6 @@ const AuthorizedEventsPage = () => {
           <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Instalaciones deportivas</p>
           <h1 className="mt-1 text-3xl font-semibold">Eventos autorizados</h1>
           <p className="mt-2 text-muted-foreground">Consulta y administra las reservas de eventos en las instalaciones.</p>
-          {!canEdit && <p className="mt-2 text-sm text-amber-700">No tienes permiso para ingresar o editar eventos. Solicita que te asignen permiso de edición en Autorizaciones.</p>}
         </div>
         {canEdit && <Button onClick={openCreate}><Plus />Nuevo evento</Button>}
       </header>
