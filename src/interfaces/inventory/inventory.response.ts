@@ -57,7 +57,13 @@ export interface InventoryVoucherResponse {
   fecha_entrega_inventario: string | null;
   enlace_onedrive: string | null;
   observaciones: string | null;
-  estado: "borrador" | "trasladado" | "cerrado" | "anulado";
+  estado:
+    | "borrador"
+    | "trasladado"
+    | "recibido_sgn"
+    | "entregado_inventarios"
+    | "cerrado"
+    | "anulado";
   creado_por: string;
   anulado_at: string | null;
   anulado_por: string | null;
@@ -83,7 +89,11 @@ export interface InventoryTransferResponse {
   destino_responsable: string;
   destino_instalacion_id: string;
   destino_instalacion: string;
-  estado: "trasladado" | "cerrado";
+  estado:
+    | "trasladado"
+    | "recibido_sgn"
+    | "entregado_inventarios"
+    | "cerrado";
   created_at: string;
 }
 

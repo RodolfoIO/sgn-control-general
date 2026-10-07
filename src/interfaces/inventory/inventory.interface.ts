@@ -1,6 +1,8 @@
 export type InventoryVoucherStatus =
   | "borrador"
   | "trasladado"
+  | "recibido_sgn"
+  | "entregado_inventarios"
   | "cerrado"
   | "anulado";
 
@@ -260,7 +262,11 @@ export interface InventoryTransfer {
   originFacilityName: string;
   destinationResponsibleName: string;
   destinationFacilityName: string;
-  status: "trasladado" | "cerrado";
+  status:
+    | "trasladado"
+    | "recibido_sgn"
+    | "entregado_inventarios"
+    | "cerrado";
 }
 
 export interface InventoryAssetDetail {

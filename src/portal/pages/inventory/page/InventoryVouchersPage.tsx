@@ -29,6 +29,8 @@ const PAGE_SIZE = 20;
 const voucherStatusOptions: Array<{ value: InventoryVoucherStatus; label: string }> = [
   { value: "borrador", label: "Borrador" },
   { value: "trasladado", label: "Trasladado" },
+  { value: "recibido_sgn", label: "Recibido SGN" },
+  { value: "entregado_inventarios", label: "Entregado Inventarios" },
   { value: "cerrado", label: "Cerrado" },
   { value: "anulado", label: "Anulado" },
 ];
@@ -95,7 +97,7 @@ const InventoryVouchersPage = () => {
             {canEdit && voucher.status === "borrador" && <VoucherAction label="Editar"><Button type="button" size="icon" variant="ghost" aria-label="Editar borrador" onClick={() => openEdit(voucher.id)}><Pencil className="h-4 w-4" /></Button></VoucherAction>}
             {canEdit && (voucher.status === "borrador" || voucher.status === "trasladado") && <VoucherAction label={voucher.status === "trasladado" ? "Reenviar" : "Enviar"}><Button type="button" size="icon" variant="ghost" aria-label={voucher.status === "trasladado" ? "Reenviar vale por correo" : "Enviar vale por correo"} onClick={() => setEmailing(voucher)}><Send className="h-4 w-4" /></Button></VoucherAction>}
             {canDelete && voucher.status !== "anulado" && <VoucherAction label="Anular"><Button type="button" size="icon" variant="ghost" aria-label={`Anular vale ${voucher.correlation}`} onClick={() => setCancelling(voucher)}><XCircle className="h-4 w-4" /></Button></VoucherAction>}
-            {canEdit && voucher.status === "trasladado" && <VoucherAction label="Documentar"><Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button></VoucherAction>}
+            {canEdit && ["trasladado", "recibido_sgn", "entregado_inventarios"].includes(voucher.status) && <VoucherAction label="Documentar"><Button type="button" size="icon" variant="ghost" aria-label="Actualizar documentación" onClick={() => setDocumenting(voucher)}><FileCheck2 className="h-4 w-4" /></Button></VoucherAction>}
             {voucher.documentUrl && <VoucherAction label="Evidencia"><Button asChild type="button" size="icon" variant="ghost"><a href={voucher.documentUrl} target="_blank" rel="noreferrer" aria-label="Abrir documento de evidencia"><ExternalLink className="h-4 w-4" /></a></Button></VoucherAction>}
             {(voucher.status === "borrador" || voucher.transferDate) && <VoucherAction label="PDF"><Button asChild type="button" size="icon" variant="ghost" aria-label="Ver o imprimir PDF"><Link to={`/home/inventario/vales/${voucher.id}/imprimir`}><Printer className="h-4 w-4" /></Link></Button></VoucherAction>}
           </div></td></tr>;
