@@ -32,15 +32,15 @@ import {
 } from "@/components/ui/select";
 
 const schema = z.object({
-  correo_personal: z.string(),
-  telefono_personal: z.string(),
-  direccion: z.string(),
-  municipio: z.string(),
-  departamento: z.string(),
-  correo_institucional: z.string(),
-  telefono_institucional: z.string(),
+  correo_personal: z.string().optional().default(""),
+  telefono_personal: z.string().optional().default(""),
+  direccion: z.string().optional().default(""),
+  municipio: z.string().optional().default(""),
+  departamento: z.string().optional().default(""),
+  correo_institucional: z.string().optional().default(""),
+  telefono_institucional: z.string().optional().default(""),
 });
-type FormValues = z.infer<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 const getFormValues = (data?: Contacto | null): FormValues => ({
   correo_personal: data?.correo_personal ?? "",
@@ -60,7 +60,7 @@ interface Props {
 
 export default function ContactSection({ data, canEdit, onSave }: Props) {
   const [open, setOpen] = useState(false);
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: getFormValues(data),
   });
