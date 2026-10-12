@@ -69,6 +69,7 @@ export interface AuthorizedEventFilters {
   dateFrom: string;
   dateTo: string;
   international: boolean | null;
+  eventTypeId: number | null;
 }
 
 export interface AuthorizedEventsPage {
@@ -83,17 +84,20 @@ export const fetchAuthorizedEvents = async ({
   dateFrom,
   dateTo,
   international,
+  eventTypeId,
 }: AuthorizedEventFilters): Promise<AuthorizedEventsPage> => {
   if (facilityIds.length === 0) return { records: [], total: 0 };
   let request = supabase
     .schema("eventos")
     .from("registros").select("*", { count: "exact" })
     .in("instalacion_id", facilityIds)
-    .order("creado_at", { ascending: false })
+    .order("fecha_inicio", { ascending: true })
+    .order("hora_inicio", { ascending: true })
     .order("id", { ascending: false });
   const term = search.trim();
   if (term) request = request.ilike("nombre_evento", `%${term}%`);
   if (international !== null) request = request.eq("es_internacional", international);
+  if (eventTypeId !== null) request = request.eq("tipo_evento_id", eventTypeId);
   if (dateFrom || dateTo) {
     request = request
       .lte("fecha_inicio", dateTo || dateFrom)

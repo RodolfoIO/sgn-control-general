@@ -31,6 +31,7 @@ import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helper
 const ALL_REGIONS = "__todas__";
 const NO_REGION = "__sin_region__";
 const ALL_SCOPES = "__todos__";
+const ALL_EVENT_TYPES = "__todos_los_tipos__";
 const EVENTS_PAGE_SIZE = 25;
 
 const getErrorCode = (error: unknown) =>
@@ -45,6 +46,17 @@ const formatDate = (value: string) => {
 };
 const formatTime = (value: string) => value.slice(0, 5);
 const facilityRegion = (facility: EventFacility) => facility.region ?? NO_REGION;
+const hasInvalidSpacing = (value: string) => value !== value.trim() || / {2,}/.test(value);
+const formatEventName = (value: string) => value
+  .toLocaleLowerCase("es-GT")
+  .replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_match, separator: string, letter: string) =>
+    `${separator}${letter.toLocaleUpperCase("es-GT")}`);
+const formatMonth = (value: string) => {
+  const [year, month] = value.split("-").map(Number);
+  const monthLabel = new Intl.DateTimeFormat("es-GT", { month: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, 1)));
+  return `${monthLabel.charAt(0).toUpperCase()}${monthLabel.slice(1)} de ${year}`;
+};
 
 const AuthorizedEventsPage = () => {
   const user = useAuthStore((state) => state.user);
@@ -70,6 +82,7 @@ const AuthorizedEventsPage = () => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedScope, setSelectedScope] = useState(ALL_SCOPES);
+  const [selectedEventType, setSelectedEventType] = useState(ALL_EVENT_TYPES);
   const [overlapDialogOpen, setOverlapDialogOpen] = useState(false);
   const [overlappingEvents, setOverlappingEvents] = useState<AuthorizedEvent[]>([]);
   const [pendingSave, setPendingSave] = useState<{ input: AuthorizedEventInput; eventId: string | null } | null>(null);
@@ -99,11 +112,22 @@ const AuthorizedEventsPage = () => {
     dateFrom,
     dateTo,
     international: selectedScope === ALL_SCOPES ? null : selectedScope === "internacional",
+    eventTypeId: selectedEventType === ALL_EVENT_TYPES ? null : Number(selectedEventType),
   });
   const createMutation = useCreateAuthorizedEventMutation();
   const updateMutation = useUpdateAuthorizedEventMutation();
   const deleteMutation = useDeleteAuthorizedEventMutation();
   const events = useMemo(() => eventsQuery.data?.records ?? [], [eventsQuery.data?.records]);
+  const eventsByMonth = useMemo(() => events.reduce<Array<{ month: string; events: AuthorizedEvent[] }>>((groups, event) => {
+    const month = event.fecha_inicio.slice(0, 7);
+    const lastGroup = groups.at(-1);
+    if (lastGroup?.month === month) {
+      lastGroup.events.push(event);
+    } else {
+      groups.push({ month, events: [event] });
+    }
+    return groups;
+  }, []), [events]);
   const totalEvents = eventsQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(totalEvents / EVENTS_PAGE_SIZE));
   const facilityMap = useMemo(() => new Map(facilities.map((facility) => [facility.id, facility])), [facilities]);
@@ -135,8 +159,12 @@ const AuthorizedEventsPage = () => {
       tipo_evento_id: Number(form.get("tipo_evento_id")),
       tipo_entidad_id: Number(form.get("tipo_entidad_id")),
       es_internacional: String(form.get("es_internacional")) === "true",
-      nombre_evento: String(form.get("nombre_evento") ?? "").trim(),
+      nombre_evento: String(form.get("nombre_evento") ?? ""),
     };
+    if (hasInvalidSpacing(input.nombre_evento)) {
+      toast.error("El nombre del evento no debe tener espacios al inicio, al final ni espacios dobles.");
+      return;
+    }
     if (!Number.isSafeInteger(input.cantidad_personas) || input.cantidad_personas < 1) {
       toast.error("La cantidad esperada debe ser un entero mayor que cero.");
       return;
@@ -219,7 +247,7 @@ const AuthorizedEventsPage = () => {
         {canEdit && <Button onClick={openCreate}><Plus />Nuevo evento</Button>}
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2">
           <Label htmlFor="events-region">Región</Label>
           <Select value={selectedRegion} onValueChange={(value) => {
@@ -244,7 +272,7 @@ const AuthorizedEventsPage = () => {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 sm:col-span-2 lg:col-span-2">
           <Label htmlFor="events-search">Buscar por texto</Label>
           <Input id="events-search" value={searchText} onChange={(change) => { setSearchText(change.target.value); setPage(0); }} placeholder="Nombre del evento" />
         </div>
@@ -267,13 +295,22 @@ const AuthorizedEventsPage = () => {
             </SelectContent>
           </Select>
         </div>
-        {invalidDateRange && <p className="text-sm text-destructive sm:col-span-2 lg:col-span-3">La fecha final debe ser igual o posterior a la fecha inicial.</p>}
+        <div className="space-y-2">
+          <Label htmlFor="events-type-filter">Tipo de evento</Label>
+          <Select value={selectedEventType} onValueChange={(value) => { setSelectedEventType(value); setPage(0); }}>
+            <SelectTrigger id="events-type-filter" className="w-full"><SelectValue placeholder="Todos los tipos" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_EVENT_TYPES}>Todos los tipos</SelectItem>
+              {eventTypes.map((type) => <SelectItem key={type.id} value={String(type.id)}>{type.nombre}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        {invalidDateRange && <p className="text-sm text-destructive sm:col-span-2 lg:col-span-4">La fecha final debe ser igual o posterior a la fecha inicial.</p>}
       </section>
 
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><CalendarCheck2 className="h-5 w-5" />Registro de eventos</CardTitle></CardHeader>
-        <CardContent>
-          {invalidDateRange ? <p className="py-8 text-center text-muted-foreground">Ajusta el rango de fechas para buscar eventos.</p> : eventsQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando eventos…</p> : eventsQuery.isError ? (
+      <section className="space-y-4">
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarCheck2 className="h-5 w-5" />Registro de eventos</h2>
+        {invalidDateRange ? <p className="py-8 text-center text-muted-foreground">Ajusta el rango de fechas para buscar eventos.</p> : eventsQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando eventos…</p> : eventsQuery.isError ? (
             <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los eventos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{asMessage(eventsQuery.error)}</p><Button className="mt-3" variant="outline" onClick={() => void eventsQuery.refetch()}>Reintentar</Button></div>
           ) : facilitiesQuery.isLoading || sportsQuery.isLoading || eventTypesQuery.isLoading || entityTypesQuery.isLoading ? (
             <p className="py-8 text-center text-muted-foreground">Cargando instalaciones y deportes… Ya puedes abrir «Nuevo evento».</p>
@@ -289,36 +326,51 @@ const AuthorizedEventsPage = () => {
           ) : events.length === 0 ? (
             <p className="py-10 text-center text-muted-foreground">No hay eventos para los filtros seleccionados.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] text-sm">
-                <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-3 font-medium">Evento</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Tipo de evento</th><th className="px-3 py-3 font-medium">Deporte</th><th className="px-3 py-3 font-medium">Entidad</th><th className="px-3 py-3 font-medium">Alcance</th><th className="px-3 py-3 font-medium">Fechas y horario</th><th className="px-3 py-3 text-right font-medium">Personas</th><th className="px-3 py-3 text-right font-medium">Acciones</th></tr></thead>
-                <tbody>
-                  {events.map((event) => {
-                    const facility = facilityMap.get(event.instalacion_id);
-                    return (
-                      <tr key={event.id} className="border-b last:border-0">
-                        <td className="px-3 py-3 font-medium">{event.nombre_evento}{event.traslape_forzado && <span className="mt-1 block text-xs font-normal text-amber-700">Traslape confirmado</span>}</td>
-                        <td className="px-3 py-3">{facility?.nombre_instalacion ?? "Instalación"}<span className="block text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
-                        <td className="px-3 py-3">{eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}</td>
-                        <td className="px-3 py-3">{sportMap.get(event.deporte_id)?.nombre ?? "—"}</td>
-                        <td className="px-3 py-3">{entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}</td>
-                        <td className="px-3 py-3">{event.es_internacional ? "Internacional" : "Nacional"}</td>
-                        <td className="px-3 py-3">{formatDate(event.fecha_inicio)} – {formatDate(event.fecha_fin)}<span className="block text-xs text-muted-foreground">{formatTime(event.hora_inicio)} – {formatTime(event.hora_fin)}</span></td>
-                        <td className="px-3 py-3 text-right tabular-nums">{event.cantidad_personas.toLocaleString("es-GT")}</td>
-                        <td className="px-3 py-3 text-right"><div className="inline-flex gap-1">{canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar ${event.nombre_evento}`} onClick={() => openEdit(event)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar ${event.nombre_evento}`} onClick={() => void handleDelete(event)}><Trash2 className="text-destructive" /></Button>}</div></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            eventsByMonth.map(({ month, events: monthlyEvents }) => (
+              <Card key={month}>
+                <CardHeader><CardTitle className="text-center text-2xl">{formatMonth(month)}</CardTitle></CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[1080px] table-fixed text-sm">
+                      <colgroup>
+                        <col className="w-[16%]" />
+                        <col className="w-[15%]" />
+                        <col className="w-[10%]" />
+                        <col className="w-[13%]" />
+                        <col className="w-[13%]" />
+                        <col className="w-[15%]" />
+                        <col className="w-[10%]" />
+                        <col className="w-[8%]" />
+                      </colgroup>
+                      <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-3 font-medium">Evento</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Deporte</th><th className="px-3 py-3 font-medium">Entidad</th><th className="px-3 py-3 font-medium">Tipo de evento</th><th className="px-3 py-3 font-medium">Fechas y horario</th><th className="px-3 py-3 text-right font-medium">Personas esperadas</th><th className="px-3 py-3 text-right font-medium">Acciones</th></tr></thead>
+                      <tbody>
+                        {monthlyEvents.map((event) => {
+                          const facility = facilityMap.get(event.instalacion_id);
+                          return (
+                            <tr key={event.id} className="group border-b last:border-0">
+                              <td className="whitespace-normal break-words px-3 py-3 font-medium" title={event.nombre_evento}><span className="capitalize">{formatEventName(event.nombre_evento)}</span>{event.traslape_forzado && <span className="mt-1 block text-xs font-normal text-amber-700">Traslape confirmado</span>}</td>
+                              <td className="truncate px-3 py-3" title={`${facility?.nombre_instalacion ?? "Instalación"} · ${facility?.region ?? "Sin región"}`}>{facility?.nombre_instalacion ?? "Instalación"}<span className="block truncate text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
+                              <td className="truncate px-3 py-3" title={sportMap.get(event.deporte_id)?.nombre ?? "—"}>{sportMap.get(event.deporte_id)?.nombre ?? "—"}</td>
+                              <td className="truncate px-3 py-3" title={entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}>{entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}</td>
+                              <td className="whitespace-normal break-words px-3 py-3" title={eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}>{eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}</td>
+                              <td className="truncate px-3 py-3" title={`${formatDate(event.fecha_inicio)} – ${formatDate(event.fecha_fin)} · ${formatTime(event.hora_inicio)} – ${formatTime(event.hora_fin)}`}>{formatDate(event.fecha_inicio)} – {formatDate(event.fecha_fin)}<span className="block truncate text-xs text-muted-foreground">{formatTime(event.hora_inicio)} – {formatTime(event.hora_fin)}</span></td>
+                              <td className="px-3 py-3 text-right tabular-nums">{event.cantidad_personas.toLocaleString("es-GT")}</td>
+                              <td className="px-1 py-3 text-right"><div className="inline-flex gap-1 opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">{canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar ${event.nombre_evento}`} onClick={() => openEdit(event)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar ${event.nombre_evento}`} onClick={() => void handleDelete(event)}><Trash2 className="text-destructive" /></Button>}</div></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
           )}
-          <div className="mt-4 flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground">{totalEvents === 0 ? "0 eventos" : `Mostrando ${page * EVENTS_PAGE_SIZE + 1}–${page * EVENTS_PAGE_SIZE + events.length} de ${totalEvents} eventos`}</p>
             <div className="flex items-center gap-2"><Button variant="outline" size="sm" onClick={() => setPage((currentPage) => Math.max(0, currentPage - 1))} disabled={page === 0 || eventsQuery.isLoading}>Anterior</Button><span className="tabular-nums">Página {Math.min(page + 1, pageCount)} de {pageCount}</span><Button variant="outline" size="sm" onClick={() => setPage((currentPage) => currentPage + 1)} disabled={page + 1 >= pageCount || eventsQuery.isLoading}>Siguiente</Button></div>
           </div>
-        </CardContent>
-      </Card>
+      </section>
 
       <EventDialog
         key={`${dialogOpen}-${editing?.id ?? "new"}-${facilities.length > 0}`}
@@ -439,6 +491,10 @@ const EventDialog = ({
   const addEventType = async () => {
     const name = newTypeName.trim();
     if (!name) return;
+    if (hasInvalidSpacing(newTypeName)) {
+      toast.error("El tipo de evento no debe tener espacios al inicio, al final ni espacios dobles.");
+      return;
+    }
     try {
       const created = await createTypeMutation.mutateAsync(name);
       setSelectedEventType(String(created.id));
@@ -453,6 +509,10 @@ const EventDialog = ({
   const addEntityType = async () => {
     const name = newEntityTypeName.trim();
     if (!name) return;
+    if (hasInvalidSpacing(newEntityTypeName)) {
+      toast.error("El tipo de entidad no debe tener espacios al inicio, al final ni espacios dobles.");
+      return;
+    }
     try {
       const created = await createEntityTypeMutation.mutateAsync(name);
       setSelectedEntityType(String(created.id));
@@ -475,7 +535,7 @@ const EventDialog = ({
           {optionsLoading && <p className="text-sm text-muted-foreground">Cargando instalaciones, deportes y tipos de evento…</p>}
           {Boolean(optionsError) && <p className="text-sm text-destructive">No se pudieron cargar las opciones. Reintenta desde la página antes de guardar.</p>}
           {!optionsLoading && !optionsError && (!facilities.length || !sports.length || !eventTypes.length || !entityTypes.length) && <p className="text-sm text-destructive">Se necesita al menos una instalación, un deporte, un tipo de evento y un tipo de entidad para registrar el evento.</p>}
-          <div className="space-y-2"><Label htmlFor="event-name">Nombre del evento</Label><Input id="event-name" name="nombre_evento" maxLength={180} defaultValue={event?.nombre_evento ?? ""} required /></div>
+          <div className="space-y-2"><Label htmlFor="event-name">Nombre del evento</Label><Input id="event-name" name="nombre_evento" className="capitalize" maxLength={180} defaultValue={event?.nombre_evento ?? ""} required /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="event-region">Región</Label><Select value={selectedRegion} onValueChange={(region) => { setSelectedRegion(region); setSelectedFacility(facilities.find((facility) => facilityRegion(facility) === region)?.id ?? ""); }} required><SelectTrigger id="event-region" className="w-full"><SelectValue placeholder="Selecciona región" /></SelectTrigger><SelectContent>{regions.map((region) => <SelectItem key={region} value={region}>{region === NO_REGION ? "Sin región" : region}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="event-facility">Instalación deportiva</Label><Select name="instalacion_id" value={selectedFacility} onValueChange={setSelectedFacility} required><SelectTrigger id="event-facility" className="w-full"><SelectValue placeholder="Selecciona instalación" /></SelectTrigger><SelectContent>{regionFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent></Select></div>
