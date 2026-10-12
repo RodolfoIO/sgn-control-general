@@ -349,7 +349,7 @@ const AuthorizedEventsPage = () => {
                           return (
                             <tr key={event.id} className="group border-b last:border-0">
                               <td className="whitespace-normal break-words px-3 py-3 font-medium" title={event.nombre_evento}><span className="capitalize">{formatEventName(event.nombre_evento)}</span>{event.traslape_forzado && <span className="mt-1 block text-xs font-normal text-amber-700">Traslape confirmado</span>}</td>
-                              <td className="truncate px-3 py-3" title={`${facility?.nombre_instalacion ?? "Instalación"} · ${facility?.region ?? "Sin región"}`}>{facility?.nombre_instalacion ?? "Instalación"}<span className="block truncate text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
+                              <td className="whitespace-normal break-words px-3 py-3" title={`${facility?.nombre_instalacion ?? "Instalación"} · ${facility?.region ?? "Sin región"}`}>{facility?.nombre_instalacion ?? "Instalación"}<span className="block whitespace-normal break-words text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
                               <td className="truncate px-3 py-3" title={sportMap.get(event.deporte_id)?.nombre ?? "—"}>{sportMap.get(event.deporte_id)?.nombre ?? "—"}</td>
                               <td className="truncate px-3 py-3" title={entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}>{entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}</td>
                               <td className="whitespace-normal break-words px-3 py-3" title={eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}>{eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}</td>
