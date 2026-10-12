@@ -204,8 +204,10 @@ export default function ContactSection({ data, canEdit, onSave }: Props) {
                       <FormLabel>Departamento</FormLabel>
 
                       <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value?.toString()}
+                        onValueChange={(value) =>
+                          field.onChange(value === "__none__" ? "" : value)
+                        }
+                        value={field.value || "__none__"}
                       >
                         <FormControl>
                           <SelectTrigger className="w-full">
@@ -214,6 +216,9 @@ export default function ContactSection({ data, canEdit, onSave }: Props) {
                         </FormControl>
 
                         <SelectContent>
+                          <SelectItem value="__none__">
+                            Sin especificar
+                          </SelectItem>
                           <SelectItem value="Alta Verapaz">
                             Alta Verapaz
                           </SelectItem>
