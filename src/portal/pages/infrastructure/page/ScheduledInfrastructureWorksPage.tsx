@@ -315,34 +315,40 @@ const ScheduledInfrastructureWorksPage = () => {
                   : worksQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando trabajos…</p>
                     : worksQuery.isError ? <PageError message={asMessage(worksQuery.error)} onRetry={() => void worksQuery.refetch()} />
                       : records.length === 0 ? <p className="py-10 text-center text-muted-foreground">No hay trabajos para los filtros seleccionados.</p>
-                        : <div className="overflow-x-auto">
-                          <table className="w-full min-w-[1400px] text-sm">
-                            <thead><tr className="border-b text-left text-muted-foreground">
-                              <th className="px-3 py-3 font-medium">Trabajo</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Área responsable</th><th className="px-3 py-3 font-medium">Supervisor</th><th className="px-3 py-3 font-medium">Referencia</th><th className="px-3 py-3 font-medium">Fechas programadas</th><th className="px-3 py-3 font-medium">Fechas reales</th><th className="px-3 py-3 font-medium">Estatus</th><th className="px-3 py-3 font-medium">Registrado por</th><th className="px-3 py-3 text-right font-medium">Acciones</th>
-                            </tr></thead>
-                            <tbody>{records.map((work) => {
-                              const facility = facilitiesMap.get(work.instalacion_id);
-                              const status = getScheduleStatus(work, today);
-                              const supervisor = work.supervisor_id ? supervisorMap.get(work.supervisor_id)?.nombre ?? "Supervisor" : "—";
-                              return <tr key={work.id} className="border-b align-top last:border-0">
-                                <td className="max-w-72 px-3 py-3"><span className="font-medium">{work.descripcion}</span>{work.traslape_confirmado && <span className="mt-1 block text-xs text-amber-700">Coincidencia confirmada</span>}</td>
-                                <td className="px-3 py-3">{facility?.nombre_instalacion ?? "Instalación"}<span className="block text-xs text-muted-foreground">{work.region}</span></td>
-                                <td className="max-w-64 px-3 py-3">{work.area_responsable}</td>
-                                <td className="px-3 py-3">{supervisor}</td>
-                                <td className="px-3 py-3">{work.tipo_referencia === "texto" ? "Requisición" : work.tipo_referencia === "vale" ? "Vale" : "Requisición"}<span className="block text-xs text-muted-foreground">{work.numero_referencia}</span></td>
-                                <td className="whitespace-nowrap px-3 py-3">{formatDate(work.fecha_inicio)} – {formatDate(work.fecha_fin)}</td>
-                                <td className="whitespace-nowrap px-3 py-3">{formatDate(work.fecha_real_inicio)} – {formatDate(work.fecha_real_fin)}</td>
-                                <td className="px-3 py-3"><Badge variant={status === "Finalizado" ? "default" : status === "Fuera de tiempo" ? "destructive" : "secondary"}>{status}</Badge></td>
-                                <td className="px-3 py-3">{work.registrado_nombre}</td>
-                                <td className="whitespace-nowrap px-3 py-3 text-right"><div className="inline-flex gap-1">
-                                  {canView && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Registrar fechas reales para ${work.descripcion}`} onClick={() => setEditingRealDates(work)}><CalendarClock /></Button>}
-                                  {canEdit && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Programar fechas para ${work.descripcion}`} onClick={() => setEditingScheduledDates(work)}><CalendarClock className="text-primary" /></Button>}
+                        : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                          {records.map((work) => {
+                            const facility = facilitiesMap.get(work.instalacion_id);
+                            const status = getScheduleStatus(work, today);
+                            const supervisor = work.supervisor_id ? supervisorMap.get(work.supervisor_id)?.nombre ?? "Supervisor" : "—";
+                            const referenceLabel = work.tipo_referencia === "vale" ? "Vale" : "Requisición";
+                            return <Card key={work.id} className="flex h-full flex-col">
+                              <CardHeader className="space-y-3">
+                                <div className="flex items-start justify-between gap-3">
+                                  <CardTitle className="text-base leading-snug">{work.descripcion}</CardTitle>
+                                  <Badge className="shrink-0" variant={status === "Finalizado" ? "default" : status === "Fuera de tiempo" ? "destructive" : "secondary"}>{status}</Badge>
+                                </div>
+                                {work.traslape_confirmado && <Badge className="w-fit" variant="outline">Coincidencia confirmada</Badge>}
+                              </CardHeader>
+                              <CardContent className="flex flex-1 flex-col gap-4">
+                                <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+                                  <WorkInfo label="Instalación" value={facility?.nombre_instalacion ?? "Instalación"} />
+                                  <WorkInfo label="Región" value={work.region} />
+                                  <WorkInfo label="Área responsable" value={work.area_responsable} />
+                                  <WorkInfo label="Supervisor" value={supervisor} />
+                                  <WorkInfo label={referenceLabel} value={work.numero_referencia} />
+                                  <WorkInfo label="Fechas programadas" value={`${formatDate(work.fecha_inicio)} – ${formatDate(work.fecha_fin)}`} />
+                                  <WorkInfo label="Fechas reales" value={`${formatDate(work.fecha_real_inicio)} – ${formatDate(work.fecha_real_fin)}`} />
+                                  <WorkInfo label="Registrado por" value={work.registrado_nombre} />
+                                </dl>
+                                <div className="mt-auto flex flex-wrap justify-end gap-2 border-t pt-3">
+                                  {canEdit && <Button type="button" variant="outline" size="sm" aria-label={`Programar fechas para ${work.descripcion}`} onClick={() => setEditingScheduledDates(work)}><CalendarClock className="text-primary" />Fechas programadas</Button>}
+                                  {canView && <Button type="button" variant="outline" size="sm" aria-label={`Registrar fechas reales para ${work.descripcion}`} onClick={() => setEditingRealDates(work)}><CalendarClock />Fechas reales</Button>}
                                   {canEdit && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Editar ${work.descripcion}`} onClick={() => openEdit(work)}><Pencil /></Button>}
                                   {canDelete && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Eliminar ${work.descripcion}`} onClick={() => setDeleting(work)}><Trash2 className="text-destructive" /></Button>}
-                                </div></td>
-                              </tr>;
-                            })}</tbody>
-                          </table>
+                                </div>
+                              </CardContent>
+                            </Card>;
+                          })}
                         </div>}
           <div className="mt-4 flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground">{total === 0 ? "0 trabajos" : `Mostrando ${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + records.length} de ${total} trabajos`}</p>
@@ -390,6 +396,7 @@ const ScheduledInfrastructureWorksPage = () => {
 };
 
 const Filter = ({ label, children }: { label: string; children: React.ReactNode }) => <div className="space-y-2"><Label>{label}</Label>{children}</div>;
+const WorkInfo = ({ label, value }: { label: string; value: string }) => <div className="min-w-0"><dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt><dd className="mt-1 break-words font-medium">{value}</dd></div>;
 
 const PageError = ({ message, onRetry }: { message: string; onRetry: () => void }) => <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los datos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{message}</p><Button className="mt-3" variant="outline" onClick={onRetry}>Reintentar</Button></div>;
 
