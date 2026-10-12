@@ -22,6 +22,7 @@ import {
   useScheduledWorkOverlapsMutation,
   useScheduledWorkSupervisorsQuery,
   useScheduledWorksQuery,
+  useUpdateScheduledWorkScheduledDatesMutation,
   useUpdateScheduledWorkRealDatesMutation,
 } from "@/queries/useScheduledWorksQuery";
 import type {
@@ -30,7 +31,7 @@ import type {
   ScheduledWorkInput,
   ScheduledWorkOverlaps,
   ScheduledWorkReferenceType,
-  ScheduledWorkState,
+  ScheduledWorkScheduledDatesInput,
   ScheduledWorkSupervisor,
 } from "@/interfaces/scheduledWork.interface";
 import { useAuthStore } from "@/store/auth.store";
@@ -46,12 +47,6 @@ const AREAS: ScheduledWorkArea[] = [
   "Subgerencia de Mantenimiento de Proyectos de Infraestructura",
   "Subgerencia de Planificación de Proyectos de Infraestructura",
 ];
-const STATES: Array<{ value: ScheduledWorkState; label: string }> = [
-  { value: "pendiente", label: "Pendiente" },
-  { value: "ejecucion_confirmada", label: "Ejecución confirmada" },
-  { value: "finalizado", label: "Finalizado" },
-];
-
 const getErrorCode = (error: unknown) =>
   error && typeof error === "object" && "code" in error ? String(error.code) : "";
 const asMessage = (error: unknown) => getErrorCode(error) === "PGRST106"
@@ -72,13 +67,13 @@ const formatDate = (value: string | null) => {
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 };
 const getScheduleStatus = (work: ScheduledWork, today: string) => {
-  if (work.estado === "finalizado") return "Finalizado";
-  if (today < work.fecha_inicio) return "Programado";
-  if (today <= work.fecha_fin) return "En tiempo de ejecución";
-  return "Fuera de tiempo";
+  if (work.fecha_real_fin) return "Finalizado";
+  if (!work.fecha_inicio || !work.fecha_fin) return "En espera de fecha de inicio";
+  if (!work.fecha_real_inicio && today > work.fecha_inicio) return "Fuera de tiempo";
+  if (!work.fecha_real_inicio) return "A la espera de inicio";
+  if (today > work.fecha_fin) return "Fuera de tiempo";
+  return "En ejecución";
 };
-const getStateLabel = (state: ScheduledWorkState) =>
-  STATES.find((option) => option.value === state)?.label ?? state;
 
 const ScheduledInfrastructureWorksPage = () => {
   const user = useAuthStore((state) => state.user);
@@ -95,16 +90,15 @@ const ScheduledInfrastructureWorksPage = () => {
   const [selectedRegion, setSelectedRegion] = useState(ALL);
   const [selectedFacility, setSelectedFacility] = useState(ALL);
   const [selectedArea, setSelectedArea] = useState(ALL);
-  const [selectedState, setSelectedState] = useState(ALL);
   const [searchText, setSearchText] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(0);
   const [today, setToday] = useState(getGuatemalaToday);
-  const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ScheduledWork | null>(null);
-  const [savingInput, setSavingInput] = useState<ScheduledWorkInput | null>(null);
+  const [editingScheduledDates, setEditingScheduledDates] = useState<ScheduledWork | null>(null);
+  const [overlapAction, setOverlapAction] = useState<{ kind: "work"; input: ScheduledWorkInput } | { kind: "dates"; input: ScheduledWorkScheduledDatesInput } | null>(null);
   const [overlapDialogOpen, setOverlapDialogOpen] = useState(false);
   const [overlapInfo, setOverlapInfo] = useState<ScheduledWorkOverlaps | null>(null);
   const [deleting, setDeleting] = useState<ScheduledWork | null>(null);
@@ -134,54 +128,60 @@ const ScheduledInfrastructureWorksPage = () => {
     dateFrom,
     dateTo,
     area: selectedArea === ALL ? null : selectedArea as ScheduledWorkArea,
-    state: selectedState === ALL ? null : selectedState as ScheduledWorkState,
   });
   const saveMutation = useSaveScheduledWorkMutation();
   const overlapsMutation = useScheduledWorkOverlapsMutation();
   const deleteMutation = useDeleteScheduledWorkMutation();
   const realDatesMutation = useUpdateScheduledWorkRealDatesMutation();
+  const scheduledDatesMutation = useUpdateScheduledWorkScheduledDatesMutation();
   const facilitiesMap = useMemo(() => new Map(facilities.map((facility) => [facility.id, facility])), [facilities]);
   const records = worksQuery.data?.records ?? [];
   const total = worksQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  const openCreate = () => {
-    setEditing(null);
-    setDialogOpen(true);
-  };
   const openEdit = (work: ScheduledWork) => {
     setEditing(work);
-    setDialogOpen(true);
   };
 
-  const saveWork = async (input: ScheduledWorkInput, forceOverlap: boolean) => {
+  const saveWork = async (input: ScheduledWorkInput, forceOverlap: boolean): Promise<boolean> => {
     try {
       await saveMutation.mutateAsync({ values: input, forceOverlap });
-      toast.success(input.id ? "Trabajo actualizado." : "Trabajo programado.");
+      toast.success(input.id ? "Trabajo actualizado." : "Trabajo agregado.");
       setOverlapDialogOpen(false);
-      setDialogOpen(false);
-      setSavingInput(null);
+      setEditing(null);
+      setOverlapAction(null);
       setOverlapInfo(null);
+      return true;
     } catch (error) {
       if (getErrorCode(error) === "23P01" && !forceOverlap) {
         setOverlapDialogOpen(true);
       } else {
         toast.error(asMessage(error));
       }
+      return false;
     }
   };
 
   const handleSave = async (input: ScheduledWorkInput) => {
-    setSavingInput(input);
+    if (!input.id) {
+      await saveWork(input, false);
+      return;
+    }
+    const previousWork = records.find((work) => work.id === input.id);
+    if (!previousWork?.fecha_inicio || !previousWork.fecha_fin) {
+      await saveWork(input, false);
+      return;
+    }
     try {
       const overlaps = await overlapsMutation.mutateAsync({
         instalacionId: input.instalacion_id,
-        fechaInicio: input.fecha_inicio,
-        fechaFin: input.fecha_fin,
+        fechaInicio: previousWork.fecha_inicio,
+        fechaFin: previousWork.fecha_fin,
         excludeId: input.id ?? undefined,
       });
       if (overlaps.trabajos.length || overlaps.eventos.length > 0) {
         setOverlapInfo(overlaps);
+        setOverlapAction({ kind: "work", input });
         setOverlapDialogOpen(true);
         return;
       }
@@ -191,8 +191,52 @@ const ScheduledInfrastructureWorksPage = () => {
     }
   };
 
+  const handleAdd = async (input: ScheduledWorkInput) => saveWork(input, false);
+
+  const saveScheduledDates = async (input: ScheduledWorkScheduledDatesInput, forceOverlap: boolean) => {
+    try {
+      await scheduledDatesMutation.mutateAsync({ values: input, forceOverlap });
+      setOverlapDialogOpen(false);
+      setOverlapAction(null);
+      setOverlapInfo(null);
+      setEditingScheduledDates(null);
+      toast.success("Fechas programadas actualizadas.");
+    } catch (error) {
+      if (getErrorCode(error) === "23P01" && !forceOverlap) {
+        setOverlapAction({ kind: "dates", input });
+        setOverlapDialogOpen(true);
+      } else {
+        toast.error(asMessage(error));
+      }
+    }
+  };
+
+  const handleSaveScheduledDates = async (input: ScheduledWorkScheduledDatesInput) => {
+    try {
+      const work = editingScheduledDates;
+      if (!work || work.id !== input.id) return;
+      const overlaps = await overlapsMutation.mutateAsync({
+        instalacionId: work.instalacion_id,
+        fechaInicio: input.fecha_inicio,
+        fechaFin: input.fecha_fin,
+        excludeId: input.id,
+      });
+      if (overlaps.trabajos.length || overlaps.eventos.length > 0) {
+        setOverlapInfo(overlaps);
+        setOverlapAction({ kind: "dates", input });
+        setOverlapDialogOpen(true);
+        return;
+      }
+      await saveScheduledDates(input, false);
+    } catch (error) {
+      toast.error(asMessage(error));
+    }
+  };
+
   const confirmOverlap = () => {
-    if (savingInput) void saveWork(savingInput, true);
+    if (!overlapAction) return;
+    if (overlapAction.kind === "work") void saveWork(overlapAction.input, true);
+    else void saveScheduledDates(overlapAction.input, true);
   };
 
   const confirmDelete = async () => {
@@ -231,34 +275,24 @@ const ScheduledInfrastructureWorksPage = () => {
           <h1 className="mt-1 text-3xl font-semibold">Trabajos programados</h1>
           <p className="mt-2 text-muted-foreground">Programa y da seguimiento a las intervenciones en instalaciones deportivas.</p>
         </div>
-        {canEdit && <Button onClick={openCreate}><Plus className="h-4 w-4" />Nuevo trabajo</Button>}
       </header>
 
+      {canEdit && <NewScheduledWorkForm
+        regions={regions}
+        facilities={facilities}
+        regionFacilities={regionFacilities}
+        supervisors={supervisors}
+        selectedRegion={selectedRegion}
+        selectedFacility={selectedFacility}
+        selectedArea={selectedArea}
+        onRegionChange={changeRegion}
+        onFacilityChange={(value) => { setSelectedFacility(value || ALL); setPage(0); }}
+        onAreaChange={(value) => { setSelectedArea(value || ALL); setPage(0); }}
+        isPending={saveMutation.isPending || overlapsMutation.isPending}
+        onAdd={handleAdd}
+      />}
+
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Filter label="Región">
-          <Select value={selectedRegion} onValueChange={changeRegion}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Todas las regiones" /></SelectTrigger>
-            <SelectContent><SelectItem value={ALL}>Todas las regiones</SelectItem>{regions.map((region) => <SelectItem key={region} value={region}>{regionLabel(region)}</SelectItem>)}</SelectContent>
-          </Select>
-        </Filter>
-        <Filter label="Instalación">
-          <Select value={selectedFacility} onValueChange={(value) => { setSelectedFacility(value); setPage(0); }}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Todas las instalaciones" /></SelectTrigger>
-            <SelectContent><SelectItem value={ALL}>Todas las instalaciones</SelectItem>{regionFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent>
-          </Select>
-        </Filter>
-        <Filter label="Área responsable">
-          <Select value={selectedArea} onValueChange={(value) => { setSelectedArea(value); setPage(0); }}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Todas las áreas" /></SelectTrigger>
-            <SelectContent><SelectItem value={ALL}>Todas</SelectItem>{AREAS.map((area) => <SelectItem key={area} value={area}>{area}</SelectItem>)}</SelectContent>
-          </Select>
-        </Filter>
-        <Filter label="Estado">
-          <Select value={selectedState} onValueChange={(value) => { setSelectedState(value); setPage(0); }}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Todos los estados" /></SelectTrigger>
-            <SelectContent><SelectItem value={ALL}>Todos</SelectItem>{STATES.map((state) => <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>)}</SelectContent>
-          </Select>
-        </Filter>
         <Filter label="Buscar">
           <Input value={searchText} onChange={(event) => { setSearchText(event.target.value); setPage(0); }} placeholder="Descripción o referencia" />
         </Filter>
@@ -282,9 +316,9 @@ const ScheduledInfrastructureWorksPage = () => {
                     : worksQuery.isError ? <PageError message={asMessage(worksQuery.error)} onRetry={() => void worksQuery.refetch()} />
                       : records.length === 0 ? <p className="py-10 text-center text-muted-foreground">No hay trabajos para los filtros seleccionados.</p>
                         : <div className="overflow-x-auto">
-                          <table className="w-full min-w-[1500px] text-sm">
+                          <table className="w-full min-w-[1400px] text-sm">
                             <thead><tr className="border-b text-left text-muted-foreground">
-                              <th className="px-3 py-3 font-medium">Trabajo</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Área responsable</th><th className="px-3 py-3 font-medium">Supervisor</th><th className="px-3 py-3 font-medium">Referencia</th><th className="px-3 py-3 font-medium">Fechas programadas</th><th className="px-3 py-3 font-medium">Fechas reales</th><th className="px-3 py-3 font-medium">Estatus</th><th className="px-3 py-3 font-medium">Estado</th><th className="px-3 py-3 font-medium">Registrado por</th><th className="px-3 py-3 text-right font-medium">Acciones</th>
+                              <th className="px-3 py-3 font-medium">Trabajo</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Área responsable</th><th className="px-3 py-3 font-medium">Supervisor</th><th className="px-3 py-3 font-medium">Referencia</th><th className="px-3 py-3 font-medium">Fechas programadas</th><th className="px-3 py-3 font-medium">Fechas reales</th><th className="px-3 py-3 font-medium">Estatus</th><th className="px-3 py-3 font-medium">Registrado por</th><th className="px-3 py-3 text-right font-medium">Acciones</th>
                             </tr></thead>
                             <tbody>{records.map((work) => {
                               const facility = facilitiesMap.get(work.instalacion_id);
@@ -299,10 +333,10 @@ const ScheduledInfrastructureWorksPage = () => {
                                 <td className="whitespace-nowrap px-3 py-3">{formatDate(work.fecha_inicio)} – {formatDate(work.fecha_fin)}</td>
                                 <td className="whitespace-nowrap px-3 py-3">{formatDate(work.fecha_real_inicio)} – {formatDate(work.fecha_real_fin)}</td>
                                 <td className="px-3 py-3"><Badge variant={status === "Finalizado" ? "default" : status === "Fuera de tiempo" ? "destructive" : "secondary"}>{status}</Badge></td>
-                                <td className="px-3 py-3">{getStateLabel(work.estado)}</td>
                                 <td className="px-3 py-3">{work.registrado_nombre}</td>
                                 <td className="whitespace-nowrap px-3 py-3 text-right"><div className="inline-flex gap-1">
                                   {canView && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Registrar fechas reales para ${work.descripcion}`} onClick={() => setEditingRealDates(work)}><CalendarClock /></Button>}
+                                  {canEdit && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Programar fechas para ${work.descripcion}`} onClick={() => setEditingScheduledDates(work)}><CalendarClock className="text-primary" /></Button>}
                                   {canEdit && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Editar ${work.descripcion}`} onClick={() => openEdit(work)}><Pencil /></Button>}
                                   {canDelete && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Eliminar ${work.descripcion}`} onClick={() => setDeleting(work)}><Trash2 className="text-destructive" /></Button>}
                                 </div></td>
@@ -318,9 +352,9 @@ const ScheduledInfrastructureWorksPage = () => {
       </Card>
 
       <ScheduledWorkDialog
-        key={`${dialogOpen}-${editing?.id ?? "nuevo"}-${facilities.length}`}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        key={`${editing?.id ?? "sin-edicion"}-${facilities.length}`}
+        open={Boolean(editing)}
+        onOpenChange={(open) => { if (!open) setEditing(null); }}
         work={editing}
         facilities={facilities}
         supervisors={supervisors}
@@ -329,12 +363,20 @@ const ScheduledInfrastructureWorksPage = () => {
         onSave={handleSave}
       />
 
-      <Dialog open={overlapDialogOpen} onOpenChange={(open) => { setOverlapDialogOpen(open); if (!open) { setSavingInput(null); setOverlapInfo(null); } }}>
+      <ScheduledWorkDatesDialog
+        key={editingScheduledDates?.id ?? "sin-fechas-programadas"}
+        work={editingScheduledDates}
+        isPending={scheduledDatesMutation.isPending || overlapsMutation.isPending}
+        onOpenChange={(open) => { if (!open && !scheduledDatesMutation.isPending) setEditingScheduledDates(null); }}
+        onSave={handleSaveScheduledDates}
+      />
+
+      <Dialog open={overlapDialogOpen} onOpenChange={(open) => { setOverlapDialogOpen(open); if (!open) { setOverlapAction(null); setOverlapInfo(null); } }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>Coincidencia de fechas</DialogTitle><DialogDescription>Esta instalación tiene trabajos o eventos programados en el período elegido. Revisa las coincidencias antes de confirmar.</DialogDescription></DialogHeader>
           {overlapInfo && overlapInfo.trabajos.length > 0 && <ul className="max-h-56 space-y-2 overflow-y-auto rounded-md border p-3 text-sm">{overlapInfo.trabajos.map((work) => <li key={work.id} className="border-b pb-2 last:border-0 last:pb-0"><span className="font-medium">{work.descripcion}</span><span className="block text-muted-foreground">{formatDate(work.fecha_inicio)} – {formatDate(work.fecha_fin)} · {work.area_responsable}</span></li>)}</ul>}
           {overlapInfo && overlapInfo.eventos.length > 0 && <ul className="max-h-56 space-y-2 overflow-y-auto rounded-md border p-3 text-sm">{overlapInfo.eventos.map((event) => <li key={event.id} className="border-b pb-2 last:border-0 last:pb-0"><span className="font-medium">{event.nombre_evento}</span><span className="block text-muted-foreground">{formatDate(event.fecha_inicio)} – {formatDate(event.fecha_fin)} · Evento autorizado</span></li>)}</ul>}
-          <DialogFooter className="flex-col-reverse sm:flex-row"><Button type="button" variant="outline" onClick={() => setOverlapDialogOpen(false)}>Volver al trabajo</Button><Button type="button" onClick={confirmOverlap} disabled={!savingInput || saveMutation.isPending}>{saveMutation.isPending ? "Guardando…" : "Confirmar de todos modos"}</Button></DialogFooter>
+          <DialogFooter className="flex-col-reverse sm:flex-row"><Button type="button" variant="outline" onClick={() => setOverlapDialogOpen(false)}>Volver</Button><Button type="button" onClick={confirmOverlap} disabled={!overlapAction || saveMutation.isPending || scheduledDatesMutation.isPending}>{saveMutation.isPending || scheduledDatesMutation.isPending ? "Guardando…" : "Confirmar de todos modos"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -350,6 +392,144 @@ const ScheduledInfrastructureWorksPage = () => {
 const Filter = ({ label, children }: { label: string; children: React.ReactNode }) => <div className="space-y-2"><Label>{label}</Label>{children}</div>;
 
 const PageError = ({ message, onRetry }: { message: string; onRetry: () => void }) => <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los datos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{message}</p><Button className="mt-3" variant="outline" onClick={onRetry}>Reintentar</Button></div>;
+
+const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, supervisors, selectedRegion, selectedFacility, selectedArea, onRegionChange, onFacilityChange, onAreaChange, isPending, onAdd }: {
+  regions: string[];
+  facilities: Array<{ id: string; nombre_instalacion: string; region: string }>;
+  regionFacilities: Array<{ id: string; nombre_instalacion: string; region: string }>;
+  supervisors: ScheduledWorkSupervisor[];
+  selectedRegion: string;
+  selectedFacility: string;
+  selectedArea: string;
+  onRegionChange: (value: string) => void;
+  onFacilityChange: (value: string) => void;
+  onAreaChange: (value: string) => void;
+  isPending: boolean;
+  onAdd: (input: ScheduledWorkInput) => Promise<boolean>;
+}) => {
+  const requisitionsQuery = useRequisicionesQuery([]);
+  const vouchersQuery = usePurchaseVouchersQuery();
+  const addSupervisorMutation = useCreateScheduledWorkSupervisorMutation();
+  const [supervisorId, setSupervisorId] = useState(NO_SUPERVISOR);
+  const [showAddSupervisor, setShowAddSupervisor] = useState(false);
+  const [newSupervisorName, setNewSupervisorName] = useState("");
+  const [referenceType, setReferenceType] = useState<ScheduledWorkReferenceType>("requisicion");
+  const [referenceValue, setReferenceValue] = useState("");
+  const [formKey, setFormKey] = useState(0);
+  const requisitions = requisitionsQuery.data ?? [];
+  const requisitionMap = new Map(requisitions.map((requisition) => [requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`, requisition]));
+  const vouchers = vouchersQuery.data ?? [];
+  const voucherMap = new Map(vouchers.map((voucher) => [voucher.displayKey, voucher]));
+  const nationalArea = selectedArea === GESTION_NACIONAL;
+  const referenceLoading = referenceType === "requisicion" ? requisitionsQuery.isLoading : vouchersQuery.isLoading;
+  const referenceError = referenceType === "requisicion" ? requisitionsQuery.isError : vouchersQuery.isError;
+
+  const addSupervisor = async () => {
+    const name = newSupervisorName.trim();
+    if (!name) return;
+    try {
+      const created = await addSupervisorMutation.mutateAsync(name);
+      setSupervisorId(created.id);
+      setNewSupervisorName("");
+      setShowAddSupervisor(false);
+      toast.success("Supervisor agregado.");
+    } catch (error) {
+      toast.error(asMessage(error));
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const descripcion = String(form.get("descripcion") ?? "").trim();
+    const numeroReferencia = nationalArea
+      ? (referenceType === "requisicion" ? requisitionMap.get(referenceValue) && referenceValue : voucherMap.get(referenceValue) && referenceValue) ?? ""
+      : String(form.get("numero_referencia") ?? "").trim();
+    if (selectedRegion === ALL || selectedFacility === ALL || selectedArea === ALL) {
+      toast.error("Seleccione región, instalación y área responsable.");
+      return;
+    }
+    if (!descripcion) {
+      toast.error("La descripción del trabajo es obligatoria.");
+      return;
+    }
+    if (!numeroReferencia) {
+      toast.error(nationalArea && referenceError ? "No se pudo cargar la referencia desde la API." : "Seleccione o ingrese una referencia.");
+      return;
+    }
+    const facility = facilities.find((item) => item.id === selectedFacility);
+    if (!facility || regionKey(facility.region) !== selectedRegion) {
+      toast.error("La instalación no corresponde a la región seleccionada.");
+      return;
+    }
+    const added = await onAdd({
+      id: null,
+      region: facility.region || "Sin región",
+      instalacion_id: selectedFacility,
+      descripcion,
+      area_responsable: selectedArea as ScheduledWorkArea,
+      supervisor_id: supervisorId === NO_SUPERVISOR ? null : supervisorId,
+      tipo_referencia: nationalArea ? referenceType : "texto",
+      numero_referencia: numeroReferencia,
+    });
+    if (added) {
+      setSupervisorId(NO_SUPERVISOR);
+      setReferenceValue("");
+      setFormKey((value) => value + 1);
+    }
+  };
+
+  return <Card>
+    <CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Agregar trabajo</CardTitle></CardHeader>
+    <CardContent>
+      <form key={formKey} onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Filter label="Región · filtra la tabla">
+            <Select value={selectedRegion} onValueChange={onRegionChange}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona región" /></SelectTrigger>
+              <SelectContent><SelectItem value={ALL}>Todas las regiones</SelectItem>{regions.map((region) => <SelectItem key={region} value={region}>{regionLabel(region)}</SelectItem>)}</SelectContent>
+            </Select>
+          </Filter>
+          <Filter label="Instalación · filtra la tabla">
+            <Select value={selectedFacility} onValueChange={onFacilityChange}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona instalación" /></SelectTrigger>
+              <SelectContent><SelectItem value={ALL}>Todas las instalaciones</SelectItem>{regionFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent>
+            </Select>
+          </Filter>
+          <Filter label="Área responsable · filtra la tabla">
+            <Select value={selectedArea} onValueChange={(value) => { onAreaChange(value); setReferenceType(value === GESTION_NACIONAL ? "requisicion" : "texto"); setReferenceValue(""); }}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona área" /></SelectTrigger>
+              <SelectContent><SelectItem value={ALL}>Todas las áreas</SelectItem>{AREAS.map((area) => <SelectItem key={area} value={area}>{area}</SelectItem>)}</SelectContent>
+            </Select>
+          </Filter>
+          <Field label="Supervisor (opcional)">
+            <Select value={supervisorId} onValueChange={setSupervisorId}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Sin supervisor" /></SelectTrigger>
+              <SelectContent><SelectItem value={NO_SUPERVISOR}>Sin supervisor</SelectItem>{supervisors.map((supervisor) => <SelectItem key={supervisor.id} value={supervisor.id}>{supervisor.nombre}</SelectItem>)}</SelectContent>
+            </Select>
+            {showAddSupervisor ? <div className="flex gap-2"><Input aria-label="Nombre del nuevo supervisor" value={newSupervisorName} onChange={(event) => setNewSupervisorName(event.target.value)} maxLength={160} placeholder="Nombre del supervisor" /><Button type="button" variant="outline" onClick={() => void addSupervisor()} disabled={addSupervisorMutation.isPending || !newSupervisorName.trim()}>{addSupervisorMutation.isPending ? "Agregando…" : "Guardar"}</Button></div>
+              : <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddSupervisor(true)}><Plus className="mr-1 h-4 w-4" />Agregar supervisor</Button>}
+          </Field>
+          {nationalArea ? <>
+            <Field label="Tipo de referencia"><Select value={referenceType} onValueChange={(value) => { setReferenceType(value as ScheduledWorkReferenceType); setReferenceValue(""); }}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="requisicion">Requisición</SelectItem><SelectItem value="vale">Vale</SelectItem></SelectContent></Select></Field>
+            <Field label={referenceType === "vale" ? "Vale" : "Requisición"}>
+              <Select value={referenceValue} onValueChange={setReferenceValue}>
+                <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona una referencia" /></SelectTrigger>
+                <SelectContent>{referenceType === "requisicion"
+                  ? requisitions.map((requisition) => { const key = requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`; return <SelectItem key={key} value={key}>{key} · {requisition.solicitante}</SelectItem>; })
+                  : vouchers.map((voucher) => <SelectItem key={voucher.displayKey} value={voucher.displayKey}>Vale {voucher.displayKey} · {voucher.applicant || "Solicitante no disponible"}</SelectItem>)}</SelectContent>
+              </Select>
+              {referenceLoading && <p className="text-xs text-muted-foreground">Cargando referencias…</p>}
+              {referenceError && <p className="text-xs text-destructive">No se pudieron cargar las opciones de la API.</p>}
+            </Field>
+          </> : <Field label="Número de requisición o vale"><Input name="numero_referencia" maxLength={180} required placeholder="Escribe el número de referencia" /></Field>}
+        </div>
+        <Field label="Descripción del trabajo"><Textarea name="descripcion" maxLength={3000} rows={3} required placeholder="Describe el trabajo programado" /></Field>
+        <div className="flex justify-end"><Button type="submit" disabled={isPending || selectedRegion === ALL || selectedFacility === ALL || selectedArea === ALL || (nationalArea && referenceLoading)}><Plus className="h-4 w-4" />{isPending ? "Agregando…" : "Agregar"}</Button></div>
+      </form>
+    </CardContent>
+  </Card>;
+};
 
 const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors, canEdit, isPending, onSave }: {
   open: boolean;
@@ -368,7 +548,6 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
   const [selectedRegion, setSelectedRegion] = useState(regionKey(initialFacility?.region));
   const [selectedFacility, setSelectedFacility] = useState(work?.instalacion_id ?? facilities[0]?.id ?? "");
   const [area, setArea] = useState<ScheduledWorkArea>(work?.area_responsable ?? AREAS[1]);
-  const [state, setState] = useState<ScheduledWorkState>(work?.estado ?? "pendiente");
   const [supervisorId, setSupervisorId] = useState(work?.supervisor_id ?? NO_SUPERVISOR);
   const [showAddSupervisor, setShowAddSupervisor] = useState(false);
   const [newSupervisorName, setNewSupervisorName] = useState("");
@@ -386,7 +565,6 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
   const referenceLoading = referenceType === "requisicion" ? requisitionsQuery.isLoading : vouchersQuery.isLoading;
   const referenceError = referenceType === "requisicion" ? requisitionsQuery.isError : vouchersQuery.isError;
   const nationalArea = area === GESTION_NACIONAL;
-  const today = getGuatemalaToday();
 
   const addSupervisor = async () => {
     const name = newSupervisorName.trim();
@@ -405,15 +583,13 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const fechaInicio = String(form.get("fecha_inicio") ?? "");
-    const fechaFin = String(form.get("fecha_fin") ?? "");
     const descripcion = String(form.get("descripcion") ?? "").trim();
     const numeroReferencia = nationalArea
       ? (referenceType === "requisicion" ? requisitionMap.get(referenceValue) && referenceValue : voucherMap.get(referenceValue) && referenceValue) ?? (existingReference ? referenceValue : "")
       : String(form.get("numero_referencia") ?? "").trim();
 
-    if (!selectedFacility || !fechaInicio || !fechaFin || fechaFin < fechaInicio) {
-      toast.error("Seleccione una instalación y un rango de fechas válido.");
+    if (!selectedFacility) {
+      toast.error("Seleccione una instalación.");
       return;
     }
     if (!descripcion) {
@@ -439,14 +615,11 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
       id: work?.id ?? null,
       region: facility.region || "Sin región",
       instalacion_id: selectedFacility,
-      fecha_inicio: fechaInicio,
-      fecha_fin: fechaFin,
       descripcion,
       area_responsable: area,
       supervisor_id: supervisorId === NO_SUPERVISOR ? null : supervisorId,
       tipo_referencia: nationalArea ? referenceType : "texto",
       numero_referencia: numeroReferencia,
-      estado: state,
     });
   };
 
@@ -457,8 +630,6 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Región"><Select value={selectedRegion} onValueChange={(value) => { setSelectedRegion(value); setSelectedFacility(facilities.find((facility) => regionKey(facility.region) === value)?.id ?? ""); }}><SelectTrigger className="w-full"><SelectValue placeholder="Selecciona región" /></SelectTrigger><SelectContent>{formRegions.map((region) => <SelectItem key={region} value={region}>{regionLabel(region)}</SelectItem>)}</SelectContent></Select></Field>
           <Field label="Instalación"><Select value={selectedFacility} onValueChange={setSelectedFacility}><SelectTrigger className="w-full"><SelectValue placeholder="Selecciona instalación" /></SelectTrigger><SelectContent>{facilitiesInRegion.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent></Select></Field>
-          <Field label="Fecha de inicio"><Input name="fecha_inicio" type="date" defaultValue={work?.fecha_inicio ?? today} required /></Field>
-          <Field label="Fecha de fin"><Input name="fecha_fin" type="date" defaultValue={work?.fecha_fin ?? today} min={undefined} required /></Field>
           <Field label="Área responsable"><Select value={area} onValueChange={(value) => { setArea(value as ScheduledWorkArea); setReferenceType(value === GESTION_NACIONAL ? "requisicion" : "texto"); setReferenceValue(""); }}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{AREAS.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent></Select></Field>
           <Field label="Supervisor (opcional)"><Select value={supervisorId} onValueChange={setSupervisorId}><SelectTrigger className="w-full"><SelectValue placeholder="Sin supervisor" /></SelectTrigger><SelectContent><SelectItem value={NO_SUPERVISOR}>Sin supervisor</SelectItem>{supervisors.map((supervisor) => <SelectItem key={supervisor.id} value={supervisor.id}>{supervisor.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="supervisor_id" value={supervisorId === NO_SUPERVISOR ? "" : supervisorId} />{canEdit && <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddSupervisor((current) => !current)}><Plus className="mr-1 h-4 w-4" />Agregar supervisor</Button>}{showAddSupervisor && <div className="flex gap-2"><Input aria-label="Nombre del nuevo supervisor" value={newSupervisorName} onChange={(event) => setNewSupervisorName(event.target.value)} maxLength={160} placeholder="Nombre del supervisor" /><Button type="button" variant="outline" onClick={() => void addSupervisor()} disabled={addSupervisorMutation.isPending || !newSupervisorName.trim()}>{addSupervisorMutation.isPending ? "Agregando…" : "Agregar"}</Button></div>}</Field>
           {nationalArea ? <>
@@ -480,11 +651,42 @@ const ScheduledWorkDialog = ({ open, onOpenChange, work, facilities, supervisors
               {referenceError && <p className="text-xs text-destructive">No se pudieron cargar las opciones de la API.</p>}
             </Field>
           </> : <Field label="Número de requisición o vale"><Input name="numero_referencia" maxLength={180} defaultValue={work?.tipo_referencia === "texto" ? work.numero_referencia : ""} required placeholder="Escribe el número de referencia" /></Field>}
-          <Field label="Estado"><Select value={state} onValueChange={(value) => setState(value as ScheduledWorkState)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{STATES.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></Field>
         </div>
         <Field label="Descripción del trabajo"><Textarea name="descripcion" defaultValue={work?.descripcion ?? ""} maxLength={3000} rows={4} required placeholder="Describe los trabajos programados" /></Field>
         {(referenceLoading && nationalArea) && <p className="text-sm text-muted-foreground">Cargando información de requisiciones y vales…</p>}
-        <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button><Button type="submit" disabled={isPending || !selectedFacility || (nationalArea && referenceLoading)}>{isPending ? "Revisando…" : work ? "Guardar cambios" : "Programar trabajo"}</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button><Button type="submit" disabled={isPending || !selectedFacility || (nationalArea && referenceLoading)}>{isPending ? "Guardando…" : "Guardar cambios"}</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>;
+};
+
+const ScheduledWorkDatesDialog = ({ work, isPending, onOpenChange, onSave }: {
+  work: ScheduledWork | null;
+  isPending: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave: (input: ScheduledWorkScheduledDatesInput) => void;
+}) => {
+  const [fechaInicio, setFechaInicio] = useState(work?.fecha_inicio ?? "");
+  const [fechaFin, setFechaFin] = useState(work?.fecha_fin ?? "");
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!work || !fechaInicio || !fechaFin) {
+      toast.error("Ingrese la fecha programada de inicio y de fin.");
+      return;
+    }
+    if (fechaFin < fechaInicio) {
+      toast.error("La fecha final debe ser igual o posterior a la inicial.");
+      return;
+    }
+    onSave({ id: work.id, fecha_inicio: fechaInicio, fecha_fin: fechaFin });
+  };
+  return <Dialog open={Boolean(work)} onOpenChange={onOpenChange}>
+    <DialogContent className="sm:max-w-lg">
+      <DialogHeader><DialogTitle>Fechas programadas</DialogTitle><DialogDescription>{work?.descripcion}. Registra el inicio y el fin del trabajo.</DialogDescription></DialogHeader>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Field label="Fecha programada de inicio"><Input type="date" value={fechaInicio} onChange={(event) => setFechaInicio(event.target.value)} required /></Field>
+        <Field label="Fecha programada de fin"><Input type="date" value={fechaFin} min={fechaInicio || undefined} onChange={(event) => setFechaFin(event.target.value)} required /></Field>
+        <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>Cancelar</Button><Button type="submit" disabled={isPending}>{isPending ? "Guardando…" : "Guardar fechas"}</Button></DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

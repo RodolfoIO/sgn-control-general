@@ -3,21 +3,19 @@ export type ScheduledWorkArea =
   | "Subgerencia de Mantenimiento de Proyectos de Infraestructura"
   | "Subgerencia de Planificación de Proyectos de Infraestructura";
 
-export type ScheduledWorkState = "pendiente" | "ejecucion_confirmada" | "finalizado";
 export type ScheduledWorkReferenceType = "requisicion" | "vale" | "texto";
 
 export interface ScheduledWork {
   id: string;
   instalacion_id: string;
   region: string;
-  fecha_inicio: string;
-  fecha_fin: string;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
   descripcion: string;
   area_responsable: ScheduledWorkArea;
   supervisor_id: string | null;
   tipo_referencia: ScheduledWorkReferenceType;
   numero_referencia: string;
-  estado: ScheduledWorkState;
   fecha_real_inicio: string | null;
   fecha_real_fin: string | null;
   registrado_por: string;
@@ -32,14 +30,17 @@ export interface ScheduledWorkInput {
   id: string | null;
   region: string;
   instalacion_id: string;
-  fecha_inicio: string;
-  fecha_fin: string;
   descripcion: string;
   area_responsable: ScheduledWorkArea;
   supervisor_id: string | null;
   tipo_referencia: ScheduledWorkReferenceType;
   numero_referencia: string;
-  estado: ScheduledWorkState;
+}
+
+export interface ScheduledWorkScheduledDatesInput {
+  id: string;
+  fecha_inicio: string;
+  fecha_fin: string;
 }
 
 export interface ScheduledWorkSupervisor {
@@ -57,7 +58,6 @@ export interface ScheduledWorkFilters {
   dateFrom: string;
   dateTo: string;
   area: ScheduledWorkArea | null;
-  state: ScheduledWorkState | null;
 }
 
 export interface ScheduledWorkPage {

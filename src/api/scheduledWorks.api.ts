@@ -5,6 +5,7 @@ import type {
   ScheduledWorkInput,
   ScheduledWorkOverlaps,
   ScheduledWorkPage,
+  ScheduledWorkScheduledDatesInput,
   ScheduledWorkSupervisor,
 } from "@/interfaces/scheduledWork.interface";
 
@@ -37,16 +38,16 @@ export const fetchScheduledWorks = async (filters: ScheduledWorkFilters): Promis
     .from("trabajos_programados")
     .select("*", { count: "exact" })
     .in("instalacion_id", filters.facilityIds)
-    .order("fecha_inicio", { ascending: true })
+    .order("fecha_inicio", { ascending: true, nullsFirst: false })
     .order("creado_at", { ascending: false })
     .order("id", { ascending: false });
 
   const term = filters.search.trim().replace(/[(),.\\]/g, "\\$&");
   if (term) request = request.or(`descripcion.ilike.%${term}%,numero_referencia.ilike.%${term}%`);
   if (filters.area) request = request.eq("area_responsable", filters.area);
-  if (filters.state) request = request.eq("estado", filters.state);
   if (filters.dateFrom || filters.dateTo) {
     request = request
+      .not("fecha_inicio", "is", null)
       .lte("fecha_inicio", filters.dateTo || filters.dateFrom)
       .gte("fecha_fin", filters.dateFrom || filters.dateTo);
   }
@@ -80,14 +81,25 @@ export const saveScheduledWork = async (input: ScheduledWorkInput, forceOverlap 
     p_id: input.id,
     p_region: input.region,
     p_instalacion_id: input.instalacion_id,
-    p_fecha_inicio: input.fecha_inicio,
-    p_fecha_fin: input.fecha_fin,
     p_descripcion: input.descripcion,
     p_area_responsable: input.area_responsable,
     p_supervisor_id: input.supervisor_id,
     p_tipo_referencia: input.tipo_referencia,
     p_numero_referencia: input.numero_referencia,
-    p_estado: input.estado,
+    p_forzar_traslape: forceOverlap,
+  });
+  if (error) throw error;
+  return (data?.[0] ?? data) as ScheduledWork;
+};
+
+export const updateScheduledWorkScheduledDates = async (
+  input: ScheduledWorkScheduledDatesInput,
+  forceOverlap = false,
+): Promise<ScheduledWork> => {
+  const { data, error } = await supabase.rpc("trabajos_actualizar_fechas_programadas", {
+    p_id: input.id,
+    p_fecha_inicio: input.fecha_inicio,
+    p_fecha_fin: input.fecha_fin,
     p_forzar_traslape: forceOverlap,
   });
   if (error) throw error;

@@ -7,8 +7,9 @@ import {
   fetchScheduledWorks,
   saveScheduledWork,
   updateScheduledWorkRealDates,
+  updateScheduledWorkScheduledDates,
 } from "@/api/scheduledWorks.api";
-import type { ScheduledWorkFilters, ScheduledWorkInput } from "@/interfaces/scheduledWork.interface";
+import type { ScheduledWorkFilters, ScheduledWorkInput, ScheduledWorkScheduledDatesInput } from "@/interfaces/scheduledWork.interface";
 
 const SCHEDULED_WORKS_KEY = ["scheduled-infrastructure-works"] as const;
 
@@ -61,6 +62,15 @@ export const useUpdateScheduledWorkRealDatesMutation = () => {
       fechaRealInicio: string | null;
       fechaRealFin: string | null;
     }) => updateScheduledWorkRealDates(id, fechaRealInicio, fechaRealFin),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SCHEDULED_WORKS_KEY }),
+  });
+};
+
+export const useUpdateScheduledWorkScheduledDatesMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ values, forceOverlap }: { values: ScheduledWorkScheduledDatesInput; forceOverlap?: boolean }) =>
+      updateScheduledWorkScheduledDates(values, forceOverlap),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SCHEDULED_WORKS_KEY }),
   });
 };
