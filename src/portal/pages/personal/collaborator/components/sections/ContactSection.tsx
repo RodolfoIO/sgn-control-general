@@ -31,13 +31,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const optionalEmail = z
+  .string()
+  .email("Ingresa un correo válido.")
+  .or(z.literal(""))
+  .optional()
+  .default("");
+
 const schema = z.object({
-  correo_personal: z.string().optional().default(""),
+  correo_personal: optionalEmail,
   telefono_personal: z.string().optional().default(""),
   direccion: z.string().optional().default(""),
   municipio: z.string().optional().default(""),
   departamento: z.string().optional().default(""),
-  correo_institucional: z.string().optional().default(""),
+  correo_institucional: optionalEmail,
   telefono_institucional: z.string().optional().default(""),
 });
 type FormValues = z.output<typeof schema>;
@@ -55,7 +62,7 @@ const getFormValues = (data?: Contacto | null): FormValues => ({
 interface Props {
   data: Contacto | null;
   canEdit?: boolean;
-  onSave: (data: Partial<Contacto>) => void;
+  onSave: (data: Partial<Contacto>) => Promise<void>;
 }
 
 export default function ContactSection({ data, canEdit, onSave }: Props) {
@@ -69,15 +76,25 @@ export default function ContactSection({ data, canEdit, onSave }: Props) {
     setOpen(true);
   };
 
-  const handleSubmit = (values: FormValues) => {
-    if (!data) return;
-
-    onSave({
-      ...values,
-      id: data.id,
-    });
-    setOpen(false);
-    toast("Información de contacto actualizada.");
+  const handleSubmit = async (values: FormValues) => {
+    try {
+      await onSave({
+        ...values,
+        ...(data?.id ? { id: data.id } : {}),
+      });
+      setOpen(false);
+      toast.success("Información de contacto guardada.");
+    } catch (error) {
+      const description =
+        error instanceof Error
+          ? error.message
+          : error && typeof error === "object" && "message" in error
+            ? String(error.message)
+            : "Intenta nuevamente.";
+      toast.error("No se pudo guardar la información de contacto.", {
+        description,
+      });
+    }
   };
 
   return (
@@ -116,6 +133,7 @@ export default function ContactSection({ data, canEdit, onSave }: Props) {
             <form
               onSubmit={form.handleSubmit(handleSubmit)}
               className="space-y-4"
+              noValidate
             >
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -273,7 +291,9 @@ export default function ContactSection({ data, canEdit, onSave }: Props) {
                 >
                   Cancelar
                 </Button>
-                <Button type="submit">Guardar</Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Guardando..." : "Guardar"}
+                </Button>
               </DialogFooter>
             </form>
           </Form>

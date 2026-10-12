@@ -11,7 +11,10 @@ import {
   useContactInformationMutation,
   usePersonalInformationMutation,
 } from "@/queries/personal/useCollaboratorQuery";
-import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
+import type {
+  Collaborator,
+  Contacto,
+} from "@/interfaces/personal/collaborator.interface";
 import ContactSection from "./sections/ContactSection";
 import EmergencyContactsSection from "./sections/EmergencyContactsSection";
 import { Badge } from "@/components/ui/badge";
@@ -75,8 +78,10 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
     updatePersonalInformation.mutate(payload);
   };
 
-  const handleContactInformation = (payload: Partial<Collaborator>) => {
-    updateContactInformation.mutate(payload);
+  const handleContactInformation = async (
+    payload: Partial<Contacto>,
+  ): Promise<void> => {
+    await updateContactInformation.mutateAsync(payload);
   };
   return (
     <div className="flex flex-col h-full">
