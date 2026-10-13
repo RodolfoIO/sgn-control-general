@@ -4,6 +4,12 @@ export type ScheduledWorkArea =
   | "Subgerencia de Planificación de Proyectos de Infraestructura";
 
 export type ScheduledWorkReferenceType = "requisicion" | "vale" | "texto";
+export type ScheduledWorkStatus =
+  | "En espera de fecha de inicio"
+  | "A la espera de inicio"
+  | "Fuera de tiempo"
+  | "En ejecución"
+  | "Finalizado";
 
 export interface ScheduledWork {
   id: string;
@@ -58,6 +64,8 @@ export interface ScheduledWorkFilters {
   dateFrom: string;
   dateTo: string;
   area: ScheduledWorkArea | null;
+  status: ScheduledWorkStatus | null;
+  today: string;
 }
 
 export interface ScheduledWorkPage {

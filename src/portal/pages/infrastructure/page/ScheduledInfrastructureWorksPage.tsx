@@ -32,6 +32,7 @@ import type {
   ScheduledWorkOverlaps,
   ScheduledWorkReferenceType,
   ScheduledWorkScheduledDatesInput,
+  ScheduledWorkStatus,
   ScheduledWorkSupervisor,
 } from "@/interfaces/scheduledWork.interface";
 import { useAuthStore } from "@/store/auth.store";
@@ -46,6 +47,13 @@ const AREAS: ScheduledWorkArea[] = [
   GESTION_NACIONAL,
   "Subgerencia de Mantenimiento de Proyectos de Infraestructura",
   "Subgerencia de Planificación de Proyectos de Infraestructura",
+];
+const STATUSES: ScheduledWorkStatus[] = [
+  "En espera de fecha de inicio",
+  "A la espera de inicio",
+  "Fuera de tiempo",
+  "En ejecución",
+  "Finalizado",
 ];
 const getErrorCode = (error: unknown) =>
   error && typeof error === "object" && "code" in error ? String(error.code) : "";
@@ -94,6 +102,7 @@ const ScheduledInfrastructureWorksPage = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState(ALL);
   const [page, setPage] = useState(0);
   const [today, setToday] = useState(getGuatemalaToday);
   const [editing, setEditing] = useState<ScheduledWork | null>(null);
@@ -128,6 +137,8 @@ const ScheduledInfrastructureWorksPage = () => {
     dateFrom,
     dateTo,
     area: selectedArea === ALL ? null : selectedArea as ScheduledWorkArea,
+    status: selectedStatus === ALL ? null : selectedStatus as ScheduledWorkStatus,
+    today,
   });
   const saveMutation = useSaveScheduledWorkMutation();
   const overlapsMutation = useScheduledWorkOverlapsMutation();
@@ -292,7 +303,7 @@ const ScheduledInfrastructureWorksPage = () => {
         onAdd={handleAdd}
       />}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Filter label="Buscar">
           <Input value={searchText} onChange={(event) => { setSearchText(event.target.value); setPage(0); }} placeholder="Descripción o referencia" />
         </Filter>
@@ -302,7 +313,13 @@ const ScheduledInfrastructureWorksPage = () => {
         <Filter label="Hasta fecha programada">
           <Input type="date" value={dateTo} onChange={(event) => { setDateTo(event.target.value); setPage(0); }} />
         </Filter>
-        {invalidDateRange && <p className="text-sm text-destructive sm:col-span-2 lg:col-span-3">La fecha final debe ser igual o posterior a la inicial.</p>}
+        <Filter label="Estatus">
+          <Select value={selectedStatus} onValueChange={(value) => { setSelectedStatus(value); setPage(0); }}>
+            <SelectTrigger className="w-full"><SelectValue placeholder="Todos los estatus" /></SelectTrigger>
+            <SelectContent><SelectItem value={ALL}>Todos los estatus</SelectItem>{STATUSES.map((status) => <SelectItem key={status} value={status}>{status}</SelectItem>)}</SelectContent>
+          </Select>
+        </Filter>
+        {invalidDateRange && <p className="text-sm text-destructive sm:col-span-2 lg:col-span-4">La fecha final debe ser igual o posterior a la inicial.</p>}
       </section>
 
       <Card>

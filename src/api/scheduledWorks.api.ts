@@ -44,6 +44,31 @@ export const fetchScheduledWorks = async (filters: ScheduledWorkFilters): Promis
   const term = filters.search.trim().replace(/[(),.\\]/g, "\\$&");
   if (term) request = request.or(`descripcion.ilike.%${term}%,numero_referencia.ilike.%${term}%`);
   if (filters.area) request = request.eq("area_responsable", filters.area);
+  switch (filters.status) {
+    case "En espera de fecha de inicio":
+      request = request.is("fecha_inicio", null).is("fecha_fin", null).is("fecha_real_fin", null);
+      break;
+    case "A la espera de inicio":
+      request = request
+        .gte("fecha_inicio", filters.today)
+        .is("fecha_real_inicio", null)
+        .is("fecha_real_fin", null);
+      break;
+    case "Fuera de tiempo":
+      request = request
+        .is("fecha_real_fin", null)
+        .or(`and(fecha_real_inicio.is.null,fecha_inicio.lt.${filters.today}),and(fecha_real_inicio.not.is.null,fecha_fin.lt.${filters.today})`);
+      break;
+    case "En ejecución":
+      request = request
+        .not("fecha_real_inicio", "is", null)
+        .is("fecha_real_fin", null)
+        .gte("fecha_fin", filters.today);
+      break;
+    case "Finalizado":
+      request = request.not("fecha_real_fin", "is", null);
+      break;
+  }
   if (filters.dateFrom || filters.dateTo) {
     request = request
       .not("fecha_inicio", "is", null)
