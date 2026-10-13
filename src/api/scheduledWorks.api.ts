@@ -38,7 +38,6 @@ export const fetchScheduledWorks = async (filters: ScheduledWorkFilters): Promis
     .from("trabajos_programados")
     .select("*", { count: "exact" })
     .in("instalacion_id", filters.facilityIds)
-    .order("fecha_inicio", { ascending: true, nullsFirst: false })
     .order("creado_at", { ascending: false })
     .order("id", { ascending: false });
 
