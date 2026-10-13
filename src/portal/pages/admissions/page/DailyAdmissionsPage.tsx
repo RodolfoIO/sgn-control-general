@@ -201,7 +201,6 @@ const DailyAdmissionsPage = () => {
           <h1 className="mt-1 text-3xl font-semibold capitalize">Ingresos diarios</h1>
           <p className="mt-2 text-muted-foreground">Registra y consulta los ingresos por instalación deportiva.</p>
         </div>
-        {canEdit && <Button onClick={() => openCreate()}><Plus />Nuevo reporte</Button>}
       </header>
 
       <section className="grid gap-4 md:grid-cols-2">
