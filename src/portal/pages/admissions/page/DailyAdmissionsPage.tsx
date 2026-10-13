@@ -332,7 +332,7 @@ const DailyAdmissionsPage = () => {
                         <td className="px-3 py-3">{report?.registrado_nombre ?? "—"}</td>
                         <td className="px-3 py-3">{report?.actualizado_nombre ?? "—"}</td>
                         <td className="px-3 py-3 text-right">
-                          {report && <div className="inline-flex gap-1">{canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar reporte ${date}`} onClick={() => openEdit(report)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar reporte ${date}`} onClick={() => void handleDelete(report)}><Trash2 className="text-destructive" /></Button>}</div>}
+                          {report && <div className="inline-flex gap-1">{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Editar reporte ${date}`} title="Editar cantidades" onClick={() => openEdit(report)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar reporte ${date}`} onClick={() => void handleDelete(report)}><Trash2 className="text-destructive" /></Button>}</div>}
                           {!report && canEdit && isElapsed && <Button variant="outline" size="sm" onClick={() => openCreate(date)}>Registrar</Button>}
                         </td>
                       </tr>
