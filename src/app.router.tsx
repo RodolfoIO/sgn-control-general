@@ -81,8 +81,8 @@ export const appRouter = createHashRouter([
       { path: "ingresos-diarios", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><DailyAdmissionsPage /></PermissionRoute> },
       { path: "ingresos-mensuales", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><MonthlyAdmissionsPage /></PermissionRoute> },
       { path: "eventos-autorizados", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><AuthorizedEventsPage /></PermissionRoute> },
-      { path: "autorizaciones-eventos", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><EventAuthorizationsPage /></PermissionRoute> },
-      { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><DafaAvailabilityPage /></PermissionRoute> },
+      { path: "autorizaciones-eventos", element: <PermissionRoute page={PAGE_PERMISSIONS.eventAuthorizations}><EventAuthorizationsPage /></PermissionRoute> },
+      { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.availabilityVerification}><DafaAvailabilityPage /></PermissionRoute> },
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [

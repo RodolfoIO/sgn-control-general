@@ -101,8 +101,8 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Calendario de eventos", items: [
     { name: PAGE_PERMISSIONS.authorizedEvents, title: "Eventos autorizados", url: "/home/eventos-autorizados", icon: CalendarCheck2, requiresExplicitPermission: true },
-    { name: PAGE_PERMISSIONS.authorizedEvents, title: "Autorizaciones", url: "/home/autorizaciones-eventos", icon: ClipboardList, requiresExplicitPermission: true },
-    { name: PAGE_PERMISSIONS.authorizedEvents, title: "Verificación de disponibilidades", url: "/home/verificacion-disponibilidad", icon: CalendarCheck2, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.eventAuthorizations, title: "Autorizaciones", url: "/home/autorizaciones-eventos", icon: ClipboardList, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.availabilityVerification, title: "Verificación de disponibilidades", url: "/home/verificacion-disponibilidad", icon: CalendarCheck2, requiresExplicitPermission: true },
   ] },
   { title: "Intervenciones", items: [
     { name: PAGE_PERMISSIONS.scheduledInfrastructureWorks, title: "Trabajos programados", url: "/home/trabajos-programados", icon: ClipboardList, requiresExplicitPermission: true },

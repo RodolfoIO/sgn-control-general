@@ -59,7 +59,7 @@ const describeError = (error: unknown) => error instanceof Error ? error.message
 
 const DafaAvailabilityPage = () => {
   const user = useAuthStore((state) => state.user);
-  const { canEdit } = useGetPermissionsByPage(PAGE_PERMISSIONS.authorizedEvents, user);
+  const { canEdit } = useGetPermissionsByPage(PAGE_PERMISSIONS.availabilityVerification, user);
   const facilitiesQuery = useFacilitiesQuery();
   const allFacilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
   const facilities = useMemo(() => getFacilitiesAvailableToUser(allFacilities, user), [allFacilities, user]);

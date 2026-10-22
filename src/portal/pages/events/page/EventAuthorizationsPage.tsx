@@ -45,7 +45,8 @@ const requestMonth = (request: DafaRequest, assignment?: { fecha_inicio: string 
 
 const EventAuthorizationsPage = () => {
   const user = useAuthStore((state) => state.user);
-  const { canEdit } = useGetPermissionsByPage(PAGE_PERMISSIONS.authorizedEvents, user);
+  const { canEdit: canEditEvents } = useGetPermissionsByPage(PAGE_PERMISSIONS.authorizedEvents, user);
+  const { canView: canVerifyAvailability } = useGetPermissionsByPage(PAGE_PERMISSIONS.availabilityVerification, user);
   const initialRange = useMemo(() => getInitialRange(), []);
   const [dateFrom, setDateFrom] = useState(initialRange.from);
   const [dateTo, setDateTo] = useState(initialRange.to);
@@ -132,7 +133,7 @@ const EventAuthorizationsPage = () => {
                       <div className="space-y-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Solicitud {request.solicitud}</h3><Badge variant="secondary">Sistema DAFA · ID {request.id}</Badge></div><p className="text-sm text-muted-foreground">{request.Estado} · {request.Solicitante || "Sin solicitante"}</p></div>
                       <div className="text-sm"><p className="font-medium">{facility?.nombre_instalacion ?? (assignment ? "Instalación fuera de tu alcance" : "Instalación pendiente de verificar")}</p><p className="text-muted-foreground">{assignment ? `${formatDate(assignment.fecha_inicio)} – ${formatDate(assignment.fecha_fin)}` : `Ingreso UA: ${formatDate(request["Fecha ingreso UA"])}`}</p></div>
                       <div className="text-sm"><p>{request.Servicio}</p><p className="text-muted-foreground">{entity?.nombre ?? "Entidad sin catálogo"} · {sport?.nombre ?? (request.FADN === "Comité Paralímpico Guatemalteco" ? "Deporte por definir" : "Deporte sin catálogo")}</p></div>
-                      {registered ? <Badge variant="outline">Evento registrado</Badge> : assignment ? canEdit ? <Button asChild><Link to={`/home/eventos-autorizados?completar_dafa_id=${request.id}`}><ClipboardCheck />Completar evento</Link></Button> : <Badge variant="outline">Pendiente de completar</Badge> : <Button asChild variant="outline"><Link to="/home/verificacion-disponibilidad"><CalendarCheck2 />Verificar disponibilidad</Link></Button>}
+                      {registered ? <Badge variant="outline">Evento registrado</Badge> : assignment ? canEditEvents ? <Button asChild><Link to={`/home/eventos-autorizados?completar_dafa_id=${request.id}`}><ClipboardCheck />Completar evento</Link></Button> : <Badge variant="outline">Pendiente de completar</Badge> : canVerifyAvailability ? <Button asChild variant="outline"><Link to="/home/verificacion-disponibilidad"><CalendarCheck2 />Verificar disponibilidad</Link></Button> : <Badge variant="outline">Pendiente de verificar</Badge>}
                     </article>
                   );
                 })}

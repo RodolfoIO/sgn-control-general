@@ -11,6 +11,8 @@ export const PAGE_PERMISSIONS = {
   inventoryMaintenance: "mantenimientos de bienes",
   dailyAdmissions: "control diario de ingresos",
   authorizedEvents: "control de eventos autorizados",
+  eventAuthorizations: "autorizaciones de eventos",
+  availabilityVerification: "verificación de disponibilidades",
   scheduledInfrastructureWorks: "trabajos programados de infraestructura",
 } as const;
 
