@@ -45,6 +45,7 @@ import DailyAdmissionsPage from "./portal/pages/admissions/page/DailyAdmissionsP
 import MonthlyAdmissionsPage from "./portal/pages/admissions/page/MonthlyAdmissionsPage";
 import AuthorizedEventsPage from "./portal/pages/events/page/AuthorizedEventsPage";
 import ScheduledInfrastructureWorksPage from "./portal/pages/infrastructure/page/ScheduledInfrastructureWorksPage";
+import DafaAvailabilityPage from "./portal/pages/events/page/DafaAvailabilityPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -79,6 +80,7 @@ export const appRouter = createHashRouter([
       { path: "ingresos-diarios", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><DailyAdmissionsPage /></PermissionRoute> },
       { path: "ingresos-mensuales", element: <PermissionRoute page={PAGE_PERMISSIONS.dailyAdmissions}><MonthlyAdmissionsPage /></PermissionRoute> },
       { path: "eventos-autorizados", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><AuthorizedEventsPage /></PermissionRoute> },
+      { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.authorizedEvents}><DafaAvailabilityPage /></PermissionRoute> },
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [

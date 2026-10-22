@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { BarChart3, CalendarDays, Check, CircleAlert, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { BarChart3, CalendarDays, Check, CircleAlert, Pencil, Trash2, Users } from "lucide-react";
 import { Bar } from "react-chartjs-2";
 import {
   BarElement,

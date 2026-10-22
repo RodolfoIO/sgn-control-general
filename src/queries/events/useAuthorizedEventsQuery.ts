@@ -12,6 +12,7 @@ import {
 } from "@/api/events/authorizedEvents.api";
 import type { AuthorizedEventInput } from "@/interfaces/events/authorizedEvent.interface";
 import type { AuthorizedEventFilters } from "@/api/events/authorizedEvents.api";
+import { usePendingDafaRequestsQuery } from "@/queries/events/useDafaRequestsQuery";
 
 const EVENTS_KEY = ["authorized-events"] as const;
 const retryEventQuery = (failureCount: number, error: unknown) => {
@@ -70,12 +71,19 @@ export const useAuthorizedEventsQuery = (filters: AuthorizedEventFilters) =>
     retry: retryEventQuery,
   });
 
+export { usePendingDafaRequestsQuery };
+
 export const useCreateAuthorizedEventMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ values, forceOverlap }: { values: AuthorizedEventInput; forceOverlap?: boolean }) =>
       createAuthorizedEvent(values, forceOverlap),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: EVENTS_KEY }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: EVENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ["dafa-requests"] }),
+      ]);
+    },
   });
 };
 
@@ -92,6 +100,11 @@ export const useDeleteAuthorizedEventMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteAuthorizedEvent,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: EVENTS_KEY }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: EVENTS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ["dafa-requests"] }),
+      ]);
+    },
   });
 };

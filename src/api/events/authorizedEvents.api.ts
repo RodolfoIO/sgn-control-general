@@ -143,6 +143,8 @@ const saveAuthorizedEvent = async (id: string | null, input: AuthorizedEventInpu
     p_tipo_entidad_id: input.tipo_entidad_id,
     p_es_internacional: input.es_internacional,
     p_nombre_evento: input.nombre_evento,
+    p_medio_solicitud: input.medio_solicitud,
+    p_solicitud_dafa_id: input.solicitud_dafa_id,
     p_forzar_traslape: forceOverlap,
   });
   if (error) throw error;
