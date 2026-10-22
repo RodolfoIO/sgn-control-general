@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, type FormEvent } from "react";
 import { CalendarCheck2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useSearchParams } from "react-router";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import type { AuthorizedEvent, AuthorizedEventInput, EventEntityType, EventFacility, EventType, Sport } from "@/interfaces/events/authorizedEvent.interface";
@@ -38,10 +39,6 @@ const ALL_SCOPES = "__todos__";
 const ALL_EVENT_TYPES = "__todos_los_tipos__";
 const EVENTS_PAGE_SIZE = 25;
 
-type EventListItem =
-  | { kind: "sgn"; sortDate: string; sortTime: string; event: AuthorizedEvent }
-  | { kind: "dafa"; sortDate: string; request: DafaRequestAssignment };
-
 const getErrorCode = (error: unknown) =>
   error && typeof error === "object" && "code" in error ? String(error.code) : "";
 const asMessage = (error: unknown) => getErrorCode(error) === "PGRST106"
@@ -67,6 +64,8 @@ const formatMonth = (value: string) => {
 };
 
 const AuthorizedEventsPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dafaCompletionId = searchParams.get("completar_dafa_id");
   const user = useAuthStore((state) => state.user);
   const { canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.authorizedEvents, user);
   const facilitiesQuery = useFacilitiesQuery();
@@ -101,6 +100,26 @@ const AuthorizedEventsPage = () => {
     const timeoutId = window.setTimeout(() => setDebouncedSearchText(searchText), 300);
     return () => window.clearTimeout(timeoutId);
   }, [searchText]);
+  const openDafaAuthorization = useEffectEvent((request: DafaRequestAssignment | undefined) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("completar_dafa_id");
+      return next;
+    }, { replace: true });
+    if (!request) {
+      toast.error("La autorización ya no está pendiente de completar.");
+      return;
+    }
+    setEditing(null);
+    setCompletingDafaRequest(request);
+    setDialogOpen(true);
+  });
+  useEffect(() => {
+    if (!dafaCompletionId || pendingDafaQuery.isLoading || pendingDafaQuery.isError) return;
+    const request = pendingDafaQuery.data?.find((item) => item.id === Number(dafaCompletionId));
+    const timeoutId = window.setTimeout(() => openDafaAuthorization(request), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [dafaCompletionId, pendingDafaQuery.data, pendingDafaQuery.isError, pendingDafaQuery.isLoading]);
   const eventsFacilities = useMemo(
     () => selectedRegion === ALL_REGIONS
       ? facilities
@@ -134,38 +153,13 @@ const AuthorizedEventsPage = () => {
   const sportMap = useMemo(() => new Map(sports.map((sport) => [sport.id, sport])), [sports]);
   const eventTypeMap = useMemo(() => new Map(eventTypes.map((type) => [type.id, type])), [eventTypes]);
   const entityTypeMap = useMemo(() => new Map(entityTypes.map((type) => [type.id, type])), [entityTypes]);
-  const pendingDafaRequests = useMemo(() => (pendingDafaQuery.data ?? []).filter((request) => {
-    const facilityVisible = facilityIds.includes(request.instalacion_id);
-    const matchesDateRange = (!dateFrom || request.fecha_fin >= dateFrom) && (!dateTo || request.fecha_inicio <= dateTo);
-    const requestText = `${request.solicitud} ${request.Solicitante ?? ""} ${request.FADN} ${request.Servicio ?? ""}`.toLocaleLowerCase("es-GT");
-    return facilityVisible && matchesDateRange && (!debouncedSearchText || requestText.includes(debouncedSearchText.toLocaleLowerCase("es-GT")));
-  }), [pendingDafaQuery.data, facilityIds, dateFrom, dateTo, debouncedSearchText]);
-  const eventsByMonth = useMemo(() => {
-    const items: EventListItem[] = [
-      ...events.map((event): EventListItem => ({
-        kind: "sgn",
-        sortDate: event.fecha_inicio,
-        sortTime: event.hora_inicio,
-        event,
-      })),
-      ...pendingDafaRequests.map((request): EventListItem => ({
-        kind: "dafa",
-        sortDate: request.fecha_inicio,
-        request,
-      })),
-    ].sort((left, right) => left.sortDate.localeCompare(right.sortDate) ||
-      (left.kind === "sgn" ? left.sortTime : "").localeCompare(right.kind === "sgn" ? right.sortTime : "") ||
-      (left.kind === "dafa" ? left.request.id : left.event.id).toString().localeCompare(
-        (right.kind === "dafa" ? right.request.id : right.event.id).toString(),
-      ));
-    return items.reduce<Array<{ month: string; items: EventListItem[] }>>((groups, item) => {
-      const month = item.sortDate.slice(0, 7);
-      const lastGroup = groups.at(-1);
-      if (lastGroup?.month === month) lastGroup.items.push(item);
-      else groups.push({ month, items: [item] });
-      return groups;
-    }, []);
-  }, [events, pendingDafaRequests]);
+  const eventsByMonth = useMemo(() => events.reduce<Array<{ month: string; events: AuthorizedEvent[] }>>((groups, event) => {
+    const month = event.fecha_inicio.slice(0, 7);
+    const lastGroup = groups.at(-1);
+    if (lastGroup?.month === month) lastGroup.events.push(event);
+    else groups.push({ month, events: [event] });
+    return groups;
+  }, []), [events]);
 
   const openCreate = () => {
     setEditing(null);
@@ -176,12 +170,6 @@ const AuthorizedEventsPage = () => {
   const openEdit = (event: AuthorizedEvent) => {
     setEditing(event);
     setCompletingDafaRequest(null);
-    setDialogOpen(true);
-  };
-
-  const openDafaRequest = (request: DafaRequestAssignment) => {
-    setEditing(null);
-    setCompletingDafaRequest(request);
     setDialogOpen(true);
   };
 
@@ -351,11 +339,9 @@ const AuthorizedEventsPage = () => {
       </section>
 
       <section className="space-y-4">
-        <h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarCheck2 className="h-5 w-5" />Eventos autorizados</h2>
-        {invalidDateRange ? <p className="py-8 text-center text-muted-foreground">Ajusta el rango de fechas para buscar eventos.</p> : eventsQuery.isLoading || pendingDafaQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando eventos y solicitudes DAFA…</p> : eventsQuery.isError ? (
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarCheck2 className="h-5 w-5" />Registro de eventos</h2>
+        {invalidDateRange ? <p className="py-8 text-center text-muted-foreground">Ajusta el rango de fechas para buscar eventos.</p> : eventsQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando eventos…</p> : eventsQuery.isError ? (
             <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los eventos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{asMessage(eventsQuery.error)}</p><Button className="mt-3" variant="outline" onClick={() => void eventsQuery.refetch()}>Reintentar</Button></div>
-          ) : pendingDafaQuery.isError ? (
-            <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar las solicitudes DAFA atendidas.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{asMessage(pendingDafaQuery.error)}</p><Button className="mt-3" variant="outline" onClick={() => void pendingDafaQuery.refetch()}>Reintentar solicitudes DAFA</Button></div>
           ) : facilitiesQuery.isLoading || sportsQuery.isLoading || eventTypesQuery.isLoading || entityTypesQuery.isLoading ? (
             <p className="py-8 text-center text-muted-foreground">Cargando instalaciones y deportes… Ya puedes abrir «Nuevo evento».</p>
           ) : facilitiesQuery.isError || sportsQuery.isError || eventTypesQuery.isError || entityTypesQuery.isError ? (
@@ -367,10 +353,10 @@ const AuthorizedEventsPage = () => {
             }}>Reintentar</Button></div>
           ) : facilities.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">No hay instalaciones activas disponibles dentro del alcance de tu usuario.</p>
-          ) : events.length === 0 && pendingDafaRequests.length === 0 ? (
+          ) : events.length === 0 ? (
             <p className="py-10 text-center text-muted-foreground">No hay eventos para los filtros seleccionados.</p>
           ) : (
-            eventsByMonth.map(({ month, items }) => (
+            eventsByMonth.map(({ month, events: monthlyEvents }) => (
               <Card key={month}>
                 <CardHeader><CardTitle className="text-center text-2xl">{formatMonth(month)}</CardTitle></CardHeader>
                 <CardContent>
@@ -388,25 +374,7 @@ const AuthorizedEventsPage = () => {
                       </colgroup>
                       <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-3 font-medium">Evento</th><th className="px-3 py-3 font-medium">Instalación / región</th><th className="px-3 py-3 font-medium">Deporte</th><th className="px-3 py-3 font-medium">Entidad</th><th className="px-3 py-3 font-medium">Tipo de evento</th><th className="px-3 py-3 font-medium">Fechas y horario</th><th className="px-3 py-3 text-right font-medium">Personas esperadas</th><th className="px-3 py-3 text-right font-medium">Acciones</th></tr></thead>
                       <tbody>
-                        {items.map((item) => item.kind === "dafa" ? (() => {
-                          const { request } = item;
-                          const facility = facilityMap.get(request.instalacion_id);
-                          const sport = getDafaSport(request, sports);
-                          const entity = getDafaEntityType(request, entityTypes);
-                          return (
-                            <tr key={`dafa-${request.id}`} className="group border-b last:border-0">
-                              <td className="whitespace-normal break-words px-3 py-3 font-medium"><span>Solicitud {request.solicitud}</span><span className="mt-1 block"><Badge variant="secondary">Sistema DAFA · ID {request.id}</Badge></span><span className="mt-1 block text-xs font-normal text-muted-foreground">{request.Estado} · {request.Solicitante || "Sin solicitante"}</span></td>
-                              <td className="whitespace-normal break-words px-3 py-3">{facility?.nombre_instalacion ?? "Instalación"}<span className="block whitespace-normal break-words text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
-                              <td className="truncate px-3 py-3">{sport?.nombre ?? (request.FADN === "Comité Paralímpico Guatemalteco" ? "Por definir" : "—")}</td>
-                              <td className="truncate px-3 py-3">{entity?.nombre ?? "—"}</td>
-                              <td className="whitespace-normal break-words px-3 py-3">{request.Servicio}</td>
-                              <td className="truncate px-3 py-3">{formatDate(request.fecha_inicio)} – {formatDate(request.fecha_fin)}<span className="block truncate text-xs text-muted-foreground">Horario pendiente de completar</span></td>
-                              <td className="px-3 py-3 text-right text-muted-foreground">Por indicar</td>
-                              <td className="px-1 py-3 text-right">{canEdit && <Button size="sm" onClick={() => openDafaRequest(request)}>Completar evento</Button>}</td>
-                            </tr>
-                          );
-                        })() : (() => {
-                          const { event } = item;
+                        {monthlyEvents.map((event) => {
                           const facility = facilityMap.get(event.instalacion_id);
                           return (
                             <tr key={event.id} className="group border-b last:border-0">
@@ -420,7 +388,7 @@ const AuthorizedEventsPage = () => {
                               <td className="px-1 py-3 text-right"><div className="inline-flex gap-1 opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">{canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar ${event.nombre_evento}`} onClick={() => openEdit(event)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar ${event.nombre_evento}`} onClick={() => void handleDelete(event)}><Trash2 className="text-destructive" /></Button>}</div></td>
                             </tr>
                           );
-                        })())}
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -429,7 +397,7 @@ const AuthorizedEventsPage = () => {
             ))
           )}
           <div className="flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-muted-foreground">{totalEvents === 0 ? "0 eventos SGN Control" : `Eventos SGN Control ${page * EVENTS_PAGE_SIZE + 1}–${page * EVENTS_PAGE_SIZE + events.length} de ${totalEvents}`} · {pendingDafaRequests.length} solicitudes DAFA atendidas</p>
+            <p className="text-muted-foreground">{totalEvents === 0 ? "0 eventos" : `Mostrando ${page * EVENTS_PAGE_SIZE + 1}–${page * EVENTS_PAGE_SIZE + events.length} de ${totalEvents} eventos`}</p>
             <div className="flex items-center gap-2"><Button variant="outline" size="sm" onClick={() => setPage((currentPage) => Math.max(0, currentPage - 1))} disabled={page === 0 || eventsQuery.isLoading}>Anterior</Button><span className="tabular-nums">Página {Math.min(page + 1, pageCount)} de {pageCount}</span><Button variant="outline" size="sm" onClick={() => setPage((currentPage) => currentPage + 1)} disabled={page + 1 >= pageCount || eventsQuery.isLoading}>Siguiente</Button></div>
           </div>
       </section>

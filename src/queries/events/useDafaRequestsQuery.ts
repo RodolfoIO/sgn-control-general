@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchDafaRequestAssignments,
   fetchDafaRequests,
+  fetchLinkedDafaRequestIds,
   fetchPendingDafaRequests,
   saveDafaRequestAssignment,
 } from "@/api/events/dafaRequests.api";
@@ -24,6 +25,12 @@ export const useDafaRequestAssignmentsQuery = (requests: DafaRequest[] | undefin
     enabled: Boolean(requests),
   });
 };
+
+export const useLinkedDafaRequestIdsQuery = () =>
+  useQuery({
+    queryKey: [...DAFA_KEY, "linked-event-ids"],
+    queryFn: fetchLinkedDafaRequestIds,
+  });
 
 export const usePendingDafaRequestsQuery = () =>
   useQuery({

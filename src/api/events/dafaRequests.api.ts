@@ -33,6 +33,16 @@ export const fetchDafaRequestAssignments = async (requestIds: number[]): Promise
   return (data ?? []) as DafaRequestAssignment[];
 };
 
+export const fetchLinkedDafaRequestIds = async (): Promise<number[]> => {
+  const { data, error } = await supabase
+    .schema("eventos")
+    .from("registros")
+    .select("solicitud_dafa_id")
+    .not("solicitud_dafa_id", "is", null);
+  if (error) throw error;
+  return (data ?? []).map((event) => Number(event.solicitud_dafa_id));
+};
+
 const getGuatemalaToday = () => new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Guatemala",
   year: "numeric",
@@ -64,13 +74,7 @@ export const fetchPendingDafaRequests = async (): Promise<DafaRequestAssignment[
   });
   if (!attendedAssignments.length) return [];
 
-  const { data: linkedEvents, error: linkedError } = await supabase
-    .schema("eventos")
-    .from("registros")
-    .select("solicitud_dafa_id")
-    .not("solicitud_dafa_id", "is", null);
-  if (linkedError) throw linkedError;
-  const linkedIds = new Set((linkedEvents ?? []).map((event) => Number(event.solicitud_dafa_id)));
+  const linkedIds = new Set(await fetchLinkedDafaRequestIds());
   return attendedAssignments.filter((assignment) => !linkedIds.has(assignment.id));
 };
 
