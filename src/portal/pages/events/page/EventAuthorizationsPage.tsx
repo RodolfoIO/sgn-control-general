@@ -41,7 +41,7 @@ const formatMonth = (value: string) => {
   return `${label.charAt(0).toUpperCase()}${label.slice(1)} de ${year}`;
 };
 const requestMonth = (request: DafaRequest, assignment?: { fecha_inicio: string }) =>
-  (assignment?.fecha_inicio ?? request["Fecha ingreso UA"]).slice(0, 7);
+  (assignment?.fecha_inicio ?? request["Fecha de solicitud"] ?? request["Fecha ingreso UA"] ?? request["Fecha inicio de evento"]).slice(0, 7);
 
 const EventAuthorizationsPage = () => {
   const user = useAuthStore((state) => state.user);
@@ -63,7 +63,7 @@ const EventAuthorizationsPage = () => {
     [facilitiesQuery.data, user],
   );
   const facilityMap = useMemo(() => new Map(facilities.map((facility) => [facility.id, facility])), [facilities]);
-  const assignmentMap = useMemo(() => new Map((assignmentsQuery.data ?? []).map((item) => [item.id, item])), [assignmentsQuery.data]);
+  const assignmentMap = useMemo(() => new Map((assignmentsQuery.data ?? []).map((item) => [item.solicitud, item])), [assignmentsQuery.data]);
   const linkedIds = useMemo(() => new Set(linkedIdsQuery.data ?? []), [linkedIdsQuery.data]);
   const sports = sportsQuery.data ?? [];
   const entities = entitiesQuery.data ?? [];
@@ -71,19 +71,19 @@ const EventAuthorizationsPage = () => {
   const requests = useMemo(() => (requestsQuery.data ?? []).filter((request) => {
     if (!ATTENDED_DAFA_STATUSES.includes(request.Estado)) return false;
     if (selectedStatus !== ALL_STATUSES && request.Estado !== selectedStatus) return false;
-    const assignment = assignmentMap.get(request.id);
+    const assignment = assignmentMap.get(request.solicitud);
     if (assignment && !facilityMap.has(assignment.instalacion_id)) return false;
     const text = `${request.solicitud} ${request.Solicitante} ${request.FADN} ${request.Servicio}`.toLocaleLowerCase("es-GT");
     return !search.trim() || text.includes(search.trim().toLocaleLowerCase("es-GT"));
   }).sort((left, right) => {
-    const leftAssignment = assignmentMap.get(left.id);
-    const rightAssignment = assignmentMap.get(right.id);
-    const leftDate = leftAssignment?.fecha_inicio ?? left["Fecha ingreso UA"];
-    const rightDate = rightAssignment?.fecha_inicio ?? right["Fecha ingreso UA"];
-    return leftDate.localeCompare(rightDate) || left.id - right.id;
+    const leftAssignment = assignmentMap.get(left.solicitud);
+    const rightAssignment = assignmentMap.get(right.solicitud);
+    const leftDate = leftAssignment?.fecha_inicio ?? left["Fecha de solicitud"] ?? left["Fecha ingreso UA"] ?? left["Fecha inicio de evento"];
+    const rightDate = rightAssignment?.fecha_inicio ?? right["Fecha de solicitud"] ?? right["Fecha ingreso UA"] ?? right["Fecha inicio de evento"];
+    return leftDate.localeCompare(rightDate) || left.solicitud.localeCompare(right.solicitud);
   }), [requestsQuery.data, selectedStatus, assignmentMap, facilityMap, search]);
   const byMonth = useMemo(() => requests.reduce<Array<{ month: string; requests: DafaRequest[] }>>((groups, request) => {
-    const month = requestMonth(request, assignmentMap.get(request.id));
+    const month = requestMonth(request, assignmentMap.get(request.solicitud));
     const previous = groups.at(-1);
     if (previous?.month === month) previous.requests.push(request);
     else groups.push({ month, requests: [request] });
@@ -123,17 +123,17 @@ const EventAuthorizationsPage = () => {
               <CardHeader><CardTitle className="text-center text-2xl">{formatMonth(month)}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 {monthlyRequests.map((request) => {
-                  const assignment = assignmentMap.get(request.id);
+                  const assignment = assignmentMap.get(request.solicitud);
                   const facility = assignment ? facilityMap.get(assignment.instalacion_id) : undefined;
                   const sport = getDafaSport(request, sports);
                   const entity = getDafaEntityType(request, entities);
-                  const registered = linkedIds.has(request.id);
+                  const registered = Boolean(assignment && linkedIds.has(assignment.id));
                   return (
-                    <article key={request.id} className="grid gap-4 rounded-lg border p-4 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-center">
-                      <div className="space-y-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Solicitud {request.solicitud}</h3><Badge variant="secondary">Sistema DAFA · ID {request.id}</Badge></div><p className="text-sm text-muted-foreground">{request.Estado} · {request.Solicitante || "Sin solicitante"}</p></div>
-                      <div className="text-sm"><p className="font-medium">{facility?.nombre_instalacion ?? (assignment ? "Instalación fuera de tu alcance" : "Instalación pendiente de verificar")}</p><p className="text-muted-foreground">{assignment ? `${formatDate(assignment.fecha_inicio)} – ${formatDate(assignment.fecha_fin)}` : `Ingreso UA: ${formatDate(request["Fecha ingreso UA"])}`}</p></div>
+                    <article key={request.solicitud} className="grid gap-4 rounded-lg border p-4 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-center">
+                      <div className="space-y-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">Solicitud {request.solicitud}</h3><Badge variant="secondary">Sistema DAFA</Badge></div><p className="text-sm text-muted-foreground">{request.Estado} · {request.Solicitante || "Sin solicitante"}</p></div>
+                      <div className="text-sm"><p className="font-medium">{facility?.nombre_instalacion ?? (assignment ? "Instalación fuera de tu alcance" : "Instalación pendiente de verificar")}</p><p className="text-muted-foreground">{assignment ? `${formatDate(assignment.fecha_inicio)} – ${formatDate(assignment.fecha_fin)}` : `Ingreso: ${formatDate(request["Fecha de solicitud"] ?? request["Fecha ingreso UA"] ?? request["Fecha inicio de evento"])}`}</p></div>
                       <div className="text-sm"><p>{request.Servicio}</p><p className="text-muted-foreground">{entity?.nombre ?? "Entidad sin catálogo"} · {sport?.nombre ?? (request.FADN === "Comité Paralímpico Guatemalteco" ? "Deporte por definir" : "Deporte sin catálogo")}</p></div>
-                      {registered ? <Badge variant="outline">Evento registrado</Badge> : assignment ? canEditEvents ? <Button asChild><Link to={`/home/eventos-autorizados?completar_dafa_id=${request.id}`}><ClipboardCheck />Completar evento</Link></Button> : <Badge variant="outline">Pendiente de completar</Badge> : canVerifyAvailability ? <Button asChild variant="outline"><Link to="/home/verificacion-disponibilidad"><CalendarCheck2 />Verificar disponibilidad</Link></Button> : <Badge variant="outline">Pendiente de verificar</Badge>}
+                      {registered ? <Badge variant="outline">Evento registrado</Badge> : assignment ? canEditEvents ? <Button asChild><Link to={`/home/eventos-autorizados?completar_dafa_id=${encodeURIComponent(request.solicitud)}`}><ClipboardCheck />Completar evento</Link></Button> : <Badge variant="outline">Pendiente de completar</Badge> : canVerifyAvailability ? <Button asChild variant="outline"><Link to="/home/verificacion-disponibilidad"><CalendarCheck2 />Verificar disponibilidad</Link></Button> : <Badge variant="outline">Pendiente de verificar</Badge>}
                     </article>
                   );
                 })}

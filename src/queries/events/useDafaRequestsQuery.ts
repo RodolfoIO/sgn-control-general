@@ -15,10 +15,11 @@ export const useDafaRequestsQuery = (dateFrom: string, dateTo: string) =>
     queryKey: [...DAFA_KEY, dateFrom, dateTo],
     queryFn: () => fetchDafaRequests(dateFrom, dateTo),
     enabled: Boolean(dateFrom && dateTo && dateFrom <= dateTo),
+    retry: false,
   });
 
 export const useDafaRequestAssignmentsQuery = (requests: DafaRequest[] | undefined) => {
-  const requestIds = (requests ?? []).map((request) => request.id);
+  const requestIds = (requests ?? []).map((request) => request.solicitud);
   return useQuery({
     queryKey: [...DAFA_KEY, "assignments", requestIds],
     queryFn: () => fetchDafaRequestAssignments(requestIds),

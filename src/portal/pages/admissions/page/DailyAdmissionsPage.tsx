@@ -46,6 +46,12 @@ const getTodayInGuatemala = () =>
     day: "2-digit",
   }).format(new Date());
 
+const getPreviousDate = (value: string) => {
+  const [year, month, day] = value.split("-").map(Number);
+  const previousDate = new Date(Date.UTC(year, month - 1, day - 1));
+  return `${previousDate.getUTCFullYear()}-${String(previousDate.getUTCMonth() + 1).padStart(2, "0")}-${String(previousDate.getUTCDate()).padStart(2, "0")}`;
+};
+
 const getCurrentMonth = () => getTodayInGuatemala().slice(0, 7);
 const getMonthDays = (month: string) => {
   const [year, monthNumber] = month.split("-").map(Number);
@@ -100,10 +106,11 @@ const DailyAdmissionsPage = () => {
   const deleteMutation = useDeleteDailyAdmissionMutation(facilityId, month);
   const reports = useMemo(() => reportsQuery.data ?? [], [reportsQuery.data]);
   const today = getTodayInGuatemala();
+  const latestReportableDate = getPreviousDate(today);
   const dayCount = getMonthDays(month);
-  const lastElapsedDay = month === today.slice(0, 7)
-    ? Number(today.slice(8, 10))
-    : month < today.slice(0, 7) ? dayCount : 0;
+  const lastElapsedDay = month === latestReportableDate.slice(0, 7)
+    ? Number(latestReportableDate.slice(8, 10))
+    : month < latestReportableDate.slice(0, 7) ? dayCount : 0;
   const reportedCount = reports.length;
   const pendingCount = Math.max(0, lastElapsedDay - reportedCount);
   const totalEntries = reports.reduce((sum, report) => sum + report.hombres + report.mujeres, 0);
@@ -136,7 +143,7 @@ const DailyAdmissionsPage = () => {
     };
   }, [dayCount, month, reports]);
 
-  const openCreate = (date = month === today.slice(0, 7) ? today : `${month}-01`) => {
+  const openCreate = (date = month === today.slice(0, 7) ? latestReportableDate : `${month}-01`) => {
     setEditing(null);
     setNewReportDate(date);
     setDialogOpen(true);
@@ -157,8 +164,8 @@ const DailyAdmissionsPage = () => {
       toast.error("Ingresa cantidades enteras no negativas.");
       return;
     }
-    if (!editing && fecha > today) {
-      toast.error("No se permiten fechas futuras.");
+    if (fecha > latestReportableDate) {
+      toast.error("Solo puedes registrar ingresos hasta el día anterior a la consulta.");
       return;
     }
 
@@ -201,7 +208,7 @@ const DailyAdmissionsPage = () => {
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Control de ingresos</p>
           <h1 className="mt-1 text-3xl font-semibold capitalize">Ingresos diarios</h1>
-          <p className="mt-2 text-muted-foreground">Registra y consulta los ingresos por instalación deportiva.</p>
+          <p className="mt-2 text-muted-foreground">Registra y consulta los ingresos por instalación deportiva. El registro está disponible hasta el día anterior a la consulta.</p>
         </div>
       </header>
 
@@ -247,8 +254,8 @@ const DailyAdmissionsPage = () => {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <MetricCard icon={CalendarDays} label={`Días reportados · ${formatMonth(month)}`} value={reportedCount} detail={`de ${lastElapsedDay} días transcurridos`} />
-        <MetricCard icon={CircleAlert} label="Días pendientes" value={pendingCount} detail="sin reporte hasta la fecha" />
+        <MetricCard icon={CalendarDays} label={`Días reportados · ${formatMonth(month)}`} value={reportedCount} detail={`de ${lastElapsedDay} días habilitados`} />
+        <MetricCard icon={CircleAlert} label="Días pendientes" value={pendingCount} detail="sin reporte hasta ayer" />
         <MetricCard icon={Users} label="Personas registradas" value={totalEntries.toLocaleString("es-GT")} detail="hombres y mujeres en el mes" />
       </section>
 
@@ -323,18 +330,18 @@ const DailyAdmissionsPage = () => {
                   {Array.from({ length: dayCount }, (_, index) => {
                     const date = `${month}-${String(index + 1).padStart(2, "0")}`;
                     const report = reports.find((item) => item.fecha === date);
-                    const isElapsed = date <= today;
+                    const isReportable = date <= latestReportableDate;
                     return (
                       <tr key={date} className="border-b last:border-0">
                         <td className="px-3 py-3">{formatLongDate(date)}</td>
-                        <td className="px-3 py-3">{report ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700"><Check className="h-3 w-3" />Reportado</span> : <span className={`rounded-full px-2 py-1 text-xs font-medium ${isElapsed ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-500"}`}>{isElapsed ? "Pendiente" : "Fecha futura"}</span>}</td>
+                        <td className="px-3 py-3">{report ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700"><Check className="h-3 w-3" />Reportado</span> : <span className={`rounded-full px-2 py-1 text-xs font-medium ${isReportable ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-500"}`}>{isReportable ? "Pendiente" : date === today ? "No habilitado hoy" : "Fecha futura"}</span>}</td>
                         <td className="px-3 py-3 text-right tabular-nums">{report ? report.hombres.toLocaleString("es-GT") : "—"}</td>
                         <td className="px-3 py-3 text-right tabular-nums">{report ? report.mujeres.toLocaleString("es-GT") : "—"}</td>
                         <td className="px-3 py-3">{report?.registrado_nombre ?? "—"}</td>
                         <td className="px-3 py-3">{report?.actualizado_nombre ?? "—"}</td>
                         <td className="px-3 py-3 text-right">
-                          {report && <div className="inline-flex gap-1">{canUpdate && <Button variant="ghost" size="icon-sm" aria-label={`Editar reporte ${date}`} title="Editar cantidades" onClick={() => openEdit(report)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar reporte ${date}`} onClick={() => void handleDelete(report)}><Trash2 className="text-destructive" /></Button>}</div>}
-                          {!report && canCreate && isElapsed && <Button variant="outline" size="sm" onClick={() => openCreate(date)}>Registrar</Button>}
+                          {report && <div className="inline-flex gap-1">{canUpdate && isReportable && <Button variant="ghost" size="icon-sm" aria-label={`Editar reporte ${date}`} title="Editar cantidades" onClick={() => openEdit(report)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar reporte ${date}`} onClick={() => void handleDelete(report)}><Trash2 className="text-destructive" /></Button>}</div>}
+                          {!report && canCreate && isReportable && <Button variant="outline" size="sm" onClick={() => openCreate(date)}>Registrar</Button>}
                         </td>
                       </tr>
                     );
@@ -351,8 +358,8 @@ const DailyAdmissionsPage = () => {
         onOpenChange={setDialogOpen}
         report={editing}
         facilityName={facilities.find((facility) => facility.id === facilityId)?.nombre_instalacion ?? ""}
-        defaultDate={newReportDate || (month === today.slice(0, 7) ? today : `${month}-01`)}
-        today={today}
+        defaultDate={newReportDate || (month === today.slice(0, 7) ? latestReportableDate : `${month}-01`)}
+        latestReportableDate={latestReportableDate}
         isPending={createMutation.isPending || updateMutation.isPending}
         onSave={handleSave}
       />
@@ -370,7 +377,7 @@ const AdmissionDialog = ({
   report,
   facilityName,
   defaultDate,
-  today,
+  latestReportableDate,
   isPending,
   onSave,
 }: {
@@ -379,7 +386,7 @@ const AdmissionDialog = ({
   report: DailyAdmission | null;
   facilityName: string;
   defaultDate: string;
-  today: string;
+  latestReportableDate: string;
   isPending: boolean;
   onSave: (event: FormEvent<HTMLFormElement>) => void;
 }) => (
@@ -390,7 +397,7 @@ const AdmissionDialog = ({
         <DialogDescription>{facilityName}</DialogDescription>
       </DialogHeader>
       <form key={`${report?.id ?? defaultDate}-${report?.hombres ?? "new"}-${report?.mujeres ?? "new"}`} onSubmit={onSave} className="space-y-4">
-        <div className="space-y-2"><Label htmlFor="admission-date">Fecha</Label><Input id="admission-date" name="fecha" type="date" max={today} defaultValue={report?.fecha ?? defaultDate} disabled={Boolean(report)} required /></div>
+        <div className="space-y-2"><Label htmlFor="admission-date">Fecha</Label><Input id="admission-date" name="fecha" type="date" max={latestReportableDate} defaultValue={report?.fecha ?? defaultDate} disabled={Boolean(report)} required /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2"><Label htmlFor="admission-men">Hombres</Label><Input id="admission-men" name="hombres" type="number" min="0" max="2147483647" step="1" defaultValue={report?.hombres ?? 0} required /></div>
           <div className="space-y-2"><Label htmlFor="admission-women">Mujeres</Label><Input id="admission-women" name="mujeres" type="number" min="0" max="2147483647" step="1" defaultValue={report?.mujeres ?? 0} required /></div>

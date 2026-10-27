@@ -18,7 +18,7 @@ export interface EventEntityType {
 }
 
 export type EventFacility = Facility;
-export type RequestMedium = "Gerencia" | "Localmente" | "Solicitud por escrito";
+export type RequestMedium = "Gerencia" | "Localmente" | "Solicitud por escrito" | "Sistema de la DAFA";
 
 export interface AuthorizedEvent {
   id: string;
