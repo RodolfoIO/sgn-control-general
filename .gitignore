@@ -26,3 +26,6 @@ supabase/functions/**/.env*
 *.njsproj
 *.sln
 *.sw?
+
+# Archify working files
+.archify/
