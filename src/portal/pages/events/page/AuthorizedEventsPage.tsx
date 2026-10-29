@@ -189,7 +189,7 @@ const AuthorizedEventsPage = () => {
     international: selectedScope === ALL_SCOPES ? null : selectedScope === "internacional",
     eventTypeId: selectedEventType === ALL_EVENT_TYPES ? null : Number(selectedEventType),
   });
-  const dafaFacilityNamesQuery = useDafaFacilityNamesQuery(facilityIds);
+  const dafaFacilityNamesQuery = useDafaFacilityNamesQuery();
   const createMutation = useCreateAuthorizedEventMutation();
   const updateMutation = useUpdateAuthorizedEventMutation();
   const deleteMutation = useDeleteAuthorizedEventMutation();

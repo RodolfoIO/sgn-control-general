@@ -34,11 +34,10 @@ export const useLinkedDafaRequestIdsQuery = () =>
     queryFn: fetchLinkedDafaRequestIds,
   });
 
-export const useDafaFacilityNamesQuery = (facilityIds: string[]) =>
+export const useDafaFacilityNamesQuery = () =>
   useQuery({
-    queryKey: [...DAFA_KEY, "facility-names", facilityIds],
-    queryFn: () => fetchDafaFacilityNames(facilityIds),
-    enabled: facilityIds.length > 0,
+    queryKey: [...DAFA_KEY, "facility-names"],
+    queryFn: fetchDafaFacilityNames,
     staleTime: 1000 * 60 * 60,
   });
 

@@ -47,8 +47,7 @@ const DafaAvailabilityPage = () => {
   const assignmentsQuery = useDafaRequestAssignmentsQuery(requestsQuery.data);
   const facilitiesQuery = useFacilitiesQuery();
   const facilities = useMemo(() => getFacilitiesAvailableToUser(facilitiesQuery.data ?? [], user), [facilitiesQuery.data, user]);
-  const facilityIds = useMemo(() => facilities.map((facility) => facility.id), [facilities]);
-  const facilityNamesQuery = useDafaFacilityNamesQuery(facilityIds);
+  const facilityNamesQuery = useDafaFacilityNamesQuery();
   const allRequests = useMemo(() => requestsQuery.data ?? [], [requestsQuery.data]);
   const requests = useMemo(() => allRequests.filter((request) => request.Estado === "EN PROCESO"), [allRequests]);
   const assignmentById = useMemo(() => new Map((assignmentsQuery.data ?? []).map((assignment) => [assignment.solicitud, assignment])), [assignmentsQuery.data]);

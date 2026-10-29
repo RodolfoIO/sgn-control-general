@@ -21,13 +21,11 @@ export const fetchFacilities = async (): Promise<Facility[]> => {
     return data as Facility[];
   };
 
-export const fetchDafaFacilityNames = async (facilityIds: string[]): Promise<ExternalFacilityName[]> => {
-  if (!facilityIds.length) return [];
+export const fetchDafaFacilityNames = async (): Promise<ExternalFacilityName[]> => {
   const { data, error } = await supabase
     .from("vw_instalaciones_dafa_names")
     .select("instalacion_id,nombre_dafa")
-    .not("nombre_dafa", "is", null)
-    .in("instalacion_id", facilityIds);
+    .not("nombre_dafa", "is", null);
   if (error) throw error;
   return (data ?? []).filter((item) => item.instalacion_id && item.nombre_dafa) as ExternalFacilityName[];
 };
