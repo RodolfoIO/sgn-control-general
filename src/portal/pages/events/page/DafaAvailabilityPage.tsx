@@ -12,17 +12,14 @@ import { saveDafaRequestAssignment } from "@/api/events/dafaRequests.api";
 import { ATTENDED_DAFA_STATUSES } from "@/interfaces/events/dafaRequest.interface";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
-import { useDafaRequestAssignmentsQuery } from "@/queries/events/useDafaRequestsQuery";
-import { useDafaRequestsQuery } from "@/queries/events/useDafaRequestsQuery";
+import { useDafaFacilityNamesQuery, useDafaRequestAssignmentsQuery, useDafaRequestsQuery } from "@/queries/events/useDafaRequestsQuery";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import type { DafaRequest } from "@/interfaces/events/dafaRequest.interface";
 import type { ScheduledWorkOverlaps } from "@/interfaces/scheduledWork.interface";
 import { useAuthStore } from "@/store/auth.store";
 import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
-import { textToCompare } from "@/lib/handleString";
+import { resolveDafaFacility } from "@/features/events/dafaMapping";
 
-const normalize = (value: string) => textToCompare(value)
-  .replace(/\b(de|del|la|el|los|las)\b/g, " ").replace(/[^a-z0-9]/g, "");
 const getGuatemalaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guatemala", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const getRange = () => {
   const to = getGuatemalaToday();
@@ -50,15 +47,15 @@ const DafaAvailabilityPage = () => {
   const assignmentsQuery = useDafaRequestAssignmentsQuery(requestsQuery.data);
   const facilitiesQuery = useFacilitiesQuery();
   const facilities = useMemo(() => getFacilitiesAvailableToUser(facilitiesQuery.data ?? [], user), [facilitiesQuery.data, user]);
+  const facilityIds = useMemo(() => facilities.map((facility) => facility.id), [facilities]);
+  const facilityNamesQuery = useDafaFacilityNamesQuery(facilityIds);
   const allRequests = useMemo(() => requestsQuery.data ?? [], [requestsQuery.data]);
   const requests = useMemo(() => allRequests.filter((request) => request.Estado === "EN PROCESO"), [allRequests]);
   const assignmentById = useMemo(() => new Map((assignmentsQuery.data ?? []).map((assignment) => [assignment.solicitud, assignment])), [assignmentsQuery.data]);
-  const allResolved = useMemo(() => allRequests.map((request) => {
-    const name = normalize(request["Instalacion solicitada"] ?? "");
-    const facility = facilities.find((item) => normalize(item.nombre_instalacion) === name)
-      ?? facilities.find((item) => normalize(item.nombre_instalacion).includes(name) || name.includes(normalize(item.nombre_instalacion)));
-    return { request, facility };
-  }), [allRequests, facilities]);
+  const allResolved = useMemo(() => allRequests.map((request) => ({
+    request,
+    facility: resolveDafaFacility(request, facilities, facilityNamesQuery.data ?? []).facility,
+  })), [allRequests, facilities, facilityNamesQuery.data]);
   const resolved = useMemo(() => allResolved.filter(({ request }) => request.Estado === "EN PROCESO"), [allResolved]);
   const conflicts = useQueries({ queries: resolved.map(({ request, facility }) => {
     const start = request["Fecha inicio de evento"];
@@ -98,9 +95,10 @@ const DafaAvailabilityPage = () => {
       <Button variant="outline" onClick={() => void requestsQuery.refetch()} disabled={requestsQuery.isFetching || invalidRange}><RefreshCw className={requestsQuery.isFetching ? "animate-spin" : ""} />Actualizar</Button>
       {invalidRange && <p className="text-sm text-destructive sm:col-span-2">La fecha final debe ser igual o posterior a la inicial.</p>}
     </CardContent></Card>
-    {requestsQuery.isLoading || facilitiesQuery.isLoading ? <p className="py-10 text-center text-muted-foreground">Cargando solicitudes y disponibilidad…</p>
+    {requestsQuery.isLoading || facilitiesQuery.isLoading || facilityNamesQuery.isLoading ? <p className="py-10 text-center text-muted-foreground">Cargando solicitudes y disponibilidad…</p>
       : requestsQuery.isError ? <p className="py-8 text-center text-destructive">No se pudieron cargar las solicitudes DAFA: {requestsQuery.error.message}</p>
       : facilitiesQuery.isError ? <p className="py-8 text-center text-destructive">No se pudieron cargar las instalaciones.</p>
+      : facilityNamesQuery.isError ? <p className="py-8 text-center text-destructive">No se pudieron cargar los nombres de instalación de DAFA.</p>
       : !resolved.length ? <p className="py-10 text-center text-muted-foreground">No hay solicitudes DAFA en estado EN PROCESO en el período seleccionado.</p>
       : <section className="space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-semibold">Solicitudes DAFA</h2><Badge variant="outline">{resolved.length} solicitudes</Badge></div>
         {syncError && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">No se pudieron sincronizar los eventos atendidos en Supabase: {syncError}</p>}

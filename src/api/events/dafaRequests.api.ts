@@ -65,7 +65,7 @@ class DafaApiError extends Error {
 
 export const fetchDafaRequests = async (dateFrom: string, dateTo: string): Promise<DafaRequest[]> => {
   if (!DAFA_API_URL) throw new Error("No está configurada la variable VITE_DAFA_API.");
-  const services = [3, 4];
+  const services = [3, 4, 89];
   const responses = await Promise.all(services.map(async (idservicio) => {
     const serviceUrl = new URL(DAFA_API_URL);
     serviceUrl.searchParams.set("fecha_inicio", dateFrom);

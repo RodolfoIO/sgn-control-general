@@ -30,23 +30,41 @@ import {
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { fetchEventOverlaps } from "@/api/events/authorizedEvents.api";
 import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
-import { getDafaEntityType, getDafaSport } from "@/features/events/dafaMapping";
+import { getDafaSport, resolveDafaFacility } from "@/features/events/dafaMapping";
 import { ATTENDED_DAFA_STATUSES, type DafaRequestAssignment } from "@/interfaces/events/dafaRequest.interface";
 import { saveDafaRequestAssignment } from "@/api/events/dafaRequests.api";
-import { useDafaRequestAssignmentsQuery, useDafaRequestsQuery, useLinkedDafaRequestIdsQuery } from "@/queries/events/useDafaRequestsQuery";
+import { useDafaFacilityNamesQuery, useDafaRequestAssignmentsQuery, useDafaRequestsQuery, useLinkedDafaRequestIdsQuery } from "@/queries/events/useDafaRequestsQuery";
 
 const ALL_REGIONS = "__todas__";
 const NO_REGION = "__sin_region__";
 const ALL_SCOPES = "__todos__";
 const ALL_EVENT_TYPES = "__todos_los_tipos__";
 const EVENTS_PAGE_SIZE = 25;
-const normalizeName = (value: unknown) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-GT").trim();
-const getCalendarYear = () => new Date().getFullYear();
+const getDefaultEventDateRange = () => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Guatemala",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  return {
+    from: `${year}-${String(month).padStart(2, "0")}-01`,
+    to: new Date(Date.UTC(year, month + 2, 0)).toISOString().slice(0, 10),
+  };
+};
+
+type EventListItem = Omit<AuthorizedEvent, "deporte_id" | "tipo_evento_id" | "tipo_entidad_id"> & {
+  deporte_id: number | null;
+  tipo_evento_id: number | null;
+  tipo_entidad_id: number | null;
+  dafaRequest?: DafaRequestAssignment & { facilityAmbiguous?: boolean };
+};
 
 const getErrorCode = (error: unknown) =>
   error && typeof error === "object" && "code" in error ? String(error.code) : "";
 const asMessage = (error: unknown) => getErrorCode(error) === "PGRST106"
-  ? "Supabase no tiene expuesto el esquema «eventos» en el Data API. Agrégalo a los esquemas expuestos del proyecto y vuelve a intentar."
+  ? "Supabase no tiene expuesto el esquema requerido en el Data API. Agrega «eventos» e «infraestructura» a los esquemas expuestos del proyecto y vuelve a intentar."
   : error instanceof Error ? error.message : "Ocurrió un error inesperado.";
 const formatDate = (value: string | null | undefined) => {
   if (!value || typeof value !== "string") return "Sin fecha";
@@ -54,6 +72,11 @@ const formatDate = (value: string | null | undefined) => {
   if (!year || !month || !day) return "Sin fecha";
   return new Intl.DateTimeFormat("es-GT", { dateStyle: "medium", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
+};
+const isValidIsoDate = (value: string | null | undefined): value is string => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 const formatTime = (value: string) => value.slice(0, 5);
 const facilityRegion = (facility: EventFacility) => facility.region ?? NO_REGION;
@@ -79,7 +102,8 @@ const AuthorizedEventsPage = () => {
   const eventTypesQuery = useEventTypesQuery();
   const entityTypesQuery = useEventEntityTypesQuery();
   const pendingDafaQuery = usePendingDafaRequestsQuery();
-  const dafaYear = getCalendarYear();
+  const defaultDateRange = useMemo(() => getDefaultEventDateRange(), []);
+  const dafaYear = Number(defaultDateRange.from.slice(0, 4));
   const allFacilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
   const facilities = useMemo(() => getFacilitiesAvailableToUser(allFacilities, user), [allFacilities, user]);
   const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
@@ -98,8 +122,18 @@ const AuthorizedEventsPage = () => {
   const [dateTo, setDateTo] = useState("");
   const [selectedScope, setSelectedScope] = useState(ALL_SCOPES);
   const [selectedEventType, setSelectedEventType] = useState(ALL_EVENT_TYPES);
-  const dafaRequestsQuery = useDafaRequestsQuery(dateFrom || `${dafaYear}-01-01`, dateTo || `${dafaYear}-12-31`);
+  const hasCustomDateRange = Boolean(dateFrom || dateTo);
+  const dafaRequestsQuery = useDafaRequestsQuery(
+    dateFrom || (dateTo ? `${dafaYear}-01-01` : defaultDateRange.from),
+    dateTo || (dateFrom ? `${dafaYear}-12-31` : defaultDateRange.to),
+  );
   const dafaRequests = useMemo(() => dafaRequestsQuery.data ?? [], [dafaRequestsQuery.data]);
+  const dafaRequestsMissingDates = useMemo(() => dafaRequests.filter((request) => {
+    if (!ATTENDED_DAFA_STATUSES.includes(request.Estado)) return false;
+    const start = request["Fecha de montaje"] || request["Fecha inicio de evento"];
+    const end = request["Fecha de desmontaje"] || request["Fecha finalizacion de evento"];
+    return !isValidIsoDate(start) || !isValidIsoDate(end);
+  }).length, [dafaRequests]);
   const dafaAssignmentsQuery = useDafaRequestAssignmentsQuery(dafaRequestsQuery.data);
   const linkedDafaIdsQuery = useLinkedDafaRequestIdsQuery();
   const [overlapDialogOpen, setOverlapDialogOpen] = useState(false);
@@ -150,22 +184,23 @@ const AuthorizedEventsPage = () => {
     facilityIds,
     page,
     search: debouncedSearchText,
-    dateFrom,
-    dateTo,
+    dateFrom: dateFrom || (!hasCustomDateRange ? defaultDateRange.from : ""),
+    dateTo: dateTo || (!hasCustomDateRange ? defaultDateRange.to : ""),
     international: selectedScope === ALL_SCOPES ? null : selectedScope === "internacional",
     eventTypeId: selectedEventType === ALL_EVENT_TYPES ? null : Number(selectedEventType),
   });
+  const dafaFacilityNamesQuery = useDafaFacilityNamesQuery(facilityIds);
   const createMutation = useCreateAuthorizedEventMutation();
   const updateMutation = useUpdateAuthorizedEventMutation();
   const deleteMutation = useDeleteAuthorizedEventMutation();
-  const events = useMemo(() => eventsQuery.data?.records ?? [], [eventsQuery.data?.records]);
-  const totalEvents = eventsQuery.data?.total ?? 0;
-  const pageCount = Math.max(1, Math.ceil(totalEvents / EVENTS_PAGE_SIZE));
+  const supabaseEvents = useMemo(() => eventsQuery.data?.records ?? [], [eventsQuery.data?.records]);
   const facilityMap = useMemo(() => new Map(facilities.map((facility) => [facility.id, facility])), [facilities]);
   const sportMap = useMemo(() => new Map(sports.map((sport) => [sport.id, sport])), [sports]);
   const eventTypeMap = useMemo(() => new Map(eventTypes.map((type) => [type.id, type])), [eventTypes]);
   const entityTypeMap = useMemo(() => new Map(entityTypes.map((type) => [type.id, type])), [entityTypes]);
   const dafaRequestsToRegister = useMemo(() => {
+    const effectiveDateFrom = dateFrom || (!dateFrom && !dateTo ? defaultDateRange.from : "");
+    const effectiveDateTo = dateTo || (!dateFrom && !dateTo ? defaultDateRange.to : "");
     const assignmentMap = new Map((dafaAssignmentsQuery.data ?? []).map((assignment) => [assignment.solicitud, assignment]));
     const linkedIds = new Set(linkedDafaIdsQuery.data ?? []);
     const available = dafaRequests
@@ -175,24 +210,62 @@ const AuthorizedEventsPage = () => {
         return !assignment || !linkedIds.has(assignment.id);
       })
       .filter((request) => !debouncedSearchText || `${request.Evento} ${request.solicitud} ${request.Solicitante} ${request.FADN}`.toLocaleLowerCase("es-GT").includes(debouncedSearchText.toLocaleLowerCase("es-GT")))
-      .filter((request) => (!dateFrom || request["Fecha de desmontaje"] >= dateFrom) && (!dateTo || request["Fecha de montaje"] <= dateTo))
+      .filter((request) => {
+        const start = request["Fecha de montaje"] || request["Fecha inicio de evento"];
+        const end = request["Fecha de desmontaje"] || request["Fecha finalizacion de evento"];
+        if (!isValidIsoDate(start) || !isValidIsoDate(end) || start > end) return false;
+        return (!effectiveDateFrom || end >= effectiveDateFrom) && (!effectiveDateTo || start <= effectiveDateTo);
+      })
       .map((request) => {
         const assignment = assignmentMap.get(request.solicitud);
-        const facility = facilities.find((item) => normalizeName(item.nombre_instalacion) === normalizeName(request["Instalacion solicitada"]));
+        const resolved = resolveDafaFacility(request, facilities, dafaFacilityNamesQuery.data ?? [], assignment?.instalacion_id);
         return {
           ...request,
           id: assignment?.id ?? 0,
-          instalacion_id: assignment?.instalacion_id ?? facility?.id ?? "",
+          instalacion_id: resolved.facility?.id ?? "",
           fecha_inicio: request["Fecha de montaje"] || request["Fecha inicio de evento"],
           fecha_fin: request["Fecha de desmontaje"] || request["Fecha finalizacion de evento"],
-        } satisfies DafaRequestAssignment;
+          facilityAmbiguous: resolved.ambiguous,
+        } satisfies DafaRequestAssignment & { facilityAmbiguous: boolean };
       })
-      .filter((request) => !request.instalacion_id || facilityMap.has(request.instalacion_id))
+      .filter((request) => request.instalacion_id ? facilityMap.has(request.instalacion_id) : selectedFacility === ALL_REGIONS && selectedRegion === ALL_REGIONS)
       .filter((request) => selectedFacility === ALL_REGIONS || request.instalacion_id === selectedFacility)
-      .filter((request) => selectedRegion === ALL_REGIONS || !facilityMap.has(request.instalacion_id) || facilityRegion(facilityMap.get(request.instalacion_id)!) === selectedRegion);
+      .filter((request) => selectedRegion === ALL_REGIONS || (request.instalacion_id && facilityMap.has(request.instalacion_id) && facilityRegion(facilityMap.get(request.instalacion_id)!) === selectedRegion));
     return available;
-  }, [dafaAssignmentsQuery.data, linkedDafaIdsQuery.data, dafaRequests, facilities, debouncedSearchText, dateFrom, dateTo, selectedFacility, selectedRegion, facilityMap]);
-  const eventsByMonth = useMemo(() => events.reduce<Array<{ month: string; events: AuthorizedEvent[] }>>((groups, event) => {
+  }, [dafaAssignmentsQuery.data, linkedDafaIdsQuery.data, dafaRequests, facilities, dafaFacilityNamesQuery.data, debouncedSearchText, dateFrom, dateTo, defaultDateRange, selectedFacility, selectedRegion, facilityMap]);
+  const dafaEventRows = useMemo<EventListItem[]>(() => dafaRequestsToRegister.map((request) => {
+    const assignment = dafaAssignmentsQuery.data?.find((item) => item.solicitud === request.solicitud);
+    return {
+      id: `dafa:${request.solicitud}`,
+      instalacion_id: request.instalacion_id,
+      fecha_inicio: request.fecha_inicio,
+      fecha_fin: request.fecha_fin,
+      hora_inicio: request["Hora inicio de evento"]?.slice(0, 5) || "00:00",
+      hora_fin: request["Hora de finalizacion del evento"]?.slice(0, 5) || "23:59",
+      cantidad_personas: (Number(request["Cantidad de atletas y personal tecnico"]) || 0) + (Number(request["Aproximado de asistentes"]) || 0),
+      deporte_id: getDafaSport(request, sports)?.id ?? null,
+      tipo_evento_id: null,
+      tipo_entidad_id: null,
+      es_internacional: false,
+      traslape_forzado: false,
+      nombre_evento: request.Evento || `Solicitud ${request.solicitud}`,
+      medio_solicitud: "Sistema de la DAFA",
+      solicitud_dafa_id: assignment?.id ?? null,
+      registrado_por: "",
+      actualizado_por: "",
+      creado_at: "",
+      actualizado_at: "",
+      dafaRequest: request,
+    };
+  }), [dafaRequestsToRegister, dafaAssignmentsQuery.data, sports]);
+  const allEventRows = useMemo<EventListItem[]>(() => [...supabaseEvents, ...dafaEventRows]
+    .sort((left, right) => String(left.fecha_inicio ?? "").localeCompare(String(right.fecha_inicio ?? ""))
+      || String(left.hora_inicio ?? "").localeCompare(String(right.hora_inicio ?? ""))
+      || String(left.id ?? "").localeCompare(String(right.id ?? ""))), [supabaseEvents, dafaEventRows]);
+  const totalEvents = (eventsQuery.data?.total ?? 0) + dafaEventRows.length;
+  const pageCount = Math.max(1, Math.ceil(totalEvents / EVENTS_PAGE_SIZE));
+  const events = useMemo(() => allEventRows.slice(page * EVENTS_PAGE_SIZE, (page + 1) * EVENTS_PAGE_SIZE), [allEventRows, page]);
+  const eventsByMonth = useMemo(() => events.reduce<Array<{ month: string; events: EventListItem[] }>>((groups, event) => {
     const month = event.fecha_inicio.slice(0, 7);
     const lastGroup = groups.at(-1);
     if (lastGroup?.month === month) lastGroup.events.push(event);
@@ -223,11 +296,11 @@ const AuthorizedEventsPage = () => {
       hora_fin: String(form.get("hora_fin") || (completingDafaRequest ? "23:59" : "")),
       cantidad_personas: Number(form.get("cantidad_personas")),
       deporte_id: Number(form.get("deporte_id")),
-      tipo_evento_id: Number(form.get("tipo_evento_id")),
-      tipo_entidad_id: Number(form.get("tipo_entidad_id")),
+      tipo_evento_id: form.get("tipo_evento_id") ? Number(form.get("tipo_evento_id")) : null,
+      tipo_entidad_id: form.get("tipo_entidad_id") ? Number(form.get("tipo_entidad_id")) : null,
       es_internacional: String(form.get("es_internacional")) === "true",
       nombre_evento: String(form.get("nombre_evento") ?? ""),
-      medio_solicitud: completingDafaRequest ? "Sistema de la DAFA" : form.get("medio_solicitud") ? String(form.get("medio_solicitud")) as AuthorizedEventInput["medio_solicitud"] : null,
+      medio_solicitud: form.get("medio_solicitud") ? String(form.get("medio_solicitud")) as AuthorizedEventInput["medio_solicitud"] : null,
       solicitud_dafa_id: form.get("solicitud_dafa_id") ? Number(form.get("solicitud_dafa_id")) : null,
     };
     if (hasInvalidSpacing(input.nombre_evento)) {
@@ -364,6 +437,7 @@ const AuthorizedEventsPage = () => {
           <Label htmlFor="events-date-to">Hasta fecha</Label>
           <Input id="events-date-to" type="date" value={dateTo} onChange={(change) => { setDateTo(change.target.value); setPage(0); }} />
         </div>
+        <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-4">Sin fechas seleccionadas, se muestran eventos del {formatDate(defaultDateRange.from)} al {formatDate(defaultDateRange.to)}.</p>
         <div className="space-y-2">
           <Label htmlFor="events-scope-filter">Alcance del evento</Label>
           <Select value={selectedScope} onValueChange={(value) => { setSelectedScope(value); setPage(0); }}>
@@ -389,21 +463,9 @@ const AuthorizedEventsPage = () => {
       </section>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarCheck2 className="h-5 w-5" />Registro de eventos</h2><Badge variant="outline">{totalEvents + dafaRequestsToRegister.length} eventos</Badge></div>
-        {dafaRequestsQuery.isLoading || dafaAssignmentsQuery.isLoading || linkedDafaIdsQuery.isLoading ? <p className="py-4 text-center text-sm text-muted-foreground">Consultando autorizaciones DAFA…</p> : dafaRequestsQuery.isError || dafaAssignmentsQuery.isError || linkedDafaIdsQuery.isError ? <div className="rounded-md border p-4 text-sm"><p className="text-destructive">No se pudieron consultar las autorizaciones de DAFA.</p><p className="mt-1 text-muted-foreground">{asMessage(dafaRequestsQuery.error ?? dafaAssignmentsQuery.error ?? linkedDafaIdsQuery.error)}</p><Button className="mt-3" variant="outline" size="sm" onClick={() => { void dafaRequestsQuery.refetch(); void dafaAssignmentsQuery.refetch(); void linkedDafaIdsQuery.refetch(); }}>Reintentar</Button></div> : dafaRequestsToRegister.length > 0 && <div className="grid gap-3 lg:grid-cols-2">{dafaRequestsToRegister.map((request) => {
-          const facility = facilityMap.get(request.instalacion_id);
-          return <Card key={`dafa-${request.solicitud}`} className="border-amber-300 bg-amber-50/40">
-            <CardContent className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{request.Evento}</h3><Badge variant="secondary">Sistema DAFA · {request.solicitud}</Badge><Badge variant="outline" className="border-amber-500 text-amber-800">Falta completar información</Badge></div>
-                <p className="text-sm text-muted-foreground">{request.Estado} · {request.Solicitante}</p>
-                <p className="text-sm">{facility?.nombre_instalacion ?? request["Instalacion solicitada"]} · {formatDate(request.fecha_inicio)} – {formatDate(request.fecha_fin)}</p>
-                <p className="text-xs text-muted-foreground">Personas: {((Number(request["Cantidad de atletas y personal tecnico"]) || 0) + (Number(request["Aproximado de asistentes"]) || 0)).toLocaleString("es-GT")} · Falta seleccionar el tipo de evento</p>
-              </div>
-              {canEdit && <Button onClick={() => { setEditing(null); setCompletingDafaRequest(request); setDialogOpen(true); }}><ClipboardCheck />Completar información</Button>}
-            </CardContent>
-          </Card>;
-        })}</div>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarCheck2 className="h-5 w-5" />Registro de eventos</h2><Badge variant="outline">{totalEvents} eventos</Badge></div>
+        {dafaRequestsQuery.isLoading || dafaAssignmentsQuery.isLoading || linkedDafaIdsQuery.isLoading || dafaFacilityNamesQuery.isLoading ? <p className="py-4 text-center text-sm text-muted-foreground">Consultando autorizaciones DAFA…</p> : dafaRequestsQuery.isError || dafaAssignmentsQuery.isError || linkedDafaIdsQuery.isError || dafaFacilityNamesQuery.isError ? <div className="rounded-md border p-4 text-sm"><p className="text-destructive">No se pudieron consultar las autorizaciones DAFA o sus instalaciones.</p><p className="mt-1 text-muted-foreground">{asMessage(dafaRequestsQuery.error ?? dafaAssignmentsQuery.error ?? linkedDafaIdsQuery.error ?? dafaFacilityNamesQuery.error)}</p><Button className="mt-3" variant="outline" size="sm" onClick={() => { void dafaRequestsQuery.refetch(); void dafaAssignmentsQuery.refetch(); void linkedDafaIdsQuery.refetch(); void dafaFacilityNamesQuery.refetch(); }}>Reintentar</Button></div> : null}
+        {dafaRequestsMissingDates > 0 && <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{dafaRequestsMissingDates} solicitud{dafaRequestsMissingDates === 1 ? " atendida de DAFA no se muestra porque no tiene fechas válidas." : "es atendidas de DAFA no se muestran porque no tienen fechas válidas."}</p>}
         {invalidDateRange ? <p className="py-8 text-center text-muted-foreground">Ajusta el rango de fechas para buscar eventos.</p> : eventsQuery.isLoading ? <p className="py-8 text-center text-muted-foreground">Cargando eventos…</p> : eventsQuery.isError ? (
             <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los eventos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{asMessage(eventsQuery.error)}</p><Button className="mt-3" variant="outline" onClick={() => void eventsQuery.refetch()}>Reintentar</Button></div>
           ) : facilitiesQuery.isLoading || sportsQuery.isLoading || eventTypesQuery.isLoading || entityTypesQuery.isLoading ? (
@@ -418,7 +480,7 @@ const AuthorizedEventsPage = () => {
           ) : facilities.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">No hay instalaciones activas disponibles dentro del alcance de tu usuario.</p>
           ) : events.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">{dafaRequestsToRegister.length ? "Las autorizaciones DAFA pendientes aparecen arriba. Aún no hay eventos registrados en Supabase con estos filtros." : "No hay eventos para los filtros seleccionados."}</p>
+            <p className="py-10 text-center text-muted-foreground">No hay eventos para los filtros seleccionados.</p>
           ) : (
             eventsByMonth.map(({ month, events: monthlyEvents }) => (
               <Card key={month}>
@@ -441,15 +503,15 @@ const AuthorizedEventsPage = () => {
                         {monthlyEvents.map((event) => {
                           const facility = facilityMap.get(event.instalacion_id);
                           return (
-                            <tr key={event.id} className="group border-b last:border-0">
-                              <td className="whitespace-normal break-words px-3 py-3 font-medium" title={event.nombre_evento}><span className="capitalize">{formatEventName(event.nombre_evento)}</span><span className="mt-1 block"><Badge variant={event.solicitud_dafa_id !== null ? "secondary" : "outline"}>{event.solicitud_dafa_id !== null ? "Sistema DAFA" : "SGN Control"}</Badge></span>{event.medio_solicitud && <span className="mt-1 block text-xs font-normal text-muted-foreground">Medio: {event.medio_solicitud}</span>}{event.traslape_forzado && <span className="mt-1 block text-xs font-normal text-amber-700">Traslape confirmado</span>}</td>
-                              <td className="whitespace-normal break-words px-3 py-3" title={`${facility?.nombre_instalacion ?? "Instalación"} · ${facility?.region ?? "Sin región"}`}>{facility?.nombre_instalacion ?? "Instalación"}<span className="block whitespace-normal break-words text-xs text-muted-foreground">{facility?.region ?? "Sin región"}</span></td>
-                              <td className="truncate px-3 py-3" title={sportMap.get(event.deporte_id)?.nombre ?? "—"}>{sportMap.get(event.deporte_id)?.nombre ?? "—"}</td>
-                              <td className="truncate px-3 py-3" title={entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}>{entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—"}</td>
-                              <td className="whitespace-normal break-words px-3 py-3" title={eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}>{eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—"}</td>
+                            <tr key={event.id} className={`group border-b last:border-0 ${event.dafaRequest ? "bg-sky-50/80 hover:bg-sky-100/80" : ""}`}>
+                              <td className="whitespace-normal break-words px-3 py-3 font-medium" title={event.nombre_evento}><span className="capitalize">{formatEventName(event.nombre_evento)}</span><span className="mt-1 block"><Badge variant={event.solicitud_dafa_id !== null || event.dafaRequest ? "secondary" : "outline"}>{event.solicitud_dafa_id !== null || event.dafaRequest ? "Sistema DAFA" : "SGN Control"}</Badge></span>{event.dafaRequest && <span className="mt-1 block"><Badge variant="outline" className="border-sky-600 text-sky-800">{event.dafaRequest.Estado}</Badge></span>}{event.dafaRequest && <span className="mt-1 block text-xs font-normal text-muted-foreground">Solicitud {event.dafaRequest.solicitud}</span>}{event.medio_solicitud && !event.dafaRequest && <span className="mt-1 block text-xs font-normal text-muted-foreground">Medio: {event.medio_solicitud}</span>}{event.traslape_forzado && <span className="mt-1 block text-xs font-normal text-amber-700">Traslape confirmado</span>}</td>
+                              <td className="whitespace-normal break-words px-3 py-3" title={`${facility?.nombre_instalacion ?? event.dafaRequest?.["Instalacion solicitada"] ?? "Instalación"} · ${facility?.region ?? "Sin región"}`}>{facility?.nombre_instalacion ?? (event.dafaRequest ? `${event.dafaRequest["Instalacion solicitada"]}${event.dafaRequest.facilityAmbiguous ? " (coincidencia ambigua)" : " (sin coincidencia)"}` : "Instalación")}<span className="block whitespace-normal break-words text-xs text-muted-foreground">{facility?.region ?? (event.dafaRequest ? "Seleccione instalación al guardar" : "Sin región")}</span></td>
+                              <td className="truncate px-3 py-3" title={event.deporte_id ? sportMap.get(event.deporte_id)?.nombre ?? "—" : "—"}>{event.deporte_id ? sportMap.get(event.deporte_id)?.nombre ?? "—" : "—"}</td>
+                              <td className="truncate px-3 py-3" title={event.tipo_entidad_id ? entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—" : "—"}>{event.tipo_entidad_id ? entityTypeMap.get(event.tipo_entidad_id)?.nombre ?? "—" : "—"}</td>
+                              <td className="whitespace-normal break-words px-3 py-3" title={event.tipo_evento_id ? eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—" : "—"}>{event.tipo_evento_id ? eventTypeMap.get(event.tipo_evento_id)?.nombre ?? "—" : "—"}</td>
                               <td className="truncate px-3 py-3" title={`${formatDate(event.fecha_inicio)} – ${formatDate(event.fecha_fin)} · ${formatTime(event.hora_inicio)} – ${formatTime(event.hora_fin)}`}>{formatDate(event.fecha_inicio)} – {formatDate(event.fecha_fin)}<span className="block truncate text-xs text-muted-foreground">{formatTime(event.hora_inicio)} – {formatTime(event.hora_fin)}</span></td>
                               <td className="px-3 py-3 text-right tabular-nums">{event.cantidad_personas.toLocaleString("es-GT")}</td>
-                              <td className="px-1 py-3 text-right"><div className="inline-flex gap-1 opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">{canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar ${event.nombre_evento}`} onClick={() => openEdit(event)}><Pencil /></Button>}{canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar ${event.nombre_evento}`} onClick={() => void handleDelete(event)}><Trash2 className="text-destructive" /></Button>}</div></td>
+                              <td className="px-1 py-3 text-right"><div className="inline-flex gap-1 opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">{event.dafaRequest && canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Guardar ${event.nombre_evento} en eventos autorizados`} onClick={() => { setEditing(null); setCompletingDafaRequest(event.dafaRequest ?? null); setDialogOpen(true); }}><ClipboardCheck /></Button>}{!event.dafaRequest && canEdit && <Button variant="ghost" size="icon-sm" aria-label={`Editar ${event.nombre_evento}`} onClick={() => openEdit(event as AuthorizedEvent)}><Pencil /></Button>}{!event.dafaRequest && canDelete && <Button variant="ghost" size="icon-sm" aria-label={`Eliminar ${event.nombre_evento}`} onClick={() => void handleDelete(event as AuthorizedEvent)}><Trash2 className="text-destructive" /></Button>}</div></td>
                             </tr>
                           );
                         })}
@@ -467,7 +529,7 @@ const AuthorizedEventsPage = () => {
       </section>
 
       <EventDialog
-        key={`${dialogOpen}-${editing?.id ?? "new"}-${facilities.length > 0}`}
+        key={`${dialogOpen}-${editing?.id ?? "new"}-${completingDafaRequest?.solicitud ?? ""}-${facilities.length > 0}`}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         event={editing}
@@ -477,8 +539,8 @@ const AuthorizedEventsPage = () => {
         sports={sports}
         eventTypes={eventTypes}
         entityTypes={entityTypes}
-        optionsLoading={facilitiesQuery.isLoading || sportsQuery.isLoading || eventTypesQuery.isLoading || entityTypesQuery.isLoading}
-        optionsError={facilitiesQuery.error ?? sportsQuery.error ?? eventTypesQuery.error ?? entityTypesQuery.error}
+        optionsLoading={facilitiesQuery.isLoading || sportsQuery.isLoading || (!completingDafaRequest && (eventTypesQuery.isLoading || entityTypesQuery.isLoading))}
+        optionsError={facilitiesQuery.error ?? sportsQuery.error ?? (!completingDafaRequest ? eventTypesQuery.error ?? entityTypesQuery.error : null)}
         canEdit={canEdit}
         isPending={createMutation.isPending || updateMutation.isPending || savingDafaAssignment}
         onSave={handleSave}
@@ -565,15 +627,14 @@ const EventDialog = ({
   onSave: (event: FormEvent<HTMLFormElement>) => void;
 }) => {
   const firstFacility = facilities.find((facility) => facility.id === (dafaRequest?.instalacion_id ?? event?.instalacion_id)) ?? facilities[0];
-  const [selectedRegion, setSelectedRegion] = useState(facilityRegion(firstFacility ?? { id: "", nombre_instalacion: "", region: null }));
+  const [selectedRegion, setSelectedRegion] = useState(dafaRequest && !dafaRequest.instalacion_id ? ALL_REGIONS : facilityRegion(firstFacility ?? { id: "", nombre_instalacion: "", region: null }));
   const [selectedFacility, setSelectedFacility] = useState(dafaRequest?.instalacion_id ?? event?.instalacion_id ?? firstFacility?.id ?? "");
   const [selectedEventType, setSelectedEventType] = useState(event?.tipo_evento_id ? String(event.tipo_evento_id) : "");
-  const dafaEntity = dafaRequest ? getDafaEntityType(dafaRequest, entityTypes) : null;
   const dafaSport = dafaRequest ? getDafaSport(dafaRequest, sports) : null;
   const dafaId = dafaRequest && dafaRequest.id > 0 ? dafaRequest.id : event?.solicitud_dafa_id ?? null;
-  const [selectedEntityType, setSelectedEntityType] = useState(event?.tipo_entidad_id ? String(event.tipo_entidad_id) : dafaEntity ? String(dafaEntity.id) : "");
+  const [selectedEntityType, setSelectedEntityType] = useState(event?.tipo_entidad_id ? String(event.tipo_entidad_id) : "");
   const [selectedSport, setSelectedSport] = useState(event?.deporte_id ? String(event.deporte_id) : dafaSport ? String(dafaSport.id) : "");
-  const [selectedMedium, setSelectedMedium] = useState(event?.medio_solicitud ?? "");
+  const [selectedMedium, setSelectedMedium] = useState(event?.medio_solicitud ?? (dafaRequest ? "Sistema de la DAFA" : ""));
   const [isInternational, setIsInternational] = useState(event?.es_internacional ?? false);
   const [showAddType, setShowAddType] = useState(false);
   const [newTypeName, setNewTypeName] = useState("");
@@ -582,10 +643,10 @@ const EventDialog = ({
   const createTypeMutation = useCreateEventTypeMutation();
   const createEntityTypeMutation = useCreateEventEntityTypeMutation();
   const regionFacilities = useMemo(
-    () => facilities.filter((facility) => facilityRegion(facility) === selectedRegion),
+    () => selectedRegion === ALL_REGIONS ? facilities : facilities.filter((facility) => facilityRegion(facility) === selectedRegion),
     [facilities, selectedRegion],
   );
-  const activeEntityType = selectedEntityType || (dafaEntity ? String(dafaEntity.id) : !dafaRequest && entityTypes[0] ? String(entityTypes[0].id) : "");
+  const activeEntityType = selectedEntityType || (entityTypes[0] ? String(entityTypes[0].id) : "");
   const activeSport = selectedSport || (dafaSport ? String(dafaSport.id) : "");
   const defaultDate = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Guatemala", year: "numeric", month: "2-digit", day: "2-digit",
@@ -632,21 +693,24 @@ const EventDialog = ({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{event ? "Editar evento autorizado" : dafaRequest ? "Completar evento DAFA" : "Registrar evento autorizado"}</DialogTitle>
-          <DialogDescription>{dafaRequest ? `Solicitud DAFA ${dafaRequest.solicitud} · ${dafaRequest.Solicitante} · ${dafaRequest.Servicio}. El nombre, las fechas de montaje y desmontaje y las personas se toman de la API. Selecciona el tipo de evento y completa los demás datos.` : "El horario se interpreta como un intervalo continuo entre fecha y hora de inicio y fecha y hora de fin."}</DialogDescription>
+          <DialogDescription>{dafaRequest ? `Solicitud DAFA ${dafaRequest.solicitud} · ${dafaRequest.Solicitante} · ${dafaRequest.Servicio ?? "Servicio DAFA"}. Confirma instalación, deporte y alcance; los datos disponibles se precargan desde la API.` : "El horario se interpreta como un intervalo continuo entre fecha y hora de inicio y fecha y hora de fin."}</DialogDescription>
         </DialogHeader>
         <form key={`${event?.id ?? dafaRequest?.id ?? "new-event"}-${firstFacility?.id ?? "loading"}-${sports.length}`} onSubmit={onSave} className="space-y-4">
-          {optionsLoading && <p className="text-sm text-muted-foreground">Cargando instalaciones, deportes y tipos de evento…</p>}
+          {optionsLoading && <p className="text-sm text-muted-foreground">Cargando instalaciones y deportes…</p>}
           {Boolean(optionsError) && <p className="text-sm text-destructive">No se pudieron cargar las opciones. Reintenta desde la página antes de guardar.</p>}
-          {!optionsLoading && !optionsError && (!facilities.length || !sports.length || !eventTypes.length || !entityTypes.length) && <p className="text-sm text-destructive">Se necesita al menos una instalación, un deporte, un tipo de evento y un tipo de entidad para registrar el evento.</p>}
+          {!optionsLoading && !optionsError && (!facilities.length || !sports.length || !eventTypes.length || !entityTypes.length) && <p className="text-sm text-destructive">Se necesita al menos una instalación, un deporte, un tipo de evento y una entidad solicitante para guardar el evento.</p>}
           <div className="space-y-2"><Label htmlFor="event-name">Nombre del evento</Label><Input id="event-name" name="nombre_evento" className="capitalize" maxLength={180} defaultValue={dafaRequest?.Evento ?? event?.nombre_evento ?? ""} placeholder={dafaRequest ? `Nombre del evento de la solicitud ${dafaRequest.solicitud}` : undefined} required /></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2"><Label htmlFor="event-region">Región</Label><Select value={selectedRegion} onValueChange={(region) => { setSelectedRegion(region); setSelectedFacility(facilities.find((facility) => facilityRegion(facility) === region)?.id ?? ""); }} disabled={Boolean(dafaId)} required><SelectTrigger id="event-region" className="w-full"><SelectValue placeholder="Selecciona región" /></SelectTrigger><SelectContent>{regions.map((region) => <SelectItem key={region} value={region}>{region === NO_REGION ? "Sin región" : region}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="event-region">Región</Label><Select value={selectedRegion} onValueChange={(region) => { setSelectedRegion(region); setSelectedFacility(region === ALL_REGIONS ? "" : facilities.find((facility) => facilityRegion(facility) === region)?.id ?? ""); }} disabled={Boolean(dafaId)} required><SelectTrigger id="event-region" className="w-full"><SelectValue placeholder="Selecciona región" /></SelectTrigger><SelectContent>{dafaRequest && <SelectItem value={ALL_REGIONS}>Todas las regiones</SelectItem>}{regions.map((region) => <SelectItem key={region} value={region}>{region === NO_REGION ? "Sin región" : region}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="event-facility">Instalación deportiva</Label><Select value={selectedFacility} onValueChange={setSelectedFacility} disabled={Boolean(dafaId)} required><SelectTrigger id="event-facility" className="w-full"><SelectValue placeholder="Selecciona instalación" /></SelectTrigger><SelectContent>{regionFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent></Select><input type="hidden" name="instalacion_id" value={selectedFacility} /></div>
-            <div className="space-y-2"><Label htmlFor="event-sport">Deporte</Label><Select value={activeSport} onValueChange={setSelectedSport} disabled={Boolean(dafaId && dafaSport)} required><SelectTrigger id="event-sport" className="w-full"><SelectValue placeholder="Selecciona deporte" /></SelectTrigger><SelectContent>{sports.map((sport) => <SelectItem key={sport.id} value={String(sport.id)}>{sport.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="deporte_id" value={activeSport} /></div>
+            <div className="space-y-2"><Label htmlFor="event-sport">Deporte</Label><Select value={activeSport} onValueChange={setSelectedSport} required><SelectTrigger id="event-sport" className="w-full"><SelectValue placeholder="Selecciona deporte" /></SelectTrigger><SelectContent>{sports.map((sport) => <SelectItem key={sport.id} value={String(sport.id)}>{sport.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="deporte_id" value={activeSport} />{dafaSport && <p className="text-xs text-muted-foreground">Propuesto según FADN; puedes cambiarlo antes de guardar.</p>}</div>
           </div>
-          <div className="space-y-2"><Label htmlFor="event-type">Tipo de evento</Label><Select value={selectedEventType} onValueChange={setSelectedEventType} required><SelectTrigger id="event-type" className="w-full"><SelectValue placeholder="Selecciona tipo de evento" /></SelectTrigger><SelectContent>{eventTypes.map((type) => <SelectItem key={type.id} value={String(type.id)}>{type.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="tipo_evento_id" value={selectedEventType} />{canEdit && <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddType((visible) => !visible)}><Plus className="mr-1 h-4 w-4" />Añadir tipo de evento</Button>}{showAddType && <div className="flex gap-2"><Input aria-label="Nombre del nuevo tipo de evento" value={newTypeName} onChange={(change) => setNewTypeName(change.target.value)} maxLength={100} placeholder="Ej. Campeonato nacional" /><Button type="button" variant="outline" onClick={() => void addEventType()} disabled={createTypeMutation.isPending || !newTypeName.trim()}>{createTypeMutation.isPending ? "Añadiendo…" : "Añadir"}</Button></div>}</div>
-          <div className="space-y-2"><Label htmlFor="event-organization">Tipo de entidad</Label><Select value={activeEntityType} onValueChange={setSelectedEntityType} disabled={Boolean(dafaRequest && dafaEntity)} required><SelectTrigger id="event-organization" className="w-full"><SelectValue placeholder="Selecciona tipo de entidad" /></SelectTrigger><SelectContent>{entityTypes.map((type) => <SelectItem key={type.id} value={String(type.id)}>{type.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="tipo_entidad_id" value={activeEntityType} />{canEdit && !dafaRequest && <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddEntityType((visible) => !visible)}><Plus className="mr-1 h-4 w-4" />Añadir tipo de entidad</Button>}{showAddEntityType && <div className="flex gap-2"><Input aria-label="Nombre del nuevo tipo de entidad" value={newEntityTypeName} onChange={(change) => setNewEntityTypeName(change.target.value)} maxLength={100} placeholder="Ej. Comité organizador" /><Button type="button" variant="outline" onClick={() => void addEntityType()} disabled={createEntityTypeMutation.isPending || !newEntityTypeName.trim()}>{createEntityTypeMutation.isPending ? "Añadiendo…" : "Añadir"}</Button></div>}</div>
-          {dafaRequest ? <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Sistema DAFA · Solicitud {dafaRequest.solicitud}{dafaId !== null && <input type="hidden" name="solicitud_dafa_id" value={dafaId} />}</div> : <div className="space-y-2"><Label htmlFor="event-medium">Medio de recepción</Label><Select name="medio_solicitud" value={selectedMedium} onValueChange={setSelectedMedium} required><SelectTrigger id="event-medium" className="w-full"><SelectValue placeholder="Selecciona el medio de recepción" /></SelectTrigger><SelectContent><SelectItem value="Gerencia">Gerencia</SelectItem><SelectItem value="Localmente">Localmente</SelectItem><SelectItem value="Solicitud por escrito">Solicitud por escrito</SelectItem><SelectItem value="Sistema de la DAFA">Sistema de la DAFA</SelectItem></SelectContent></Select></div>}
+          <>
+            <div className="space-y-2"><Label htmlFor="event-type">Tipo de evento</Label><Select value={selectedEventType} onValueChange={setSelectedEventType} required><SelectTrigger id="event-type" className="w-full"><SelectValue placeholder="Selecciona tipo de evento" /></SelectTrigger><SelectContent>{eventTypes.map((type) => <SelectItem key={type.id} value={String(type.id)}>{type.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="tipo_evento_id" value={selectedEventType} />{canEdit && <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddType((visible) => !visible)}><Plus className="mr-1 h-4 w-4" />Añadir tipo de evento</Button>}{showAddType && <div className="flex gap-2"><Input aria-label="Nombre del nuevo tipo de evento" value={newTypeName} onChange={(change) => setNewTypeName(change.target.value)} maxLength={100} placeholder="Ej. Campeonato nacional" /><Button type="button" variant="outline" onClick={() => void addEventType()} disabled={createTypeMutation.isPending || !newTypeName.trim()}>{createTypeMutation.isPending ? "Añadiendo…" : "Añadir"}</Button></div>}</div>
+            <div className="space-y-2"><Label htmlFor="event-organization">Entidad solicitante</Label><Select value={activeEntityType} onValueChange={setSelectedEntityType} required><SelectTrigger id="event-organization" className="w-full"><SelectValue placeholder="Selecciona entidad solicitante" /></SelectTrigger><SelectContent>{entityTypes.map((type) => <SelectItem key={type.id} value={String(type.id)}>{type.nombre}</SelectItem>)}</SelectContent></Select><input type="hidden" name="tipo_entidad_id" value={activeEntityType} />{canEdit && <Button type="button" variant="link" className="h-auto px-0" onClick={() => setShowAddEntityType((visible) => !visible)}><Plus className="mr-1 h-4 w-4" />Añadir entidad</Button>}{showAddEntityType && <div className="flex gap-2"><Input aria-label="Nombre de la entidad solicitante" value={newEntityTypeName} onChange={(change) => setNewEntityTypeName(change.target.value)} maxLength={100} placeholder="Ej. Comité organizador" /><Button type="button" variant="outline" onClick={() => void addEntityType()} disabled={createEntityTypeMutation.isPending || !newEntityTypeName.trim()}>{createEntityTypeMutation.isPending ? "Añadiendo…" : "Añadir"}</Button></div>}</div>
+          </>
+          {dafaRequest && <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Solicitud DAFA {dafaRequest.solicitud}{dafaId !== null && <input type="hidden" name="solicitud_dafa_id" value={dafaId} />}</div>}
+          <div className="space-y-2"><Label htmlFor="event-medium">Medio de recepción</Label><Select name="medio_solicitud" value={selectedMedium} onValueChange={setSelectedMedium} required><SelectTrigger id="event-medium" className="w-full"><SelectValue placeholder="Selecciona el medio de recepción" /></SelectTrigger><SelectContent><SelectItem value="Gerencia">Gerencia</SelectItem><SelectItem value="Localmente">Localmente</SelectItem><SelectItem value="Solicitud por escrito">Solicitud por escrito</SelectItem><SelectItem value="Sistema de la DAFA">Sistema de la DAFA</SelectItem></SelectContent></Select></div>
           <div className="flex items-center justify-between rounded-md border p-3"><div><Label htmlFor="event-international">Alcance del evento</Label><p className="text-sm text-muted-foreground">{isInternational ? "Internacional" : "Nacional"}</p></div><Switch id="event-international" checked={isInternational} onCheckedChange={setIsInternational} aria-label="Evento internacional" /><input type="hidden" name="es_internacional" value={String(isInternational)} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="event-start-date">Fecha de inicio (montaje)</Label><Input id="event-start-date" name="fecha_inicio" type="date" defaultValue={dafaRequest?.fecha_inicio || event?.fecha_inicio || defaultDate} readOnly={Boolean(dafaRequest?.["Fecha de montaje"])} required /></div>
@@ -655,7 +719,7 @@ const EventDialog = ({
             <div className="space-y-2"><Label htmlFor="event-end-time">Hora de fin (opcional)</Label><Input id="event-end-time" name="hora_fin" type="time" defaultValue={event ? formatTime(event.hora_fin) : dafaRequest ? formatTime(dafaRequest["Hora de finalizacion del evento"] ?? "") : "17:00"} /></div>
           </div>
           <div className="space-y-2"><Label htmlFor="event-people">Cantidad de personas esperadas</Label><Input id="event-people" name="cantidad_personas" type="number" min="1" max="2147483647" step="1" defaultValue={event?.cantidad_personas ?? (dafaRequest ? (Number(dafaRequest["Cantidad de atletas y personal tecnico"]) || 0) + (Number(dafaRequest["Aproximado de asistentes"]) || 0) : 1)} required /></div>
-          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button><Button type="submit" disabled={isPending || optionsLoading || Boolean(optionsError) || !facilities.length || !sports.length || !eventTypes.length || !entityTypes.length || !selectedFacility || !activeSport || !selectedEventType || !activeEntityType}>{isPending ? "Guardando…" : event ? "Guardar cambios" : "Registrar evento"}</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button><Button type="submit" disabled={isPending || optionsLoading || Boolean(optionsError) || !facilities.length || !sports.length || !eventTypes.length || !entityTypes.length || !selectedFacility || !activeSport || !selectedEventType || !activeEntityType || !selectedMedium}>{isPending ? "Guardando…" : event ? "Guardar cambios" : dafaRequest ? "Guardar en eventos autorizados" : "Registrar evento"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
