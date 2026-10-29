@@ -1,4 +1,8 @@
-import type { JobPosition, Renglon } from "@/interfaces/personal/jobPosition";
+import type {
+  JobPosition,
+  JobPositionUpdate,
+  Renglon,
+} from "@/interfaces/personal/jobPosition";
 import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/personal/jobPositionEmpoyee";
 import { supabase } from "@/supabase/client";
 
@@ -86,6 +90,25 @@ export const deactivateJobPosition = async (id: string): Promise<void> => {
   if (error) {
     console.error("Error deactivating job position in Supabase:", error);
     throw new Error("Error deactivating job position");
+  }
+};
+
+export const updateJobPosition = async (
+  id: string,
+  updates: JobPositionUpdate,
+): Promise<void> => {
+  const { data, error } = await supabase
+    .schema("rrhh")
+    .from("plazas")
+    .update(updates)
+    .eq("id", id)
+    .eq("es_activo", true)
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    console.error("Error updating job position in Supabase:", error);
+    throw new Error("Error updating job position");
   }
 };
 

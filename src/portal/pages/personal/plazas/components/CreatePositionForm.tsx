@@ -31,8 +31,12 @@ import {
   useJobPositionEmployeeMutation,
   useJobPositionQuery,
   useRenglonQuery,
+  useUpdateJobPositionMutation,
 } from "@/queries/personal/useJobPositionQuery";
-import type { JobPosition } from "@/interfaces/personal/jobPosition";
+import type {
+  JobPosition,
+  JobPositionUpdate,
+} from "@/interfaces/personal/jobPosition";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
 import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useJobTitleQuery } from "@/queries/personal/useJobTitleQuery";
@@ -41,13 +45,17 @@ import type {
   ColaboradorPlazaDetalle,
 } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 type CreatePositionFormProps = {
   canDelete: boolean;
+  canEdit: boolean;
 };
 
-export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
+export function CreatePositionForm({
+  canDelete,
+  canEdit,
+}: CreatePositionFormProps) {
   const [instalacion, setInstalacion] = useState("");
   const [puesto, setPuesto] = useState("");
   const [esRegional, setEsRegional] = useState(false);
@@ -58,6 +66,11 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
   const [renglonSeleccionado, setRenglonSeleccionado] = useState("");
   const [plazaParaDesactivar, setPlazaParaDesactivar] =
     useState<ColaboradorPlazaDetalle | null>(null);
+  const [plazaParaEditar, setPlazaParaEditar] =
+    useState<ColaboradorPlazaDetalle | null>(null);
+  const [puestoEditado, setPuestoEditado] = useState("");
+  const [plazaJefeEditada, setPlazaJefeEditada] = useState("");
+  const [esRegionalEditada, setEsRegionalEditada] = useState(false);
 
   
   const { data: instalaciones = [] } = useFacilitiesQuery();
@@ -73,6 +86,7 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
   const jobPositionEmployeeMutation = useJobPositionEmployeeMutation();
 
   const deactivateJobPositionMutation = useDeactivateJobPositionMutation();
+  const updateJobPositionMutation = useUpdateJobPositionMutation();
 
   const { data: renglones = [] } = useRenglonQuery();
 
@@ -154,6 +168,34 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
       setPlazaParaDesactivar(null);
     } catch {
       toast.error("No fue posible desactivar la plaza.");
+    }
+  };
+
+  const handleEditarPlaza = (plaza: ColaboradorPlazaDetalle) => {
+    setPlazaParaEditar(plaza);
+    setPuestoEditado(plaza.puesto_id);
+    setPlazaJefeEditada(plaza.plaza_jefe_id ?? "none");
+    setEsRegionalEditada(plaza.es_regional);
+  };
+
+  const handleGuardarEdicion = async () => {
+    if (!canEdit || !plazaParaEditar || !puestoEditado) return;
+
+    const updates: JobPositionUpdate = {
+      puesto_id: puestoEditado,
+      plaza_jefe_id: plazaJefeEditada === "none" ? null : plazaJefeEditada,
+      es_regional: esRegionalEditada,
+    };
+
+    try {
+      await updateJobPositionMutation.mutateAsync({
+        id: plazaParaEditar.id,
+        updates,
+      });
+      setPlazaParaEditar(null);
+      toast.success("La información de la plaza fue actualizada.");
+    } catch {
+      toast.error("No fue posible actualizar la plaza.");
     }
   };
 
@@ -290,7 +332,8 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
                 </span>
               </div>
               <CardDescription>
-                Haga clic en una plaza para asignar un colaborador
+                Seleccione una plaza vacante para asignar un colaborador.
+                {canEdit && " Use el lápiz para editar su información."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -328,6 +371,17 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
                           {plaza.nombres ? "Ocupada" : "Vacante"}
                         </span>
                       </button>
+                      {canEdit && (
+                        <Button
+                          aria-label={`Editar plaza ${plaza.puesto}`}
+                          onClick={() => handleEditarPlaza(plaza)}
+                          size="icon"
+                          type="button"
+                          variant="ghost"
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                      )}
                       {canDelete && (
                         <Button
                           aria-label={`Desactivar plaza ${plaza.puesto}`}
@@ -455,6 +509,91 @@ export function CreatePositionForm({ canDelete }: CreatePositionFormProps) {
               disabled={!colaboradorSeleccionado}
             >
               Asignar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(plazaParaEditar)}
+        onOpenChange={(open) => !open && setPlazaParaEditar(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar plaza</DialogTitle>
+            <DialogDescription>
+              Actualice el puesto, la jefatura directa o el alcance regional.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="puesto-editado">Puesto</Label>
+              <Select value={puestoEditado} onValueChange={setPuestoEditado}>
+                <SelectTrigger id="puesto-editado" className="w-full">
+                  <SelectValue placeholder="Seleccione un puesto" />
+                </SelectTrigger>
+                <SelectContent>
+                  {puestos.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="plaza-jefe-editada">Plaza del jefe</Label>
+              <Select
+                value={plazaJefeEditada}
+                onValueChange={setPlazaJefeEditada}
+              >
+                <SelectTrigger id="plaza-jefe-editada" className="w-full">
+                  <SelectValue placeholder="Seleccione el jefe directo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin jefe asignado</SelectItem>
+                  {plazas
+                    .filter((j) => j.id !== plazaParaEditar?.id)
+                    .sort((a, b) => a.puesto.localeCompare(b.puesto))
+                    .map((j) => (
+                      <SelectItem key={j.id} value={j.id}>
+                        {j.puesto}{" "}
+                        {j.nombres
+                          ? `- ${j.nombres} ${j.apellidos}`
+                          : "- Vacante"}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <Label htmlFor="regional-editada">Plaza regional</Label>
+                <p className="text-sm text-muted-foreground">
+                  Indica si tiene alcance regional
+                </p>
+              </div>
+              <Switch
+                checked={esRegionalEditada}
+                id="regional-editada"
+                onCheckedChange={setEsRegionalEditada}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => setPlazaParaEditar(null)}
+              variant="outline"
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={!puestoEditado || updateJobPositionMutation.isPending}
+              onClick={handleGuardarEdicion}
+            >
+              {updateJobPositionMutation.isPending
+                ? "Guardando..."
+                : "Guardar cambios"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -3,6 +3,9 @@ export interface ColaboradorPlazaDetalle {
   nombres: string | null;
   apellidos: string | null;
   puesto: string;
+  puesto_id: string;
+  plaza_jefe_id: string | null;
+  es_regional: boolean;
   instalacion: string;
   instalacion_id: string;
   es_activo: boolean;

@@ -6,8 +6,12 @@ import {
   getAllJobPositions,
   getJobPosition,
   getRenglones,
+  updateJobPosition,
 } from "@/api/personal/jobPosition.api";
-import type { JobPosition } from "@/interfaces/personal/jobPosition";
+import type {
+  JobPosition,
+  JobPositionUpdate,
+} from "@/interfaces/personal/jobPosition";
 import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 
 export const useJobPositionQuery = (instalacion: string) => {
@@ -60,6 +64,18 @@ export const useDeactivateJobPositionMutation = () => {
 
   return useMutation({
     mutationFn: deactivateJobPosition,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useUpdateJobPositionMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: JobPositionUpdate }) =>
+      updateJobPosition(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
     },
