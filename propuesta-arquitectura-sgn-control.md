@@ -556,7 +556,12 @@ Ver docs/agentes/propuesta-arquitectura.md.
 - Registrar el uso de IA en docs/agentes/uso-ia.md.
 
 ### Comandos
-(completar en la Fase 0: docker compose, seed, build, pruebas, lint, migraciones)
+- docker compose up: entorno local completo (app en :5173, API en :8000).
+- docker compose down -v && docker compose up: base local desde cero.
+- docker compose up migrate: aplica migraciones nuevas de supabase/migrations/.
+- npm run seed:generate: regenera supabase/seed.sql (semilla fija).
+- npm run lint / npm run build: antes de cada PR.
+- (pruebas: agregar en la Fase 2)
 ```
 
 ### 6.3 Fases
@@ -575,43 +580,41 @@ El análisis inicial del repositorio ya se hizo (26 de octubre de 2026). Falta v
 
 Objetivo: que cualquier integrante levante SGN Control completo en su máquina con un solo comando, sobre una base local con datos generados, sin conectarse ni afectar el proyecto de Supabase existente. Es el entorno de desarrollo, de evaluación y de la demo del pitch, y la forma de cumplir la regla de datos del curso.
 
-**Servicios de `docker-compose.yml`** (basado en el compose oficial de Supabase *self-hosting*, recortado; fijar versiones de imagen, con la misma versión mayor de Postgres que `config.toml`):
+**Estado: implementada** (28 de octubre de 2026). Guía de uso en `docs/agentes/entorno-local.md`.
+
+**Servicios de `docker-compose.yml`** (basado en el compose oficial de Supabase *self-hosting*, recortado; versiones de imagen fijas, con la misma versión mayor de Postgres que `config.toml`):
 
 | Servicio | Imagen / base | Función |
 |---|---|---|
-| `db` | `supabase/postgres` 17.x | Postgres con roles `anon`, `authenticated` y `service_role` |
-| `auth` | `supabase/gotrue` | Inicio de sesión y emisión de JWT (crea el esquema `auth`) |
-| `rest` | `postgrest/postgrest` | API REST; `PGRST_DB_SCHEMAS=public,graphql_public,ingresos,eventos`, igual que `config.toml`. `agentes` no se expone |
-| `functions` | `supabase/edge-runtime` | Edge Functions montadas desde `supabase/functions/` (incluida `chat`), con el router `main` del compose oficial |
-| `gateway` | Kong (como en el compose oficial) | Publica `/auth/v1`, `/rest/v1` y `/functions/v1` en `http://localhost:8000` |
-| `migrate` | Supabase CLI o `psql` (ejecución única) | Aplica `supabase/migrations/` en orden, después de que `auth` cree su esquema |
-| `seed` | Node/Deno (ejecución única) | Genera y carga los datos sintéticos y los usuarios de prueba |
-| `web` | `node:22` | `npm run dev -- --host` con `VITE_SUPABASE_URL=http://localhost:8000` |
+| `db` | `supabase/postgres:17.6.1.136` | Postgres con roles `anon`, `authenticated` y `service_role` |
+| `auth` | `supabase/gotrue:v2.197.0` | Inicio de sesión y emisión de JWT (crea el esquema `auth`) |
+| `rest` | `postgrest/postgrest:v14.18` | API REST; `PGRST_DB_SCHEMAS=public,graphql_public,ingresos,eventos`, igual que `config.toml`. `agentes` no se expone |
+| `functions` | `supabase/edge-runtime:v1.77.4` | Edge Functions montadas desde `supabase/functions/` (incluida `chat` cuando exista), con el router `main` del compose oficial en `docker/functions/main/` |
+| `gateway` | `nginx:1.29-alpine` | Publica `/auth/v1`, `/rest/v1` y `/functions/v1` en `http://localhost:8000` y resuelve CORS. Sustituye a Kong/Envoy del compose oficial: más simple y suficiente en local |
+| `migrate` | `psql` (ejecución única, `docker/migrate/run.sh`) | Aplica `supabase/migrations/` en orden, después de que `auth` cree su esquema, y las registra en `supabase_migrations.schema_migrations`. Omite la migración que importa ingresos reales |
+| `seed` | `psql` (ejecución única, `docker/seed/load.sh`) | Carga `supabase/seed.sql` (datos sintéticos y usuarios de prueba) si la base está vacía |
+| `web` | `node:22-alpine` | `npm run dev -- --host` con `VITE_SUPABASE_URL=http://localhost:8000` |
 | `studio`, `meta` | Opcionales (`profile: tools`) | Inspección visual de la base local |
 
-**Uso esperado:**
+**Uso:** un solo comando. Compose encadena `db` → `auth` → `migrate` → `seed` y `rest` → `gateway` → `web` con `depends_on`.
 
 ```bash
-cp .env.docker.example .env.docker   # llaves y JWT secret locales, nunca de producción
-docker compose up -d db auth rest functions gateway
-docker compose run --rm migrate
-docker compose run --rm seed
-docker compose up web                # http://localhost:5173
-docker compose down -v               # borra todo y permite empezar de cero
+docker compose up        # http://localhost:5173 (app) y http://localhost:8000 (API)
+docker compose down -v   # borra todo; el siguiente `up` recrea los mismos datos
 ```
 
-`.env.docker` ya queda ignorado por la regla `.env.*` del `.gitignore`. Contiene el JWT secret local, las llaves `anon` y `service_role` locales, `ANTHROPIC_API_KEY` (opcional) y `LLM_PROVIDER=fake | anthropic`. Las variables `VITE_*` de APIs externas (Google Sheets, tickets, viáticos) quedan vacías: esos módulos no son parte del alcance de los agentes.
+Los valores locales (JWT secret, llaves `anon` y `service_role` firmadas con ese secreto, `LLM_PROVIDER=fake`) están versionados en `docker/local.env`, porque no sirven fuera de la máquina. `.env.docker` es opcional y sobrescribe valores, por ejemplo `ANTHROPIC_API_KEY` y `LLM_PROVIDER=anthropic`; queda ignorado por la regla `.env.*` del `.gitignore`, y `.env.docker.example` se versiona como plantilla. Las variables `VITE_*` de APIs externas (Google Sheets, tickets, viáticos) quedan vacías: esos módulos no son parte del alcance de los agentes.
 
 **Datos sintéticos (`supabase/seed/`):**
 
-- Generador con `@faker-js/faker`, locale en español y **semilla fija**, para que todos tengan exactamente los mismos datos y las respuestas esperadas de `evaluacion/preguntas.json` sean reproducibles. El generador también escribe `supabase/seed.sql`, de modo que `supabase start` y `supabase db reset` funcionen como alternativa al compose.
-- Catálogos: regiones, tipos de instalación e instalaciones deportivas ficticias (por ejemplo, 4 regiones y 12 instalaciones).
-- Inventario: bienes, vales de traslado y mantenimientos con estados y fechas variados (por ejemplo, ~800 bienes, ~150 vales, ~120 mantenimientos).
-- Ingresos: un año de ingresos diarios por instalación (~4,000 filas), con estacionalidad simple.
-- Eventos: registros y solicitudes DAFA ligadas a instalaciones (por ejemplo, ~200 eventos y ~60 solicitudes).
-- **Huecos intencionales** para probar `SIN_DATOS` y `FALTA_INFO`: una instalación sin ingresos en un mes, una región sin eventos, bienes sin mantenimiento.
+- Generador `supabase/seed/generate.mjs` con `@faker-js/faker`, locale `es_MX`, **semilla fija** y fecha de corte fija, para que todos tengan exactamente los mismos datos y las respuestas esperadas de `evaluacion/preguntas.json` sean reproducibles. Escribe `supabase/seed.sql` (versionado, `npm run seed:generate`), que carga el servicio `seed` y que también usan `supabase start` y `supabase db reset` como alternativa al compose.
+- Catálogos: 4 regiones, 3 tipos de instalación y 13 instalaciones ficticias (3 por región y el Palacio de los Deportes, cuyo nombre activa el alcance global en la lógica existente).
+- Inventario: 800 bienes, 149 vales de traslado en todos los estados y 120 mantenimientos.
+- Ingresos: un año de ingresos diarios por instalación (4,715 filas), con estacionalidad mensual y de fin de semana.
+- Eventos: 200 registros y 60 solicitudes DAFA; las 22 atendidas están ligadas a un evento. También 30 trabajos programados.
+- **Huecos intencionales** para probar `SIN_DATOS` y `FALTA_INFO`: *Estadio San Marcos* sin ingresos en junio de 2026, la Región Oriente sin eventos, 680 bienes sin mantenimiento.
 - RRHH: solo unos pocos registros ficticios, para probar con pgTAP que los agentes no pueden leerlos.
-- **Usuarios de prueba** creados con la API de administración de `auth` y su perfil en `autorizacion.*`:
+- **Usuarios de prueba** insertados en `auth.users` y `auth.identities` (equivalente a la API de administración, pero reproducible desde `seed.sql`), con su perfil, rol, área y plaza en `autorizacion.*` y `rrhh.*`. Contraseña local: `sgn-local-123`.
 
 | Usuario | Perfil | Para probar |
 |---|---|---|
@@ -622,8 +625,9 @@ docker compose down -v               # borra todo y permite empezar de cero
 
 **Salvaguardas:**
 
-- El generador se niega a ejecutarse si la URL de destino no es local (`localhost`, `127.0.0.1`, `db` o `gateway`) o si falta `SEED_TARGET=local`.
-- El compose no lee `.env` ni `.env.local`, solo `.env.docker`, para que no se mezclen llaves del proyecto existente.
+- La carga del seed se niega a ejecutarse si el host no es local (`db`, `localhost` o `127.0.0.1`) o si falta `SEED_TARGET=local`.
+- El compose no lee `.env` ni `.env.local`, solo `docker/local.env` y `.env.docker`, para que no se mezclen llaves del proyecto existente. El contenedor `web` vacía las `VITE_*` de APIs externas aunque existan en `.env`.
+- La migración `20261012223945_import_ingresos_diarios_2026` contiene ingresos reales: el migrador local la marca como aplicada sin ejecutarla.
 - Ningún servicio del compose apunta al proyecto de Supabase en la nube.
 
 **Aceptación:**
@@ -631,7 +635,7 @@ docker compose down -v               # borra todo y permite empezar de cero
 - Desde un clon limpio, un integrante levanta el entorno siguiendo `docs/agentes/entorno-local.md` en menos de 15 minutos.
 - Los cuatro usuarios inician sesión en `http://localhost:5173` y ven datos distintos según su alcance.
 - `chat` responde con `LLM_PROVIDER=fake` sin llave de API.
-- `docker compose down -v` seguido de `up`, `migrate` y `seed` produce exactamente los mismos datos.
+- `docker compose down -v` seguido de `docker compose up` produce exactamente los mismos datos (verificado con sumas MD5 por tabla; solo cambian los UUID de `paginas`, que generan las migraciones).
 - Se verifica que no hay ninguna conexión al proyecto de Supabase existente.
 
 Plan B si mantener el compose resulta costoso: `supabase start` (también usa Docker y ya está configurado en `config.toml`) con el mismo `seed.sql`.
@@ -869,7 +873,7 @@ La métrica de éxito es la adopción, por lo que el documento final debe mostra
 - [ ] Solicitar la autorización escrita para el piloto con datos reales (2.11).
 - [ ] Verificar precios vigentes de la API de Claude y, si aplica, de Bedrock.
 - [ ] Crear la organización y el *workspace* del equipo en la consola de Claude, generar llaves por entorno y configurar límites de gasto y alertas.
-- [ ] Montar el entorno de la Fase 0 (Docker Compose, generador de datos y usuarios de prueba) y documentarlo en `docs/agentes/entorno-local.md`.
+- [x] Montar el entorno de la Fase 0 (Docker Compose, generador de datos y usuarios de prueba) y documentarlo en `docs/agentes/entorno-local.md`.
 - [ ] Crear el rol de base de datos de solo lectura.
 - [ ] Preparar el conjunto de preguntas de prueba sobre los datos sintéticos.
 - [ ] Corregir `crear-usuario` (`verify_jwt` y validación del llamador) antes de publicar nuevas funciones.

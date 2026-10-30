@@ -25,6 +25,8 @@ This is a React 19 + TypeScript dashboard built with Vite and Supabase. Applicat
 - `npm run build` runs TypeScript project builds and emits a production bundle to `dist/`.
 - `npm run lint` checks TypeScript/React code with ESLint.
 - `npm run preview` serves the production build locally.
+- `docker compose up` starts the full local stack (Postgres, Auth, PostgREST, Edge Runtime, gateway and Vite) with synthetic data at `http://localhost:5173`; `docker compose down -v` resets it. See `docs/agentes/entorno-local.md`.
+- `npm run seed:generate` regenerates `supabase/seed.sql` from `supabase/seed/generate.mjs` (fixed seed; commit the result).
 
 There is no automated test script or test directory currently. Before opening a change, run `npm run lint` and `npm run build`, then exercise affected flows in `npm run dev`.
 
