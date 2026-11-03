@@ -1,14 +1,22 @@
 ---
 name: ejecutar-fase
-description: Ejecuta una fase (o una tarea) del plan del asistente multiagente de SGN Control de forma agéntica - planea, implementa, escribe y corre pruebas automatizadas (Deno, Vitest, pgTAP, Playwright), valida el código y reporta. Úsala cuando pidan "ejecuta la fase N", "trabaja en F4-B2", "avanza mi carril" o /ejecutar-fase.
-argument-hint: <fase 0-9> [carril A|B|C o id de tarea F<n>-<carril><n>]
+description: Ejecuta una fase o tarea del plan del asistente multiagente de SGN Control (docs/agentes/fases) - planea, implementa, escribe y corre pruebas automatizadas (Deno, Vitest, pgTAP, Playwright), valida el código y reporta. Úsala cuando pidan "ejecuta la fase N", "trabaja en F4-B2", "avanza mi carril", "valida mi rama" o "revisa mi implementación". No la uses para cambios ajenos al asistente multiagente.
 ---
 
 # Ejecutar una fase del asistente multiagente
 
-Procedimiento para llevar una fase de `docs/agentes/fases/` de "por hacer" a "terminado y verificado". Sirve igual para un agente o para una persona que lo siga a mano.
+Procedimiento para llevar una fase de `docs/agentes/fases/` de "por hacer" a "terminado y verificado". Funciona igual en Claude Code (`/ejecutar-fase ...`), en Codex (`$ejecutar-fase ...`) o seguido a mano por una persona. Ejemplos de uso en `docs/agentes/fases/como-usar-la-skill.md`.
 
-Argumentos: `$ARGUMENTS` → fase (obligatoria) y, opcionalmente, carril (`A`, `B`, `C`) o una tarea (`F4-B1`). Si falta la fase, pregunta. Si no se indica carril ni tarea, pregunta cuál carril ejecuta quien invoca la skill.
+## Argumentos
+
+Lo que la persona escribió después del nombre de la skill: `<fase 0-9> [carril A|B|C | tarea F<n>-<carril><n>] [modo]`. Si falta la fase, pregunta. Si no hay carril ni tarea, pregunta cuál carril ejecuta quien invoca la skill.
+
+| Modo | Qué hace |
+|---|---|
+| (ninguno) | Pasos 1 a 7 completos |
+| `plan` | Pasos 1 a 3: orienta, comprueba y presenta el plan; no edita ni crea ramas |
+| `validar` | Pasos 1, 5, 6 y 7 sobre la rama actual: corre pruebas, valida y reporta, sin implementar tareas nuevas |
+| `revisar` | Para tareas [núcleo] ya escritas por una persona: pasos 1, 5 y 6 sobre la rama actual; reporta hallazgos y casos de prueba faltantes, sin reescribir su implementación |
 
 ## Reglas que no se rompen
 
@@ -56,7 +64,7 @@ Construye una tabla con las tareas seleccionadas (sin marcar en el archivo de fa
 
 | Tarea | Tipo (normal / [núcleo] / [humano]) | Qué harás | Archivos | Pruebas que añadirás | Criterio de aceptación que cubre |
 
-Muestra el plan y pide confirmación antes de editar. Si el entorno lo permite, usa el modo plan. Propón el nombre de rama `<carril en minúscula>/<id-tarea>-<descripción-corta>`.
+Muestra el plan y pide confirmación antes de editar (en modo `plan`, termina aquí). Si la herramienta tiene modo plan o de solo lectura, úsalo para este paso. Propón el nombre de rama `<carril en minúscula>/<id-tarea>-<descripción-corta>`.
 
 Tras la confirmación:
 
@@ -95,7 +103,7 @@ Sigue [validacion.md](validacion.md) completo:
 1. Calidad estática: `npm run lint`, `npm run build`, `deno lint` y `deno check` si aplica.
 2. Lista de seguridad y reglas del proyecto (secretos, datos, `main`, firmas, contratos, RLS, `VITE_*`).
 3. Criterios de aceptación de la fase, uno por uno, con evidencia (comando y salida, consulta SQL o captura de Playwright).
-4. **Revisión independiente**: lanza un subagente de revisión con contexto limpio (o la skill `code-review` si está disponible) sobre `git diff integracion/agentes-ia...HEAD`, con la lista de [validacion.md](validacion.md#revisión-independiente). Corrige los hallazgos confirmados y vuelve a correr las pruebas.
+4. **Revisión independiente**: con contexto limpio, sobre `git diff integracion/agentes-ia...HEAD`, con la lista de [validacion.md](validacion.md#revisión-independiente). En Claude Code, un subagente o la skill `code-review`; en Codex, `/review` o una sesión nueva con el encargo de revisión. Corrige los hallazgos confirmados y vuelve a correr las pruebas.
 
 ## Paso 7: Cerrar
 

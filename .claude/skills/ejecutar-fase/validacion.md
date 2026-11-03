@@ -54,7 +54,7 @@ Copia los criterios de la tarea o fase y, para cada uno, anota: cumplido / no cu
 
 ## Revisión independiente
 
-Lanza un subagente con contexto limpio (tipo `general-purpose`) o la skill `code-review`, con este encargo:
+Con contexto limpio: en Claude Code, un subagente (`general-purpose`) o la skill `code-review`; en Codex, `/review` o una sesión nueva. Encargo:
 
 > Revisa `git diff integracion/agentes-ia...HEAD` del repositorio SGN Control. Contexto: `docs/agentes/README.md`, la fase `docs/agentes/fases/fase-<NN>-*.md` y `docs/agentes/arquitectura/04-gobernanza-y-seguridad.md`. Busca: errores de lógica; SQL o permisos que permitan escribir o leer fuera del dominio o saltarse RLS; secretos; datos reales; llamadas a OpenAI en pruebas; cambios de firmas o contratos congelados; pruebas que no verifican lo que dicen; incumplimientos de `AGENTS.md`. Devuelve hallazgos con archivo, línea, escenario de falla y severidad. No edites archivos.
 

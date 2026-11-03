@@ -12,7 +12,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 |---|---|---|
 | Integrante del equipo con una fase asignada | [fases/README.md](fases/README.md) y el archivo de tu fase | [arquitectura/02-arquitectura.md](arquitectura/02-arquitectura.md) y [arquitectura/09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md) |
 | Dueño del producto o catedrático | [arquitectura/01-contexto-y-objetivo.md](arquitectura/01-contexto-y-objetivo.md) | [arquitectura/08-costos.md](arquitectura/08-costos.md), [arquitectura/10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md) |
-| Agente de IA que ejecuta una fase | Skill `.claude/skills/ejecutar-fase/SKILL.md` | El archivo de la fase y los documentos que esa fase cita en "Lecturas obligatorias" |
+| Agente de IA que ejecuta una fase | Skill `ejecutar-fase` (`.claude/skills/` para Claude Code, `.agents/skills/` para Codex); ejemplos en [fases/como-usar-la-skill.md](fases/como-usar-la-skill.md) | El archivo de la fase y los documentos que esa fase cita en "Lecturas obligatorias" |
 | Quien levanta el entorno por primera vez | [entorno-local.md](entorno-local.md) | [00-descubrimiento.md](00-descubrimiento.md) |
 
 ## Mapa de documentos

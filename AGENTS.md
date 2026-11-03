@@ -34,7 +34,7 @@ When a change affects Supabase behavior, include a timestamped migration for dur
 
 ## Multi-agent query assistant
 
-An in-app chat that answers natural-language questions about inventory, admissions and events through six AI agents running in the `chat` Supabase Edge Function, using OpenAI models via the Responses API. Start at `docs/agentes/README.md` (architecture in `docs/agentes/arquitectura/`, phases with owners and tasks in `docs/agentes/fases/`, decisions in `docs/agentes/decisiones.md`). To execute a phase or task agentically, use the `ejecutar-fase` skill (`.claude/skills/ejecutar-fase/SKILL.md`); other agents can follow the same file as a procedure.
+An in-app chat that answers natural-language questions about inventory, admissions and events through six AI agents running in the `chat` Supabase Edge Function, using OpenAI models via the Responses API. Start at `docs/agentes/README.md` (architecture in `docs/agentes/arquitectura/`, phases with owners and tasks in `docs/agentes/fases/`, decisions in `docs/agentes/decisiones.md`). To execute a phase or task agentically, use the `ejecutar-fase` skill: Claude Code reads it from `.claude/skills/ejecutar-fase/` and Codex from `.agents/skills/ejecutar-fase/` (a symlink to the same folder, with Codex metadata in `agents/openai.yaml`). Usage examples: `docs/agentes/fases/como-usar-la-skill.md`.
 
 - Branch from `integracion/agentes-ia` as `<lane>/<task-id>-<slug>` and open PRs against it. Never commit, push or open PRs to `main`.
 - Agents depend on the `LLMProvider` interface, never on the OpenAI SDK directly. Automated tests always use `LLM_PROVIDER=fake`; never call OpenAI from tests or CI.

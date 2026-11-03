@@ -14,7 +14,7 @@ Todos siguen la misma estructura:
 6. **Criterios de aceptación**, verificables con comandos o pasos concretos.
 7. **Fuera de alcance** de la fase.
 
-Para ejecutar una fase con un agente: `/ejecutar-fase <número> [carril o id de tarea]` (skill en `.claude/skills/ejecutar-fase/`).
+Para ejecutar una fase con un agente: `/ejecutar-fase <número> [carril o id de tarea] [modo]` en Claude Code o `$ejecutar-fase ...` en Codex. Ejemplos para empezar en [como-usar-la-skill.md](como-usar-la-skill.md).
 
 ## Asignación de personas
 
