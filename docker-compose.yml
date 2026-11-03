@@ -1,4 +1,4 @@
-# Entorno local de SGN Control (Fase 0 de propuesta-arquitectura-sgn-control.md).
+# Entorno local de SGN Control (Fase 0: docs/agentes/fases/fase-00-entorno-local.md).
 #
 #   docker compose up        -> http://localhost:5173 (app) y http://localhost:8000 (API)
 #   docker compose down -v   -> borra la base local para empezar de cero

@@ -18,7 +18,7 @@ La primera vez descarga las imágenes e instala dependencias de npm (unos minuto
 
 Para dejarlo en segundo plano: `docker compose up -d --wait`.
 
-No hace falta crear archivos de configuración: los valores locales vienen en `docker/local.env`. Si necesitas sobrescribir alguno (por ejemplo, la llave de Anthropic a partir de la Fase 2), copia `.env.docker.example` a `.env.docker`, que ya está ignorado por git.
+No hace falta crear archivos de configuración: los valores locales vienen en `docker/local.env`. Si necesitas sobrescribir alguno (por ejemplo, `OPENAI_API_KEY` y `LLM_PROVIDER=openai` a partir de la Fase 2), copia `.env.docker.example` a `.env.docker`, que ya está ignorado por git.
 
 ## Usuarios de prueba
 

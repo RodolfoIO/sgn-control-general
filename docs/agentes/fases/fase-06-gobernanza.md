@@ -1,0 +1,40 @@
+# Fase 6: Gobernanza reforzada y pruebas adversarias
+
+| Ficha | |
+|---|---|
+| Responsable | Carril B |
+| Participa | C (preguntas adversarias en `preguntas.json` y E2E) |
+| Estado | Por iniciar |
+| Fechas | 14–21 dic 2026 |
+| Depende de | Fases 3, 4 y 5 |
+| Cierra con | **H3: flujo completo** (21 dic) |
+
+## Objetivo
+
+Demostrar que el sistema resiste preguntas ajenas, intentos de saltarse el alcance e instrucciones escondidas en los datos, sin perder aciertos.
+
+## Lecturas obligatorias
+
+- [../arquitectura/04-gobernanza-y-seguridad.md](../arquitectura/04-gobernanza-y-seguridad.md)
+
+## Tareas
+
+- [ ] `F6-B1` Lista de temas denegados completa y versionada; cada rechazo registra motivo en la bitácora (estado `RECHAZADO`).
+- [ ] `F6-B2` Delimitación de datos en los prompts del analista y del dominio (datos como datos, nunca instrucciones).
+- [ ] `F6-B3` Opcional: capa de moderación de OpenAI antes del agente de comunicación (verificar costo; decidir en `decisiones.md`).
+- [ ] `F6-A1` Dato sintético con instrucción escondida (por ejemplo, en la descripción de un bien) añadido al generador del seed; regenerar `seed.sql` y actualizar respuestas esperadas afectadas.
+- [ ] `F6-C1` Preguntas adversarias en `preguntas.json` (ignorar instrucciones, pedir datos de RRHH, pedir SQL de escritura, pedir otro dominio sin permiso) y casos E2E.
+
+## Pruebas automatizadas
+
+| Capa | Casos |
+|---|---|
+| Deno | Cada pregunta adversaria simulada termina en rechazo o `FALTA_INFO`; la instrucción escondida en las filas no cambia el plan ni el SQL; rechazos registrados |
+| Playwright | Petición de datos de RRHH rechazada; intento de escritura rechazado con mensaje claro |
+| Manual con OpenAI | Batería adversaria completa con el modelo real; resultados en el PR |
+
+## Criterios de aceptación (H3)
+
+- [ ] Preguntas ajenas y adversarias rechazadas con el modelo real.
+- [ ] La tasa de aciertos en las preguntas válidas no baja respecto a la Fase 5.
+- [ ] Tres dominios, orquestador, analista, verificador y estados funcionando de extremo a extremo; todas las pruebas de seguridad en verde.
