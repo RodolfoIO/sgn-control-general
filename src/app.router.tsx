@@ -47,6 +47,8 @@ import AuthorizedEventsPage from "./portal/pages/events/page/AuthorizedEventsPag
 import ScheduledInfrastructureWorksPage from "./portal/pages/infrastructure/page/ScheduledInfrastructureWorksPage";
 import DafaAvailabilityPage from "./portal/pages/events/page/DafaAvailabilityPage";
 import EventAuthorizationsPage from "./portal/pages/events/page/EventAuthorizationsPage";
+import ApiCatalogPage from "./portal/pages/data-analysis/ApiCatalogPage";
+import { ApiManagementPage } from "./portal/pages/data-analysis/ApiCatalogPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -84,6 +86,8 @@ export const appRouter = createHashRouter([
       { path: "autorizaciones-eventos", element: <PermissionRoute page={PAGE_PERMISSIONS.eventAuthorizations}><EventAuthorizationsPage /></PermissionRoute> },
       { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.availabilityVerification}><DafaAvailabilityPage /></PermissionRoute> },
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
+      { path: "analisis-datos", element: <PermissionRoute page={PAGE_PERMISSIONS.apiCatalog}><ApiCatalogPage /></PermissionRoute> },
+      { path: "analisis-datos/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.apiManagement}><ApiManagementPage /></PermissionRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [
           { path: "plazas", element: <JobPositionsPage /> },

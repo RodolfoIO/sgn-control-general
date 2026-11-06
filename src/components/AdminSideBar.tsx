@@ -13,6 +13,7 @@ import {
   TicketIcon,
   UsersIcon,
   Wrench,
+  Database,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
@@ -106,6 +107,10 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Intervenciones", items: [
     { name: PAGE_PERMISSIONS.scheduledInfrastructureWorks, title: "Trabajos programados", url: "/home/trabajos-programados", icon: ClipboardList, requiresExplicitPermission: true },
+  ] },
+  { title: "Análisis de datos", items: [
+    { name: PAGE_PERMISSIONS.apiCatalog, title: "Catálogo de APIs", url: "/home/analisis-datos", icon: Database, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.apiManagement, title: "Gestionar APIs", url: "/home/analisis-datos/gestion", icon: Database, requiresExplicitPermission: true },
   ] },
 ];
 
