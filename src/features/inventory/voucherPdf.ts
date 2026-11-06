@@ -101,10 +101,10 @@ const drawHeader = (
     { size: bodyFontSize, bold: true, align: "center" },
   );
   const meta = [
-    ["Del proceso:", "Instalaciones Deportivas"],
+    ["Del proceso:", "Uso de Instalaciones Deportivas de CDAG"],
     ["Código:", "SGN-FOR-13"],
-    ["Versión:", "1"],
-    ["Fecha de aprobación:", "18/07/2016"],
+    ["Versión:", "2"],
+    ["Fecha de aprobación:", "30/10/2026"],
     ["Página:", "1 de 1"],
   ];
   const widths = [0.29, 0.16, 0.13, 0.26, 0.16].map(
