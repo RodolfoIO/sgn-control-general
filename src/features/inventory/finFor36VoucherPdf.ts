@@ -8,6 +8,7 @@ import {
 import type {
   InventoryVoucherAsset,
   InventoryVoucherDetail,
+  InventoryVoucher,
 } from "@/interfaces/inventory/inventory.interface";
 import { jsPDF } from "jspdf";
 
@@ -34,9 +35,12 @@ const bottom = 0.5118110236220472 * 25.4;
 const bodyFontSize = 12 * printScale;
 const headerFontSize = 14 * printScale;
 const controlFontSize = 9 * printScale;
+const operatorFontSize = 8.2 * printScale;
 const noteFontSize = 8 * printScale;
 const cellPadding = 1.1;
 const lineWidth = 0.2;
+const finFor36FieldFill: Rgb = [183, 222, 232];
+const finFor36EntryColor: Rgb = [255, 0, 0];
 
 const rowHeight = (points: number) => points * printScale * pointToMm;
 type PageNumberCell = {
@@ -80,7 +84,9 @@ const drawCell = (
     size = bodyFontSize,
     bold = false,
     align = "left",
+    verticalAlign = "middle",
     fill,
+    textColor,
     padding = cellPadding,
     border = true,
   }: {
@@ -92,7 +98,9 @@ const drawCell = (
     size?: number;
     bold?: boolean;
     align?: "left" | "center" | "right";
+    verticalAlign?: "top" | "middle" | "bottom";
     fill?: Rgb;
+    textColor?: Rgb;
     padding?: number;
     border?: boolean;
   },
@@ -110,16 +118,22 @@ const drawCell = (
 
   pdf.setFont("helvetica", bold ? "bold" : "normal");
   pdf.setFontSize(size);
-  pdf.setTextColor(0, 0, 0);
+  const resolvedTextColor: Rgb = textColor ?? [0, 0, 0];
+  pdf.setTextColor(...resolvedTextColor);
   const maxWidth = Math.max(1, width - padding * 2);
   const lines = value
     .split("\n")
     .flatMap((line) => pdf.splitTextToSize(line, maxWidth) as string[]);
   const lineHeightMm = size * pointToMm * 1.16;
+  const textBlockHeight = lines.length * lineHeightMm;
+  const textBlockTop =
+    verticalAlign === "bottom"
+      ? y + height - textBlockHeight - padding
+      : verticalAlign === "top"
+        ? y + padding
+        : y + Math.max(0, (height - textBlockHeight) / 2);
   const firstBaseline =
-    y +
-    Math.max(0, (height - lines.length * lineHeightMm) / 2) +
-    size * pointToMm * 0.82;
+    textBlockTop + size * pointToMm * 0.82;
   const textX =
     align === "center"
       ? x + width / 2
@@ -264,6 +278,7 @@ const drawVoucherHeader = (
     value: "No. CORRELATIVO\nDE LA UNIDAD\nADMINISTRATIVA",
     size: 4.6,
     bold: false,
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(1),
@@ -280,6 +295,7 @@ const drawVoucherHeader = (
     height: dateRowHeight,
     value: "FECHA DE SOLICITUD",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(4),
@@ -302,6 +318,7 @@ const drawVoucherHeader = (
       width: spanWidth(0, 1),
       height,
       value: label,
+      fill: finFor36FieldFill,
     });
     drawCell(pdf, {
       x: columnX(2),
@@ -378,6 +395,7 @@ const drawVoucherHeader = (
     height: itemsHeaderHeight,
     value: "CANTIDAD",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(1),
@@ -386,6 +404,7 @@ const drawVoucherHeader = (
     height: itemsHeaderHeight,
     value: "CODIGO DE INVENTARIO",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(2),
@@ -394,6 +413,7 @@ const drawVoucherHeader = (
     height: itemsHeaderHeight,
     value: "DESCRIPCIÓN COMPLETA DEL O LOS BIENES A TRASLADAR",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(5),
@@ -402,6 +422,7 @@ const drawVoucherHeader = (
     height: itemsHeaderHeight,
     value: "VALOR",
     align: "center",
+    fill: finFor36FieldFill,
   });
 
   return y + itemsHeaderHeight;
@@ -445,6 +466,7 @@ const drawItemRow = (
     height,
     value: "1",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(1),
@@ -452,6 +474,7 @@ const drawItemRow = (
     width: columnWidths[1],
     height,
     value: asset.inventoryNumber ?? "",
+    textColor: finFor36EntryColor,
   });
   drawCell(pdf, {
     x: columnX(2),
@@ -459,6 +482,7 @@ const drawItemRow = (
     width: spanWidth(2, 4),
     height,
     value: asset.description,
+    textColor: finFor36EntryColor,
   });
   drawCell(pdf, {
     x: columnX(5),
@@ -467,6 +491,7 @@ const drawItemRow = (
     height,
     value: formatFinFor36Amount(asset.value),
     align: "right",
+    textColor: finFor36EntryColor,
   });
 };
 
@@ -479,6 +504,7 @@ const drawLastLine = (pdf: jsPDF, y: number) => {
     height,
     value: "------",
     align: "center",
+    fill: finFor36FieldFill,
   });
   drawCell(pdf, {
     x: columnX(1),
@@ -487,6 +513,7 @@ const drawLastLine = (pdf: jsPDF, y: number) => {
     height,
     value: "-------",
     align: "center",
+    textColor: finFor36EntryColor,
   });
   drawCell(pdf, {
     x: columnX(2),
@@ -495,6 +522,7 @@ const drawLastLine = (pdf: jsPDF, y: number) => {
     height,
     value: "-------------Última línea-------------",
     align: "center",
+    textColor: finFor36EntryColor,
   });
   drawCell(pdf, {
     x: columnX(5),
@@ -503,11 +531,16 @@ const drawLastLine = (pdf: jsPDF, y: number) => {
     height,
     value: "---------",
     align: "center",
+    textColor: finFor36EntryColor,
   });
   return height;
 };
 
-const drawFooter = (pdf: jsPDF, startY: number) => {
+const drawFooter = (
+  pdf: jsPDF,
+  startY: number,
+  voucher: InventoryVoucher,
+) => {
   const lightBlue: Rgb = [217, 234, 247];
   const paleBlue: Rgb = [234, 242, 248];
   const darkBlue: Rgb = [31, 78, 120];
@@ -528,7 +561,7 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     y,
     width: spanWidth(0, 2),
     height: namesHeight,
-    value: "Nombre de la persona que traslada el bien",
+    value: `Nombre de la persona que traslada el bien:\n${voucher.sourceResponsibleName}`,
   });
   drawCell(pdf, {
     x: columnX(3),
@@ -545,7 +578,7 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     y,
     width: spanWidth(0, 2),
     height: receivesHeight,
-    value: "Nombre de la persona que recibe el bien",
+    value: `Nombre de la persona que recibe el bien:\n${voucher.destinationResponsibleName}`,
   });
   drawCell(pdf, {
     x: columnX(3),
@@ -571,6 +604,7 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     bold: true,
     align: "center",
     fill: darkBlue,
+    textColor: [255, 255, 255],
   });
   y += exclusiveHeight;
 
@@ -585,6 +619,7 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     bold: true,
     align: "center",
     fill: lightBlue,
+    textColor: darkBlue,
   });
   y += controlTitleHeight;
 
@@ -604,7 +639,6 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     y,
     width: spanWidth(4, 6),
     height: receiptHeight,
-    fill: paleBlue,
   });
   y += receiptHeight;
 
@@ -625,7 +659,6 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     y,
     width: spanWidth(4, 6),
     height: cardHeight,
-    fill: paleBlue,
   });
   y += cardHeight;
 
@@ -659,8 +692,10 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     height: operatorHeight,
     value:
       "Operado por: Auxiliar de Bienes Muebles de Activos Fijos\nFirma y sello",
-    size: controlFontSize,
+    size: operatorFontSize,
     align: "center",
+    verticalAlign: "bottom",
+    padding: 0.5,
   });
   drawCell(pdf, {
     x: columnX(3),
@@ -668,8 +703,10 @@ const drawFooter = (pdf: jsPDF, startY: number) => {
     width: spanWidth(3, 6),
     height: operatorHeight,
     value: "Firma y sello del Coordinador de Bienes Muebles de Activos Fijos",
-    size: controlFontSize,
+    size: operatorFontSize,
     align: "center",
+    verticalAlign: "bottom",
+    padding: 0.5,
   });
 };
 
@@ -729,7 +766,7 @@ export const generateFinFor36VoucherPdf = async (
   if (y + footerHeight() > pageHeight - bottom) {
     y = addPage(pdf, logo, detail, pageNumberCells);
   }
-  drawFooter(pdf, y);
+  drawFooter(pdf, y, voucher);
 
   const totalPages = pdf.getNumberOfPages();
   pageNumberCells.forEach((cell) => {

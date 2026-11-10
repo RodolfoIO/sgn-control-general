@@ -84,7 +84,7 @@ const FinHeaderRows = ({
       <tr style={{ height: rowHeight(16.5) }} />
       <tr style={{ height: rowHeight(18.75) }} />
       <tr style={{ height: rowHeight(30) }}>
-        <td className="fin-correlative-label">
+        <td className="fin-correlative-label fin-field-label">
           No. CORRELATIVO
           <br />
           DE LA UNIDAD
@@ -94,25 +94,25 @@ const FinHeaderRows = ({
         <td className="fin-center" colSpan={2}>
           {voucher.correlation}
         </td>
-        <td className="fin-center">FECHA DE SOLICITUD</td>
+        <td className="fin-center fin-field-label">FECHA DE SOLICITUD</td>
         <td className="fin-center" colSpan={3}>
           {documentDate}
         </td>
       </tr>
       <tr style={{ height: rowHeight(30.75) }}>
-        <td colSpan={2}>ORGANO O UNIDAD ADMINISTRATIVA</td>
+        <td className="fin-field-label" colSpan={2}>ORGANO O UNIDAD ADMINISTRATIVA</td>
         <td colSpan={5}>{SUBGERENCIA_GESTION_NACIONAL}</td>
       </tr>
       <tr style={{ height: rowHeight(36.75) }}>
-        <td colSpan={2}>NOMBRE COMPLETO DE LA PERSONA QUE TRASLADA EL BIEN:</td>
+        <td className="fin-field-label" colSpan={2}>NOMBRE COMPLETO DE LA PERSONA QUE TRASLADA EL BIEN:</td>
         <td colSpan={5}>{voucher.sourceResponsibleName}</td>
       </tr>
       <tr style={{ height: rowHeight(29.25) }}>
-        <td colSpan={2}>CARGO QUE DESEMPEÑA:</td>
+        <td className="fin-field-label" colSpan={2}>CARGO QUE DESEMPEÑA:</td>
         <td colSpan={5}>{voucher.sourceJobTitle ?? ""}</td>
       </tr>
       <tr style={{ height: rowHeight(36.75) }}>
-        <td colSpan={2}>DIRECCIÓN O SECCIÓN A LA QUE PERTENECE:</td>
+        <td className="fin-field-label" colSpan={2}>DIRECCIÓN O SECCIÓN A LA QUE PERTENECE:</td>
         <td colSpan={5}>
           {formatFinFor36Organization(
             voucher.sourceFacilityName,
@@ -124,15 +124,15 @@ const FinHeaderRows = ({
         <td colSpan={7} />
       </tr>
       <tr style={{ height: rowHeight(36.75) }}>
-        <td colSpan={2}>NOMBRE COMPLETO DE LA PERSONA QUE RECIBE EL BIEN:</td>
+        <td className="fin-field-label" colSpan={2}>NOMBRE COMPLETO DE LA PERSONA QUE RECIBE EL BIEN:</td>
         <td colSpan={5}>{voucher.destinationResponsibleName}</td>
       </tr>
       <tr style={{ height: rowHeight(36.75) }}>
-        <td colSpan={2}>CARGO QUE DESEMPEÑA LA PERSONA</td>
+        <td className="fin-field-label" colSpan={2}>CARGO QUE DESEMPEÑA LA PERSONA</td>
         <td colSpan={5}>{voucher.destinationJobTitle ?? ""}</td>
       </tr>
       <tr style={{ height: rowHeight(36.75) }}>
-        <td colSpan={2}>DIRECCIÓN O SECCIÓN A LA QUE PERTENECE:</td>
+        <td className="fin-field-label" colSpan={2}>DIRECCIÓN O SECCIÓN A LA QUE PERTENECE:</td>
         <td colSpan={5}>
           {formatFinFor36Organization(
             voucher.destinationFacilityName,
@@ -144,12 +144,12 @@ const FinHeaderRows = ({
         <td colSpan={7} />
       </tr>
       <tr style={{ height: rowHeight(51.75) }}>
-        <td className="fin-center">CANTIDAD</td>
-        <td className="fin-center">CODIGO DE INVENTARIO</td>
-        <td className="fin-center" colSpan={3}>
+        <td className="fin-center fin-field-label">CANTIDAD</td>
+        <td className="fin-center fin-field-label">CODIGO DE INVENTARIO</td>
+        <td className="fin-center fin-field-label" colSpan={3}>
           DESCRIPCIÓN COMPLETA DEL O LOS BIENES A TRASLADAR
         </td>
-        <td className="fin-center" colSpan={2}>
+        <td className="fin-center fin-field-label" colSpan={2}>
           VALOR
         </td>
       </tr>
@@ -170,10 +170,10 @@ const FinAssetRows = ({
       data-fin-measure={measuring ? "item" : undefined}
       style={{ height: "27pt" }}
     >
-      <td className="fin-center">1</td>
-      <td>{asset.inventoryNumber ?? ""}</td>
-      <td colSpan={3}>{asset.description}</td>
-      <td className="fin-right" colSpan={2}>
+      <td className="fin-center fin-quantity">1</td>
+      <td className="fin-entry-value">{asset.inventoryNumber ?? ""}</td>
+      <td className="fin-entry-value" colSpan={3}>{asset.description}</td>
+      <td className="fin-right fin-entry-value" colSpan={2}>
         {formatFinFor36Amount(asset.value)}
       </td>
     </tr>
@@ -184,18 +184,24 @@ const FinLastLineRow = ({ measuring = false }: { measuring?: boolean }) => (
     data-fin-measure={measuring ? "last-line" : undefined}
     style={{ height: rowHeight(26.25) }}
   >
-    <td className="fin-center">------</td>
-    <td className="fin-center">-------</td>
-    <td className="fin-center" colSpan={3}>
+    <td className="fin-center fin-quantity">------</td>
+    <td className="fin-center fin-entry-value">-------</td>
+    <td className="fin-center fin-entry-value" colSpan={3}>
       -------------Última línea-------------
     </td>
-    <td className="fin-center" colSpan={2}>
+    <td className="fin-center fin-entry-value" colSpan={2}>
       ---------
     </td>
   </tr>
 );
 
-const FinFooter = ({ measuring = false }: { measuring?: boolean }) => (
+const FinFooter = ({
+  measuring = false,
+  voucher,
+}: {
+  measuring?: boolean;
+  voucher: InventoryVoucher;
+}) => (
   <table
     className="fin-table fin-footer-table"
     data-fin-measure={measuring ? "footer" : undefined}
@@ -210,7 +216,9 @@ const FinFooter = ({ measuring = false }: { measuring?: boolean }) => (
       </tr>
       <tr style={{ height: rowHeight(45) }}>
         <td className="fin-signature-cell" colSpan={3}>
-          Nombre de la persona que traslada el bien
+          Nombre de la persona que traslada el bien:
+          <br />
+          <strong>{voucher.sourceResponsibleName}</strong>
         </td>
         <td className="fin-signature-cell" colSpan={4}>
           Firma de la persona que traslada el bien
@@ -218,7 +226,9 @@ const FinFooter = ({ measuring = false }: { measuring?: boolean }) => (
       </tr>
       <tr style={{ height: rowHeight(39) }}>
         <td className="fin-signature-cell" colSpan={3}>
-          Nombre de la persona que recibe el bien
+          Nombre de la persona que recibe el bien:
+          <br />
+          <strong>{voucher.destinationResponsibleName}</strong>
         </td>
         <td className="fin-signature-cell" colSpan={4}>
           Firma de la persona que recibe el bien
@@ -241,13 +251,13 @@ const FinFooter = ({ measuring = false }: { measuring?: boolean }) => (
         <td className="fin-control-field" colSpan={4}>
           Fecha de recepción del formulario:
         </td>
-        <td className="fin-control-field" colSpan={3} />
+        <td colSpan={3} />
       </tr>
       <tr style={{ height: rowHeight(27.9) }}>
         <td className="fin-control-field" colSpan={4}>
           Número de tarjeta de responsabilidad de la persona que traslada:
         </td>
-        <td className="fin-control-field" colSpan={3} />
+        <td colSpan={3} />
       </tr>
       <tr style={{ height: rowHeight(9.9) }}>
         <td colSpan={7} />
@@ -258,14 +268,17 @@ const FinFooter = ({ measuring = false }: { measuring?: boolean }) => (
           Revisado por:
         </td>
       </tr>
-      <tr style={{ height: rowHeight(81) }}>
+      <tr className="fin-final-row" style={{ height: rowHeight(81) }}>
         <td className="fin-center" colSpan={3}>
-          Operado por: Auxiliar de Bienes Muebles de Activos Fijos
-          <br />
-          Firma y sello
+          <span className="fin-final-copy-line">
+            Operado por: Auxiliar de Bienes Muebles de Activos Fijos
+          </span>
+          <span className="fin-final-copy-line">Firma y sello</span>
         </td>
         <td className="fin-center" colSpan={4}>
-          Firma y sello del Coordinador de Bienes Muebles de Activos Fijos
+          <span className="fin-final-copy-line">
+            Firma y sello del Coordinador de Bienes Muebles de Activos Fijos
+          </span>
         </td>
       </tr>
     </tbody>
@@ -318,7 +331,7 @@ const FinVoucherPage = ({
       totalPages={totalPages}
       voucher={voucher}
     />
-    {assetPage.showFooter && <FinFooter />}
+    {assetPage.showFooter && <FinFooter voucher={voucher} />}
   </main>
 );
 
@@ -414,7 +427,7 @@ export const FinFor36VoucherPrint = ({
     <>
       <style>{`
         .fin-sheet, .fin-sheet * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-        .fin-sheet { color: #000; font-size: 7.8pt; line-height: 1.2; }
+        .fin-sheet { color: #000; font-size: 7.8pt; line-height: 1.2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .fin-pages { width: 174.98mm; margin: 0 auto; }
         .fin-page { width: 174.98mm; padding-top: 7mm; }
         .fin-page + .fin-page { margin-top: 8mm; }
@@ -427,10 +440,15 @@ export const FinFor36VoucherPrint = ({
         .fin-logo-cell img { display: block; max-width: 15mm; max-height: 27mm; margin: 0 auto; }
         .fin-signature-cell { vertical-align: bottom !important; font-size: 7.15pt; }
         .fin-correlative-label { font-size: 4.6pt; line-height: 1.2; }
+        .fin-field-label { background: #b7dee8; }
+        .fin-quantity { background: #b7dee8; }
+        .fin-entry-value { color: #ff0000; }
         .fin-exclusive { background: #1f4e78; color: #fff; font-weight: 700; text-align: center; }
-        .fin-control-title { background: #d9eaf7; font-size: 5.2pt; font-weight: 700; text-align: center; }
+        .fin-control-title { background: #d9eaf7; color: #1f4e78; font-size: 5.2pt; font-weight: 700; text-align: center; }
         .fin-control-field { background: #eaf2f8; font-size: 5.85pt; font-weight: 700; }
         .fin-control-signature { background: #eaf2f8; font-size: 5.85pt; text-align: center; }
+        .fin-final-row td { vertical-align: bottom !important; padding-bottom: 0.5mm !important; }
+        .fin-final-copy-line { display: block; font-size: 5.33pt; line-height: 1.2; }
         .fin-table tr { break-inside: avoid; page-break-inside: avoid; }
         .fin-table thead { display: table-header-group; }
         .fin-footer-table { break-inside: avoid; page-break-inside: avoid; }
@@ -453,7 +471,7 @@ export const FinFor36VoucherPrint = ({
             totalPages={1}
             voucher={voucher}
           />
-          <FinFooter measuring />
+          <FinFooter measuring voucher={voucher} />
         </div>
       </div>
       <div className="voucher-print-area fin-pages">
