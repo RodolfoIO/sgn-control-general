@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { formatInventoryCurrency } from "@/features/inventory/format";
+import { usesFinFor36Document } from "@/features/inventory/voucherDocument";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import { inventoryKeys, useInventoryVoucherDetailQuery } from "@/queries/inventory/useInventoryQuery";
 import { useAuthStore } from "@/store/auth.store";
@@ -10,6 +11,7 @@ import { Link, useParams } from "react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { InventoryErrorState, InventoryLoadingState } from "../components/InventoryPageState";
+import { FinFor36VoucherPrint } from "../components/FinFor36VoucherPrint";
 import { VoucherEmailDialog } from "../components/VoucherEmailDialog";
 
 const InventoryVoucherPrintPage = () => {
@@ -23,7 +25,8 @@ const InventoryVoucherPrintPage = () => {
   if (detailQuery.isError || !detailQuery.data) return <InventoryErrorState message="No fue posible cargar el vale." onRetry={() => void detailQuery.refetch()} />;
   const { voucher, assets } = detailQuery.data;
   const printDate = voucher.transferDate?.split("-").reverse().join("/") ?? new Intl.DateTimeFormat("es-GT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Guatemala" }).format(new Date());
-  return <><style>{`@page { size: Letter portrait; margin: 0; }
+  const usesFinFor36 = usesFinFor36Document(voucher);
+  return <><style>{`@page { size: ${usesFinFor36 ? "Legal" : "Letter"} portrait; margin: 0; }
     .voucher-sheet, .voucher-sheet * { font-family: Arial, Helvetica, sans-serif !important; letter-spacing: normal !important; font-kerning: normal !important; text-rendering: geometricPrecision; }
     .voucher-sheet { font-size: 12px; line-height: 1.25; }
     .voucher-sheet table { table-layout: fixed; border-spacing: 0; }
@@ -38,12 +41,12 @@ const InventoryVoucherPrintPage = () => {
     @media print {
       html, body { margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
-      .voucher-sheet, .voucher-sheet * { visibility: visible; }
+      .voucher-print-area, .voucher-print-area * { visibility: visible; }
       .voucher-controls { display: none !important; }
       .voucher-sheet { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 100%; max-width: none !important; margin: 0 !important; padding: 12mm !important; box-shadow: none !important; }
     }`}</style>
     <div className="voucher-controls mx-auto mb-4 flex max-w-[8.5in] justify-between gap-2"><Button asChild variant="ghost"><Link to="/home/inventario/vales"><ArrowLeft className="h-4 w-4" /> Volver</Link></Button><div className="flex gap-2">{canEdit && (voucher.status === "borrador" || voucher.status === "trasladado") && <Button type="button" variant="outline" onClick={() => setEmailDialogOpen(true)}><Send className="h-4 w-4" /> {voucher.status === "trasladado" ? "Reenviar por correo" : "Enviar por correo"}</Button>}<Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Ver/guardar PDF</Button></div></div>
-    <main className="voucher-sheet mx-auto max-w-[8.5in] bg-white p-6 text-[12px] text-black shadow print:p-0">
+    <main className={`voucher-sheet voucher-print-area mx-auto max-w-[8.5in] bg-white p-6 text-[12px] text-black shadow print:p-0 ${usesFinFor36 ? "hidden" : ""}`}>
       <table className="voucher-header w-full border-collapse"><tbody><tr><td className="border p-2 text-center"><img className="mx-auto h-10" src="/LOGO-CDAG.png" alt="CDAG" /></td><td className="border p-2 text-center font-bold">FORMULARIO<br />VALE DE ENTREGA DE BIENES O INSUMOS PARA INSTALACIONES DEPORTIVAS</td></tr></tbody></table>
       <table className="voucher-meta w-full border-collapse"><colgroup><col className="w-[29%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[26%]" /><col className="w-[16%]" /></colgroup><tbody><tr>{[["Del proceso:", "Uso de Instalaciones Deportivas de CDAG"], ["Código:", "SGN-FOR-13"], ["Versión:", "2"], ["Fecha de aprobación:", "30/10/2026"], ["Página:", "1 de 1"]].map(([label, value]) => <td key={label} className="border p-1"><strong>{label}</strong> {value}</td>)}</tr></tbody></table>
       <div className="mt-5 flex justify-between"><div><strong>LUGAR Y FECHA</strong><p>{voucher.sourceFacilityName}, {printDate}</p></div><div><strong>VALE NO.</strong><p className="font-bold">{voucher.correlation}</p></div></div>
@@ -53,6 +56,7 @@ const InventoryVoucherPrintPage = () => {
       <div className="mt-5 grid grid-cols-2 gap-12"><Party name={voucher.sourceResponsibleName} job={voucher.sourceJobTitle} facility={voucher.sourceFacilityName} label="UNIDAD ADMINISTRATIVA" /><Party name={voucher.destinationResponsibleName} job={voucher.destinationJobTitle} facility={voucher.destinationFacilityName} label="LUGAR E INSTALACIÓN" /></div>
       <div className="mt-6"><strong>OBSERVACIONES:</strong><p className="min-h-6 border-b">{voucher.observations ?? ""}</p></div>
     </main>
+    {usesFinFor36 && <FinFor36VoucherPrint voucher={voucher} assets={assets} />}
     <VoucherEmailDialog open={emailDialogOpen} voucher={voucher} onOpenChange={setEmailDialogOpen} onSent={() => { toast.success(voucher.status === "trasladado" ? "Vale reenviado por correo" : "Vale enviado y traslado registrado"); void queryClient.invalidateQueries({ queryKey: inventoryKeys.all }); void detailQuery.refetch(); }} />
   </>;
 };

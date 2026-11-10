@@ -1,4 +1,6 @@
 import { formatInventoryCurrency } from "@/features/inventory/format";
+import { generateFinFor36VoucherPdf } from "@/features/inventory/finFor36VoucherPdf";
+import { usesFinFor36Document } from "@/features/inventory/voucherDocument";
 import type { InventoryVoucherDetail } from "@/interfaces/inventory/inventory.interface";
 import { jsPDF } from "jspdf";
 
@@ -153,7 +155,7 @@ const drawHeader = (
   return descriptionY + 8.2;
 };
 
-export const generateInventoryVoucherPdf = async (
+export const generateLegacyInventoryVoucherPdf = async (
   detail: InventoryVoucherDetail,
 ) => {
   const { voucher, assets } = detail;
@@ -329,3 +331,10 @@ export const generateInventoryVoucherPdf = async (
     fileName: `vale-${voucher.correlation}.pdf`,
   };
 };
+
+export const generateInventoryVoucherPdf = async (
+  detail: InventoryVoucherDetail,
+) =>
+  usesFinFor36Document(detail.voucher)
+    ? generateFinFor36VoucherPdf(detail)
+    : generateLegacyInventoryVoucherPdf(detail);

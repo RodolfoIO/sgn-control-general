@@ -131,10 +131,12 @@ export interface InventoryVoucher {
   sourceResponsibleName: string;
   sourceFacilityId: string;
   sourceFacilityName: string;
+  sourceRegion: string | null;
   destinationResponsibleId: string;
   destinationResponsibleName: string;
   destinationFacilityId: string;
   destinationFacilityName: string;
+  destinationRegion: string | null;
   sourceJobTitle: string | null;
   destinationJobTitle: string | null;
   transferDate: string | null;
