@@ -27,7 +27,7 @@ import {
   useCreateEventTypeMutation,
   useUpdateAuthorizedEventMutation,
 } from "@/queries/events/useAuthorizedEventsQuery";
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useActiveFacilitiesQuery, useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { fetchEventOverlaps } from "@/api/events/authorizedEvents.api";
 import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
 import { getDafaSport, resolveDafaFacility } from "@/features/events/dafaMapping";
@@ -98,6 +98,7 @@ const AuthorizedEventsPage = () => {
   const user = useAuthStore((state) => state.user);
   const { canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.authorizedEvents, user);
   const facilitiesQuery = useFacilitiesQuery();
+  const activeFacilitiesQuery = useActiveFacilitiesQuery();
   const sportsQuery = useSportsQuery();
   const eventTypesQuery = useEventTypesQuery();
   const entityTypesQuery = useEventEntityTypesQuery();
@@ -106,6 +107,10 @@ const AuthorizedEventsPage = () => {
   const dafaYear = Number(defaultDateRange.from.slice(0, 4));
   const allFacilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
   const facilities = useMemo(() => getFacilitiesAvailableToUser(allFacilities, user), [allFacilities, user]);
+  const activeFacilities = useMemo(
+    () => getFacilitiesAvailableToUser(activeFacilitiesQuery.data ?? [], user),
+    [activeFacilitiesQuery.data, user],
+  );
   const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
   const eventTypes = useMemo(() => eventTypesQuery.data ?? [], [eventTypesQuery.data]);
   const entityTypes = useMemo(() => entityTypesQuery.data ?? [], [entityTypesQuery.data]);
@@ -142,6 +147,19 @@ const AuthorizedEventsPage = () => {
   const [deletingEvent, setDeletingEvent] = useState<AuthorizedEvent | null>(null);
   const [completingDafaRequest, setCompletingDafaRequest] = useState<DafaRequestAssignment | null>(null);
   const [savingDafaAssignment, setSavingDafaAssignment] = useState(false);
+  const dialogFacilities = useMemo(() => {
+    const currentFacility = editing
+      ? facilities.find((facility) => facility.id === editing.instalacion_id)
+      : undefined;
+
+    if (currentFacility && !activeFacilities.some((facility) => facility.id === currentFacility.id)) {
+      return [currentFacility, ...activeFacilities];
+    }
+
+    return activeFacilities;
+  }, [activeFacilities, editing, facilities]);
+  const dialogRegions = useMemo(() => [...new Set(dialogFacilities.map(facilityRegion))]
+    .sort((left, right) => left.localeCompare(right, "es")), [dialogFacilities]);
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedSearchText(searchText), 300);
     return () => window.clearTimeout(timeoutId);
@@ -529,13 +547,13 @@ const AuthorizedEventsPage = () => {
       </section>
 
       <EventDialog
-        key={`${dialogOpen}-${editing?.id ?? "new"}-${completingDafaRequest?.solicitud ?? ""}-${facilities.length > 0}`}
+        key={`${dialogOpen}-${editing?.id ?? "new"}-${completingDafaRequest?.solicitud ?? ""}-${dialogFacilities.length > 0}`}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         event={editing}
         dafaRequest={completingDafaRequest}
-        facilities={facilities}
-        regions={regions}
+        facilities={dialogFacilities}
+        regions={dialogRegions}
         sports={sports}
         eventTypes={eventTypes}
         entityTypes={entityTypes}
@@ -628,7 +646,7 @@ const EventDialog = ({
 }) => {
   const firstFacility = facilities.find((facility) => facility.id === (dafaRequest?.instalacion_id ?? event?.instalacion_id)) ?? facilities[0];
   const [selectedRegion, setSelectedRegion] = useState(dafaRequest && !dafaRequest.instalacion_id ? ALL_REGIONS : facilityRegion(firstFacility ?? { id: "", nombre_instalacion: "", region: null }));
-  const [selectedFacility, setSelectedFacility] = useState(dafaRequest?.instalacion_id ?? event?.instalacion_id ?? firstFacility?.id ?? "");
+  const [selectedFacility, setSelectedFacility] = useState(firstFacility?.id ?? "");
   const [selectedEventType, setSelectedEventType] = useState(event?.tipo_evento_id ? String(event.tipo_evento_id) : "");
   const dafaSport = dafaRequest ? getDafaSport(dafaRequest, sports) : null;
   const dafaId = dafaRequest && dafaRequest.id > 0 ? dafaRequest.id : event?.solicitud_dafa_id ?? null;

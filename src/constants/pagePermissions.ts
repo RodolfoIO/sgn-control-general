@@ -16,6 +16,7 @@ export const PAGE_PERMISSIONS = {
   scheduledInfrastructureWorks: "trabajos programados de infraestructura",
   apiCatalog: "catálogo de análisis de datos",
   apiManagement: "gestión de análisis de datos",
+  facilityManagement: "gestión de instalaciones",
 } as const;
 
 export const ADMIN_ROLE = "admin";

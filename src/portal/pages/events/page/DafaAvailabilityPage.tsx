@@ -13,7 +13,7 @@ import { ATTENDED_DAFA_STATUSES } from "@/interfaces/events/dafaRequest.interfac
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
 import { useDafaFacilityNamesQuery, useDafaRequestAssignmentsQuery, useDafaRequestsQuery } from "@/queries/events/useDafaRequestsQuery";
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useActiveFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import type { DafaRequest } from "@/interfaces/events/dafaRequest.interface";
 import type { ScheduledWorkOverlaps } from "@/interfaces/scheduledWork.interface";
 import { useAuthStore } from "@/store/auth.store";
@@ -45,7 +45,7 @@ const DafaAvailabilityPage = () => {
   const [syncError, setSyncError] = useState<string | null>(null);
   const requestsQuery = useDafaRequestsQuery(dateFrom, dateTo);
   const assignmentsQuery = useDafaRequestAssignmentsQuery(requestsQuery.data);
-  const facilitiesQuery = useFacilitiesQuery();
+  const facilitiesQuery = useActiveFacilitiesQuery();
   const facilities = useMemo(() => getFacilitiesAvailableToUser(facilitiesQuery.data ?? [], user), [facilitiesQuery.data, user]);
   const facilityNamesQuery = useDafaFacilityNamesQuery();
   const allRequests = useMemo(() => requestsQuery.data ?? [], [requestsQuery.data]);

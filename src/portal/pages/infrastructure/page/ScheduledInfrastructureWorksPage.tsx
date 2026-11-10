@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { PAGE_PERMISSIONS } from "@/constants/pagePermissions";
 import { useGetPermissionsByPage } from "@/hooks/usePermissions";
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useActiveFacilitiesQuery, useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useRequisicionesQuery } from "@/queries/useRequisicionesQuery";
 import { usePurchaseVouchersQuery } from "@/queries/useValesQuery";
 import {
@@ -87,9 +87,14 @@ const ScheduledInfrastructureWorksPage = () => {
   const user = useAuthStore((state) => state.user);
   const { canView, canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.scheduledInfrastructureWorks, user);
   const facilitiesQuery = useFacilitiesQuery();
+  const activeFacilitiesQuery = useActiveFacilitiesQuery();
   const supervisorsQuery = useScheduledWorkSupervisorsQuery();
   const allFacilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
   const facilities = useMemo(() => getFacilitiesAvailableToUser(allFacilities, user), [allFacilities, user]);
+  const selectableFacilities = useMemo(
+    () => getFacilitiesAvailableToUser(activeFacilitiesQuery.data ?? [], user),
+    [activeFacilitiesQuery.data, user],
+  );
   const regions = useMemo(() => [...new Set(facilities.map((facility) => regionKey(facility.region)))]
     .sort((left, right) => regionLabel(left).localeCompare(regionLabel(right), "es")), [facilities]);
   const supervisors = useMemo(() => supervisorsQuery.data ?? [], [supervisorsQuery.data]);
@@ -112,6 +117,17 @@ const ScheduledInfrastructureWorksPage = () => {
   const [overlapInfo, setOverlapInfo] = useState<ScheduledWorkOverlaps | null>(null);
   const [deleting, setDeleting] = useState<ScheduledWork | null>(null);
   const [editingRealDates, setEditingRealDates] = useState<ScheduledWork | null>(null);
+  const editableFacilities = useMemo(() => {
+    const currentFacility = editing
+      ? facilities.find((facility) => facility.id === editing.instalacion_id)
+      : undefined;
+
+    if (currentFacility && !selectableFacilities.some((facility) => facility.id === currentFacility.id)) {
+      return [currentFacility, ...selectableFacilities];
+    }
+
+    return selectableFacilities;
+  }, [editing, facilities, selectableFacilities]);
 
   useEffect(() => {
     const searchTimeout = window.setTimeout(() => setDebouncedSearch(searchText), 300);
@@ -290,8 +306,8 @@ const ScheduledInfrastructureWorksPage = () => {
 
       {canEdit && <NewScheduledWorkForm
         regions={regions}
-        facilities={facilities}
         regionFacilities={regionFacilities}
+        selectableFacilities={selectableFacilities}
         supervisors={supervisors}
         selectedRegion={selectedRegion}
         selectedFacility={selectedFacility}
@@ -375,11 +391,11 @@ const ScheduledInfrastructureWorksPage = () => {
       </Card>
 
       <ScheduledWorkDialog
-        key={`${editing?.id ?? "sin-edicion"}-${facilities.length}`}
+        key={`${editing?.id ?? "sin-edicion"}-${editableFacilities.length}`}
         open={Boolean(editing)}
         onOpenChange={(open) => { if (!open) setEditing(null); }}
         work={editing}
-        facilities={facilities}
+        facilities={editableFacilities}
         supervisors={supervisors}
         canEdit={canEdit}
         isPending={saveMutation.isPending || overlapsMutation.isPending}
@@ -417,10 +433,10 @@ const WorkInfo = ({ label, value }: { label: string; value: string }) => <div cl
 
 const PageError = ({ message, onRetry }: { message: string; onRetry: () => void }) => <div className="py-8 text-center"><p className="text-destructive">No se pudieron cargar los datos.</p><p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{message}</p><Button className="mt-3" variant="outline" onClick={onRetry}>Reintentar</Button></div>;
 
-const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, supervisors, selectedRegion, selectedFacility, selectedArea, onRegionChange, onFacilityChange, onAreaChange, isPending, onAdd }: {
+const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities, supervisors, selectedRegion, selectedFacility, selectedArea, onRegionChange, onFacilityChange, onAreaChange, isPending, onAdd }: {
   regions: string[];
-  facilities: Array<{ id: string; nombre_instalacion: string; region: string }>;
   regionFacilities: Array<{ id: string; nombre_instalacion: string; region: string }>;
+  selectableFacilities: Array<{ id: string; nombre_instalacion: string; region: string }>;
   supervisors: ScheduledWorkSupervisor[];
   selectedRegion: string;
   selectedFacility: string;
@@ -440,6 +456,7 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
   const [referenceType, setReferenceType] = useState<ScheduledWorkReferenceType>("requisicion");
   const [referenceValue, setReferenceValue] = useState("");
   const [formKey, setFormKey] = useState(0);
+  const [formFacility, setFormFacility] = useState("");
   const requisitions = requisitionsQuery.data ?? [];
   const requisitionMap = new Map(requisitions.map((requisition) => [requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`, requisition]));
   const vouchers = vouchersQuery.data ?? [];
@@ -469,8 +486,8 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
     const numeroReferencia = nationalArea
       ? (referenceType === "requisicion" ? requisitionMap.get(referenceValue) && referenceValue : voucherMap.get(referenceValue) && referenceValue) ?? ""
       : String(form.get("numero_referencia") ?? "").trim();
-    if (selectedRegion === ALL || selectedFacility === ALL || selectedArea === ALL) {
-      toast.error("Seleccione región, instalación y área responsable.");
+    if (!formFacility || selectedArea === ALL) {
+      toast.error("Seleccione la instalación y el área responsable.");
       return;
     }
     if (!descripcion) {
@@ -481,15 +498,15 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
       toast.error(nationalArea && referenceError ? "No se pudo cargar la referencia desde la API." : "Seleccione o ingrese una referencia.");
       return;
     }
-    const facility = facilities.find((item) => item.id === selectedFacility);
-    if (!facility || regionKey(facility.region) !== selectedRegion) {
-      toast.error("La instalación no corresponde a la región seleccionada.");
+    const facility = selectableFacilities.find((item) => item.id === formFacility);
+    if (!facility) {
+      toast.error("Seleccione una instalación activa.");
       return;
     }
     const added = await onAdd({
       id: null,
       region: facility.region || "Sin región",
-      instalacion_id: selectedFacility,
+      instalacion_id: formFacility,
       descripcion,
       area_responsable: selectedArea as ScheduledWorkArea,
       supervisor_id: supervisorId === NO_SUPERVISOR ? null : supervisorId,
@@ -499,6 +516,7 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
     if (added) {
       setSupervisorId(NO_SUPERVISOR);
       setReferenceValue("");
+      setFormFacility("");
       setFormKey((value) => value + 1);
     }
   };
@@ -526,6 +544,12 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
               <SelectContent><SelectItem value={ALL}>Todas las áreas</SelectItem>{AREAS.map((area) => <SelectItem key={area} value={area}>{area}</SelectItem>)}</SelectContent>
             </Select>
           </Filter>
+          <Field label="Instalación a programar">
+            <Select value={formFacility} onValueChange={setFormFacility}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona instalación activa" /></SelectTrigger>
+              <SelectContent>{selectableFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion} · {facility.region || "Sin región"}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
           <Field label="Supervisor (opcional)">
             <Select value={supervisorId} onValueChange={setSupervisorId}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Sin supervisor" /></SelectTrigger>
@@ -549,7 +573,7 @@ const NewScheduledWorkForm = ({ regions, facilities, regionFacilities, superviso
           </> : <Field label="Número de requisición o vale"><Input name="numero_referencia" maxLength={180} required placeholder="Escribe el número de referencia" /></Field>}
         </div>
         <Field label="Descripción del trabajo"><Textarea name="descripcion" maxLength={3000} rows={3} required placeholder="Describe el trabajo programado" /></Field>
-        <div className="flex justify-end"><Button type="submit" disabled={isPending || selectedRegion === ALL || selectedFacility === ALL || selectedArea === ALL || (nationalArea && referenceLoading)}><Plus className="h-4 w-4" />{isPending ? "Agregando…" : "Agregar"}</Button></div>
+        <div className="flex justify-end"><Button type="submit" disabled={isPending || !formFacility || selectedArea === ALL || (nationalArea && referenceLoading)}><Plus className="h-4 w-4" />{isPending ? "Agregando…" : "Agregar"}</Button></div>
       </form>
     </CardContent>
   </Card>;

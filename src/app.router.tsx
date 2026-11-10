@@ -49,6 +49,7 @@ import DafaAvailabilityPage from "./portal/pages/events/page/DafaAvailabilityPag
 import EventAuthorizationsPage from "./portal/pages/events/page/EventAuthorizationsPage";
 import ApiCatalogPage from "./portal/pages/data-analysis/ApiCatalogPage";
 import { ApiManagementPage } from "./portal/pages/data-analysis/ApiCatalogPage";
+import FacilitiesManagementPage from "./portal/pages/directory/facilities/page/FacilitiesManagementPage";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -60,6 +61,7 @@ export const appRouter = createHashRouter([
       { index: true, element: <HomePage /> },
       { path: "tickets", element: <TicketsPage /> },
       { path: "directorio/instalaciones", element: <PublicPage /> },
+      { path: "directorio/instalaciones/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityManagement}><FacilitiesManagementPage /></PermissionRoute> },
       { path: "directorio/colaboradores", element: <CollaboratorsDirectoryPage /> },
       { path: "presupuesto", element: <BudgetPage /> },
       {

@@ -38,7 +38,7 @@ import type {
   JobPositionUpdate,
 } from "@/interfaces/personal/jobPosition";
 import { useCollaboratorsQuery } from "@/queries/personal/useCollaboratorQuery";
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import { useActiveFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useJobTitleQuery } from "@/queries/personal/useJobTitleQuery";
 import type {
   ColaboradorPlaza,
@@ -73,7 +73,7 @@ export function CreatePositionForm({
   const [esRegionalEditada, setEsRegionalEditada] = useState(false);
 
   
-  const { data: instalaciones = [] } = useFacilitiesQuery();
+  const { data: instalaciones = [] } = useActiveFacilitiesQuery();
 
   const { data: puestos = [] } = useJobTitleQuery();
 
