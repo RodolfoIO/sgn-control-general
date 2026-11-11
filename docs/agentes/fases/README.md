@@ -20,11 +20,11 @@ Para ejecutar una fase con un agente: `/ejecutar-fase <número> [carril o id de 
 
 | Carril | Persona | Agente de dominio |
 |---|---|---|
-| A: Datos y seguridad | (asignar) | Ingresos |
-| B: Backend de agentes | (asignar) | Inventario (plantilla) |
-| C: Frontend, producto y evaluación | (asignar) | Eventos |
-| Dueño del producto | (asignar) | Línea base, dominios, autorización del piloto, *merge* a `main` |
-
+| A: Datos y seguridad | Rodolfo | Ingresos |
+| B: Backend de agentes | Angel | Inventario (plantilla) |
+| C: Frontend, producto y evaluación | Cristian | Eventos |
+| Dueño del producto | Rodolfo | Línea base, dominios, autorización del piloto, *merge* a `main` |
+ 
 ## Resumen
 
 | Fase | Nombre | Responsable principal | Participan | Estado | Fechas | Cierra con |
@@ -96,6 +96,8 @@ Reunión de todo el equipo (1 a 2 horas) con la sesión "explica mi carril". Ant
 | H4: Evaluación (8 ene) | `docs/agentes/evaluacion.md` con aciertos, rechazos correctos, tiempo y costo por consulta, y decisión D-009 |
 
 ## Dependencias que obligan a esperar
+
+Detalle por persona, orden de ejecución, fases en paralelo y cadena crítica en [bloqueos-y-paralelismo.md](bloqueos-y-paralelismo.md).
 
 - Todo depende del entorno de la Fase 0 (hecho).
 - B no ejecuta SQL real hasta que A entregue la RPC y las vistas (Fase 4); mientras, usa un cliente de base falso.
