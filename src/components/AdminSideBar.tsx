@@ -14,6 +14,7 @@ import {
   UsersIcon,
   Wrench,
   Database,
+  Network,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
@@ -64,6 +65,7 @@ const menuGroups: MenuGroup[] = [
   { title: "Directorio SGN", items: [
     { name: "directorio", title: "Instalaciones", url: "/home/directorio/instalaciones", icon: BuildingIcon },
     { name: PAGE_PERMISSIONS.facilityManagement, title: "Gestión de instalaciones", url: "/home/directorio/instalaciones/gestion", icon: BuildingIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.facilityAreaManagement, title: "Áreas de instalaciones", url: "/home/directorio/instalaciones/areas", icon: Network, requiresExplicitPermission: true },
     { name: "directorio de colaboradores", title: "Colaboradores", url: "/home/directorio/colaboradores", icon: UsersIcon, requiresPermission: false },
   ] },
   { title: "Presupuesto", items: [

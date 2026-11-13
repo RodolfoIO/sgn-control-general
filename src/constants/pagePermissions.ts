@@ -17,6 +17,7 @@ export const PAGE_PERMISSIONS = {
   apiCatalog: "catálogo de análisis de datos",
   apiManagement: "gestión de análisis de datos",
   facilityManagement: "gestión de instalaciones",
+  facilityAreaManagement: "gestión de áreas de instalaciones",
 } as const;
 
 export const ADMIN_ROLE = "admin";
