@@ -14,6 +14,8 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-008 | — | Pendiente (Fase 1) | Vistas y columnas exactas por dominio | Dueño del producto con carril C |
 | D-009 | — | Pendiente (Fase 8) | Configuración final de modelos por agente | Equipo, con la evaluación |
 | D-010 | 13 nov 2026 | Vigente | El flujo propio se escribe con forma de grafo: nodos puros, tabla de transiciones y dominios en paralelo. LangGraph queda como alternativa con criterios de adopción; LangChain y OpenRouter, evaluados y no adoptados | Equipo |
+| D-011 | 14 nov 2026 | Vigente | Parser del validador de SQL: `libpg-query` 18.1.5 (variante lowmem); el validador exige nombres `agentes.*` y solo ajusta el `LIMIT` | Carril B |
+| D-012 | 14 nov 2026 | Propuesta | Sin capa de moderación de OpenAI en el MVP (F6-B3) | Carril B, a confirmar por el equipo |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -56,3 +58,18 @@ Se decide en `F4-A1` con pruebas pgTAP que demuestren que ninguna escritura es p
   - `F3-B4` se divide en tabla de transiciones y ejecutor. Las fases 4 y 5 escriben sus agentes como nodos.
   - `F8-B2` revisa los criterios de adopción con latencias reales y registra el resultado en esta entrada.
   - Sin cambios en contrato JSON, validador, RPC, bitácora, frontend ni preguntas de prueba.
+
+## D-011: parser del validador de SQL
+
+- **Contexto:** el spike `F2-B1` (ver [spike-deno.md](spike-deno.md)) comparó `pgsql-ast-parser`, `node-sql-parser` y `libpg-query` con 23 casos válidos y maliciosos dentro de `supabase/edge-runtime:v1.77.4` (Deno 2.1.4).
+- **Decisión:** `npm:libpg-query@18.1.5-lowmem-32.0`, el parser real de PostgreSQL en WASM, para que el validador y la base interpreten lo mismo. La variante normal (~138 MB) sumada al SDK de OpenAI supera los 150 MB por worker (`WORKER_RESOURCE_LIMIT`); la lowmem ocupa ~36 MB.
+- **Consecuencias:** el validador exige nombres calificados `agentes.<vista>`, recorre el AST con lista blanca de nodos y no regenera el SQL (no hay deparser): solo ajusta o añade el `LIMIT` y vuelve a validar el texto final. La RPC `agentes_ejecutar_consulta` (F4-A3) debe envolver el SQL como subconsulta (`from (<sql>) t`) en lugar de concatenar `limit N`.
+- **Descartadas:** `pgsql-ast-parser` (falla con `$$`, `dblink`, `COPY`, `EXPLAIN` e ignora `FOR UPDATE`) y `node-sql-parser` (falla con CTE que borran, `FOR UPDATE` y unicode).
+- **Plan B:** `libpg-query@17.7.4` subiendo `memoryLimitMb` a 256 en el router.
+- **Dato para D-010:** `@langchain/langgraph` 1.5.3 carga en el runtime y compila un grafo de dos nodos; no se adopta. El orquestador propio mide ~418 líneas (transiciones + ejecutor, incluida la medición de bitácora); el equipo debe decidir en F8-B2 si eso cuenta como criterio de adopción.
+
+## D-012: moderación de OpenAI (propuesta, F6-B3)
+
+- **Propuesta:** no añadir el endpoint de moderación en el MVP. Detecta violencia, odio, autolesión o contenido sexual, pero no los riesgos propios del asistente (fuera de alcance, RRHH, escritura, inyección de instrucciones), que ya cubren el prefiltro de temas denegados, el agente de comunicación, el validador de SQL y el verificador de cifras. Añadiría una llamada en serie antes del primer nodo.
+- **Pendiente de verificar con red:** precio vigente (se cree gratuito) y latencia medida desde Edge Runtime.
+- **Reconsiderar si:** la evaluación de la Fase 8 o el piloto muestran contenido abusivo real, o la organización lo exige. En ese caso, correrla en paralelo con `comunicacion_entrada` y registrarla en la bitácora como agente `moderacion`.

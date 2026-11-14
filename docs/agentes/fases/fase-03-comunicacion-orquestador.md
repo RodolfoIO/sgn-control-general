@@ -21,14 +21,14 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
 
 ## Tareas
 
-- [ ] `F3-B1` **[núcleo]** Prompt de sistema del agente de comunicación: alcance, detección de ambigüedad (`FALTA_INFO` con `faltante`) y clasificación `en_alcance`/`motivo`. En `supabase/functions/chat/agents/comunicacion/prompt.md`.
-- [ ] `F3-B2` Agente de comunicación como nodo puro `comunicacion_entrada`: llamada al `LLMProvider` (vía `ContextoNodo`) con su esquema. Lista de temas denegados en `guards/temas-denegados.json`.
-- [ ] `F3-B3` **[núcleo]** Prompt del orquestador y catálogo de dominios (`domains/catalogo.ts`, generado desde `dominios.md`).
-- [ ] `F3-B4` **[núcleo]** Flujo del orquestador en código (D-010), en dos piezas:
+- [ ] `F3-B1` **[núcleo]** Prompt de sistema del agente de comunicación: alcance, detección de ambigüedad (`FALTA_INFO` con `faltante`) y clasificación `en_alcance`/`motivo`. En `supabase/functions/chat/agents/comunicacion/prompt.md`. — *Código y pruebas listos (14 nov); se cierra cuando Angel confirme la explicación [núcleo].*
+- [x] `F3-B2` Agente de comunicación como nodo puro `comunicacion_entrada`: llamada al `LLMProvider` (vía `ContextoNodo`) con su esquema. Lista de temas denegados en `guards/temas-denegados.json`.
+- [ ] `F3-B3` **[núcleo]** Prompt del orquestador y catálogo de dominios (`domains/catalogo.ts`, generado desde `dominios.md`). — *Código y pruebas listos (14 nov); se cierra cuando Angel confirme la explicación [núcleo].*
+- [ ] `F3-B4` **[núcleo]** Flujo del orquestador en código (D-010), en dos piezas: — *Código y pruebas listos (14 nov); se cierra cuando Angel confirme la explicación [núcleo].*
   - Tabla de transiciones en `flujo/transiciones.ts`: valida el plan contra el catálogo cerrado y rechaza dominios inexistentes o un plan vacío.
   - Ejecutor genérico en `flujo/ejecutor.ts`: recorre la tabla hasta `fin`, fusiona el estado, aplica el reintento uniforme, corta con `ESCALAR` al superar el máximo de pasos y registra un nodo por fila de bitácora.
   - El nodo `dominios` ejecuta los dominios del plan en paralelo con `Promise.all` y aplica la regla de combinación. Los dominios todavía responden con un doble.
-- [ ] `F3-B5` Nodo `comunicacion_salida`: formato de la respuesta final.
+- [x] `F3-B5` Nodo `comunicacion_salida`: formato de la respuesta final.
 - [ ] `F3-C1` Escenarios del proveedor falso para: pregunta clara de cada dominio, ambigua, fuera de alcance y entre dominios. Casos Playwright de la Fase 3.
 
 ## Pruebas automatizadas

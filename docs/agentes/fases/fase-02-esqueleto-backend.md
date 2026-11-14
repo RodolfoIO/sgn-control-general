@@ -26,7 +26,7 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 ### Todos
 
-- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres.
+- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres. — *Borrador en `b/F2-T1-contratos` (PROVISIONAL), pendiente de revisión de A y C.*
 
 ### Carril A
 
@@ -37,9 +37,9 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 ### Carril B
 
-- [ ] `F2-B1` Spike de 1 día en el runtime del compose: `npm:openai` con `responses.parse` y `zodTextFormat` (con Zod 4), parser SQL candidato y tiempo máximo de ejecución de la Edge Function. Con la llave de quien ejecuta el spike, medir la latencia de 5 llamadas seguidas y la de 3 llamadas en paralelo con `Promise.all`. Como dato para D-010 (máximo 2 horas, sin adoptarlo): comprobar si `npm:@langchain/langgraph` carga en el runtime y compila un grafo de dos nodos. Resultado y versiones fijadas en `docs/agentes/spike-deno.md`; decisiones en `decisiones.md`.
-- [ ] `F2-B2` Edge Function `supabase/functions/chat/`: validación de JWT y del permiso `asistente` dentro de la función, validación de la petición con Zod, `trace_id`, agente de eco escrito como `Nodo` y ejecutado por un ejecutor mínimo (eco → `fin`), registrador que escribe una fila por nodo, CORS. Registrar en `supabase/config.toml` con `verify_jwt = true`.
-- [ ] `F2-B3` `LLMProvider` con adaptador `openai` (no se llama en pruebas) y proveedor `fake` con escenarios; `config.ts` de modelos. Pruebas Deno y script `test:functions`.
+- [ ] `F2-B1` Spike de 1 día en el runtime del compose: `npm:openai` con `responses.parse` y `zodTextFormat` (con Zod 4), parser SQL candidato y tiempo máximo de ejecución de la Edge Function. Con la llave de quien ejecuta el spike, medir la latencia de 5 llamadas seguidas y la de 3 llamadas en paralelo con `Promise.all`. Como dato para D-010 (máximo 2 horas, sin adoptarlo): comprobar si `npm:@langchain/langgraph` carga en el runtime y compila un grafo de dos nodos. Resultado y versiones fijadas en `docs/agentes/spike-deno.md`; decisiones en `decisiones.md`. — *Parcial (14 nov): runtime, parser y LangGraph verificados; latencia con OpenAI pendiente de llave (F1-T2).*
+- [x] `F2-B2` Edge Function `supabase/functions/chat/`: validación de JWT y del permiso `asistente` dentro de la función, validación de la petición con Zod, `trace_id`, agente de eco escrito como `Nodo` y ejecutado por un ejecutor mínimo (eco → `fin`), registrador que escribe una fila por nodo, CORS. Registrar en `supabase/config.toml` con `verify_jwt = true`.
+- [x] `F2-B3` `LLMProvider` con adaptador `openai` (no se llama en pruebas) y proveedor `fake` con escenarios; `config.ts` de modelos. Pruebas Deno y script `test:functions`.
 
 ### Carril C
 
