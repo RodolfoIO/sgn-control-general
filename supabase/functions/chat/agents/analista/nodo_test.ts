@@ -204,13 +204,25 @@ Deno.test("analista: en una regeneración avisa del intento anterior", () => {
   const e = construirEntradaAnalista(
     estadoPrueba("p", {
       resultados: [resultado("eventos", "OK", [{ n: 1 }])],
-      analisis: { respuesta: "Hubo 999.", cifras_usadas: [999] },
-      motivo: "cifra no encontrada: 999",
+      analisis: { respuesta: "Hubo 999 y 12.", cifras_usadas: [999] },
+      verificacion: { ok: false, no_encontradas: [999, 12] },
     }),
     200,
   );
   assertStringIncludes(e, "AVISO DE SEGUNDO INTENTO");
-  assertStringIncludes(e, "999");
+  assertStringIncludes(e, "Cifras que no aparecen en las filas: 999, 12.");
+});
+
+Deno.test("analista: sin verificación fallida el aviso no lista cifras rechazadas", () => {
+  const e = construirEntradaAnalista(
+    estadoPrueba("p", {
+      resultados: [resultado("eventos", "OK", [{ n: 1 }])],
+      analisis: { respuesta: "Hubo 1.", cifras_usadas: [1] },
+    }),
+    200,
+  );
+  assertStringIncludes(e, "AVISO DE SEGUNDO INTENTO");
+  assert(!e.includes("Cifras que no aparecen"));
 });
 
 Deno.test("analista: ErrorProveedor se propaga", async () => {

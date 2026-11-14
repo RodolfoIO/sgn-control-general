@@ -3,6 +3,12 @@
   "nota": "Cifras del seed (docs/agentes/entorno-local.md): todas las instalaciones. PROVISIONAL(F1-C2): los patrones buscan palabras clave porque las vistas agentes.* aún no tienen nombre definitivo.",
   "reglas": [
     {
+      "dominio": "inventario",
+      "patron": "1991-01-01",
+      "filas": [],
+      "nota": "Hueco para SIN_DATOS (F5-B4): el seed no tiene bienes ingresados antes de 1991."
+    },
+    {
       "dominio": "ingresos",
       "patron": "san marcos.*(junio|2026-06)|(junio|2026-06).*san marcos",
       "filas": [],

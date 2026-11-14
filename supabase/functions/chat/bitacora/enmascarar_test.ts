@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { enmascarar, enmascararFila } from "./enmascarar.ts";
+import { conEnmascarado, enmascarar, enmascararFila } from "./enmascarar.ts";
 import type { FilaBitacora } from "../contract.ts";
 
 Deno.test("enmascarar: correos", () => {
@@ -67,4 +67,33 @@ Deno.test("enmascararFila: enmascara entrada, salida y error, y no muta la origi
   assertEquals(r.salida, '{"eco":"[TELEFONO]"}');
   assertEquals(r.error, "falló con [TOKEN]");
   assertEquals(fila.entrada, "correo ana@cdag.gt");
+});
+
+Deno.test("conEnmascarado: enmascara antes de delegar en cualquier registrador", async () => {
+  const recibidas: FilaBitacora[] = [];
+  const crudo = { registrar: (f: FilaBitacora) => Promise.resolve(void recibidas.push(f)) };
+  const fila: FilaBitacora = {
+    trace_id: "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b",
+    agente: "eco",
+    proveedor: "fake",
+    modelo: null,
+    esfuerzo: null,
+    inicio: "2026-11-13T10:00:00.000Z",
+    fin: null,
+    entrada: "ana@cdag.gt",
+    salida: "5555-1234",
+    estado: "OK",
+    herramientas: null,
+    tokens_entrada: null,
+    tokens_cache: null,
+    tokens_salida: null,
+    tokens_razonamiento: null,
+    respuesta_id: null,
+    error: null,
+  };
+  await conEnmascarado(crudo).registrar(fila);
+  assertEquals(recibidas[0].entrada, "[CORREO]");
+  assertEquals(recibidas[0].salida, "[TELEFONO]");
+  // Idempotente: enmascarar lo ya enmascarado no cambia nada.
+  assertEquals(enmascararFila(recibidas[0]), recibidas[0]);
 });

@@ -88,3 +88,21 @@ export function crearClienteRpcFake(
 export function crearClienteRpcFakeDe(usuario: UsuarioPrueba): ClienteRpcFake {
   return crearClienteRpcFake({ reglas: FIXTURES[usuario].reglas });
 }
+
+/** Usuario de prueba cuyo fixture declara ese correo (sin distinguir mayúsculas), o null. */
+export function usuarioPruebaDeEmail(email: string | null | undefined): UsuarioPrueba | null {
+  const buscado = (email ?? "").trim().toLowerCase();
+  const par = (Object.entries(FIXTURES) as [UsuarioPrueba, FixtureUsuario][])
+    .find(([, f]) => f.usuario.toLowerCase() === buscado);
+  return par ? par[0] : null;
+}
+
+/**
+ * Cliente falso según el correo del usuario autenticado (modo `CONSULTA_MODO=fake` del
+ * compose). Un correo sin fixture recibe cero filas en todo: nunca ve las cifras de otro.
+ * PROVISIONAL(F4-A3): se usa mientras no exista `public.agentes_ejecutar_consulta`.
+ */
+export function crearClienteRpcFakePorEmail(email: string | null | undefined): ClienteRpcFake {
+  const usuario = usuarioPruebaDeEmail(email);
+  return usuario ? crearClienteRpcFakeDe(usuario) : crearClienteRpcFake();
+}

@@ -52,15 +52,19 @@ export function construirEntradaAnalista(
 
   ok.forEach((r, i) => partes.push(bloqueDominio(r, cuotas[i])));
 
-  // PROVISIONAL(F5-B3): en una regeneración el verificador deja el análisis anterior en el
-  // estado y el motivo del rechazo en `motivo`. Se avisa al modelo para que corrija.
+  // En una regeneración el verificador deja el análisis anterior en el estado y las cifras
+  // rechazadas en `verificacion.no_encontradas` (números, no texto del modelo: no hay nada
+  // que neutralizar). Se avisa al modelo para que corrija.
   if (estado.analisis) {
     const cifras = estado.analisis.cifras_usadas.join(", ") || "(ninguna)";
-    const motivo = estado.motivo ? ` Motivo: ${neutralizarMarcas(estado.motivo)}.` : "";
+    const rechazadas = estado.verificacion?.ok === false &&
+        estado.verificacion.no_encontradas.length > 0
+      ? ` Cifras que no aparecen en las filas: ${estado.verificacion.no_encontradas.join(", ")}.`
+      : "";
     partes.push(
       "AVISO DE SEGUNDO INTENTO: tu respuesta anterior fue rechazada por el verificador de " +
-        `cifras (cifras declaradas: ${cifras}).${motivo} Usa solo cifras presentes en las filas o ` +
-        "derivadas con una operación declarada.",
+        `cifras (cifras declaradas: ${cifras}).${rechazadas} Usa solo cifras presentes en las ` +
+        "filas o derivadas con una operación declarada.",
     );
   }
   return partes.join("\n\n");

@@ -9,6 +9,8 @@ export type LectorEntorno = (clave: string) => string | undefined;
 
 export const CONFIG_POR_DEFECTO: ConfigAgentes = {
   comunicacion: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 1024 },
+  // PROVISIONAL(F2-T1): igual a comunicación hasta medir si la salida necesita otro modelo.
+  comunicacionSalida: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 1024 },
   orquestador: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 512 },
   dominio: { modelo: "gpt-6.1-sol", esfuerzo: "medium", maxTokensSalida: 2048 },
   analista: { modelo: "gpt-6.1-sol", esfuerzo: "low", maxTokensSalida: 1536 },
@@ -30,7 +32,7 @@ function esfuerzo(valor: string | undefined, porDefecto: Esfuerzo): Esfuerzo {
 export function cargarConfig(env: LectorEntorno): ConfigAgentes {
   const d = CONFIG_POR_DEFECTO;
   const agente = (
-    clave: "comunicacion" | "orquestador" | "dominio" | "analista",
+    clave: Exclude<keyof ConfigAgentes, "limites">,
     sufijo: string,
   ) => ({
     ...d[clave],
@@ -39,6 +41,7 @@ export function cargarConfig(env: LectorEntorno): ConfigAgentes {
   });
   return {
     comunicacion: agente("comunicacion", "COMUNICACION"),
+    comunicacionSalida: agente("comunicacionSalida", "COMUNICACION_SALIDA"),
     orquestador: agente("orquestador", "ORQUESTADOR"),
     dominio: agente("dominio", "DOMINIO"),
     analista: agente("analista", "ANALISTA"),

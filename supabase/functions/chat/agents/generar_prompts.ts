@@ -16,6 +16,8 @@ export const AGENTES_CON_PROMPT = [
   "orquestador",
   "analista",
   "comunicacion-salida",
+  // Agentes de dominio: cada uno aporta solo su prompt (plantilla en agents/comun/agente-dominio.ts).
+  "dominio-inventario",
 ] as const;
 export type AgenteConPrompt = typeof AGENTES_CON_PROMPT[number];
 
