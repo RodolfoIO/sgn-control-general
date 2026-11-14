@@ -278,6 +278,7 @@
     "dependencies": [
       "jsr:@std/assert@1.0.19",
       "npm:@supabase/supabase-js@2.118.0",
+      "npm:libpg-query@18.1.5-lowmem-32.0",
       "npm:openai@7.45.1",
       "npm:zod@4.6.7"
     ]
