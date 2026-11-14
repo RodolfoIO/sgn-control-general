@@ -7,7 +7,7 @@ import { crearRegistradorMemoria } from "../bitacora/memoria.ts";
 import { crearNotificadorFake } from "../notificaciones/fake.ts";
 import { ejecutarFlujo } from "../flujo/ejecutor.ts";
 import { GRAFO_ECO } from "../flujo/grafo-eco.ts";
-import type { ClienteRPC, EjecutarFlujo, Grafo } from "../flujo/types.ts";
+import type { ClienteRPC, EjecutarFlujo, Grafo, Registrador } from "../flujo/types.ts";
 import { crearEncabezadosCors } from "./cors.ts";
 import { crearManejador, type DependenciasManejador, extraerBearer } from "./manejador.ts";
 
@@ -155,7 +155,9 @@ Deno.test("manejador: una fila de bitácora por ejecución, con tokens simulados
   assertEquals(fila.proveedor, "fake");
   assertEquals(fila.estado, "OK");
   assertEquals(fila.modelo, CONFIG_POR_DEFECTO.comunicacion.modelo);
-  assertEquals(fila.entrada, "eco: hola asistente");
+  // El ejecutor real guarda como entrada el resumen JSON del estado (sin historial ni
+  // filas crudas), no la pregunta suelta: la prueba original era del ejecutor temporal.
+  assert(fila.entrada?.includes('"pregunta":"eco: hola asistente"'));
   assert(fila.salida?.includes("eco: hola asistente"));
   assert((fila.tokens_entrada ?? 0) > 0, "tokens de entrada");
   assert((fila.tokens_salida ?? 0) > 0, "tokens de salida");
@@ -164,15 +166,25 @@ Deno.test("manejador: una fila de bitácora por ejecución, con tokens simulados
   assert(fila.fin !== null && fila.fin >= fila.inicio);
 });
 
-Deno.test("manejador: la bitácora enmascara datos sensibles de la pregunta", async () => {
-  const { manejador, bitacora } = armar();
+Deno.test("manejador: la bitácora enmascara datos sensibles aunque el registrador no lo haga", async () => {
+  // Registrador "crudo" que NO enmascara: el envoltorio del manejador debe hacerlo.
+  const filas: FilaBitacora[] = [];
+  const crudo: Registrador = { registrar: (f) => Promise.resolve(void filas.push(f)) };
+  const llm = crearProveedorFake();
+  const { manejador } = armar({
+    crearContexto: () => ({ llm, rpc: rpcNula, bitacora: crudo, config: CONFIG_POR_DEFECTO }),
+  });
   const r = await manejador(
     post({ trace_id: TRACE, pregunta: "eco: escribe a ana@cdag.gt o al 5555-1234" }),
   );
   assertEquals(r.status, 200);
   await r.body?.cancel();
-  assertEquals(bitacora.filas[0].entrada, "eco: escribe a [CORREO] o al [TELEFONO]");
-  assertFalse(bitacora.filas[0].salida?.includes("ana@cdag.gt"));
+  assertEquals(filas.length, 1);
+  assert(filas[0].entrada?.includes("eco: escribe a [CORREO] o al [TELEFONO]"));
+  for (const campo of [filas[0].entrada, filas[0].salida]) {
+    assertFalse(campo?.includes("ana@cdag.gt"));
+    assertFalse(campo?.includes("5555-1234"));
+  }
 });
 
 Deno.test("manejador: error del proveedor termina en ESCALAR (200) y avisa", async () => {
@@ -190,7 +202,12 @@ Deno.test("manejador: error del proveedor termina en ESCALAR (200) y avisa", asy
   const cuerpo = RespuestaChat.parse(await r.json());
   assertEquals(cuerpo.estado, "ESCALAR");
   assert(cuerpo.respuesta.length > 0);
-  assertEquals(bitacora.filas.map((f) => f.estado), ["ERROR"]);
+  // El ejecutor real escribe la fila ERROR del nodo y además una fila "flujo" ESCALAR
+  // con el motivo del corte (sin el texto del modelo).
+  assertEquals(bitacora.filas.map((f) => [f.agente, f.estado]), [
+    ["eco", "ERROR"],
+    ["flujo", "ESCALAR"],
+  ]);
   assertEquals(notificador.avisos.length, 1);
   assertEquals(notificador.avisos[0].trace_id, TRACE);
 });
@@ -216,8 +233,15 @@ Deno.test("manejador: un fallo del verificador de JWT responde 500, no 401", asy
   assertEquals((await errorDe(r)).trace_id, null);
 });
 
-Deno.test("manejador: un nodo que no es del proveedor y lanza responde 500 y deja fila ERROR", async () => {
+// Comportamiento del ejecutor real (flujo/ejecutor.ts): cualquier excepción de un nodo,
+// sea `ErrorProveedor` o no, corta el flujo con ESCALAR controlado (motivo
+// "<nodo>: error inesperado", sin el mensaje interno), escribe la fila ERROR del nodo y
+// la fila "flujo" ESCALAR, y avisa. Es preferible a un 500: el usuario recibe una
+// respuesta de negocio con su referencia y el caso queda escalado a una persona. El 500
+// queda para fallos FUERA del flujo (ver las pruebas de JWT y de `ejecutar` que rechaza).
+Deno.test("manejador: un nodo que no es del proveedor y lanza termina en ESCALAR (200) sin filtrar el error", async () => {
   const bitacora = crearRegistradorMemoria();
+  const notificador = crearNotificadorFake();
   const grafo: Grafo = {
     inicio: "eco",
     nodos: { eco: () => Promise.reject(new Error("fallo interno del nodo")) },
@@ -231,13 +255,21 @@ Deno.test("manejador: un nodo que no es del proveedor y lanza responde 500 y dej
       bitacora,
       config: CONFIG_POR_DEFECTO,
     }),
+    notificador,
   });
   const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola" }));
-  assertEquals(r.status, 500);
-  assertFalse((await r.text()).includes("fallo interno"));
-  assertEquals(bitacora.filas.length, 1);
-  assertEquals(bitacora.filas[0].estado, "ERROR");
-  assertEquals(bitacora.filas[0].proveedor, "ninguno");
+  assertEquals(r.status, 200);
+  const texto = await r.text();
+  assertFalse(texto.includes("fallo interno"));
+  const cuerpo = RespuestaChat.parse(JSON.parse(texto));
+  assertEquals(cuerpo.estado, "ESCALAR");
+  assert(cuerpo.respuesta.includes(TRACE), "la respuesta lleva la referencia");
+  assertEquals(bitacora.filas.map((f) => [f.agente, f.estado, f.proveedor]), [
+    ["eco", "ERROR", "ninguno"],
+    ["flujo", "ESCALAR", "ninguno"],
+  ]);
+  assertFalse(bitacora.filas[1].salida?.includes("fallo interno"));
+  assertEquals(notificador.avisos, [{ trace_id: TRACE, motivo: "eco: error inesperado" }]);
 });
 
 Deno.test("manejador: una respuesta que no cumple el contrato no sale (500)", async () => {

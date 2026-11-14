@@ -12,7 +12,10 @@
 //   4. Sin permiso `asistente` → 403.
 //   5. Cuerpo que no cumple `PeticionChat` → 400.
 //   6. Flujo → 200 con `RespuestaChat` (todos los estados de negocio son 200).
-//   Cualquier error inesperado → 500 genérico: nunca se filtra el mensaje interno; sí se
+//   Un error dentro de un NODO (del proveedor o inesperado) no llega aquí: el ejecutor lo
+//   convierte en ESCALAR controlado (200), con fila ERROR del nodo, fila "flujo" ESCALAR
+//   y aviso. Cualquier error inesperado FUERA del flujo (verificador de JWT,
+//   `crearContexto`, el propio ejecutor) → 500 genérico: nunca se filtra el mensaje interno; sí se
 //   devuelve el trace_id (si ya se conocía) para buscar el detalle en los logs.
 
 import { type ErrorChat, type EstadoRespuesta, PeticionChat, RespuestaChat } from "../contract.ts";
@@ -25,6 +28,7 @@ import {
   type Grafo,
   type Notificador,
 } from "../flujo/types.ts";
+import { conEnmascarado } from "../bitacora/enmascarar.ts";
 import { crearEncabezadosCors, type EncabezadosCors } from "./cors.ts";
 
 export interface DependenciasManejador {
@@ -136,7 +140,10 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
       if (!peticion.success) return error("PETICION_INVALIDA");
       traceId = peticion.data.trace_id;
 
-      const ctx = await deps.crearContexto(jwt, usuario);
+      // El enmascarado se aplica aquí, no en el ejecutor ni solo en cada registrador: así
+      // cualquier `crearContexto` (real o de prueba) persiste únicamente filas enmascaradas.
+      const base = await deps.crearContexto(jwt, usuario);
+      const ctx: ContextoNodo = { ...base, bitacora: conEnmascarado(base.bitacora) };
       const final = await deps.ejecutar(estadoInicial(peticion.data), ctx, deps.grafo, {
         notificador: deps.notificador,
       });

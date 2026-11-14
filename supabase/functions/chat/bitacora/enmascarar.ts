@@ -13,6 +13,7 @@
 // positivo a filtrar un teléfono.
 
 import type { FilaBitacora } from "../contract.ts";
+import type { Registrador } from "../flujo/types.ts";
 
 const REGLAS: readonly [RegExp, string][] = [
   [/\beyJ[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){0,2}/g, "[TOKEN]"],
@@ -37,4 +38,15 @@ export function enmascararFila(fila: FilaBitacora): FilaBitacora {
     salida: enmascarar(fila.salida),
     error: enmascarar(fila.error),
   };
+}
+
+/**
+ * Envoltorio que garantiza el enmascarado antes de persistir, sea cual sea el registrador
+ * de abajo (memoria, consola, RPC o uno futuro). El manejador HTTP lo aplica SIEMPRE al
+ * contexto de cada petición, así que ni los nodos ni el ejecutor tienen que acordarse.
+ * Enmascarar es idempotente (`[CORREO]` no vuelve a coincidir con ninguna regla), por lo
+ * que no importa que el registrador de abajo también enmascare.
+ */
+export function conEnmascarado(registrador: Registrador): Registrador {
+  return { registrar: (fila) => registrador.registrar(enmascararFila(fila)) };
 }
