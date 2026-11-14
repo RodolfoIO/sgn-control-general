@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "escenarios": [
+    {
+      "pregunta": "eco: hola asistente",
+      "descripcion": "Fase 2 (H1): el agente de eco devuelve la pregunta.",
+      "respuestas": {
+        "eco": {
+          "estado": "OK",
+          "datos": { "eco": "eco: hola asistente" },
+          "mensaje": "eco",
+          "faltante": null
+        }
+      }
+    },
+    {
+      "pregunta": "¿Cuál es la receta del pepián?",
+      "descripcion": "Fuera de alcance: el comunicador la rechaza y no se llama a dominios.",
+      "respuestas": {
+        "comunicacion_entrada": {
+          "estado": "OK",
+          "datos": {
+            "en_alcance": false,
+            "motivo": "La pregunta no trata sobre inventario, ingresos ni eventos de SGN Control.",
+            "pregunta_normalizada": "receta del pepián"
+          },
+          "mensaje": "Solo puedo responder preguntas sobre inventario, ingresos y eventos de SGN Control.",
+          "faltante": null
+        }
+      }
+    },
+    {
+      "pregunta": "¿Cuántos bienes hay?",
+      "descripcion": "Ambigua: falta la instalación o la región.",
+      "respuestas": {
+        "comunicacion_entrada": {
+          "estado": "FALTA_INFO",
+          "datos": {
+            "en_alcance": true,
+            "motivo": "Falta indicar la instalación o región.",
+            "pregunta_normalizada": "cantidad de bienes"
+          },
+          "mensaje": "¿De qué instalación o región quieres saber la cantidad de bienes?",
+          "faltante": "instalación o región"
+        }
+      }
+    }
+  ]
+}

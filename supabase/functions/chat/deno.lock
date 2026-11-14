@@ -3,6 +3,7 @@
   "specifiers": {
     "jsr:@std/assert@1.0.19": "1.0.19",
     "jsr:@std/internal@^1.0.12": "1.0.14",
+    "npm:openai@7.45.1": "7.45.1_zod@4.6.7",
     "npm:zod@4.6.7": "4.6.7"
   },
   "jsr": {
@@ -17,6 +18,15 @@
     }
   },
   "npm": {
+    "openai@7.45.1_zod@4.6.7": {
+      "integrity": "sha512-mutrJXwhJIMZ24Lab2COFtNp44OcpZSnV4O2O7q38wAHUa2m2fQqUO5pj1XS3PqLfOTeODBUS9YoadqDnnGk5A==",
+      "dependencies": [
+        "zod"
+      ],
+      "optionalPeers": [
+        "zod"
+      ]
+    },
     "zod@4.6.7": {
       "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     }
@@ -24,8 +34,8 @@
   "workspace": {
     "dependencies": [
       "jsr:@std/assert@1.0.19",
-      "npm:@supabase/supabase-js@2.119.0",
-      "npm:openai@7.57.0",
+      "npm:@supabase/supabase-js@2.118.0",
+      "npm:openai@7.45.1",
       "npm:zod@4.6.7"
     ]
   }

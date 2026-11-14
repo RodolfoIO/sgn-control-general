@@ -2,9 +2,9 @@
   "compilerOptions": { "lib": ["deno.window", "dom", "dom.iterable"] },
   "imports": {
     "zod": "npm:zod@4.6.7",
-    "openai": "npm:openai@7.57.0",
-    "openai/": "npm:/openai@7.57.0/",
-    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.0",
+    "openai": "npm:openai@7.45.1",
+    "openai/": "npm:/openai@7.45.1/",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.118.0",
     "@std/assert": "jsr:@std/assert@1.0.19"
   },
   "lint": {
