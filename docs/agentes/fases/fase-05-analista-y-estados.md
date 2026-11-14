@@ -21,8 +21,8 @@ Que la respuesta final use solo cifras que existen en los datos, y que ante cero
 ## Tareas
 
 - [ ] `F5-B1` **[núcleo]** Prompt del analista: recibe pregunta y filas delimitadas como datos no confiables; responde `{ respuesta, cifras_usadas }`.
-- [ ] `F5-B2` Agente analista con límite de filas enviadas y `max_output_tokens`.
-- [ ] `F5-B3` **[núcleo]** Verificador de cifras en `guards/verificador-cifras.ts`: extracción y normalización de números, comprobación contra filas y operaciones declaradas; regenerar una vez y luego `ESCALAR`.
+- [ ] `F5-B2` Agente analista como nodo puro `analista`, con límite de filas enviadas y `max_output_tokens`.
+- [ ] `F5-B3` **[núcleo]** Verificador de cifras en `guards/verificador-cifras.ts`, expuesto como nodo `verificador`: extracción y normalización de números y comprobación contra filas y operaciones declaradas. La regeneración es el único ciclo del grafo: verificador → analista mientras `intentos.analista < 2`, y después `ESCALAR`. Se declara en la tabla de transiciones, no dentro del nodo.
 - [ ] `F5-B4` Estados de extremo a extremo: cero filas → `SIN_DATOS` sin llamar al analista; `FALTA_INFO` con `faltante`; errores y negativas del modelo → `ESCALAR`.
 - [ ] `F5-A1` Notificación de `ESCALAR` a una persona (correo con el patrón de `enviar-vale-inventario` o ticket), con `trace_id` y sin datos sensibles.
 

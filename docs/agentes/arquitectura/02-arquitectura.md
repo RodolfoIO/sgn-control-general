@@ -77,9 +77,11 @@ flowchart TD
 2. `chat` valida el JWT y el permiso de página `asistente` dentro de la función (en local `VERIFY_JWT=false`, así que la validación propia es obligatoria).
 3. Comunicación interpreta la pregunta: ambigüedad → `FALTA_INFO`; tema ajeno → rechazo con motivo.
 4. El orquestador propone dominio(s) y si hace falta análisis; el código valida el plan contra el catálogo cerrado.
-5. Cada agente de dominio genera SQL contra las vistas `agentes.*` de su dominio. El validador lo revisa y la RPC lo ejecuta con el JWT del usuario: Postgres aplica RLS y el alcance por instalación sin código adicional.
+5. Los agentes de dominio del plan se ejecutan en paralelo. Cada uno genera SQL contra las vistas `agentes.*` de su dominio. El validador lo revisa y la RPC lo ejecuta con el JWT del usuario: Postgres aplica RLS y el alcance por instalación sin código adicional.
 6. Con cero filas se responde `SIN_DATOS`. Con filas, el analista redacta y el verificador comprueba cada cifra contra los datos.
 7. Comunicación da formato; el chat muestra respuesta, SQL ejecutado y estado. Cada paso queda en `agentes.agent_execution_log`.
+
+Cada paso es un nodo puro, y las transiciones entre pasos están en una tabla que recorre un ejecutor genérico (D-010; tipos y tabla en [03-agentes-y-contrato.md](03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)).
 
 ## Interfaz
 
@@ -101,6 +103,7 @@ El esquema de las vistas y los resultados de las consultas sí se envían a Open
 | Edge Function en lugar de un servidor nuevo | El proyecto ya usa Edge Functions (`enviar-vale-inventario`). Sin infraestructura ni costo de cómputo adicional |
 | OpenAI Responses API (D-001) | Decisión del dueño del producto. SDK oficial en TypeScript, salidas estructuradas con Zod y precios equivalentes a la opción anterior. La API de Claude queda como adaptador alternativo |
 | Orquestador con modelo y validación por código | Cuenta como agente de IA con rol propio, pero el flujo sigue siendo determinista: el modelo solo elige dentro de una lista cerrada |
+| Flujo propio con forma de grafo: nodos puros, tabla de transiciones y dominios en paralelo (D-010) | Cada nodo se prueba aislado. Las transiciones se leen en una tabla. El paralelismo reduce la latencia de las preguntas entre dominios. Pasar a LangGraph sería mecánico si se cumplen sus criterios de adopción |
 | SQL ejecutado con el JWT del usuario | Reutiliza autorización y RLS existentes (alcance territorial, permisos por página). El agente nunca tiene más acceso que quien pregunta |
 | Vistas `agentes.*` en lugar de tablas | Solo columnas útiles y no sensibles; el esquema que ve el modelo es pequeño y estable, y se beneficia del *prompt caching* automático |
 | RRHH fuera de la primera versión | Contiene datos personales (hijos, contactos de emergencia, incidencias). Se evaluará con vistas enmascaradas |
@@ -113,6 +116,7 @@ El esquema de las vistas y los resultados de las consultas sí se envían a Open
 
 ## Puntos a verificar antes de construir (spike de la Fase 2)
 
-- Límites vigentes de tiempo y memoria de las Edge Functions. Una consulta encadena de 5 a 6 llamadas al modelo; si no alcanza, devolver progreso por *streaming* (SSE) o dividir en pasos.
+- Límites vigentes de tiempo y memoria de las Edge Functions. Una consulta encadena de 5 a 6 llamadas al modelo. Hay que medir la latencia secuencial y la de tres dominios en paralelo; si no alcanza, devolver progreso por *streaming* (SSE) o dividir en pasos.
+- Solo como dato para D-010: si `npm:@langchain/langgraph` carga en el runtime y compila un grafo mínimo. No implica adoptarlo.
 - Que el SDK `openai` funcione en el runtime Deno de Supabase con `npm:openai@<versión fija>`, incluido `openai/helpers/zod` con la versión de Zod del proyecto. Plan B: `fetch` directo a `/v1/responses` y validación con Zod propia.
 - Que un parser de SQL para PostgreSQL funcione en Deno (ver [06-herramientas-y-componentes.md](06-herramientas-y-componentes.md)).

@@ -45,6 +45,72 @@ Nota para salidas estructuradas estrictas: el modo estricto exige que todas las 
 | Analista | `{ respuesta: string, cifras_usadas: number[] }` |
 | Comunicación (salida) | `{ respuesta_formateada: string }` |
 
+## Forma de los nodos y del flujo
+
+Decisión D-010: el flujo es propio, pero se escribe como un grafo explícito. Esto lo hace fácil de probar por partes y permite migrar a LangGraph de forma mecánica si algún día se cumplen los criterios de [07-alternativas.md](07-alternativas.md#frameworks-de-orquestación-y-acceso-a-modelos). Los tipos se congelan en `F2-T1`. La tabla de transiciones y el ejecutor son el flujo del orquestador, tarea **[núcleo]** (`F3-B4`).
+
+```typescript
+// supabase/functions/chat/flujo/types.ts (firmas; la implementación es [núcleo])
+export type NombreNodo =
+  | "comunicacion_entrada" | "orquestador" | "dominios"
+  | "analista" | "verificador" | "comunicacion_salida";
+
+export interface EstadoFlujo {
+  trace_id: string;
+  pregunta: string;
+  historial: { rol: "usuario" | "asistente"; texto: string }[];
+  estado: "OK" | "FALTA_INFO" | "SIN_DATOS" | "ESCALAR" | "FUERA_DE_ALCANCE";
+  faltante: string | null;
+  plan: { dominios: Dominio[]; requiere_analisis: boolean } | null;
+  resultados: ResultadoDominio[];      // sql, vistas, filas y estado por dominio
+  analisis: { respuesta: string; cifras_usadas: number[] } | null;
+  respuesta: string | null;
+  intentos: Partial<Record<NombreNodo, number>>;
+}
+
+export interface ContextoNodo {        // único canal de efectos de un nodo
+  llm: LLMProvider;
+  rpc: ClienteRPC;                     // reenvía el JWT del usuario
+  bitacora: Registrador;
+  config: ConfigAgentes;
+}
+
+export type Nodo = (estado: Readonly<EstadoFlujo>, ctx: ContextoNodo) => Promise<Partial<EstadoFlujo>>;
+export type Transicion = (estado: Readonly<EstadoFlujo>) => NombreNodo | "fin";
+```
+
+Reglas:
+
+- **Nodos puros:** un nodo no lee variables globales ni de entorno y no llama a la red fuera de `ctx`. Se prueba aislado con un `ContextoNodo` falso.
+- **Ejecutor genérico** (`flujo/ejecutor.ts`):
+  - Arranca en `comunicacion_entrada` y aplica la tabla hasta llegar a `fin`.
+  - Fusiona el estado parcial de cada nodo.
+  - Registra una fila de bitácora por nodo.
+  - Aplica el reintento uniforme: salida inválida → un reintento → `ESCALAR`.
+  - Corta con `ESCALAR` si se pasa de un máximo de pasos (por ejemplo, 10).
+- **Tabla de transiciones** (`flujo/transiciones.ts`), propuesta a confirmar en `F3-B4`:
+
+| Desde | Condición | Hacia |
+|---|---|---|
+| `comunicacion_entrada` | `en_alcance = false` o estado distinto de `OK` | `fin` (`FUERA_DE_ALCANCE` o `FALTA_INFO`) |
+| `comunicacion_entrada` | `OK` | `orquestador` |
+| `orquestador` | Plan vacío o con dominios fuera del catálogo | `fin` (`FALTA_INFO` o `ESCALAR`) |
+| `orquestador` | Plan válido | `dominios` |
+| `dominios` | Resultado combinado distinto de `OK` | `fin` (`SIN_DATOS`, `FALTA_INFO` o `ESCALAR`) |
+| `dominios` | `OK` y `requiere_analisis` | `analista` |
+| `dominios` | `OK` sin análisis | `comunicacion_salida` |
+| `analista` | `OK` | `verificador` |
+| `verificador` | Todas las cifras están en los datos | `comunicacion_salida` |
+| `verificador` | Cifra no encontrada e `intentos.analista < 2` | `analista` (único ciclo del grafo) |
+| `verificador` | Cifra no encontrada tras regenerar | `fin` (`ESCALAR`) |
+| `comunicacion_salida` | — | `fin` |
+
+- **Dominios en paralelo:** el nodo `dominios` llama a cada agente de dominio del plan con `Promise.all`. Cada agente pasa por su propio validador y su propia llamada a la RPC. Regla de combinación (se congela en `F2-T1`):
+  1. Si algún dominio devuelve `ESCALAR`, el resultado es `ESCALAR`.
+  2. Si no, y alguno devuelve `FALTA_INFO`, el resultado es `FALTA_INFO`.
+  3. Si todos devuelven `SIN_DATOS`, el resultado es `SIN_DATOS`.
+  4. Si al menos uno devuelve `OK`, se sigue con los que tienen datos, y la respuesta indica qué dominios no tuvieron datos.
+
 ## Contrato de `/functions/v1/chat` (borrador a congelar en la Fase 2)
 
 Petición:

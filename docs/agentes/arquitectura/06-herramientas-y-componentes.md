@@ -33,6 +33,7 @@ Servicios y librerías externas que usa el proyecto y componentes que el equipo 
 | RPC `public.agentes_ejecutar_consulta(dominio, sql)` | `supabase/migrations/` | A | 4 |
 | Pruebas pgTAP y su ejecutor | `supabase/tests/`, `docker/test/pgtap.sh` | A | 2 en adelante |
 | Edge Function `chat` y módulos `agents/` | `supabase/functions/chat/` | B | 2 a 6 |
+| Tipos del flujo, tabla de transiciones y ejecutor genérico [núcleo] (D-010) | `supabase/functions/chat/flujo/` | B | 2 (tipos y ejecutor mínimo) y 3 |
 | `LLMProvider`, adaptador OpenAI y proveedor falso con escenarios | `supabase/functions/chat/providers/` | B | 2 |
 | Contrato (tipos y esquemas Zod) | `supabase/functions/chat/contract.ts`, copia de tipos en `src/features/agents/` | B y C | 2 |
 | Validador de SQL [núcleo], verificador de cifras [núcleo], filtro de alcance | `supabase/functions/chat/guards/` | B | 4 a 6 |

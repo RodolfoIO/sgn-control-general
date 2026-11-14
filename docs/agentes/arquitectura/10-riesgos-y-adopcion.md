@@ -17,7 +17,8 @@ Riesgos conocidos con su mitigación y cómo pasa el sistema del prototipo al us
 | Precios o modelos de OpenAI cambian | Reverificar antes de decidir; modelos en `config.ts`; `LLMProvider` | 8 |
 | Modelo retirado o renombrado | Modelos configurables por variable; prueba de humo con el modelo real antes de cada demo | 8, 9 |
 | `crear-usuario` abierta (sin `verify_jwt` ni validación del llamador) | Corregirla antes de publicar `chat` | 2 |
-| Límite de tiempo de las Edge Functions frente a 5 o 6 llamadas | Medir en el spike y en H1; *streaming* o pasos; plan B con servicio propio | 2 |
+| Límite de tiempo de las Edge Functions frente a 5 o 6 llamadas | Medir en el spike y en H1; dominios en paralelo; *streaming* o pasos; LangGraph si el *streaming* por paso resulta costoso (D-010); plan B con servicio propio | 2, 3, 8 |
+| El orquestador propio crece y se vuelve difícil de seguir | Nodos puros y tabla de transiciones; criterios de adopción de LangGraph revisados en `F3-B4` y `F8-B2` (D-010) | 3, 8 |
 | Datos personales de RRHH alcanzables por el agente | Excluir `rrhh.*` de `agentes.*` y probarlo con pgTAP | 4 |
 | SDK `openai`, `zodTextFormat` o parser SQL incompatibles con Deno | Spike de 1 día; plan B con `fetch` y validación Zod propia | 2 |
 | Pruebas E2E inestables | Proveedor falso determinista con escenarios, datos de seed fijos, esperas por estado y no por tiempo | 2, 7 |

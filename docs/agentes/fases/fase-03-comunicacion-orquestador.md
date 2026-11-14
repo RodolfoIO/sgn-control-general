@@ -22,17 +22,20 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
 ## Tareas
 
 - [ ] `F3-B1` **[núcleo]** Prompt de sistema del agente de comunicación: alcance, detección de ambigüedad (`FALTA_INFO` con `faltante`) y clasificación `en_alcance`/`motivo`. En `supabase/functions/chat/agents/comunicacion/prompt.md`.
-- [ ] `F3-B2` Agente de comunicación: llamada al `LLMProvider` con su esquema y bitácora. Lista de temas denegados en `guards/temas-denegados.json`.
+- [ ] `F3-B2` Agente de comunicación como nodo puro `comunicacion_entrada`: llamada al `LLMProvider` (vía `ContextoNodo`) con su esquema. Lista de temas denegados en `guards/temas-denegados.json`.
 - [ ] `F3-B3` **[núcleo]** Prompt del orquestador y catálogo de dominios (`domains/catalogo.ts`, generado desde `dominios.md`).
-- [ ] `F3-B4` **[núcleo]** Flujo del orquestador en código: validar el plan contra el catálogo cerrado, rechazar dominios inexistentes o plan vacío, ejecutar los pasos y cortar en el primer estado que no sea `OK`. Los dominios todavía responden con un doble.
-- [ ] `F3-B5` Formato de salida del agente de comunicación (respuesta final).
+- [ ] `F3-B4` **[núcleo]** Flujo del orquestador en código (D-010), en dos piezas:
+  - Tabla de transiciones en `flujo/transiciones.ts`: valida el plan contra el catálogo cerrado y rechaza dominios inexistentes o un plan vacío.
+  - Ejecutor genérico en `flujo/ejecutor.ts`: recorre la tabla hasta `fin`, fusiona el estado, aplica el reintento uniforme, corta con `ESCALAR` al superar el máximo de pasos y registra un nodo por fila de bitácora.
+  - El nodo `dominios` ejecuta los dominios del plan en paralelo con `Promise.all` y aplica la regla de combinación. Los dominios todavía responden con un doble.
+- [ ] `F3-B5` Nodo `comunicacion_salida`: formato de la respuesta final.
 - [ ] `F3-C1` Escenarios del proveedor falso para: pregunta clara de cada dominio, ambigua, fuera de alcance y entre dominios. Casos Playwright de la Fase 3.
 
 ## Pruebas automatizadas
 
 | Capa | Casos |
 |---|---|
-| Deno | Enrutamiento por dominio con respuestas simuladas; plan con dominio inexistente rechazado; plan vacío → `FALTA_INFO`; fuera de alcance → `FUERA_DE_ALCANCE` sin llamar a dominios; salida inválida del modelo → un reintento y luego `ESCALAR`; bitácora con un registro por agente |
+| Deno | Enrutamiento por dominio con respuestas simuladas; plan con dominio inexistente rechazado; plan vacío → `FALTA_INFO`; fuera de alcance → `FUERA_DE_ALCANCE` sin llamar a dominios; salida inválida del modelo → un reintento y luego `ESCALAR`; bitácora con un registro por nodo; cada fila de la tabla de transiciones tiene una prueba; superar el máximo de pasos → `ESCALAR`; cada nodo probado aislado con un `ContextoNodo` falso; dos dominios simulados con demora tardan cerca de la mayor demora, no la suma; regla de combinación (`ESCALAR` > `FALTA_INFO` > todos `SIN_DATOS` > `OK` parcial) |
 | Playwright | Ambigua muestra `FALTA_INFO` con campo de respuesta; ajena muestra rechazo con motivo |
 | Manual con OpenAI | 10 preguntas de `preguntas.json` con `LLM_PROVIDER=openai` para ajustar prompts; tokens anotados en el PR |
 
@@ -42,6 +45,8 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
 - [ ] Ninguna ruta de código permite invocar un dominio que no esté en el catálogo (demostrado por prueba).
 - [ ] En la prueba manual, las preguntas fuera de alcance de `preguntas.json` se rechazan y las ambiguas piden información.
 - [ ] Prompts escritos por el equipo y declarados en `uso-ia.md`.
+- [ ] Ningún nodo produce efectos fuera de su `ContextoNodo` (revisado en el PR).
+- [ ] En el PR de `F3-B4` se anota el tamaño del orquestador (transiciones + ejecutor) y si se cumple algún criterio de adopción de LangGraph de D-010.
 
 ## Fuera de alcance
 

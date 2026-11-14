@@ -7,7 +7,7 @@ Qué se prueba, con qué herramienta, con qué comando y cuándo. Hoy el reposit
 | Capa | Herramienta | Qué cubre | Dónde | Comando | Carril |
 |---|---|---|---|---|---|
 | Base de datos | pgTAP vía `psql` en el compose | RLS por usuario de prueba, RPC solo lectura, vistas sin RRHH, permisos de bitácora, permiso `asistente` | `supabase/tests/*.test.sql` | `npm run test:db` | A |
-| Edge Function | Deno test | Contrato Zod, `LLMProvider` falso, orquestador, validador de SQL, verificador de cifras, filtro de alcance, registrador de bitácora | `supabase/functions/chat/**/*_test.ts` | `npm run test:functions` | B |
+| Edge Function | Deno test | Contrato Zod, `LLMProvider` falso, nodos aislados con `ContextoNodo` falso, tabla de transiciones y ejecutor del flujo, validador de SQL, verificador de cifras, filtro de alcance, registrador de bitácora | `supabase/functions/chat/**/*_test.ts` | `npm run test:functions` | B |
 | Frontend | Vitest + Testing Library | Componente de chat, estados, hook de TanStack Query con `/chat` simulado | `src/**/*.test.tsx` | `npm run test` | C |
 | Extremo a extremo | Playwright (Chromium) | Flujos reales en el navegador contra el compose con `LLM_PROVIDER=fake` y escenarios | `e2e/*.spec.ts` | `npm run test:e2e` | C |
 | Evaluación | `evaluacion/run.ts` con el modelo real | Aciertos, rechazos correctos, tiempo y costo | `evaluacion/` | `npm run eval` (manual, con llave) | C |

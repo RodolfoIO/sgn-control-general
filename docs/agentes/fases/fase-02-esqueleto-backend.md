@@ -26,7 +26,7 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 ### Todos
 
-- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso. PR propio revisado por los tres.
+- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres.
 
 ### Carril A
 
@@ -37,8 +37,8 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 ### Carril B
 
-- [ ] `F2-B1` Spike de 1 día en el runtime del compose: `npm:openai` con `responses.parse` y `zodTextFormat` (con Zod 4), parser SQL candidato, y tiempo máximo de ejecución de la Edge Function. Resultado y versiones fijadas en `docs/agentes/spike-deno.md`; decisiones en `decisiones.md`.
-- [ ] `F2-B2` Edge Function `supabase/functions/chat/`: validación de JWT y del permiso `asistente` dentro de la función, validación de la petición con Zod, `trace_id`, agente de eco, registrador que escribe una fila por agente, CORS. Registrar en `supabase/config.toml` con `verify_jwt = true`.
+- [ ] `F2-B1` Spike de 1 día en el runtime del compose: `npm:openai` con `responses.parse` y `zodTextFormat` (con Zod 4), parser SQL candidato y tiempo máximo de ejecución de la Edge Function. Con la llave de quien ejecuta el spike, medir la latencia de 5 llamadas seguidas y la de 3 llamadas en paralelo con `Promise.all`. Como dato para D-010 (máximo 2 horas, sin adoptarlo): comprobar si `npm:@langchain/langgraph` carga en el runtime y compila un grafo de dos nodos. Resultado y versiones fijadas en `docs/agentes/spike-deno.md`; decisiones en `decisiones.md`.
+- [ ] `F2-B2` Edge Function `supabase/functions/chat/`: validación de JWT y del permiso `asistente` dentro de la función, validación de la petición con Zod, `trace_id`, agente de eco escrito como `Nodo` y ejecutado por un ejecutor mínimo (eco → `fin`), registrador que escribe una fila por nodo, CORS. Registrar en `supabase/config.toml` con `verify_jwt = true`.
 - [ ] `F2-B3` `LLMProvider` con adaptador `openai` (no se llama en pruebas) y proveedor `fake` con escenarios; `config.ts` de modelos. Pruebas Deno y script `test:functions`.
 
 ### Carril C
@@ -63,7 +63,7 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 - [ ] Con `LLM_PROVIDER=fake` y sin llave, el chat responde en el compose.
 - [ ] `select count(*) from agentes.agent_execution_log where trace_id = '<trace>'` devuelve una fila por agente ejecutado, con hora, entrada, salida, estado y tokens.
 - [ ] `crear-usuario` rechaza llamadas sin JWT válido de administración.
-- [ ] Spike documentado con versiones fijadas y plan B si algo falló.
+- [ ] Spike documentado con versiones fijadas y plan B si algo falló, latencia secuencial frente a paralela y resultado de la prueba de carga de LangGraph (dato para D-010).
 
 ## Fuera de alcance
 

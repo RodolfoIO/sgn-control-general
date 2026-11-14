@@ -13,6 +13,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-007 | — | Pendiente (Fase 4) | Cómo se garantiza la solo lectura del agente: transacción `READ ONLY` + vistas, o rol `agente_lectura` | Carril A |
 | D-008 | — | Pendiente (Fase 1) | Vistas y columnas exactas por dominio | Dueño del producto con carril C |
 | D-009 | — | Pendiente (Fase 8) | Configuración final de modelos por agente | Equipo, con la evaluación |
+| D-010 | 13 nov 2026 | Vigente | El flujo propio se escribe con forma de grafo: nodos puros, tabla de transiciones y dominios en paralelo. LangGraph queda como alternativa con criterios de adopción; LangChain y OpenRouter, evaluados y no adoptados | Equipo |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -33,3 +34,25 @@ Validación del 2 nov 2026: la versión anterior pedía a la vez un rol `agente_
 2. Rol `agente_lectura` miembro de `authenticated` con `SET LOCAL ROLE` dentro de la RPC: añade defensa, pero complica permisos y pruebas.
 
 Se decide en `F4-A1` con pruebas pgTAP que demuestren que ninguna escritura es posible.
+
+## D-010: flujo propio con forma de grafo; LangGraph como alternativa
+
+- **Contexto:** en el curso se evaluaron OpenRouter, LangChain y LangGraph. Se compararon con la orquestación propia de D-002 (detalle en [arquitectura/07-alternativas.md](arquitectura/07-alternativas.md#frameworks-de-orquestación-y-acceso-a-modelos)).
+- **Decisión:**
+  1. Se mantiene la orquestación propia (D-002), escrita como un grafo explícito:
+     - Cada agente es un **nodo puro** `(estado, contexto) => Promise<estado parcial>`. Solo produce efectos a través del contexto que recibe (`LLMProvider`, cliente de la RPC, registrador de bitácora).
+     - El orquestador separa la **tabla de transiciones** (de qué nodo se pasa a cuál, según el estado) del **ejecutor genérico**, que recorre la tabla, aplica el reintento uniforme, limita el número de pasos y registra cada nodo en la bitácora.
+     - El nodo `dominios` ejecuta los dominios del plan **en paralelo** (`Promise.all`) y combina sus estados con una regla fija.
+     - Tipos y transiciones en [arquitectura/03-agentes-y-contrato.md](arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo).
+  2. **LangGraph no se adopta**, pero queda como alternativa. Con la forma anterior, migrar es mecánico: los nodos pasan a `addNode`, la tabla a `addConditionalEdges` y el paralelismo a `Send`. Se reconsidera si se cumple al menos un criterio:
+     - La latencia medida obliga a emitir progreso por paso (SSE) y programarlo a mano resulta costoso.
+     - Se agrega un ciclo de autocorrección de SQL (validador → dominio) o aclaraciones de varios turnos con estado en el servidor.
+     - El orquestador (transiciones + ejecutor) supera ~250 líneas o acumula casos especiales fuera de la tabla.
+  3. **LangChain y OpenRouter** quedan como alternativas evaluadas y no adoptadas.
+- **Por qué no LangGraph ahora:** el flujo es corto (seis nodos y un solo ciclo, verificador → analista). Lo que mejor sabe hacer LangGraph (estado persistente, interrupciones, procesos largos) no se aprovecha en una Edge Function sin estado. Su *checkpointer* de Postgres saldría del modelo de JWT y RLS (D-003). Además añade dependencias con compatibilidad en Deno sin verificar, y el flujo del orquestador es una tarea [núcleo] que el equipo debe poder explicar línea por línea.
+- **Consecuencias:**
+  - `F2-T1` congela también los tipos del flujo y la regla de combinación de dominios.
+  - El spike `F2-B1` mide la latencia secuencial frente a la paralela y registra si `@langchain/langgraph` carga en el runtime, solo como dato.
+  - `F3-B4` se divide en tabla de transiciones y ejecutor. Las fases 4 y 5 escriben sus agentes como nodos.
+  - `F8-B2` revisa los criterios de adopción con latencias reales y registra el resultado en esta entrada.
+  - Sin cambios en contrato JSON, validador, RPC, bitácora, frontend ni preguntas de prueba.

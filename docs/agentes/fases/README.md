@@ -93,7 +93,7 @@ Reunión de todo el equipo (1 a 2 horas) con la sesión "explica mi carril". Ant
 | H1: Eco de extremo a extremo (9 nov) | En el compose, `admin@sgn.test` escribe en el chat, `chat` responde con el agente de eco y el proveedor falso, y queda una fila en `agentes.agent_execution_log` con `trace_id`, hora y tokens. `sinasistente@sgn.test` no ve la ruta. CI en verde con las cuatro capas de prueba |
 | H2: Primera consulta real (7 dic) | Una pregunta de Inventario llega a Postgres por la RPC con el JWT del usuario, respeta RLS (admin y region ven cifras distintas) y el chat muestra respuesta y SQL |
 | H3: Flujo completo (21 dic) | Los tres dominios, orquestador, analista, verificador y los estados `FALTA_INFO`, `SIN_DATOS` y `ESCALAR` funcionan de extremo a extremo; todas las pruebas de seguridad pasan |
-| H4: Evaluación (8 ene) | `docs/agentes/evaluacion.md` con aciertos, rechazos correctos, tiempo y costo por consulta, y decisión D-009 |
+| H4: Evaluación (8 ene) | `docs/agentes/evaluacion.md` con aciertos, rechazos correctos, tiempo y costo por consulta, decisión D-009 y revisión de D-010 (LangGraph) |
 
 ## Dependencias que obligan a esperar
 

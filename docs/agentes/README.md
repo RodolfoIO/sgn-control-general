@@ -74,3 +74,4 @@ Se crearán durante el proyecto: `dominios.md` (Fase 1), `evaluacion.md` (Fase 8
 | 28 oct 2026 | Revisión contra el programa del curso: API de Claude, orquestador como agente, política de datos, Fase 0 con Docker |
 | 30 oct 2026 | Fase 0 implementada |
 | 2 nov 2026 | Cambio de proveedor a OpenAI (D-001), validación completa del contenido y división en esta carpeta; fases con responsables, tareas y pruebas; skill `ejecutar-fase` |
+| 13 nov 2026 | D-010: flujo propio con forma de grafo (nodos puros, tabla de transiciones, dominios en paralelo); LangGraph como alternativa preparada con criterios; LangChain y OpenRouter evaluados y no adoptados |
