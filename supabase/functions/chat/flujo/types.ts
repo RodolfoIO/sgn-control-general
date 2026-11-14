@@ -49,6 +49,12 @@ export interface Analisis {
   cifras_usadas: number[];
 }
 
+export interface Verificacion {
+  ok: boolean;
+  /** Cifras de la respuesta que no aparecen en las filas ni se derivan de ellas. */
+  no_encontradas: number[];
+}
+
 export interface EstadoFlujo {
   trace_id: string;
   pregunta: string;
@@ -62,6 +68,12 @@ export interface EstadoFlujo {
   intentos: Partial<Record<NombreNodo, number>>;
   /** Motivo legible del último corte (ESCALAR, rechazo); va a la bitácora. */
   motivo: string | null;
+  /**
+   * Resultado del nodo `verificador` (null mientras no haya corrido). La transición
+   * `verificador` decide el ciclo con `ok`; el analista, al regenerar, lee `no_encontradas`.
+   * PROVISIONAL(F2-T1): sustituye al prefijo en `motivo`; pendiente de aprobación.
+   */
+  verificacion: Verificacion | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +112,11 @@ export interface ConfigAgente {
 
 export interface ConfigAgentes {
   comunicacion: ConfigAgente;
+  /**
+   * PROVISIONAL(F2-T1): configuración propia del agente de comunicación de salida; por
+   * defecto igual a `comunicacion` (OPENAI_MODEL_COMUNICACION_SALIDA para cambiarla).
+   */
+  comunicacionSalida: ConfigAgente;
   orquestador: ConfigAgente;
   dominio: ConfigAgente;
   analista: ConfigAgente;
@@ -175,5 +192,6 @@ export function estadoInicial(
     respuesta: null,
     intentos: {},
     motivo: null,
+    verificacion: null,
   };
 }

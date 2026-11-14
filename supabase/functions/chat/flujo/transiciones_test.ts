@@ -1,6 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
 import type { Dominio } from "../contract.ts";
-import { PREFIJO_CIFRAS_NO_ENCONTRADAS } from "../nodos/verificador.ts";
 import { agenteFijo, crearCtx, estadoDe, nodoQueDevuelve, nodosFalsos } from "./dobles_prueba.ts";
 import {
   conValidacionDePlan,
@@ -8,12 +7,18 @@ import {
   crearTransiciones,
   validarPlan,
 } from "./transiciones.ts";
-import type { PlanOrquestador } from "./types.ts";
+import { estadoInicial, type PlanOrquestador } from "./types.ts";
 
 const T = crearTransiciones({ registrados: ["inventario", "ingresos"] });
+
+Deno.test("estadoInicial: sin verificación (null no cuenta como fallo)", () => {
+  const e = estadoInicial({ trace_id: "t", pregunta: "p", historial: [] });
+  assertEquals(e.verificacion, null);
+  assertEquals(T.verificador!(e), "comunicacion_salida");
+});
 const plan = (dominios: string[], requiere_analisis = true) =>
   ({ dominios: dominios as Dominio[], requiere_analisis }) as PlanOrquestador;
-const fallo = `${PREFIJO_CIFRAS_NO_ENCONTRADAS}: 999`;
+const fallo = { ok: false, no_encontradas: [999] };
 
 // --- Una prueba por fila de la tabla de 03-agentes-y-contrato.md ---------------------
 
@@ -63,20 +68,31 @@ Deno.test("tabla: analista OK → verificador; no OK → fin", () => {
 
 Deno.test("tabla: verificador sin fallo → comunicacion_salida", () => {
   assertEquals(T.verificador!(estadoDe({ intentos: { analista: 1 } })), "comunicacion_salida");
-  assertEquals(T.verificador!(estadoDe({ motivo: "otro motivo" })), "comunicacion_salida");
+  assertEquals(
+    T.verificador!(
+      estadoDe({ motivo: "otro motivo", verificacion: { ok: true, no_encontradas: [] } }),
+    ),
+    "comunicacion_salida",
+  );
 });
 
 Deno.test("tabla: verificador con fallo e intentos.analista < 2 → analista (único ciclo)", () => {
-  assertEquals(T.verificador!(estadoDe({ motivo: fallo, intentos: { analista: 1 } })), "analista");
+  assertEquals(
+    T.verificador!(estadoDe({ verificacion: fallo, intentos: { analista: 1 } })),
+    "analista",
+  );
 });
 
 Deno.test("tabla: verificador con fallo tras regenerar → fin", () => {
-  assertEquals(T.verificador!(estadoDe({ motivo: fallo, intentos: { analista: 2 } })), "fin");
+  assertEquals(T.verificador!(estadoDe({ verificacion: fallo, intentos: { analista: 2 } })), "fin");
 });
 
 Deno.test("tabla: el límite del ciclo sale de limites.maxIntentosAnalista", () => {
   const t3 = crearTransiciones({ registrados: [], limites: { maxIntentosAnalista: 3 } });
-  assertEquals(t3.verificador!(estadoDe({ motivo: fallo, intentos: { analista: 2 } })), "analista");
+  assertEquals(
+    t3.verificador!(estadoDe({ verificacion: fallo, intentos: { analista: 2 } })),
+    "analista",
+  );
 });
 
 Deno.test("tabla: comunicacion_salida → fin", () => {

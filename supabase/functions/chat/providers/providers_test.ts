@@ -229,6 +229,15 @@ Deno.test("config: fake por defecto y sobrescritura de modelo por entorno", () =
   assertEquals(c.comunicacion.modelo, "gpt-6-luna");
 });
 
+Deno.test("config: comunicacionSalida igual a comunicación por defecto y con variable propia", () => {
+  const env = (m: Record<string, string>) => (k: string) => m[k];
+  const d = cargarConfig(env({}));
+  assertEquals(d.comunicacionSalida, d.comunicacion);
+  const c = cargarConfig(env({ OPENAI_MODEL_COMUNICACION_SALIDA: "gpt-6.1-sol" }));
+  assertEquals(c.comunicacionSalida.modelo, "gpt-6.1-sol");
+  assertEquals(c.comunicacion.modelo, "gpt-6-luna");
+});
+
 Deno.test("fábrica: openai sin llave falla; fake no necesita llave", () => {
   assertEquals(crearProveedor(() => undefined).nombre, "fake");
   let fallo = false;
