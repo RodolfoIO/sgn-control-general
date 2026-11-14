@@ -15,8 +15,9 @@ import { crearVerificadorPermiso, modoPermiso } from "./auth/permiso.ts";
 import { crearRegistradorConsola } from "./bitacora/consola.ts";
 import { crearRegistradorMemoria } from "./bitacora/memoria.ts";
 import { crearRegistradorRpc } from "./bitacora/rpc.ts";
+import { crearClienteRpc } from "./datos/cliente.rpc.ts";
 import { crearClienteSupabase } from "./datos/supabase.ts";
-import type { ClienteRPC, Registrador } from "./flujo/types.ts";
+import type { Registrador } from "./flujo/types.ts";
 import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { GRAFO_ECO } from "./flujo/grafo-eco.ts";
 import { crearEncabezadosCors } from "./http/cors.ts";
@@ -50,11 +51,6 @@ function crearRegistrador(jwt: string): Registrador {
   return crearRegistradorConsola();
 }
 
-// TEMPORAL(F2-B2): el eco no consulta datos; F4-B3 conecta aquí el cliente real de la RPC.
-const rpcNoDisponible: ClienteRPC = {
-  ejecutar: () => Promise.reject(new Error("la RPC de consulta aún no está conectada")),
-};
-
 Deno.serve(crearManejador({
   verificarJwt: crearVerificadorJwt({ url, anonKey }),
   verificarPermiso: crearVerificadorPermiso({
@@ -62,7 +58,13 @@ Deno.serve(crearManejador({
     anonKey,
     modo: modoPermiso(env("ASISTENTE_PERMISO_MODO")),
   }),
-  crearContexto: (jwt) => ({ llm, rpc: rpcNoDisponible, bitacora: crearRegistrador(jwt), config }),
+  // Por petición: la RPC de consulta y la bitácora actúan con el JWT del usuario.
+  crearContexto: (jwt) => ({
+    llm,
+    rpc: crearClienteRpc({ url, anonKey, jwt }),
+    bitacora: crearRegistrador(jwt),
+    config,
+  }),
   ejecutar: ejecutarFlujo,
   grafo: GRAFO_ECO,
   cors: crearEncabezadosCors(env("ALLOWED_ORIGIN")),

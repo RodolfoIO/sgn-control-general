@@ -1,0 +1,10 @@
+{
+  "usuario": "inventario@sgn.test",
+  "nota": "Cifras del seed (docs/agentes/entorno-local.md): una instalación de Occidente más el Palacio de los Deportes en inventario; sin acceso a ingresos ni eventos (la RPC responde permiso). PROVISIONAL(F1-C2, F4-A3): patrones por palabra clave y error de permiso supuesto.",
+  "reglas": [
+    { "dominio": "inventario", "patron": "vale", "filas": [{ "total": 41 }] },
+    { "dominio": "inventario", "patron": "bien", "filas": [{ "total": 143 }] },
+    { "dominio": "ingresos", "patron": ".*", "error": "permiso" },
+    { "dominio": "eventos", "patron": ".*", "error": "permiso" }
+  ]
+}
