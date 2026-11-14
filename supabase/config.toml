@@ -428,3 +428,11 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/enviar-vale-inventario/deno.json"
 entrypoint = "./functions/enviar-vale-inventario/index.ts"
+
+# Asistente multiagente (docs/agentes). La función vuelve a validar el JWT y el permiso
+# `asistente` por dentro; verify_jwt protege además en la nube.
+[functions.chat]
+enabled = true
+verify_jwt = true
+import_map = "./functions/chat/deno.json"
+entrypoint = "./functions/chat/index.ts"

@@ -1,0 +1,24 @@
+{
+  "usuario": "admin@sgn.test",
+  "nota": "Cifras del seed (docs/agentes/entorno-local.md): todas las instalaciones. PROVISIONAL(F1-C2): los patrones buscan palabras clave porque las vistas agentes.* aún no tienen nombre definitivo.",
+  "reglas": [
+    {
+      "dominio": "ingresos",
+      "patron": "san marcos.*(junio|2026-06)|(junio|2026-06).*san marcos",
+      "filas": [],
+      "nota": "Hueco intencional: Estadio San Marcos sin ingresos en junio de 2026 (SIN_DATOS)."
+    },
+    {
+      "dominio": "eventos",
+      "patron": "oriente",
+      "filas": [],
+      "nota": "Hueco intencional: la Región Oriente no tiene eventos ni solicitudes DAFA."
+    },
+    { "dominio": "inventario", "patron": "mantenimiento", "filas": [{ "total": 120 }] },
+    { "dominio": "inventario", "patron": "vale", "filas": [{ "total": 149 }] },
+    { "dominio": "inventario", "patron": "bien", "filas": [{ "total": 800 }] },
+    { "dominio": "ingresos", "patron": "ingreso", "filas": [{ "total": 4715 }] },
+    { "dominio": "eventos", "patron": "solicitud|dafa", "filas": [{ "total": 60 }] },
+    { "dominio": "eventos", "patron": "evento", "filas": [{ "total": 200 }] }
+  ]
+}
