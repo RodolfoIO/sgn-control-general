@@ -85,7 +85,7 @@ gitGraph
 El programa exige que el proyecto no se resuelva completamente con IA, que su uso se declare y que cada integrante pueda explicar cualquier componente.
 
 1. **Registro de uso de IA** (`docs/agentes/uso-ia.md`): por tarea, qué se generó o asistió con IA (herramienta y fecha), qué se modificó y quién lo revisó. Se anexa al documento final.
-2. **Componentes núcleo escritos por el equipo [núcleo]:** validador de SQL, verificador de cifras, flujo del orquestador y prompts de sistema. La IA puede proponer pruebas, señalar casos o revisar; no entrega la implementación. La skill `ejecutar-fase` respeta esta regla.
+2. **Componentes núcleo [núcleo]:** validador de SQL, verificador de cifras, flujo del orquestador y prompts de sistema. La IA puede escribirlos, pero la persona responsable debe entenderlos y poder defenderlos. Antes de cerrar la tarea, el agente expone el diseño, explica el código en detalle (flujo, casos borde, alternativas descartadas, pruebas, preguntas probables del pitch) y comprueba la comprensión con preguntas. La skill `ejecutar-fase` aplica esta regla.
 3. **Un agente de dominio por persona**, con la misma plantilla. Así todos conocen el camino completo: prompt, vistas, validador, RPC y bitácora.
 4. **Revisión cruzada con explicación:** cada PR describe qué hace y por qué; el revisor es de otro carril y debe poder explicarlo sin el autor.
 5. **Sesión "explica mi carril"** en cada hito: cada persona explica su parte y otra la repite con sus palabras.

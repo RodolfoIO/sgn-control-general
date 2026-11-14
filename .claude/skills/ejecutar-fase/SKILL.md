@@ -23,7 +23,7 @@ Lo que la persona escribió después del nombre de la skill: `<fase 0-9> [carril
 1. **Nunca** trabajar, hacer commit, *push* ni PR sobre `main`. Las ramas salen de `integracion/agentes-ia` y los PR van hacia ella.
 2. **Nunca** usar datos reales, conectarse al proyecto de Supabase en la nube ni leer `.env` / `.env.local`. Solo el compose local con datos sintéticos.
 3. **Nunca** llamar a OpenAI en pruebas automáticas: `LLM_PROVIDER=fake`. Una llamada real solo si la tarea lo pide (spike, ajuste manual de prompts, Fase 8) **y** la persona lo autoriza en esta sesión.
-4. **Tareas [núcleo]** (validador de SQL, verificador de cifras, flujo del orquestador, prompts de sistema): no escribir la implementación. Solo pruebas, casos, interfaces vacías con `throw new Error("por implementar")` si hacen falta para compilar, y revisión del código que escriba la persona. Explícalo y deja la tarea para la persona.
+4. **Tareas [núcleo]** (validador de SQL, verificador de cifras, flujo del orquestador, prompts de sistema): se pueden implementar con IA, pero la persona debe entenderlas. Antes de escribir, expón el diseño en 5 a 10 líneas. Después de escribir, explica el código con detalle (recorrido por función, casos borde, alternativas descartadas, cómo se prueba, preguntas probables del pitch) y haz 3 preguntas de comprensión. La tarea no se da por terminada hasta que la persona confirme que la entiende. Regístrala en `uso-ia.md` como `generación`.
 5. **Tareas [humano]**: no se ejecutan; se listan como pendientes con lo que la persona debe hacer.
 6. No modificar firmas existentes de SGN Control ni contratos congelados (`supabase/functions/chat/contract.ts`, firma de la RPC, bitácora, `preguntas.json`, escenarios). Si la tarea lo exige, parar y proponer el cambio.
 7. Sin secretos en archivos versionados; `OPENAI_API_KEY` solo en `.env.docker` (ignorado) o *secrets* de Supabase.
@@ -117,7 +117,7 @@ Sigue [validacion.md](validacion.md) completo:
 ## Cuándo parar y preguntar
 
 - La tarea requiere cambiar un contrato congelado, una firma existente o una política RLS fuera del esquema `agentes`.
-- La tarea es [humano], o [núcleo] y la persona pide que la implementes (recuérdale la regla del curso; si insiste, que lo declare en `uso-ia.md`).
+- La tarea es [humano] (decisiones, cuentas, datos de la organización).
 - Hace falta una llave, datos reales, acceso a la nube o gasto en OpenAI.
 - Una dependencia no está lista y no hay doble acordado.
 - Las pruebas siguen fallando tras 3 intentos.

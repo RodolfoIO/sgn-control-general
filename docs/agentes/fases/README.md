@@ -9,7 +9,7 @@ Todos siguen la misma estructura:
 1. **Ficha:** responsable, carriles que participan, estado, fechas, dependencias e hito.
 2. **Objetivo** y **resultado esperado**.
 3. **Lecturas obligatorias** antes de empezar.
-4. **Tareas** con identificador `F<fase>-<carril><n>`, responsable y entregable. `T` = todo el equipo; **[núcleo]** = la escribe una persona, la IA solo prueba o revisa; **[humano]** = no la puede hacer un agente (decisiones, permisos de cuentas, datos de la organización).
+4. **Tareas** con identificador `F<fase>-<carril><n>`, responsable y entregable. `T` = todo el equipo; **[núcleo]** = la persona responsable debe entenderla y poder defenderla (la IA puede escribirla y debe explicarla); **[humano]** = no la puede hacer un agente (decisiones, permisos de cuentas, datos de la organización).
 5. **Pruebas automatizadas** que deben existir y pasar.
 6. **Criterios de aceptación**, verificables con comandos o pasos concretos.
 7. **Fuera de alcance** de la fase.

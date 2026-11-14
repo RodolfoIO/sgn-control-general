@@ -1,6 +1,6 @@
 # Registro de uso de IA
 
-Requisito 6 del curso: declarar qué se generó o asistió con IA, qué se modificó y quién lo revisó. Una fila por tarea o PR. Se anexa al documento final. Las tareas **[núcleo]** solo pueden tener uso de tipo "pruebas" o "revisión".
+Requisito 6 del curso: declarar qué se generó o asistió con IA, qué se modificó y quién lo revisó. Una fila por tarea o PR. Se anexa al documento final. Las tareas **[núcleo]** pueden ser de cualquier tipo, incluida `generación`, pero la persona responsable debe haber recibido la explicación del código y confirmado que lo entiende (anótalo en "Qué se modificó a mano" o en el PR).
 
 Tipos de uso: `generación` (la IA escribió la primera versión), `asistencia` (sugerencias sobre código propio), `pruebas` (la IA propuso o escribió pruebas), `revisión` (la IA revisó código escrito por una persona), `documentación`.
 

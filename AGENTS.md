@@ -40,7 +40,8 @@ An in-app chat that answers natural-language questions about inventory, admissio
 - Agents depend on the `LLMProvider` interface, never on the OpenAI SDK directly. Automated tests always use `LLM_PROVIDER=fake`; never call OpenAI from tests or CI.
 - Generated SQL always goes through the SQL validator and `public.agentes_ejecutar_consulta` with the caller's JWT. Every agent execution writes to `agentes.agent_execution_log`. On missing data return `FALTA_INFO`, `SIN_DATOS` or `ESCALAR`; never invent figures.
 - Develop only against the local Docker stack with synthetic data. `OPENAI_API_KEY` lives only in `.env.docker` or Supabase secrets, never in `VITE_*` or committed files.
-- Tasks marked [núcleo] (SQL validator, figure verifier, orchestrator flow, system prompts) are written by a team member; AI may only write tests or review. Log AI assistance in `docs/agentes/uso-ia.md`.
+- AI may write any task, including those marked [núcleo] (SQL validator, figure verifier, orchestrator flow, system prompts). [núcleo] means "a team member must understand it well enough to explain and defend it", not "AI must not write it". For a [núcleo] task the agent must, before closing it: (1) state the design before coding, (2) explain the finished code to the person in detail (flow, edge cases, rejected alternatives, how it is tested, likely pitch questions) and (3) check their understanding with a few questions. A [núcleo] task is not done until the person confirms they understand it. [humano] tasks (decisions, accounts, organization data) still cannot be done by an agent.
+- Always log AI assistance in `docs/agentes/uso-ia.md` (tool, type of use, what was modified by hand, reviewer), including [núcleo] tasks.
 - Test commands added in Phase 2: `npm run test` (Vitest), `npm run test:functions` (Deno), `npm run test:db` (pgTAP), `npm run test:e2e` (Playwright), `npm run test:all`.
 
 ## Coding Style & Naming Conventions

@@ -40,7 +40,7 @@ Revisar a mano:
 - [ ] Funciones `SECURITY DEFINER` con `search_path` fijo y `grant execute` mínimo.
 - [ ] Vistas `agentes.*` con `security_invoker = true` y sin columnas de `rrhh.*`.
 - [ ] Bitácora: una fila por ejecución, entrada enmascarada, sin la llave ni el JWT.
-- [ ] Tareas [núcleo]: la implementación es de una persona (la IA solo escribió pruebas o revisó).
+- [ ] Tareas [núcleo]: se explicó la implementación a la persona, respondió las preguntas de comprensión y quedó registrada en `uso-ia.md`.
 
 ## 3. Pruebas
 

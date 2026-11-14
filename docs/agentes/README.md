@@ -53,7 +53,7 @@ Se crearán durante el proyecto: `dominios.md` (Fase 1), `evaluacion.md` (Fase 8
 
 - Cada documento es autocontenido y empieza con una línea de propósito. Las referencias cruzadas usan rutas relativas.
 - Las tareas de fase tienen identificador estable `F<fase>-<carril><n>` (por ejemplo, `F4-A2`). Úsalo en ramas, commits y PR.
-- Las tareas marcadas **[núcleo]** las escribe una persona del equipo; la IA solo puede proponer pruebas o revisar (ver [09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md#construcción-propia-y-declaración-del-uso-de-ia)).
+- Las tareas marcadas **[núcleo]** son las que cada integrante debe entender y poder defender; la IA puede escribirlas, pero debe explicarlas a la persona y registrarlas en `uso-ia.md` (ver [09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md#construcción-propia-y-declaración-del-uso-de-ia)).
 - Precios, límites de servicios y versiones de librerías se marcan con su fecha de verificación y deben reverificarse antes de decidir.
 
 ## Fuentes
