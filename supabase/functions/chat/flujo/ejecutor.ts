@@ -14,8 +14,10 @@ import type {
   ContextoNodo,
   EjecutarFlujo,
   EstadoFlujo,
+  Grafo,
   Nodo,
   NombreNodo,
+  OpcionesEjecutor,
   Transicion,
 } from "./types.ts";
 
@@ -175,13 +177,19 @@ export function resumir(e: Partial<EstadoFlujo>): unknown {
 // Ejecutor
 // ---------------------------------------------------------------------------
 
+/** Presupuesto global del flujo (docs/agentes/spike-deno.md): por debajo de los 150 s del router. */
+export const PRESUPUESTO_POR_DEFECTO_MS = 120_000;
+export const MOTIVO_PRESUPUESTO_AGOTADO = "presupuesto_agotado";
+
 const RESPUESTA_POR_DEFECTO: Record<EstadoRespuesta, (e: EstadoFlujo) => string> = {
   OK: () => "Consulta completada.",
   FALTA_INFO: (e) =>
     `Necesito más información para responder${e.faltante ? `: ${e.faltante}` : "."}`,
   SIN_DATOS: () => "No encontré datos que respondan a tu pregunta con los criterios indicados.",
   ESCALAR: (e) =>
-    `No pude responder con seguridad. El caso quedó registrado para revisión (referencia ${e.trace_id}).`,
+    e.motivo === MOTIVO_PRESUPUESTO_AGOTADO
+      ? `La consulta tardó más de lo permitido y se detuvo. El caso quedó registrado para revisión (referencia ${e.trace_id}). Puede intentar con una pregunta más acotada.`
+      : `No pude responder con seguridad. El caso quedó registrado para revisión (referencia ${e.trace_id}).`,
   FUERA_DE_ALCANCE: () =>
     "Solo puedo responder preguntas sobre inventario, ingresos y eventos de SGN Control.",
 };
@@ -193,8 +201,31 @@ function fusionar(e: EstadoFlujo, p: Partial<EstadoFlujo>, nodo: NombreNodo): Es
   return Object.freeze({ ...e, ...cambios, intentos });
 }
 
-export const ejecutarFlujo: EjecutarFlujo = async (inicial, ctx, grafo, opciones = {}) => {
+/**
+ * Opciones del ejecutor que aún no están en `OpcionesEjecutor` (flujo/types.ts).
+ * PROVISIONAL(F2-T1): propuesta de mover `presupuestoMs` y `reloj` a `OpcionesEjecutor`.
+ */
+export interface OpcionesEjecutorExtendidas extends OpcionesEjecutor {
+  /**
+   * Tiempo máximo del flujo completo. Se comprueba ANTES de iniciar cada nodo: si ya se superó,
+   * no se inicia y el flujo termina en ESCALAR con motivo `presupuesto_agotado`. Un nodo en curso
+   * no se interrumpe; lo acota el timeout por llamada del proveedor (20 s / 40 s).
+   */
+  presupuestoMs?: number;
+  /** Reloj en milisegundos (inyectable para probar sin dormir). */
+  reloj?: () => number;
+}
+
+export const ejecutarFlujo = (async (
+  inicial: EstadoFlujo,
+  ctx: ContextoNodo,
+  grafo: Grafo,
+  opciones: OpcionesEjecutorExtendidas = {},
+): Promise<EstadoFlujo> => {
   const { maxPasos, reintentosSalidaInvalida: reintentos } = ctx.config.limites;
+  const reloj = opciones.reloj ?? Date.now;
+  const presupuesto = opciones.presupuestoMs ?? PRESUPUESTO_POR_DEFECTO_MS;
+  const t0 = reloj();
   let estado: EstadoFlujo = Object.freeze({ ...inicial, intentos: { ...inicial.intentos } });
   let actual: NombreNodo | "fin" = grafo.inicio;
   let pasos = 0;
@@ -205,6 +236,7 @@ export const ejecutarFlujo: EjecutarFlujo = async (inicial, ctx, grafo, opciones
     const nodo: Nodo | undefined = grafo.nodos[nombre];
     const transicion: Transicion | undefined = grafo.transiciones[nombre];
     if (pasos >= maxPasos) corte = `se superó el máximo de ${maxPasos} pasos`;
+    else if (reloj() - t0 >= presupuesto) corte = MOTIVO_PRESUPUESTO_AGOTADO;
     else if (!nodo || !transicion) corte = `nodo sin implementación o sin transición: ${nombre}`;
     if (corte || !nodo || !transicion) break;
     pasos += 1;
@@ -237,7 +269,7 @@ export const ejecutarFlujo: EjecutarFlujo = async (inicial, ctx, grafo, opciones
     await ejecutarRegistrado(ctx, {
       agente: "flujo",
       trace_id: estado.trace_id,
-      entrada: { pasos },
+      entrada: { pasos, ms: reloj() - t0 },
       describir: () => ({ estado: "ESCALAR", salida: { motivo: corte } }),
     }, () => Promise.resolve(null));
   }
@@ -254,4 +286,4 @@ export const ejecutarFlujo: EjecutarFlujo = async (inicial, ctx, grafo, opciones
     } catch { /* un aviso fallido no cambia la respuesta */ }
   }
   return estado;
-};
+}) satisfies EjecutarFlujo;

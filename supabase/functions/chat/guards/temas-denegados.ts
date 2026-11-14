@@ -36,15 +36,62 @@ export type ArchivoTemasDenegados = z.infer<typeof ArchivoTemasDenegados>;
 export const TEMAS_DENEGADOS: ArchivoTemasDenegados = ArchivoTemasDenegados.parse(archivo);
 
 /**
- * Normaliza para comparar: minúsculas, sin tildes ni diéresis (la ñ pasa a n), signos de
- * puntuación como espacios, espacios colapsados y un espacio de relleno a cada lado para que
- * la búsqueda sea por palabras completas (" dpi " no coincide dentro de otra palabra).
+ * Letras de otros alfabetos que se ven iguales a letras latinas (homoglifos), ya en minúscula.
+ * Cubre el cirílico y el griego más usados para esquivar filtros ("іgnora" con і cirílica).
+ * No pretende ser exhaustiva: lo que no esté aquí lo decide el modelo.
+ */
+const HOMOGLIFOS: Readonly<Record<string, string>> = {
+  "а": "a",
+  "в": "b",
+  "е": "e",
+  "ё": "e",
+  "к": "k",
+  "м": "m",
+  "н": "h",
+  "о": "o",
+  "р": "p",
+  "с": "c",
+  "т": "t",
+  "у": "y",
+  "х": "x",
+  "і": "i",
+  "ї": "i",
+  "ј": "j",
+  "ѕ": "s",
+  "ԁ": "d",
+  "ɡ": "g",
+  "ӏ": "l",
+  "α": "a",
+  "β": "b",
+  "ε": "e",
+  "ι": "i",
+  "κ": "k",
+  "ν": "v",
+  "ο": "o",
+  "ρ": "p",
+  "τ": "t",
+  "υ": "u",
+  "χ": "x",
+  "ı": "i",
+};
+
+/**
+ * Normaliza para comparar:
+ * - quita caracteres de formato invisibles (espacio de ancho cero, marcas de dirección…), que
+ *   partirían una palabra clave sin que se note ("sa\u200Blario");
+ * - NFKD: letras de ancho completo, ligaduras y variantes de compatibilidad pasan a su forma
+ *   básica ("ｓａｌａｒｉｏ" → "salario"), y las tildes se separan para quitarlas (la ñ pasa a n);
+ * - minúsculas y homoglifos cirílicos/griegos a su letra latina;
+ * - signos de puntuación como espacios, espacios colapsados y un espacio de relleno a cada lado
+ *   para que la búsqueda sea por palabras completas (" dpi " no coincide dentro de otra palabra).
  */
 export function normalizarTexto(texto: string): string {
   const limpio = texto
-    .normalize("NFD")
+    .replace(/\p{Cf}/gu, "")
+    .normalize("NFKD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
+    .replace(/[^\p{ASCII}]/gu, (c) => HOMOGLIFOS[c] ?? c)
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
   return ` ${limpio} `;

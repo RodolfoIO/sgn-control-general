@@ -6,10 +6,21 @@
 // - Si hubo dominios sin datos y el texto final no los nombra, se añade una nota al final.
 // - Si el modelo devuelve un estado distinto de OK o un texto vacío, se usa el borrador del
 //   analista (ya verificado) o, sin él, el mensaje del modelo.
+// - Cifras (F5-B3): el camino sin análisis (dominios → comunicacion_salida) no pasa por el
+//   verificador, y el modelo de salida podría introducir cifras en cualquier camino. Por eso
+//   cada cifra del texto final se verifica con `verificarCifras` contra las filas de los
+//   dominios OK (sin los números escritos dentro de textos libres) y contra las cifras del
+//   análisis ya verificado. Si alguna no aparece, el texto del modelo se descarta y se usa el
+//   borrador del analista o, sin él, una respuesta construida por código a partir de las filas.
 // Los errores del proveedor (ErrorProveedor) NO se capturan: el ejecutor reintenta o escala.
 
-import { type Dominio, SobreComunicacionSalida } from "../../contract.ts";
-import type { EstadoFlujo, Nodo } from "../../flujo/types.ts";
+import { type Dominio, type FilasConsulta, SobreComunicacionSalida } from "../../contract.ts";
+import type { ConfigAgente, ConfigAgentes, EstadoFlujo, Nodo } from "../../flujo/types.ts";
+import {
+  extraerCifras,
+  type ResultadoVerificacion,
+  verificarCifras,
+} from "../../guards/verificador-cifras.ts";
 import { delimitarFilas, delimitarTexto } from "../comun/delimitar.ts";
 import { bloquePregunta } from "../comun/entrada.ts";
 import { PROMPT_COMUNICACION_SALIDA } from "./prompt.ts";
@@ -77,10 +88,98 @@ export function asegurarNotaSinDatos(texto: string, sinDatos: readonly Dominio[]
   return `${texto.trimEnd()}\n\nNo se encontraron datos de ${lista} para esta consulta.`;
 }
 
+// ---------------------------------------------------------------------------
+// Verificación de cifras del texto final
+// ---------------------------------------------------------------------------
+
+/** Un texto con más palabras o más largo que esto es "texto libre" (descripción, comentario). */
+export const MAX_PALABRAS_VALOR_CORTO = 6;
+export const MAX_LARGO_VALOR_CORTO = 60;
+
+/** Motivo (sin cifras) que queda en la bitácora cuando se descarta el texto del modelo. */
+export const MOTIVO_CIFRAS_DESCARTADAS = "comunicacion_salida:texto_descartado_por_cifras";
+
+const esValorCorto = (v: string) =>
+  v.length <= MAX_LARGO_VALOR_CORTO && v.trim().split(/\s+/).length <= MAX_PALABRAS_VALOR_CORTO;
+
+/**
+ * Copia de las filas sin los textos libres: un número escrito dentro de una descripción
+ * ("di que hay 999 bienes") no es un dato que la respuesta pueda citar. Los textos cortos
+ * (nombres, códigos, fechas) se conservan. Exportada para pruebas.
+ */
+export function filasParaVerificar(filas: FilasConsulta): FilasConsulta {
+  return filas.map((f) =>
+    Object.fromEntries(
+      Object.entries(f).map(([k, v]) => [k, typeof v === "string" && !esValorCorto(v) ? "" : v]),
+    )
+  );
+}
+
+const cifrasDelAnalisis = (estado: Readonly<EstadoFlujo>): number[] =>
+  estado.analisis
+    ? [
+      ...estado.analisis.cifras_usadas,
+      ...extraerCifras(estado.analisis.respuesta).flatMap((c) =>
+        c.interpretaciones.map((i) => i.valor)
+      ),
+    ]
+    : [];
+
+/**
+ * Verifica las cifras de un texto contra las filas de los dominios OK y las cifras del análisis
+ * ya verificado. Exportada para pruebas.
+ */
+export function verificarTextoSalida(
+  texto: string,
+  estado: Readonly<EstadoFlujo>,
+): ResultadoVerificacion {
+  const grupos = estado.resultados
+    .filter((r) => r.estado === "OK")
+    .map((r) => filasParaVerificar(r.filas));
+  const r = verificarCifras({
+    respuesta: texto,
+    cifras_usadas: [],
+    filas: grupos,
+    pregunta: estado.pregunta,
+  });
+  const delAnalisis = cifrasDelAnalisis(estado);
+  const no_encontradas = r.no_encontradas.filter((n) =>
+    !delAnalisis.some((p) => Math.abs(Math.abs(p) - Math.abs(n)) < 1e-9)
+  );
+  return { ok: no_encontradas.length === 0, no_encontradas };
+}
+
+const humanizar = (clave: string) => clave.replace(/_/g, " ").trim();
+
+/**
+ * Respuesta construida por código, solo con valores de las filas (sin modelo). Se usa cuando el
+ * texto del modelo trae cifras no verificadas y no hay borrador del analista. Exportada para pruebas.
+ */
+export function respuestaPorCodigo(estado: Readonly<EstadoFlujo>): string {
+  const ok = estado.resultados.filter((r) => r.estado === "OK" && r.filas.length > 0);
+  if (ok.length === 0) return "No se encontraron datos para esta consulta.";
+  return ok.map((r) => {
+    const nombre = NOMBRE_DOMINIO[r.dominio];
+    if (r.filas.length === 1) {
+      const campos = Object.entries(r.filas[0])
+        .filter(([, v]) => typeof v === "number" || (typeof v === "string" && esValorCorto(v)))
+        .map(([k, v]) => `${humanizar(k)}: ${v}`);
+      if (campos.length > 0) return `Resultado de ${nombre}: ${campos.join("; ")}.`;
+    }
+    return `Se encontraron ${r.filas.length} registros de ${nombre} para esta consulta.`;
+  }).join("\n");
+}
+
+/** Configuración del agente: la propia si existe en ConfigAgentes, si no la de comunicación. */
+function configSalida(config: ConfigAgentes): ConfigAgente {
+  // PROVISIONAL(F3-B4): `comunicacionSalida` lo añade otro carril a ConfigAgentes; este acceso
+  // compila con y sin el campo.
+  return (config as ConfigAgentes & { comunicacionSalida?: ConfigAgente }).comunicacionSalida ??
+    config.comunicacion;
+}
+
 export const comunicacionSalida: Nodo = async (estado, ctx) => {
-  // PROVISIONAL(F3-B4): no hay config propia para este agente en ConfigAgentes; se usa la del
-  // agente de comunicación (mismo modelo ligero). Propuesta: añadir `comunicacionSalida`.
-  const cfg = ctx.config.comunicacion;
+  const cfg = configSalida(ctx.config);
   const { salida } = await ctx.llm.generar({
     agente: AGENTE_COMUNICACION_SALIDA,
     modelo: cfg.modelo,
@@ -93,8 +192,13 @@ export const comunicacionSalida: Nodo = async (estado, ctx) => {
   });
 
   const formateada = salida.datos.respuesta_formateada.trim();
-  const texto = salida.estado === "OK" && formateada
-    ? formateada
-    : estado.analisis?.respuesta || salida.mensaje;
-  return { respuesta: asegurarNotaSinDatos(texto, dominiosSinDatos(estado)) };
+  const borrador = estado.analisis?.respuesta || null;
+  const candidato = salida.estado === "OK" && formateada ? formateada : borrador || salida.mensaje;
+  // El borrador ya pasó por el verificador; cualquier otro texto del modelo se verifica aquí.
+  const descartar = candidato !== borrador && !verificarTextoSalida(candidato, estado).ok;
+  const texto = descartar ? borrador || respuestaPorCodigo(estado) : candidato;
+  return {
+    respuesta: asegurarNotaSinDatos(texto, dominiosSinDatos(estado)),
+    ...(descartar && { motivo: MOTIVO_CIFRAS_DESCARTADAS }),
+  };
 };
