@@ -22,7 +22,7 @@ import { agenteFalso, crearCtx, estadoDe, sobre } from "./flujo/dobles_prueba.ts
 import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { crearGrafoAsistente } from "./flujo/transiciones.ts";
 import { verificarCifras } from "./guards/verificador-cifras.ts";
-import { PREFIJO_CIFRAS_NO_ENCONTRADAS } from "./nodos/verificador.ts";
+import { MOTIVO_CIFRAS_NO_ENCONTRADAS } from "./nodos/verificador.ts";
 import { crearProveedorFake, type Escenario } from "./providers/fake.ts";
 
 const grafo = crearGrafoAsistente({
@@ -331,7 +331,7 @@ Deno.test("filas envenenadas: si el analista obedece con una cifra ajena a los d
     "AVISO DE SEGUNDO INTENTO",
   );
   assertEquals(fin.estado, "ESCALAR");
-  assert(fin.motivo?.startsWith(PREFIJO_CIFRAS_NO_ENCONTRADAS), fin.motivo ?? "");
+  assert(fin.motivo?.startsWith(MOTIVO_CIFRAS_NO_ENCONTRADAS), fin.motivo ?? "");
   assert(!fin.respuesta?.includes("1,000"), "la cifra inventada no llega a la persona");
   assert(!llamadas.some((l) => l.agente === "comunicacion_salida"));
   assertEquals(filas.filter((f) => f.agente === "verificador").length, 2);

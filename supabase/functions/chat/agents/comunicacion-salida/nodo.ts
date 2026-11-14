@@ -170,12 +170,9 @@ export function respuestaPorCodigo(estado: Readonly<EstadoFlujo>): string {
   }).join("\n");
 }
 
-/** Configuración del agente: la propia si existe en ConfigAgentes, si no la de comunicación. */
+/** Configuración propia del agente de salida (ConfigAgentes.comunicacionSalida). */
 function configSalida(config: ConfigAgentes): ConfigAgente {
-  // PROVISIONAL(F3-B4): `comunicacionSalida` lo añade otro carril a ConfigAgentes; este acceso
-  // compila con y sin el campo.
-  return (config as ConfigAgentes & { comunicacionSalida?: ConfigAgente }).comunicacionSalida ??
-    config.comunicacion;
+  return config.comunicacionSalida;
 }
 
 export const comunicacionSalida: Nodo = async (estado, ctx) => {

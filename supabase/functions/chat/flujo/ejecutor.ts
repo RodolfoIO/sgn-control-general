@@ -100,7 +100,7 @@ export async function ejecutarRegistrado<T>(
   const escribir = async (d: Descripcion, error: string | null) => {
     const llamo = m.llamadas > 0;
     try {
-      // PROVISIONAL(F2-B2): el registrador real enmascara `entrada`/`salida` antes de guardar.
+      // El manejador envuelve la bitácora con `conEnmascarado` (bitacora/enmascarar.ts).
       await ctx.bitacora.registrar({
         trace_id: reg.trace_id,
         agente: reg.agente,
