@@ -102,7 +102,11 @@ export const AreaElementDialog = ({
   const showCodes = category?.codigo === "instalaciones_equipamiento";
   const groupedTypes = useMemo(
     () => catalogs.subcategorias_elemento
-      .filter((subcategory) => subcategory.categoria_id === categoryId)
+      .filter(
+        (subcategory) =>
+          subcategory.categoria_id === categoryId
+          && (subcategory.es_activo || subcategory.id === element?.subcategoria_id),
+      )
       .sort((a, b) => a.orden - b.orden)
       .map((subcategory) => ({
         subcategory,
@@ -115,7 +119,13 @@ export const AreaElementDialog = ({
           .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
       }))
       .filter((group) => group.types.length > 0),
-    [catalogs.subcategorias_elemento, catalogs.tipos_elemento, categoryId, element?.tipo_elemento_id],
+    [
+      catalogs.subcategorias_elemento,
+      catalogs.tipos_elemento,
+      categoryId,
+      element?.subcategoria_id,
+      element?.tipo_elemento_id,
+    ],
   );
 
   const handleSubmit = async (values: AreaElementFormValues) => {
@@ -171,7 +181,10 @@ export const AreaElementDialog = ({
                     <SelectContent>
                       {groupedTypes.map(({ subcategory, types }) => (
                         <SelectGroup key={subcategory.id}>
-                          <SelectLabel>{subcategory.nombre}</SelectLabel>
+                          <SelectLabel>
+                            {subcategory.nombre}
+                            {!subcategory.es_activo ? " (subcategoría inactiva)" : ""}
+                          </SelectLabel>
                           {types.map((type) => (
                             <SelectItem key={type.id} value={type.id} className="pl-6">
                               {type.nombre}

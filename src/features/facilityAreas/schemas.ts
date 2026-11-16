@@ -88,3 +88,14 @@ export const elementTypeFormSchema = z.object({
 });
 
 export type ElementTypeFormValues = z.output<typeof elementTypeFormSchema>;
+
+export const elementSubcategoryFormSchema = z.object({
+  categoria_id: z.string().uuid("Seleccione una categoría."),
+  nombre: z
+    .string()
+    .trim()
+    .min(2, "El nombre debe tener al menos 2 caracteres.")
+    .max(160, "El nombre no puede exceder 160 caracteres."),
+});
+
+export type ElementSubcategoryFormValues = z.output<typeof elementSubcategoryFormSchema>;

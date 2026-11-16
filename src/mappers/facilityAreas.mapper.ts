@@ -136,6 +136,7 @@ export const mapAreaCatalogResponse = (
     codigo: subcategory.codigo,
     nombre: subcategory.nombre,
     orden: toNumber(subcategory.orden),
+    es_activo: subcategory.es_activo ?? true,
   })),
   tipos_elemento: (response.tipos_elemento ?? []).map((type) => ({
     id: type.id,

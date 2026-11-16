@@ -73,11 +73,18 @@ export const ElementTypeCatalogDialog = ({
   const requiresApplication = effectiveCategory?.codigo === "arquitectonicos";
   const categorySubcategories = useMemo(
     () => catalogs.subcategorias_elemento
-      .filter((subcategory) => subcategory.categoria_id === effectiveCategoryId)
+      .filter(
+        (subcategory) =>
+          subcategory.categoria_id === effectiveCategoryId && subcategory.es_activo,
+      )
       .sort((a, b) => a.orden - b.orden),
     [catalogs.subcategorias_elemento, effectiveCategoryId],
   );
-  const effectiveSubcategoryId = subcategoryId || categorySubcategories[0]?.id || "";
+  const effectiveSubcategoryId = categorySubcategories.some(
+    (subcategory) => subcategory.id === subcategoryId,
+  )
+    ? subcategoryId
+    : categorySubcategories[0]?.id || "";
   const visibleTypes = useMemo(
     () => catalogs.tipos_elemento
       .filter((type) => type.subcategoria_id === effectiveSubcategoryId)
@@ -168,7 +175,7 @@ export const ElementTypeCatalogDialog = ({
         <DialogHeader>
           <DialogTitle>Catálogo de elementos</DialogTitle>
           <DialogDescription>
-            Las categorías y subcategorías son fijas. Los tipos de elemento son ampliables.
+            Las categorías son fijas. Las subcategorías y los tipos de elemento son ampliables.
           </DialogDescription>
         </DialogHeader>
 
@@ -192,7 +199,7 @@ export const ElementTypeCatalogDialog = ({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Subcategoría</Label>
+            <Label>Subcategoría activa</Label>
             <Select
               value={effectiveSubcategoryId}
               onValueChange={(value) => {
@@ -210,12 +217,18 @@ export const ElementTypeCatalogDialog = ({
           </div>
         </div>
 
+        {categorySubcategories.length === 0 && (
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+            Esta categoría no tiene subcategorías activas. Use “Subcategorías de elementos” para agregar o reactivar una.
+          </p>
+        )}
+
         <div className="flex items-center justify-between gap-3 border-t pt-4">
           <div>
             <p className="font-medium">Tipos disponibles</p>
             <p className="text-sm text-muted-foreground">{visibleTypes.length} tipos registrados</p>
           </div>
-          <Button type="button" onClick={openCreate} disabled={!canDelete}>
+          <Button type="button" onClick={openCreate} disabled={!canDelete || !effectiveSubcategoryId}>
             <Plus className="size-4" /> Agregar tipo
           </Button>
         </div>

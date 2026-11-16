@@ -129,6 +129,13 @@ export interface ElementSubcategory {
   codigo: string;
   nombre: string;
   orden: number;
+  es_activo: boolean;
+}
+
+export interface ElementSubcategoryInput {
+  id: string | null;
+  categoria_id: string;
+  nombre: string;
 }
 
 export interface ElementType {

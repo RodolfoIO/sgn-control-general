@@ -3,6 +3,7 @@ import {
   Building2,
   CircleAlert,
   FolderTree,
+  Layers3,
   Library,
   Plus,
   Search,
@@ -49,6 +50,7 @@ import { AreaElementDialog } from "./AreaElementDialog";
 import { AreaFormDialog } from "./AreaFormDialog";
 import { AreaTree } from "./AreaTree";
 import { AreaTypeCatalogDialog } from "./AreaTypeCatalogDialog";
+import { ElementSubcategoryCatalogDialog } from "./ElementSubcategoryCatalogDialog";
 import { ElementTypeCatalogDialog } from "./ElementTypeCatalogDialog";
 
 interface FacilityAreasManagerProps {
@@ -95,6 +97,7 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
   const [editingElement, setEditingElement] = useState<AreaElement | null>(null);
   const [elementCategoryId, setElementCategoryId] = useState("");
   const [catalogDialogOpen, setCatalogDialogOpen] = useState(false);
+  const [subcategoryDialogOpen, setSubcategoryDialogOpen] = useState(false);
   const [areaTypeDialogOpen, setAreaTypeDialogOpen] = useState(false);
   const [areaStatusTarget, setAreaStatusTarget] = useState<FacilityArea | null>(null);
   const [elementStatusTarget, setElementStatusTarget] = useState<AreaElement | null>(null);
@@ -266,6 +269,9 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
           <Button type="button" variant="outline" onClick={() => setAreaTypeDialogOpen(true)}>
             <Tags className="size-4" /> Tipos de área
           </Button>
+          <Button type="button" variant="outline" onClick={() => setSubcategoryDialogOpen(true)}>
+            <Layers3 className="size-4" /> Subcategorías de elementos
+          </Button>
           <Button type="button" variant="outline" onClick={() => setCatalogDialogOpen(true)}>
             <Library className="size-4" /> Catálogo de elementos
           </Button>
@@ -369,7 +375,11 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
             <SelectTrigger className="w-full"><SelectValue placeholder="Subcategoría" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas las subcategorías</SelectItem>
-              {categorySubcategories.map((subcategory) => <SelectItem key={subcategory.id} value={subcategory.id}>{subcategory.nombre}</SelectItem>)}
+              {categorySubcategories.map((subcategory) => (
+                <SelectItem key={subcategory.id} value={subcategory.id}>
+                  {subcategory.nombre}{!subcategory.es_activo ? " (inactiva)" : ""}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </CardContent>
@@ -475,6 +485,14 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
         canEdit={canEdit}
         canDelete={canDelete}
         onOpenChange={setCatalogDialogOpen}
+      />
+
+      <ElementSubcategoryCatalogDialog
+        open={subcategoryDialogOpen}
+        catalogs={catalogs}
+        canEdit={canEdit}
+        canDelete={canDelete}
+        onOpenChange={setSubcategoryDialogOpen}
       />
 
       <AreaTypeCatalogDialog

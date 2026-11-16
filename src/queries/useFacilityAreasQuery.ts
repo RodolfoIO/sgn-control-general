@@ -3,18 +3,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changeAreaTypeStatus,
   changeAreaElementStatus,
+  changeElementSubcategoryStatus,
   changeElementTypeStatus,
   changeFacilityAreaStatus,
   fetchAreaCatalogs,
   fetchFacilityAreas,
   saveAreaElement,
   saveAreaType,
+  saveElementSubcategory,
   saveElementType,
   saveFacilityArea,
 } from "@/api/facilityAreas.api";
 import type {
   AreaElementInput,
   AreaTypeInput,
+  ElementSubcategoryInput,
   ElementTypeInput,
   FacilityAreaInput,
 } from "@/interfaces/facilityAreas.interface";
@@ -86,6 +89,23 @@ export const useChangeElementTypeStatusMutation = () => {
   return useMutation({
     mutationFn: ({ id, active }: { id: string; active: boolean }) =>
       changeElementTypeStatus(id, active),
+    onSuccess: () => invalidateAreas(queryClient),
+  });
+};
+
+export const useSaveElementSubcategoryMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ElementSubcategoryInput) => saveElementSubcategory(input),
+    onSuccess: () => invalidateAreas(queryClient),
+  });
+};
+
+export const useChangeElementSubcategoryStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, active }: { id: string; active: boolean }) =>
+      changeElementSubcategoryStatus(id, active),
     onSuccess: () => invalidateAreas(queryClient),
   });
 };

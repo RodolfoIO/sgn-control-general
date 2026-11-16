@@ -6,6 +6,7 @@ import type {
   AreaCatalogs,
   AreaElementInput,
   AreaTypeInput,
+  ElementSubcategoryInput,
   ElementTypeInput,
   FacilityArea,
   FacilityAreaInput,
@@ -85,6 +86,26 @@ export const changeElementTypeStatus = async (
   active: boolean,
 ): Promise<void> => {
   const { error } = await supabase.rpc("areas_tipo_elemento_cambiar_estado", {
+    p_id: id,
+    p_es_activo: active,
+  });
+  if (error) throw error;
+};
+
+export const saveElementSubcategory = async (
+  input: ElementSubcategoryInput,
+): Promise<void> => {
+  const { error } = await supabase.rpc("areas_subcategoria_elemento_guardar", {
+    p_datos: input,
+  });
+  if (error) throw error;
+};
+
+export const changeElementSubcategoryStatus = async (
+  id: string,
+  active: boolean,
+): Promise<void> => {
+  const { error } = await supabase.rpc("areas_subcategoria_elemento_cambiar_estado", {
     p_id: id,
     p_es_activo: active,
   });

@@ -92,6 +92,7 @@ export interface ElementSubcategoryResponse {
   codigo: string;
   nombre: string;
   orden: number | string;
+  es_activo: boolean | null;
 }
 
 export interface ElementTypeResponse {
