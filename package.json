@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "seed:generate": "node supabase/seed/generate.mjs",
-    "test:db": "sh docker/test/pgtap.sh"
+    "test:db": "sh docker/test/pgtap.sh",
+    "test:crear-usuario": "sh docker/test/crear-usuario.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
