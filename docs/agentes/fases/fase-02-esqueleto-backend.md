@@ -28,6 +28,10 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 - [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres.
 
+**Estado de `F2-T1` (15 nov 2026):** esquemas, tipos, formato de escenarios y
+regla de combinación implementados y probados con Deno. La casilla permanece
+abierta hasta completar la revisión de los tres carriles.
+
 ### Carril A
 
 - [x] `F2-A1` Migración: esquema `agentes`, `agentes.agent_execution_log`, `agentes.agent_feedback`, `public.agentes_registrar_ejecucion()` (`SECURITY DEFINER`, `search_path` fijo) y `public.agentes_valorar()`. RLS: lectura de la bitácora solo para administración.
