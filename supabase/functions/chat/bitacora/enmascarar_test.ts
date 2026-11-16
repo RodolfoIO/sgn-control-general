@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { conEnmascarado, enmascarar, enmascararFila } from "./enmascarar.ts";
-import type { FilaBitacora } from "../contract.ts";
+import type { RegistroEjecucion } from "../contract.ts";
 
 Deno.test("enmascarar: correos", () => {
   assertEquals(
@@ -43,7 +43,7 @@ Deno.test("enmascarar: null se queda null", () => {
 });
 
 Deno.test("enmascararFila: enmascara entrada, salida y error, y no muta la original", () => {
-  const fila: FilaBitacora = {
+  const fila: RegistroEjecucion = {
     trace_id: "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b",
     agente: "eco",
     proveedor: "fake",
@@ -70,9 +70,9 @@ Deno.test("enmascararFila: enmascara entrada, salida y error, y no muta la origi
 });
 
 Deno.test("conEnmascarado: enmascara antes de delegar en cualquier registrador", async () => {
-  const recibidas: FilaBitacora[] = [];
-  const crudo = { registrar: (f: FilaBitacora) => Promise.resolve(void recibidas.push(f)) };
-  const fila: FilaBitacora = {
+  const recibidas: RegistroEjecucion[] = [];
+  const crudo = { registrar: (f: RegistroEjecucion) => Promise.resolve(void recibidas.push(f)) };
+  const fila: RegistroEjecucion = {
     trace_id: "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b",
     agente: "eco",
     proveedor: "fake",

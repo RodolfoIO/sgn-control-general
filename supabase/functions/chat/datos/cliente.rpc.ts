@@ -7,14 +7,14 @@
 //   - parámetros con nombre `dominio` y `sql` (`agentes_ejecutar_consulta(dominio text, sql text)`,
 //     como en contract.ts);
 //   - retorno `jsonb` con un arreglo de filas (`coalesce(jsonb_agg(t), '[]')`), validado con
-//     `FilasConsulta`;
+//     `RpcEjecutarConsultaResponse`;
 //   - errores según `datos/errores.ts` (57014 timeout, 42501 permiso, 42601/P0001/25006 SQL).
 // Si Rodolfo usa `p_dominio`/`p_sql` o devuelve `setof jsonb`, solo cambia este archivo.
 
-import { Dominio, FilasConsulta } from "../contract.ts";
 import type { ClienteRPC } from "../flujo/types.ts";
 import { crearClienteSupabase } from "./supabase.ts";
 import { clasificarError, ErrorConsulta } from "./errores.ts";
+import { dominioSchema, rpcEjecutarConsultaResponseSchema } from "../contract.ts";
 
 export const RPC_CONSULTA = "agentes_ejecutar_consulta";
 
@@ -37,7 +37,7 @@ export function crearClienteRpc(opciones: OpcionesClienteRpc): ClienteRPC {
 
   return {
     async ejecutar(dominio, sql) {
-      if (!Dominio.safeParse(dominio).success) {
+      if (!dominioSchema.safeParse(dominio).success) {
         throw new ErrorConsulta("dominio_invalido", `dominio fuera del catálogo: ${dominio}`);
       }
 
@@ -58,7 +58,7 @@ export function crearClienteRpc(opciones: OpcionesClienteRpc): ClienteRPC {
           status,
         });
       }
-      const filas = FilasConsulta.safeParse(data);
+      const filas = rpcEjecutarConsultaResponseSchema.safeParse(data);
       if (!filas.success) {
         throw new ErrorConsulta(
           "respuesta_invalida",

@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
-import type { FilaBitacora } from "../contract.ts";
+import type { RegistroEjecucion } from "../contract.ts";
 import { crearRegistradorConsola } from "./consola.ts";
 import { crearRegistradorMemoria } from "./memoria.ts";
 import { type ClienteConRpc, crearRegistradorRpc, RPC_REGISTRAR } from "./rpc.ts";
 
-const fila: FilaBitacora = {
+const fila: RegistroEjecucion = {
   trace_id: "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b",
   agente: "eco",
   proveedor: "fake",
@@ -58,23 +58,61 @@ Deno.test("registrador consola: escribe una línea JSON enmascarada", async () =
   assertEquals(obj.entrada, "eco: mi correo es [CORREO]");
 });
 
-Deno.test("registrador rpc: llama a agentes_registrar_ejecucion con p_fila enmascarada", async () => {
+const USUARIO = "0b9d6a4e-1c2f-4a3b-8d7e-6f5a4b3c2d1e";
+
+Deno.test("registrador rpc: llama a agentes_registrar_ejecucion con un parámetro por columna", async () => {
   const { cliente, llamadas } = clienteRpc("ok");
   const lineas: string[] = [];
-  await crearRegistradorRpc(cliente, { escribir: (l) => lineas.push(l) }).registrar(fila);
+  await crearRegistradorRpc(cliente, { usuarioId: USUARIO, escribir: (l) => lineas.push(l) })
+    .registrar(fila);
   assertEquals(llamadas.length, 1);
   assertEquals(llamadas[0].fn, RPC_REGISTRAR);
-  const { p_fila } = llamadas[0].args as { p_fila: FilaBitacora };
-  assertEquals(p_fila.entrada, "eco: mi correo es [CORREO]");
-  assertEquals(p_fila.tokens_salida, 7);
+  const args = llamadas[0].args as Record<string, unknown>;
+  // Firma de la migración 20261115100000: 18 parámetros con nombre `p_<columna>`.
+  assertEquals(Object.keys(args).sort(), [
+    "p_agente",
+    "p_entrada",
+    "p_error",
+    "p_esfuerzo",
+    "p_estado",
+    "p_fin",
+    "p_herramientas",
+    "p_inicio",
+    "p_modelo",
+    "p_proveedor",
+    "p_respuesta_id",
+    "p_salida",
+    "p_tokens_cache",
+    "p_tokens_entrada",
+    "p_tokens_razonamiento",
+    "p_tokens_salida",
+    "p_trace_id",
+    "p_usuario_id",
+  ]);
+  assertEquals(args.p_usuario_id, USUARIO);
+  assertEquals(args.p_trace_id, fila.trace_id);
+  assertEquals(args.p_entrada, "eco: mi correo es [CORREO]");
+  assertEquals(args.p_tokens_salida, 7);
   assertEquals(lineas.length, 0);
+});
+
+Deno.test("registrador rpc: una fila fuera de contrato no llama a la RPC y cae a consola", async () => {
+  const { cliente, llamadas } = clienteRpc("ok");
+  const lineas: string[] = [];
+  await crearRegistradorRpc(cliente, { usuarioId: "no-es-uuid", escribir: (l) => lineas.push(l) })
+    .registrar(fila);
+  assertEquals(llamadas.length, 0);
+  assertEquals(lineas.length, 2);
+  assertEquals(JSON.parse(lineas[0]).tipo, "bitacora_rpc_fallo");
+  assertEquals(JSON.parse(lineas[1]).tipo, "bitacora_agente");
 });
 
 for (const caso of ["error", "lanza"] as const) {
   Deno.test(`registrador rpc: si la RPC ${caso}, no rompe y cae a consola`, async () => {
     const { cliente } = clienteRpc(caso);
     const lineas: string[] = [];
-    await crearRegistradorRpc(cliente, { escribir: (l) => lineas.push(l) }).registrar(fila);
+    await crearRegistradorRpc(cliente, { usuarioId: USUARIO, escribir: (l) => lineas.push(l) })
+      .registrar(fila);
     assertEquals(lineas.length, 2);
     const aviso = JSON.parse(lineas[0]);
     assertEquals(aviso.tipo, "bitacora_rpc_fallo");

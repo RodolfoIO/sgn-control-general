@@ -5,7 +5,7 @@
 
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import { CONFIG_POR_DEFECTO } from "./config.ts";
-import { RespuestaChat } from "./contract.ts";
+import { chatResponseSchema } from "./contract.ts";
 import { crearVerificadorJwtFake, crearVerificadorPermisoFake } from "./auth/permiso.fake.ts";
 import { crearRegistradorMemoria } from "./bitacora/memoria.ts";
 import {
@@ -57,11 +57,11 @@ function armar() {
       new Request("http://localhost/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ trace_id: TRACE, pregunta }),
+        body: JSON.stringify({ trace_id: TRACE, pregunta, historial: [] }),
       }),
     );
     assertEquals(r.status, 200);
-    const cuerpo = RespuestaChat.parse(await r.json());
+    const cuerpo = chatResponseSchema.parse(await r.json());
     const agentes = llm.llamadas.map((l) => l.agente);
     const filas = bitacora.filas.map((f) => [f.agente, f.estado]);
     return { cuerpo, agentes, filas, rpc: rpcs.at(-1)!, avisos: notificador.avisos, bitacora };

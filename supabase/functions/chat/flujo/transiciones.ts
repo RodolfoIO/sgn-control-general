@@ -20,12 +20,12 @@ import type {
   Grafo,
   Nodo,
   NombreNodo,
-  PlanOrquestador,
+  PlanFlujo,
   Transicion,
 } from "./types.ts";
 
 export type ValidacionPlan =
-  | { ok: true; plan: PlanOrquestador }
+  | { ok: true; plan: PlanFlujo }
   | { ok: false; estado: "FALTA_INFO" | "ESCALAR"; motivo: string };
 
 /**
@@ -33,7 +33,7 @@ export type ValidacionPlan =
  * Los duplicados se eliminan (inofensivos); vacío → FALTA_INFO; desconocido → ESCALAR.
  */
 export function validarPlan(
-  plan: PlanOrquestador | null,
+  plan: PlanFlujo | null,
   registrados: readonly Dominio[],
 ): ValidacionPlan {
   if (!plan) return { ok: false, estado: "ESCALAR", motivo: "el orquestador no devolvió plan" };

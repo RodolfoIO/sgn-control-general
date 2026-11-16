@@ -7,7 +7,7 @@ import {
   crearTransiciones,
   validarPlan,
 } from "./transiciones.ts";
-import { estadoInicial, type PlanOrquestador } from "./types.ts";
+import { estadoInicial, type PlanFlujo } from "./types.ts";
 
 const T = crearTransiciones({ registrados: ["inventario", "ingresos"] });
 
@@ -17,7 +17,7 @@ Deno.test("estadoInicial: sin verificación (null no cuenta como fallo)", () => 
   assertEquals(T.verificador!(e), "comunicacion_salida");
 });
 const plan = (dominios: string[], requiere_analisis = true) =>
-  ({ dominios: dominios as Dominio[], requiere_analisis }) as PlanOrquestador;
+  ({ dominios: dominios as Dominio[], requiere_analisis }) as PlanFlujo;
 const fallo = { ok: false, no_encontradas: [999] };
 
 // --- Una prueba por fila de la tabla de 03-agentes-y-contrato.md ---------------------

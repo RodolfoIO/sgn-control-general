@@ -3,7 +3,8 @@
 // la tabla de transiciones (F3-B4), que es la única que decide si se ejecutan dominios.
 // Los errores del proveedor (ErrorProveedor) NO se capturan: el ejecutor reintenta o escala.
 
-import { SobreOrquestador } from "../../contract.ts";
+import { orquestadorSchema } from "../../contract.ts";
+import type { SobreOrquestador } from "../../contract.ts";
 import { describirCatalogoParaOrquestador } from "../../domains/catalogo.ts";
 import type { EstadoFlujo, Nodo } from "../../flujo/types.ts";
 import { entradaConversacion } from "../comun/entrada.ts";
@@ -26,7 +27,7 @@ export const orquestador: Nodo = async (estado, ctx) => {
     maxTokensSalida: cfg.maxTokensSalida,
     sistema: SISTEMA_ORQUESTADOR,
     entrada: entradaConversacion(estado.pregunta, estado.historial),
-    esquema: SobreOrquestador,
+    esquema: orquestadorSchema,
     claveEscenario: estado.pregunta,
   });
   return traducirSobre(salida);

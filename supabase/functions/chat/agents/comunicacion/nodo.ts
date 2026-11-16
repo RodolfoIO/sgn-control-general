@@ -9,7 +9,8 @@
 //   3. Traducción del sobre a un estado parcial del flujo.
 // Los errores del proveedor (ErrorProveedor) NO se capturan: el ejecutor reintenta o escala.
 
-import { SobreComunicacionEntrada } from "../../contract.ts";
+import { comunicacionEntradaSchema } from "../../contract.ts";
+import type { SobreComunicacionEntrada } from "../../contract.ts";
 import type { EstadoFlujo, Nodo } from "../../flujo/types.ts";
 import { describirTemasParaPrompt, detectarTemaDenegado } from "../../guards/temas-denegados.ts";
 import { entradaConversacion } from "../comun/entrada.ts";
@@ -44,7 +45,7 @@ export const comunicacionEntrada: Nodo = async (estado, ctx) => {
     maxTokensSalida: cfg.maxTokensSalida,
     sistema: SISTEMA_COMUNICACION,
     entrada: entradaConversacion(estado.pregunta, estado.historial),
-    esquema: SobreComunicacionEntrada,
+    esquema: comunicacionEntradaSchema,
     claveEscenario: estado.pregunta,
   });
   return traducirSobre(salida);

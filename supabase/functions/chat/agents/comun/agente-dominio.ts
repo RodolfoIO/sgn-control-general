@@ -23,7 +23,8 @@
 //     decida, un rechazo escala (y queda en la bitácora con su código para medir cuántas veces
 //     pasa).
 
-import { type Dominio, SobreDominio } from "../../contract.ts";
+import { dominioAgenteSchema } from "../../contract.ts";
+import type { Dominio } from "../../contract.ts";
 import { describirDominioParaPrompt, vistasPermitidas } from "../../domains/catalogo.ts";
 import { ErrorConsulta } from "../../datos/errores.ts";
 import type { AgenteDominio, EstadoFlujo, ResultadoDominio } from "../../flujo/types.ts";
@@ -79,7 +80,7 @@ export function crearAgenteDominio(
       maxTokensSalida: cfg.maxTokensSalida,
       sistema,
       entrada: construirEntradaDominio(estado),
-      esquema: SobreDominio,
+      esquema: dominioAgenteSchema,
       claveEscenario: estado.pregunta,
     });
 

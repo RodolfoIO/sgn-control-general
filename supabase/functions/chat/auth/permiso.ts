@@ -16,12 +16,10 @@
 //   2. rol `heroe` → permitido.
 //   3. `vw_acceso_paginas` con pagina = 'asistente', mismo rol y área, `permiso_ver = true`.
 //
-// PROVISIONAL(F2-A2): la página `asistente` todavía no existe en `public.paginas`. Mientras
-// tanto el modo por defecto es `permitir_autenticados` (cualquier usuario con JWT válido
-// pasa). Cuando F2-A2 se fusione, cambiar el valor por defecto a `estricto` (o fijar
-// `ASISTENTE_PERMISO_MODO=estricto` en el entorno). Si Rodolfo publica una función SQL
-// (p. ej. `public.tiene_permiso_pagina('asistente','ver')`), conviene llamarla en lugar de
-// estas dos consultas.
+// La página `asistente` la crea la migración 20261115101000 (F2-A2) y el seed la asigna a
+// `admin`, `region` e `inventario`; `sinasistente@sgn.test` queda sin acceso. Por eso el modo
+// por defecto es `estricto`. `permitir_autenticados` queda solo para depurar en local
+// (`ASISTENTE_PERMISO_MODO=permitir_autenticados`).
 
 import { crearClienteSupabase } from "../datos/supabase.ts";
 import type { VerificadorPermiso } from "./types.ts";
@@ -31,8 +29,7 @@ export const ROL_HEROE = "heroe";
 
 export type ModoPermiso = "estricto" | "permitir_autenticados";
 
-/** PROVISIONAL(F2-A2): pasa a `estricto` cuando exista el permiso en la base. */
-export const MODO_PERMISO_POR_DEFECTO: ModoPermiso = "permitir_autenticados";
+export const MODO_PERMISO_POR_DEFECTO: ModoPermiso = "estricto";
 
 export function modoPermiso(valor: string | undefined): ModoPermiso {
   if (valor === "estricto" || valor === "permitir_autenticados") return valor;

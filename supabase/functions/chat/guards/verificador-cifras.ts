@@ -21,7 +21,7 @@
 // (2^n combinaciones: imposible sin falsos negativos masivos) y cualquier cifra cuyo
 // valor coincida por casualidad con otro dato. Es un filtro necesario, no una prueba.
 
-import type { FilasConsulta } from "../contract.ts";
+import type { RpcEjecutarConsultaResponse } from "../contract.ts";
 
 export interface Interpretacion {
   valor: number;
@@ -41,7 +41,7 @@ export interface EntradaVerificacion {
   respuesta: string;
   cifras_usadas: readonly number[];
   /** Filas de un dominio, o una lista de grupos (uno por dominio OK). */
-  filas: FilasConsulta | readonly FilasConsulta[];
+  filas: RpcEjecutarConsultaResponse | readonly RpcEjecutarConsultaResponse[];
   pregunta: string;
 }
 
@@ -170,11 +170,11 @@ interface Indice {
 const sumar = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const MAX_CATEGORIAS = 50;
 
-const numerosDe = (filas: FilasConsulta, c: string) =>
+const numerosDe = (filas: RpcEjecutarConsultaResponse, c: string) =>
   filas.map((f) => numeroDe(f[c])).filter((x): x is number => x !== null);
 
 /** Agregados declarados de un grupo de filas (un dominio). */
-function indexarGrupo(filas: FilasConsulta, indice: Indice): void {
+function indexarGrupo(filas: RpcEjecutarConsultaResponse, indice: Indice): void {
   const { valores, parteTotal } = indice;
   valores.push(filas.length); // conteo de filas
   for (const f of filas) literales(f, valores);
@@ -207,12 +207,12 @@ function indexarGrupo(filas: FilasConsulta, indice: Indice): void {
   parteTotal.push(...porColumna.values(), { total: filas.length, partes: conteos });
 }
 
-const esGrupos = (f: EntradaVerificacion["filas"]): f is readonly FilasConsulta[] =>
+const esGrupos = (f: EntradaVerificacion["filas"]): f is readonly RpcEjecutarConsultaResponse[] =>
   f.length > 0 && Array.isArray(f[0]);
 
 export function construirIndice(filas: EntradaVerificacion["filas"]): Indice {
   const indice: Indice = { valores: [], parteTotal: [] };
-  const grupos = esGrupos(filas) ? filas : [filas as FilasConsulta];
+  const grupos = esGrupos(filas) ? filas : [filas as RpcEjecutarConsultaResponse];
   for (const g of grupos) indexarGrupo(g, indice);
   if (grupos.length > 1) indice.valores.push(sumar(grupos.map((g) => g.length)));
   return indice;

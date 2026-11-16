@@ -2,7 +2,7 @@
 // Es un Nodo puro: solo usa `ctx`. No captura ErrorProveedor (eso es del ejecutor).
 // Se retira cuando el flujo real (F3-B4) lo sustituya.
 
-import { SobreEco } from "../../contract.ts";
+import { ecoSchema } from "../../contract.ts";
 import type { Nodo } from "../../flujo/types.ts";
 
 export const SISTEMA_ECO = "Eres el agente de eco de SGN Control. Devuelve en `datos.eco` " +
@@ -16,7 +16,7 @@ export const nodoEco: Nodo = async (estado, ctx) => {
     esfuerzo: cfg.esfuerzo,
     sistema: SISTEMA_ECO,
     entrada: estado.pregunta,
-    esquema: SobreEco,
+    esquema: ecoSchema,
     maxTokensSalida: cfg.maxTokensSalida,
     claveEscenario: estado.pregunta,
   });

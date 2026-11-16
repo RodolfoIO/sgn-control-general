@@ -20,7 +20,8 @@
 // El orden de dominios, vistas y columnas es fijo: las descripciones para los prompts son
 // deterministas y no rompen la caché de prompts.
 
-import { type Dominio, DOMINIOS } from "../contract.ts";
+import { DOMINIOS } from "../contract.ts";
+import type { Dominio } from "../contract.ts";
 
 export interface ColumnaCatalogo {
   nombre: string;

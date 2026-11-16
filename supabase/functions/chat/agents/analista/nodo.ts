@@ -4,7 +4,7 @@
 // tabla de transiciones, no este nodo.
 // Los errores del proveedor (ErrorProveedor) NO se capturan: el ejecutor reintenta o escala.
 
-import { SobreAnalista } from "../../contract.ts";
+import { analistaSchema } from "../../contract.ts";
 import type { EstadoFlujo, Nodo, ResultadoDominio } from "../../flujo/types.ts";
 import { delimitarFilas, neutralizarMarcas } from "../comun/delimitar.ts";
 import { bloquePregunta } from "../comun/entrada.ts";
@@ -106,7 +106,7 @@ export const analista: Nodo = async (estado, ctx) => {
     maxTokensSalida: cfg.maxTokensSalida,
     sistema: SISTEMA_ANALISTA,
     entrada: construirEntradaAnalista(estado, ctx.config.limites.maxFilasAnalista),
-    esquema: SobreAnalista,
+    esquema: analistaSchema,
     claveEscenario: estado.pregunta,
   });
 

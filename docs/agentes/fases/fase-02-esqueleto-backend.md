@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | Carril B |
 | Participan | A (bitácora, permiso, pgTAP, `crear-usuario`), C (chat simulado, Vitest, Playwright, CI) |
-| Estado | Por iniciar |
+| Estado | En curso |
 | Fechas | 3–9 nov 2026 |
 | Depende de | Fase 0 |
 | Desbloquea | Fases 3, 4, 7 |
@@ -26,14 +26,18 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 
 ### Todos
 
-- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres. — *Borrador en `b/F2-T1-contratos` (PROVISIONAL), pendiente de revisión de A y C.*
+- [ ] `F2-T1` Congelar contratos (4 nov): `contract.ts` con el sobre y la forma de `/chat`, firma de la RPC, estructura de la bitácora, formato de escenarios del proveedor falso, tipos del flujo en `flujo/types.ts` (`EstadoFlujo`, `Nodo`, `ContextoNodo`, `NombreNodo`) y regla de combinación de dominios en paralelo (D-010, ver [03-agentes-y-contrato.md](../arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo)). PR propio revisado por los tres. — *Congelado por A en `a/F2-T1-contratos` (15 nov) e integrado con el código de B en `b/F2-F8-carril-b`; las extensiones aditivas de B (D-013) esperan la aprobación de A y la revisión de C.*
+
+**Estado de `F2-T1` (15 nov 2026):** esquemas, tipos, formato de escenarios y
+regla de combinación implementados y probados con Deno. La casilla permanece
+abierta hasta completar la revisión de los tres carriles.
 
 ### Carril A
 
-- [ ] `F2-A1` Migración: esquema `agentes`, `agentes.agent_execution_log`, `agentes.agent_feedback`, `public.agentes_registrar_ejecucion()` (`SECURITY DEFINER`, `search_path` fijo) y `public.agentes_valorar()`. RLS: lectura de la bitácora solo para administración.
-- [ ] `F2-A2` Permiso de página `asistente`: migración en `public.paginas` siguiendo el patrón de migraciones anteriores, y en el generador del seed asignarlo a `admin`, `region` e `inventario`, no a `sinasistente`. Regenerar `supabase/seed.sql`.
-- [ ] `F2-A3` Ejecutor `docker/test/pgtap.sh` y script `test:db`. Pruebas: el cliente no puede leer ni escribir la bitácora directamente; la función de registro inserta; `sinasistente` no tiene el permiso.
-- [ ] `F2-A4` Corregir `crear-usuario`: validar el JWT del llamador y su permiso de administración antes de usar la llave de servicio. Prueba que demuestre el rechazo sin JWT y con un usuario sin permiso.
+- [x] `F2-A1` Migración: esquema `agentes`, `agentes.agent_execution_log`, `agentes.agent_feedback`, `public.agentes_registrar_ejecucion()` (`SECURITY DEFINER`, `search_path` fijo) y `public.agentes_valorar()`. RLS: lectura de la bitácora solo para administración.
+- [x] `F2-A2` Permiso de página `asistente`: migración en `public.paginas` siguiendo el patrón de migraciones anteriores, y en el generador del seed asignarlo a `admin`, `region` e `inventario`, no a `sinasistente`. Regenerar `supabase/seed.sql`.
+- [x] `F2-A3` Ejecutor `docker/test/pgtap.sh` y script `test:db`. Pruebas: el cliente no puede leer ni escribir la bitácora directamente; la función de registro inserta; `sinasistente` no tiene el permiso.
+- [x] `F2-A4` Corregir `crear-usuario`: validar el JWT del llamador y su permiso de administración antes de usar la llave de servicio. Prueba que demuestre el rechazo sin JWT y con un usuario sin permiso.
 
 ### Carril B
 
@@ -62,7 +66,7 @@ Tener el camino completo funcionando con un agente de eco: navegador → `/funct
 - [ ] `npm run test:all` en verde en local y en CI.
 - [ ] Con `LLM_PROVIDER=fake` y sin llave, el chat responde en el compose.
 - [ ] `select count(*) from agentes.agent_execution_log where trace_id = '<trace>'` devuelve una fila por agente ejecutado, con hora, entrada, salida, estado y tokens.
-- [ ] `crear-usuario` rechaza llamadas sin JWT válido de administración.
+- [x] `crear-usuario` rechaza llamadas sin JWT válido de administración.
 - [ ] Spike documentado con versiones fijadas y plan B si algo falló, latencia secuencial frente a paralela y resultado de la prueba de carga de LangGraph (dato para D-010).
 
 ## Fuera de alcance

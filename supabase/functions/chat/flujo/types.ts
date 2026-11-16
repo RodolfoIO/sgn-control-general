@@ -1,15 +1,17 @@
 // Tipos del flujo con forma de grafo (D-010, tarea F2-T1).
 // Fuente: docs/agentes/arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo
 //
-// PROVISIONAL(F2-T1): borrador del carril B, pendiente de aprobación de los tres carriles.
+// Base: tipos congelados por el carril A (F2-T1). El carril B los extiende de forma aditiva
+// (nodo `eco`, `motivo`, `verificacion`, `Notificador`, `Grafo` y la configuración por
+// agente); ver D-013 en docs/agentes/decisiones.md.
 
 import type {
   Dominio,
   EstadoAgente,
-  EstadoRespuesta,
-  FilaBitacora,
-  FilasConsulta,
-  MensajeHistorial,
+  EstadoChat,
+  HistorialItem,
+  RegistroEjecucion,
+  RpcEjecutarConsultaResponse,
 } from "../contract.ts";
 import type { Esfuerzo, LLMProvider } from "../providers/types.ts";
 
@@ -34,17 +36,17 @@ export interface ResultadoDominio {
   estado: EstadoAgente;
   sql: string | null;
   vistas: string[];
-  filas: FilasConsulta;
+  filas: RpcEjecutarConsultaResponse;
   mensaje: string;
   faltante: string | null;
 }
 
-export interface PlanOrquestador {
+export interface PlanFlujo {
   dominios: Dominio[];
   requiere_analisis: boolean;
 }
 
-export interface Analisis {
+export interface AnalisisFlujo {
   respuesta: string;
   cifras_usadas: number[];
 }
@@ -58,12 +60,12 @@ export interface Verificacion {
 export interface EstadoFlujo {
   trace_id: string;
   pregunta: string;
-  historial: MensajeHistorial[];
-  estado: EstadoRespuesta;
+  historial: HistorialItem[];
+  estado: EstadoChat;
   faltante: string | null;
-  plan: PlanOrquestador | null;
+  plan: PlanFlujo | null;
   resultados: ResultadoDominio[];
-  analisis: Analisis | null;
+  analisis: AnalisisFlujo | null;
   respuesta: string | null;
   intentos: Partial<Record<NombreNodo, number>>;
   /** Motivo legible del último corte (ESCALAR, rechazo); va a la bitácora. */
@@ -71,7 +73,7 @@ export interface EstadoFlujo {
   /**
    * Resultado del nodo `verificador` (null mientras no haya corrido). La transición
    * `verificador` decide el ciclo con `ok`; el analista, al regenerar, lee `no_encontradas`.
-   * PROVISIONAL(F2-T1): sustituye al prefijo en `motivo`; pendiente de aprobación.
+   * Extensión B (D-013): sustituye al prefijo en `motivo`.
    */
   verificacion: Verificacion | null;
 }
@@ -85,15 +87,15 @@ export interface EstadoFlujo {
  * PROVISIONAL(F4-A3): firma y formato de retorno pendientes de Rodolfo.
  */
 export interface ClienteRPC {
-  ejecutar(dominio: Dominio, sql: string): Promise<FilasConsulta>;
+  ejecutar(dominio: Dominio, sql: string): Promise<RpcEjecutarConsultaResponse>;
 }
 
 /**
  * Escribe una fila de bitácora por ejecución de agente.
- * PROVISIONAL(F2-A1): la implementación real llama a `public.agentes_registrar_ejecucion`.
+ * La implementación real (bitacora/rpc.ts) llama a `public.agentes_registrar_ejecucion`.
  */
 export interface Registrador {
-  registrar(fila: FilaBitacora): Promise<void>;
+  registrar(fila: RegistroEjecucion): Promise<void>;
 }
 
 /**
@@ -113,7 +115,7 @@ export interface ConfigAgente {
 export interface ConfigAgentes {
   comunicacion: ConfigAgente;
   /**
-   * PROVISIONAL(F2-T1): configuración propia del agente de comunicación de salida; por
+   * Extensión B (D-013): configuración propia del agente de comunicación de salida; por
    * defecto igual a `comunicacion` (OPENAI_MODEL_COMUNICACION_SALIDA para cambiarla).
    */
   comunicacionSalida: ConfigAgente;
@@ -178,7 +180,7 @@ export type EjecutarFlujo = (
 
 /** Estado inicial a partir de la petición validada. */
 export function estadoInicial(
-  p: { trace_id: string; pregunta: string; historial: MensajeHistorial[] },
+  p: { trace_id: string; pregunta: string; historial: HistorialItem[] },
 ): EstadoFlujo {
   return {
     trace_id: p.trace_id,

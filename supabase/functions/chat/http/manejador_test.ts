@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
-import { ErrorChat, FilaBitacora, RespuestaChat } from "../contract.ts";
+import { bitacoraEjecucionSchema, chatResponseSchema, errorChatSchema } from "../contract.ts";
+import type { ErrorChat, RegistroEjecucion } from "../contract.ts";
 import { CONFIG_POR_DEFECTO } from "../config.ts";
 import { crearProveedorFake } from "../providers/fake.ts";
 import { crearVerificadorJwtFake, crearVerificadorPermisoFake } from "../auth/permiso.fake.ts";
@@ -45,7 +46,7 @@ function post(cuerpo: unknown, token: string | null = "token-admin"): Request {
 }
 
 async function errorDe(r: Response): Promise<ErrorChat> {
-  return ErrorChat.parse(await r.json());
+  return errorChatSchema.parse(await r.json());
 }
 
 Deno.test("manejador: OPTIONS responde 204 con CORS", async () => {
@@ -61,7 +62,9 @@ Deno.test("manejador: OPTIONS responde 204 con CORS", async () => {
 
 Deno.test("manejador: el origen CORS se configura", async () => {
   const { manejador } = armar({ cors: crearEncabezadosCors("https://sgn.example") });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola asistente" }));
+  const r = await manejador(
+    post({ trace_id: TRACE, pregunta: "eco: hola asistente", historial: [] }),
+  );
   assertEquals(r.headers.get("Access-Control-Allow-Origin"), "https://sgn.example");
   await r.body?.cancel();
 });
@@ -75,7 +78,7 @@ Deno.test("manejador: GET responde 405", async () => {
 
 Deno.test("manejador: sin Authorization responde 401", async () => {
   const { manejador, bitacora } = armar();
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "hola" }, null));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "hola", historial: [] }, null));
   assertEquals(r.status, 401);
   assertEquals((await errorDe(r)).error, "NO_AUTENTICADO");
   assertEquals(bitacora.filas.length, 0);
@@ -84,7 +87,7 @@ Deno.test("manejador: sin Authorization responde 401", async () => {
 Deno.test("manejador: token inválido o encabezado mal formado responde 401", async () => {
   const { manejador } = armar();
   for (const token of ["token-falso", "con espacio"]) {
-    const r = await manejador(post({ trace_id: TRACE, pregunta: "hola" }, token));
+    const r = await manejador(post({ trace_id: TRACE, pregunta: "hola", historial: [] }, token));
     assertEquals(r.status, 401, token);
     await r.body?.cancel();
   }
@@ -99,7 +102,9 @@ Deno.test("manejador: la autenticación se evalúa antes que el cuerpo", async (
 
 Deno.test("manejador: sin permiso asistente responde 403 y no ejecuta el flujo", async () => {
   const { manejador, llm, permiso } = armar();
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola" }, "token-sin"));
+  const r = await manejador(
+    post({ trace_id: TRACE, pregunta: "eco: hola", historial: [] }, "token-sin"),
+  );
   assertEquals(r.status, 403);
   assertEquals((await errorDe(r)).error, "SIN_PERMISO");
   assertEquals(llm.llamadas.length, 0);
@@ -110,11 +115,21 @@ Deno.test("manejador: cuerpo inválido responde 400 con ErrorChat", async () => 
   const { manejador, llm } = armar();
   const casos: unknown[] = [
     "{no es json",
-    { pregunta: "hola" },
-    { trace_id: "no-es-uuid", pregunta: "hola" },
-    { trace_id: TRACE, pregunta: "   " },
-    { trace_id: TRACE, pregunta: "x".repeat(1001) },
+    { pregunta: "hola", historial: [] },
+    { trace_id: "no-es-uuid", pregunta: "hola", historial: [] },
+    { trace_id: TRACE, pregunta: "   ", historial: [] },
+    { trace_id: TRACE, pregunta: "x".repeat(1001), historial: [] },
     { trace_id: TRACE, pregunta: "hola", historial: [{ rol: "sistema", texto: "x" }] },
+    // Contrato congelado (F2-T1): historial obligatorio y sin campos extra.
+    { trace_id: TRACE, pregunta: "hola" },
+    { trace_id: TRACE, pregunta: "hola", historial: [], extra: true },
+    // Límites del manejador (LIMITES_PETICION).
+    {
+      trace_id: TRACE,
+      pregunta: "hola",
+      historial: Array.from({ length: 21 }, () => ({ rol: "usuario", texto: "x" })),
+    },
+    { trace_id: TRACE, pregunta: "hola", historial: [{ rol: "usuario", texto: "x".repeat(4001) }] },
   ];
   for (const cuerpo of casos) {
     const r = await manejador(post(cuerpo));
@@ -125,13 +140,15 @@ Deno.test("manejador: cuerpo inválido responde 400 con ErrorChat", async () => 
   assertEquals(llm.llamadas.length, 0);
 });
 
-Deno.test("manejador: eco devuelve 200 con una RespuestaChat válida", async () => {
+Deno.test("manejador: eco devuelve 200 con una ChatResponse válida", async () => {
   let t = 1000;
   const { manejador, llm } = armar({ reloj: () => (t += 21) });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola asistente" }));
+  const r = await manejador(
+    post({ trace_id: TRACE, pregunta: "eco: hola asistente", historial: [] }),
+  );
   assertEquals(r.status, 200);
   assertEquals(r.headers.get("Access-Control-Allow-Origin"), "http://localhost:5173");
-  const cuerpo = RespuestaChat.parse(await r.json());
+  const cuerpo = chatResponseSchema.parse(await r.json());
   assertEquals(cuerpo, {
     trace_id: TRACE,
     estado: "OK",
@@ -145,11 +162,14 @@ Deno.test("manejador: eco devuelve 200 con una RespuestaChat válida", async () 
 
 Deno.test("manejador: una fila de bitácora por ejecución, con tokens simulados", async () => {
   const { manejador, bitacora } = armar();
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola asistente" }));
+  const r = await manejador(
+    post({ trace_id: TRACE, pregunta: "eco: hola asistente", historial: [] }),
+  );
   assertEquals(r.status, 200);
   await r.body?.cancel();
   assertEquals(bitacora.filas.length, 1);
-  const fila = FilaBitacora.parse(bitacora.filas[0]);
+  // Los nodos producen la fila sin usuario_id; lo completa el registrador RPC.
+  const fila = bitacoraEjecucionSchema.omit({ usuario_id: true }).parse(bitacora.filas[0]);
   assertEquals(fila.trace_id, TRACE);
   assertEquals(fila.agente, "eco");
   assertEquals(fila.proveedor, "fake");
@@ -168,14 +188,14 @@ Deno.test("manejador: una fila de bitácora por ejecución, con tokens simulados
 
 Deno.test("manejador: la bitácora enmascara datos sensibles aunque el registrador no lo haga", async () => {
   // Registrador "crudo" que NO enmascara: el envoltorio del manejador debe hacerlo.
-  const filas: FilaBitacora[] = [];
+  const filas: RegistroEjecucion[] = [];
   const crudo: Registrador = { registrar: (f) => Promise.resolve(void filas.push(f)) };
   const llm = crearProveedorFake();
   const { manejador } = armar({
     crearContexto: () => ({ llm, rpc: rpcNula, bitacora: crudo, config: CONFIG_POR_DEFECTO }),
   });
   const r = await manejador(
-    post({ trace_id: TRACE, pregunta: "eco: escribe a ana@cdag.gt o al 5555-1234" }),
+    post({ trace_id: TRACE, pregunta: "eco: escribe a ana@cdag.gt o al 5555-1234", historial: [] }),
   );
   assertEquals(r.status, 200);
   await r.body?.cancel();
@@ -197,9 +217,9 @@ Deno.test("manejador: error del proveedor termina en ESCALAR (200) y avisa", asy
     crearContexto: () => ({ llm, rpc: rpcNula, bitacora, config: CONFIG_POR_DEFECTO }),
     notificador,
   });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: falla" }));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: falla", historial: [] }));
   assertEquals(r.status, 200);
-  const cuerpo = RespuestaChat.parse(await r.json());
+  const cuerpo = chatResponseSchema.parse(await r.json());
   assertEquals(cuerpo.estado, "ESCALAR");
   assert(cuerpo.respuesta.length > 0);
   // El ejecutor real escribe la fila ERROR del nodo y además una fila "flujo" ESCALAR
@@ -216,11 +236,11 @@ Deno.test("manejador: error inesperado responde 500 sin filtrar el mensaje inter
   const secreto = "conexión a db:5432 rechazada para postgres";
   const ejecutar: EjecutarFlujo = () => Promise.reject(new Error(secreto));
   const { manejador, errores } = armar({ ejecutar });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola" }));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola", historial: [] }));
   assertEquals(r.status, 500);
   const texto = await r.text();
   assertFalse(texto.includes("db:5432"));
-  const e = ErrorChat.parse(JSON.parse(texto));
+  const e = errorChatSchema.parse(JSON.parse(texto));
   assertEquals(e.error, "ERROR_INTERNO");
   assertEquals(e.trace_id, TRACE);
   assertEquals(errores.length, 1);
@@ -228,7 +248,7 @@ Deno.test("manejador: error inesperado responde 500 sin filtrar el mensaje inter
 
 Deno.test("manejador: un fallo del verificador de JWT responde 500, no 401", async () => {
   const { manejador } = armar({ verificarJwt: () => Promise.reject(new Error("GoTrue caído")) });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "hola" }));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "hola", historial: [] }));
   assertEquals(r.status, 500);
   assertEquals((await errorDe(r)).trace_id, null);
 });
@@ -257,11 +277,11 @@ Deno.test("manejador: un nodo que no es del proveedor y lanza termina en ESCALAR
     }),
     notificador,
   });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola" }));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola", historial: [] }));
   assertEquals(r.status, 200);
   const texto = await r.text();
   assertFalse(texto.includes("fallo interno"));
-  const cuerpo = RespuestaChat.parse(JSON.parse(texto));
+  const cuerpo = chatResponseSchema.parse(JSON.parse(texto));
   assertEquals(cuerpo.estado, "ESCALAR");
   assert(cuerpo.respuesta.includes(TRACE), "la respuesta lleva la referencia");
   assertEquals(bitacora.filas.map((f) => [f.agente, f.estado, f.proveedor]), [
@@ -276,7 +296,7 @@ Deno.test("manejador: una respuesta que no cumple el contrato no sale (500)", as
   const ejecutar: EjecutarFlujo = (inicial) =>
     Promise.resolve({ ...inicial, trace_id: "no-uuid", respuesta: "x" });
   const { manejador } = armar({ ejecutar });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola" }));
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "eco: hola", historial: [] }));
   assertEquals(r.status, 500);
   await r.body?.cancel();
 });
@@ -308,8 +328,8 @@ Deno.test("manejador: consultas se arman desde resultados (dominio, sql, número
       ],
     });
   const { manejador } = armar({ ejecutar });
-  const r = await manejador(post({ trace_id: TRACE, pregunta: "¿cuántos bienes?" }));
-  const cuerpo = RespuestaChat.parse(await r.json());
+  const r = await manejador(post({ trace_id: TRACE, pregunta: "¿cuántos bienes?", historial: [] }));
+  const cuerpo = chatResponseSchema.parse(await r.json());
   assertEquals(cuerpo.consultas, [
     { dominio: "inventario", sql: "select count(*) from agentes.bienes", filas: 1 },
   ]);

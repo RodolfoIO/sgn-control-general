@@ -11,7 +11,8 @@
 //     cualquier otro error convierte a ese dominio en ESCALAR sin afectar a los demás.
 //   - Si la RPC devuelve 0 filas basta con devolver estado OK: aquí se trata como SIN_DATOS.
 
-import { DOMINIOS, type EstadoAgente } from "../contract.ts";
+import { DOMINIOS } from "../contract.ts";
+import type { EstadoAgente } from "../contract.ts";
 import { conReintento, ejecutarRegistrado, motivoDeError } from "../flujo/ejecutor.ts";
 import type {
   AgenteDominio,

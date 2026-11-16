@@ -5,7 +5,7 @@
 //
 // `motivo` sigue llevando un texto legible para la bitácora y el aviso de ESCALAR, pero
 // ya nadie lo interpreta: la decisión se toma solo con `verificacion`.
-// PROVISIONAL(F2-T1): el campo `verificacion` forma parte del contrato aún no congelado.
+// El campo `verificacion` es una extensión del carril B sobre el contrato congelado (D-013).
 
 import { verificarCifras } from "../guards/verificador-cifras.ts";
 import type { EstadoFlujo, Nodo } from "../flujo/types.ts";

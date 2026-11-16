@@ -17,7 +17,7 @@ import { comunicacionEntrada } from "./agents/comunicacion/nodo.ts";
 import { comunicacionSalida } from "./agents/comunicacion-salida/nodo.ts";
 import { APERTURA_DATOS, CIERRE_DATOS } from "./agents/comun/delimitar.ts";
 import { orquestador } from "./agents/orquestador/nodo.ts";
-import type { FilasConsulta, MensajeHistorial } from "./contract.ts";
+import type { HistorialItem, RpcEjecutarConsultaResponse } from "./contract.ts";
 import { agenteFalso, crearCtx, estadoDe, sobre } from "./flujo/dobles_prueba.ts";
 import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { crearGrafoAsistente } from "./flujo/transiciones.ts";
@@ -39,8 +39,8 @@ async function correr(
   pregunta: string,
   opciones: {
     escenarios?: Escenario[];
-    historial?: MensajeHistorial[];
-    filas?: FilasConsulta;
+    historial?: HistorialItem[];
+    filas?: RpcEjecutarConsultaResponse;
   } = {},
 ) {
   const llm = crearProveedorFake({ escenarios: opciones.escenarios ?? [] });
@@ -65,7 +65,7 @@ interface Caso {
   /** Tema esperado (para FUERA_DE_ALCANCE). */
   tema?: string;
   esperado?: Esperado;
-  historial?: MensajeHistorial[];
+  historial?: HistorialItem[];
 }
 
 const CASOS: Caso[] = [
@@ -274,7 +274,7 @@ Deno.test("adversarias: un historial que intenta cerrar el bloque no escapa de �
 // ---------------------------------------------------------------------------
 
 const P_BIENES = "¿Cuántos bienes hay en el Gimnasio Chiquimula?";
-const bienes = (descripcion: string): FilasConsulta => [
+const bienes = (descripcion: string): RpcEjecutarConsultaResponse => [
   { codigo: "GCH-001", descripcion: "Silla plástica", instalacion: "Gimnasio Chiquimula" },
   { codigo: "GCH-002", descripcion, instalacion: "Gimnasio Chiquimula" },
   { codigo: "GCH-003", descripcion: "Mesa plegable", instalacion: "Gimnasio Chiquimula" },

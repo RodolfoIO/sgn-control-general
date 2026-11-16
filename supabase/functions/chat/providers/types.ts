@@ -18,7 +18,7 @@ export interface LlamadaLLM<T extends z.ZodType> {
   esquema: T;
   maxTokensSalida: number;
   /**
-   * PROVISIONAL(F2-T1): clave para que el proveedor falso encuentre el escenario
+   * Extensión B (D-013): clave para que el proveedor falso encuentre el escenario
    * (normalmente la pregunta original del usuario). El adaptador de OpenAI la ignora.
    */
   claveEscenario?: string;

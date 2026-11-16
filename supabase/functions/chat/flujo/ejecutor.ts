@@ -3,9 +3,10 @@
 // reintento uniforme, corta con ESCALAR y escribe una fila de bitácora por ejecución.
 
 import type { z } from "zod";
-import type { EstadoBitacora, EstadoRespuesta } from "../contract.ts";
+import type { EstadoBitacora, EstadoChat } from "../contract.ts";
 import {
   ErrorProveedor,
+  type Esfuerzo,
   type LlamadaLLM,
   type LLMProvider,
   type UsoTokens,
@@ -54,7 +55,7 @@ function medir(ctx: ContextoNodo) {
     llamadas: 0,
     uso: { entrada: 0, cache: 0, salida: 0, razonamiento: 0 } as UsoTokens,
     modelo: null as string | null,
-    esfuerzo: null as string | null,
+    esfuerzo: null as Esfuerzo | null,
     respuestaId: null as string | null,
   };
   const sumar = (u?: UsoTokens) => {
@@ -155,7 +156,7 @@ export function motivoDeError(quien: string, e: unknown, reintentos: number): st
   return `${quien}: error del proveedor (${e.tipo})${tras}`;
 }
 
-export const estadoBitacora = (e: EstadoRespuesta): EstadoBitacora =>
+export const estadoBitacora = (e: EstadoChat): EstadoBitacora =>
   e === "FUERA_DE_ALCANCE" ? "RECHAZADO" : e;
 
 /** Resumen para la bitácora: nunca las filas crudas, solo cuántas hay. */
@@ -181,7 +182,7 @@ export function resumir(e: Partial<EstadoFlujo>): unknown {
 export const PRESUPUESTO_POR_DEFECTO_MS = 120_000;
 export const MOTIVO_PRESUPUESTO_AGOTADO = "presupuesto_agotado";
 
-const RESPUESTA_POR_DEFECTO: Record<EstadoRespuesta, (e: EstadoFlujo) => string> = {
+const RESPUESTA_POR_DEFECTO: Record<EstadoChat, (e: EstadoFlujo) => string> = {
   OK: () => "Consulta completada.",
   FALTA_INFO: (e) =>
     `Necesito más información para responder${e.faltante ? `: ${e.faltante}` : "."}`,

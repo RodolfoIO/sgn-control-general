@@ -1,5 +1,5 @@
-// Cliente de Supabase que actúa como el usuario que llama (nunca con la service role).
-// Lo comparten el verificador de permiso, la bitácora por RPC y el cliente de la RPC de consulta.
+// Cliente de Supabase. Con `anonKey` + `jwt` actúa como el usuario que llama (permiso y consulta).
+// La única excepción es la bitácora por RPC, que index.ts crea con la llave de servicio.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 

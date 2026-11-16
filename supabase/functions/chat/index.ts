@@ -2,11 +2,13 @@
 // Único lugar que lee `Deno.env`: cablea las dependencias reales y entrega el manejador.
 //
 // Variables (en el compose vienen de docker/local.env y docker-compose.yml):
-// - SUPABASE_URL, SUPABASE_ANON_KEY: GoTrue y PostgREST, siempre como el usuario.
+// - SUPABASE_URL, SUPABASE_ANON_KEY: GoTrue y PostgREST como el usuario (consulta y permiso).
+// - SUPABASE_SERVICE_ROLE_KEY: solo para la bitácora en modo rpc, porque
+//   `agentes_registrar_ejecucion` es ejecutable únicamente por `service_role` (F2-A1).
 // - LLM_PROVIDER (fake | openai), OPENAI_API_KEY, OPENAI_MODEL_*, OPENAI_EFFORT_*.
 // - ALLOWED_ORIGIN: origen CORS (por defecto http://localhost:5173).
-// - ASISTENTE_PERMISO_MODO: estricto | permitir_autenticados. PROVISIONAL(F2-A2).
-// - BITACORA_MODO: rpc | consola | memoria (por defecto consola). PROVISIONAL(F2-A1).
+// - ASISTENTE_PERMISO_MODO: estricto (por defecto) | permitir_autenticados (solo depuración).
+// - BITACORA_MODO: rpc | consola | memoria (por defecto consola).
 // - ASISTENTE_GRAFO: completo | eco (por defecto completo; eco mantiene el H1 de la Fase 2).
 // - CONSULTA_MODO: rpc | fake (por defecto fake). PROVISIONAL(F4-A3).
 
@@ -43,17 +45,21 @@ const config = cargarConfig(env);
 const grafo = modoGrafo(env) === "eco" ? GRAFO_ECO : crearGrafoCompleto(config);
 const consulta = modoConsulta(env);
 
-/** PROVISIONAL(F2-A1): `consola` por defecto hasta que exista la RPC de bitácora. */
+/** `consola` por defecto; `rpc` escribe en `agentes.agent_execution_log` (F2-A1). */
 type ModoBitacora = "rpc" | "consola" | "memoria";
 const modoBitacora: ModoBitacora =
   (["rpc", "consola", "memoria"] as const).find((m) => m === env("BITACORA_MODO")) ?? "consola";
 // En modo memoria las filas viven mientras dure el worker (útil solo para depurar).
 const bitacoraMemoria = crearRegistradorMemoria();
 
-function crearRegistrador(jwt: string): Registrador {
-  if (modoBitacora === "rpc") {
-    return crearRegistradorRpc(crearClienteSupabase({ url, anonKey, jwt }));
-  }
+// El cliente de servicio solo se crea si la bitácora va por RPC, y solo se usa para ella:
+// la consulta de datos y el permiso siguen actuando con el JWT del usuario.
+const clienteBitacora = modoBitacora === "rpc"
+  ? crearClienteSupabase({ url, anonKey: requerida("SUPABASE_SERVICE_ROLE_KEY") })
+  : null;
+
+function crearRegistrador(usuarioId: string): Registrador {
+  if (clienteBitacora) return crearRegistradorRpc(clienteBitacora, { usuarioId });
   if (modoBitacora === "memoria") return bitacoraMemoria;
   return crearRegistradorConsola();
 }
@@ -71,12 +77,13 @@ Deno.serve(crearManejador({
     anonKey,
     modo: modoPermiso(env("ASISTENTE_PERMISO_MODO")),
   }),
-  // Por petición: la consulta y la bitácora actúan con el JWT (o el correo) del usuario.
+  // Por petición: la consulta actúa con el JWT (o el correo) del usuario; la bitácora
+  // registra a nombre del usuario verificado.
   // El manejador envuelve la bitácora con el enmascarado antes de usarla.
   crearContexto: (jwt, usuario) => ({
     llm,
     rpc: crearConsulta(jwt, usuario.email),
-    bitacora: crearRegistrador(jwt),
+    bitacora: crearRegistrador(usuario.usuario_id),
     config,
   }),
   ejecutar: ejecutarFlujo,

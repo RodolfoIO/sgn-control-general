@@ -52,9 +52,10 @@ Deno.test("jwt: GoTrue con error 5xx lanza (el manejador responde 500)", async (
   await assertRejects(() => verificar("tok-1"));
 });
 
-Deno.test("permiso: modo por defecto es permitir_autenticados (PROVISIONAL F2-A2)", () => {
-  assertEquals(modoPermiso(undefined), "permitir_autenticados");
-  assertEquals(modoPermiso("otro"), "permitir_autenticados");
+Deno.test("permiso: modo por defecto es estricto (F2-A2 ya crea la página asistente)", () => {
+  assertEquals(modoPermiso(undefined), "estricto");
+  assertEquals(modoPermiso("otro"), "estricto");
+  assertEquals(modoPermiso("permitir_autenticados"), "permitir_autenticados");
   assertEquals(modoPermiso("estricto"), "estricto");
 });
 

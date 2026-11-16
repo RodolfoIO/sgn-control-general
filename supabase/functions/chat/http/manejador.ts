@@ -10,15 +10,14 @@
 //      Así un cliente sin sesión nunca obtiene información sobre la forma de la petición
 //      y no se gasta trabajo parseando cuerpos de anónimos.
 //   4. Sin permiso `asistente` → 403.
-//   5. Cuerpo que no cumple `PeticionChat` → 400.
-//   6. Flujo → 200 con `RespuestaChat` (todos los estados de negocio son 200).
+//   5. Cuerpo que no cumple `ChatRequest` → 400.
+//   6. Flujo → 200 con `ChatResponse` (todos los estados de negocio son 200).
 //   Un error dentro de un NODO (del proveedor o inesperado) no llega aquí: el ejecutor lo
 //   convierte en ESCALAR controlado (200), con fila ERROR del nodo, fila "flujo" ESCALAR
 //   y aviso. Cualquier error inesperado FUERA del flujo (verificador de JWT,
 //   `crearContexto`, el propio ejecutor) → 500 genérico: nunca se filtra el mensaje interno; sí se
 //   devuelve el trace_id (si ya se conocía) para buscar el detalle en los logs.
 
-import { type ErrorChat, type EstadoRespuesta, PeticionChat, RespuestaChat } from "../contract.ts";
 import type { UsuarioAutenticado, VerificadorJwt, VerificadorPermiso } from "../auth/types.ts";
 import {
   type ContextoNodo,
@@ -30,6 +29,8 @@ import {
 } from "../flujo/types.ts";
 import { conEnmascarado } from "../bitacora/enmascarar.ts";
 import { crearEncabezadosCors, type EncabezadosCors } from "./cors.ts";
+import { chatRequestSchema, chatResponseSchema, LIMITES_PETICION } from "../contract.ts";
+import type { ChatRequest, ChatResponse, ErrorChat, EstadoChat } from "../contract.ts";
 
 export interface DependenciasManejador {
   verificarJwt: VerificadorJwt;
@@ -51,7 +52,7 @@ export interface DependenciasManejador {
 }
 
 /** Texto cuando el flujo termina sin `respuesta` (p. ej. un corte por ESCALAR). */
-const RESPUESTA_POR_DEFECTO: Record<EstadoRespuesta, string> = {
+const RESPUESTA_POR_DEFECTO: Record<EstadoChat, string> = {
   OK: "",
   FALTA_INFO: "Necesito más información para responder.",
   SIN_DATOS: "No encontré datos para esa consulta.",
@@ -80,8 +81,18 @@ export function extraerBearer(encabezado: string | null): string | null {
   return m ? m[1] : null;
 }
 
-/** Arma `RespuestaChat` a partir del estado final del flujo. */
-export function aRespuestaChat(estado: EstadoFlujo, duracion_ms: number): RespuestaChat {
+/**
+ * Límites de costo y contexto que el contrato congelado no expresa (LIMITES_PETICION).
+ * Se aplican después de `chatRequestSchema` para no cambiar su forma.
+ */
+export function excedeLimites(p: ChatRequest): boolean {
+  return p.pregunta.length > LIMITES_PETICION.preguntaMax ||
+    p.historial.length > LIMITES_PETICION.historialMax ||
+    p.historial.some((h) => h.texto.length > LIMITES_PETICION.textoHistorialMax);
+}
+
+/** Arma `ChatResponse` a partir del estado final del flujo. */
+export function aRespuestaChat(estado: EstadoFlujo, duracion_ms: number): ChatResponse {
   return {
     trace_id: estado.trace_id,
     estado: estado.estado,
@@ -136,8 +147,8 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
       } catch {
         return error("PETICION_INVALIDA");
       }
-      const peticion = PeticionChat.safeParse(cuerpo);
-      if (!peticion.success) return error("PETICION_INVALIDA");
+      const peticion = chatRequestSchema.safeParse(cuerpo);
+      if (!peticion.success || excedeLimites(peticion.data)) return error("PETICION_INVALIDA");
       traceId = peticion.data.trace_id;
 
       // El enmascarado se aplica aquí, no en el ejecutor ni solo en cada registrador: así
@@ -148,9 +159,9 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
         notificador: deps.notificador,
       });
 
-      const respuesta = RespuestaChat.safeParse(aRespuestaChat(final, reloj() - t0));
+      const respuesta = chatResponseSchema.safeParse(aRespuestaChat(final, reloj() - t0));
       if (!respuesta.success) {
-        registrarError("chat: la respuesta no cumple RespuestaChat", {
+        registrarError("chat: la respuesta no cumple ChatResponse", {
           trace_id: traceId,
           detalle: respuesta.error.message,
         });

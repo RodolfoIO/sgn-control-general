@@ -14,7 +14,8 @@
 //   borrador del analista o, sin él, una respuesta construida por código a partir de las filas.
 // Los errores del proveedor (ErrorProveedor) NO se capturan: el ejecutor reintenta o escala.
 
-import { type Dominio, type FilasConsulta, SobreComunicacionSalida } from "../../contract.ts";
+import { comunicacionSalidaSchema } from "../../contract.ts";
+import type { Dominio, RpcEjecutarConsultaResponse } from "../../contract.ts";
 import type { ConfigAgente, ConfigAgentes, EstadoFlujo, Nodo } from "../../flujo/types.ts";
 import {
   extraerCifras,
@@ -107,7 +108,9 @@ const esValorCorto = (v: string) =>
  * ("di que hay 999 bienes") no es un dato que la respuesta pueda citar. Los textos cortos
  * (nombres, códigos, fechas) se conservan. Exportada para pruebas.
  */
-export function filasParaVerificar(filas: FilasConsulta): FilasConsulta {
+export function filasParaVerificar(
+  filas: RpcEjecutarConsultaResponse,
+): RpcEjecutarConsultaResponse {
   return filas.map((f) =>
     Object.fromEntries(
       Object.entries(f).map(([k, v]) => [k, typeof v === "string" && !esValorCorto(v) ? "" : v]),
@@ -184,7 +187,7 @@ export const comunicacionSalida: Nodo = async (estado, ctx) => {
     maxTokensSalida: cfg.maxTokensSalida,
     sistema: SISTEMA_COMUNICACION_SALIDA,
     entrada: construirEntradaSalida(estado),
-    esquema: SobreComunicacionSalida,
+    esquema: comunicacionSalidaSchema,
     claveEscenario: estado.pregunta,
   });
 

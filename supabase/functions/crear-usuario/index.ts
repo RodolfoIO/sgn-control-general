@@ -1,97 +1,165 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "@supabase/supabase-js";
 
-// Setup type definitions for built-in Supabase Runtime APIs
-import "@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "@supabase/server";
+const allowedOrigins = new Set([
+  "https://sgn-control-general.netlify.app",
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+]);
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-console.log("Hello from Functions!");
-
-// This endpoint uses 'publishable' | 'secret' access, apiKey is required.
-// Use publishable for Client-facing, key-validated endpoints
-// Use secret for Server-to-server, internal calls
-export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
-    // Called by another service with a secret key
-    // ctx.supabaseAdmin bypasses RLS — use for privileged operations
-    /*
-    if (ctx.authMode === "secret") {
-      const { user_id } = await req.json();
-      const { data } = await ctx.supabaseAdmin.auth.admin.getUserById(user_id);
-
-      return Response.json({
-        email: data?.user?.email,
-      });
-    }
-    */
-
-    const { name } = await req.json();
-
-    return Response.json({
-      message: `Hello ${name}!`,
-    });
-  }),
+type Payload = {
+  email?: unknown;
+  password?: unknown;
+  rol_id?: unknown;
+  area_id?: unknown;
 };
 
-/* To invoke locally:
+const bearerToken = (request: Request) => {
+  const [scheme, token] = (request.headers.get("authorization") ?? "")
+    .trim()
+    .split(/\s+/);
+  return scheme?.toLowerCase() === "bearer" && token ? token : null;
+};
 
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
+const corsHeaders = (request: Request) => {
+  const origin = request.headers.get("origin") ?? "";
+  return {
+    "Access-Control-Allow-Origin": allowedOrigins.has(origin)
+      ? origin
+      : "https://sgn-control-general.netlify.app",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+};
 
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/crear-usuario' \
-    --header 'apiKey: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' \
-    --data '{"name":"Functions"}'
+const json = (
+  request: Request,
+  body: Record<string, unknown>,
+  status = 200,
+) =>
+  Response.json(body, {
+    status,
+    headers: corsHeaders(request),
+  });
 
-*/
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+const isAdministrator = (role: string | null | undefined) =>
+  ["admin", "heroe"].includes(
+    (role ?? "").trim().toLocaleLowerCase("es"),
+  );
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': 'https://sgn-control-general.netlify.app',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apiKey, content-type',
-}
-
-// Usamos el Deno.serve nativo moderno de Supabase
-Deno.serve(async (req) => {
-  
-  // ¡CRÍTICO! Esto responde inmediatamente al navegador que todo está bien con CORS
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders, status: 200 })
+const parsePayload = async (request: Request) => {
+  const payload = (await request.json()) as Payload;
+  if (
+    typeof payload.email !== "string" ||
+    !emailPattern.test(payload.email) ||
+    typeof payload.password !== "string" ||
+    payload.password.length < 6 ||
+    typeof payload.rol_id !== "string" ||
+    !uuidPattern.test(payload.rol_id) ||
+    typeof payload.area_id !== "string" ||
+    !uuidPattern.test(payload.area_id)
+  ) {
+    return null;
   }
 
+  return {
+    email: payload.email.trim().toLowerCase(),
+    password: payload.password,
+    rol_id: payload.rol_id,
+    area_id: payload.area_id,
+  };
+};
+
+const handler = async (request: Request) => {
+  const token = bearerToken(request);
+  if (!token) {
+    return json(request, { error: "No fue posible validar la sesión." }, 401);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return json(
+      request,
+      { error: "La función no está configurada correctamente." },
+      500,
+    );
+  }
+
+  const userClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false },
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  });
+  const { data: authData, error: authError } =
+    await userClient.auth.getUser(token);
+  if (authError || !authData.user) {
+    return json(request, { error: "No fue posible validar la sesión." }, 401);
+  }
+
+  const { data: profile, error: profileError } = await userClient
+    .from("vw_perfil")
+    .select("rol")
+    .eq("user_id", authData.user.id)
+    .maybeSingle();
+  if (profileError || !isAdministrator(profile?.rol)) {
+    return json(
+      request,
+      { error: "No tiene permiso para administrar usuarios." },
+      403,
+    );
+  }
+
+  let payload: Awaited<ReturnType<typeof parsePayload>>;
   try {
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { auth: { persistSession: false } }
-    )
-
-    // Recibimos tus datos exactos
-    const { email, password, rol_id, area_id } = await req.json()
-
-    // Ejecutamos la creación del usuario
-    const { data, error } = await supabaseAdmin.auth.admin.createUser({
-      email: email,
-      password: password,
-      email_confirm: true, 
-      user_metadata: {
-        rol_id: rol_id,
-        area_id: area_id,
-      },
-    })
-
-    if (error) throw error
-
-    return new Response(JSON.stringify({ success: true, user: data.user }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
-    })
-
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 400,
-    })
+    payload = await parsePayload(request);
+  } catch {
+    return json(request, { error: "La solicitud no es válida." }, 400);
   }
-})
+  if (!payload) {
+    return json(
+      request,
+      {
+        error:
+          "Correo, contraseña, rol y área son obligatorios y deben ser válidos.",
+      },
+      400,
+    );
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await adminClient.auth.admin.createUser({
+    email: payload.email,
+    password: payload.password,
+    email_confirm: true,
+    user_metadata: {
+      rol_id: payload.rol_id,
+      area_id: payload.area_id,
+    },
+  });
+  if (error) {
+    return json(request, { error: error.message }, 400);
+  }
+
+  return json(request, { success: true, user: data.user });
+};
+
+export default {
+  fetch: (request: Request) => {
+    if (request.method === "OPTIONS") {
+      return new Response("ok", { headers: corsHeaders(request) });
+    }
+    if (request.method !== "POST") {
+      return json(request, { error: "Método no permitido." }, 405);
+    }
+    return handler(request);
+  },
+};

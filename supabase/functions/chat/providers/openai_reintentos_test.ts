@@ -3,7 +3,7 @@
 // falla a propósito y la espera es inyectada (no se duerme).
 
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { SobreComunicacionEntrada, SobreEco } from "../contract.ts";
+import { comunicacionEntradaSchema, ecoSchema } from "../contract.ts";
 import { comunicacionEntrada } from "../agents/comunicacion/nodo.ts";
 import { ejecutarFlujo, MOTIVO_PRESUPUESTO_AGOTADO } from "../flujo/ejecutor.ts";
 import { crearCtx, estadoDe, nodoQueDevuelve } from "../flujo/dobles_prueba.ts";
@@ -89,7 +89,7 @@ function proveedor(cliente: ClienteResponses, extra: Partial<OpcionesOpenAI> = {
 Deno.test("openai: 429 → reintenta con espera exponencial y luego éxito", async () => {
   const c = clienteSecuencia([errorHttp(429), errorHttp(429), okEco]);
   const { p, esperas } = proveedor(c.cliente);
-  const r = await p.generar(llamada("eco", SobreEco));
+  const r = await p.generar(llamada("eco", ecoSchema));
   assertEquals(r.salida.datos.eco, "x");
   assertEquals(c.llamadas(), 3);
   // base 500 ms: intento 0 → 250..500 (0.5 → 375); intento 1 → 500..1000 (0.5 → 750).
@@ -100,7 +100,7 @@ Deno.test("openai: 429 → reintenta con espera exponencial y luego éxito", asy
 Deno.test("openai: 500 tres veces → error http tras 3 intentos (máx. 2 reintentos)", async () => {
   const c = clienteSecuencia([errorHttp(500)]);
   const { p, esperas } = proveedor(c.cliente);
-  const e = await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+  const e = await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
   assertEquals([e.tipo, e.detalle.status, c.llamadas(), esperas.length], ["http", 500, 3, 2]);
   assert(e.message.includes("3 intentos"), e.message);
   assert(!e.message.includes(LLAVE), "el mensaje no filtra la llave");
@@ -109,7 +109,7 @@ Deno.test("openai: 500 tres veces → error http tras 3 intentos (máx. 2 reinte
 Deno.test("openai: error de red (sin status) se reintenta", async () => {
   const c = clienteSecuencia([errorHttp(undefined, undefined, "APIConnectionError"), okEco]);
   const { p } = proveedor(c.cliente);
-  await p.generar(llamada("eco", SobreEco));
+  await p.generar(llamada("eco", ecoSchema));
   assertEquals(c.llamadas(), 2);
 });
 
@@ -117,7 +117,7 @@ for (const status of [400, 401, 403, 404, 422]) {
   Deno.test(`openai: ${status} → sin reintento y sin filtrar la llave`, async () => {
     const c = clienteSecuencia([errorHttp(status), okEco]);
     const { p, esperas } = proveedor(c.cliente);
-    const e = await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+    const e = await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
     assertEquals([e.tipo, e.detalle.status, c.llamadas(), esperas], ["http", status, 1, []]);
     assert(!e.message.includes(LLAVE) && !e.message.includes("Incorrect"));
   });
@@ -135,7 +135,7 @@ Deno.test("openai: negativa, salida inválida e incompleta nunca se reintentan",
   for (const [respuesta, tipo] of casos) {
     const c = clienteSecuencia([respuesta, okEco]);
     const { p } = proveedor(c.cliente);
-    const e = await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+    const e = await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
     assertEquals([e.tipo, c.llamadas()], [tipo, 1]);
   }
 });
@@ -147,21 +147,21 @@ Deno.test("openai: retry-after (segundos) y retry-after-ms se respetan", async (
     okEco,
   ]);
   const { p, esperas } = proveedor(c.cliente);
-  await p.generar(llamada("eco", SobreEco));
+  await p.generar(llamada("eco", ecoSchema));
   assertEquals(esperas, [2000, 1500]);
 });
 
 Deno.test("openai: retry-after mayor que el tope → no se reintenta", async () => {
   const c = clienteSecuencia([errorHttp(429, { "retry-after": "60" }), okEco]);
   const { p, esperas } = proveedor(c.cliente, { maxEsperaMs: 8_000 });
-  const e = await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+  const e = await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
   assertEquals([e.tipo, e.detalle.status, c.llamadas(), esperas], ["http", 429, 1, []]);
 });
 
 Deno.test("openai: maxReintentos configurable (0 = un solo intento)", async () => {
   const c = clienteSecuencia([errorHttp(429), okEco]);
   const { p } = proveedor(c.cliente, { maxReintentos: 0 });
-  await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+  await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
   assertEquals(c.llamadas(), 1);
 });
 
@@ -228,7 +228,7 @@ Deno.test("openai: el cliente que no responde se corta con timeout y no se reint
     timeoutsPorAgente: { comunicacion_entrada: 15 },
   });
   const e = await assertRejects(
-    () => p.generar(llamada("comunicacion_entrada", SobreComunicacionEntrada)),
+    () => p.generar(llamada("comunicacion_entrada", comunicacionEntradaSchema)),
     ErrorProveedor,
   );
   assertEquals([e.tipo, llamadas, esperas, abortada], ["timeout", 1, [], true]);
@@ -237,7 +237,7 @@ Deno.test("openai: el cliente que no responde se corta con timeout y no se reint
 Deno.test("openai: un TimeoutError lanzado por el SDK → timeout", async () => {
   const c = clienteSecuencia([new DOMException("t", "TimeoutError") as unknown as Error, okEco]);
   const { p } = proveedor(c.cliente);
-  const e = await assertRejects(() => p.generar(llamada("eco", SobreEco)), ErrorProveedor);
+  const e = await assertRejects(() => p.generar(llamada("eco", ecoSchema)), ErrorProveedor);
   assertEquals([e.tipo, c.llamadas()], ["timeout", 1]);
 });
 

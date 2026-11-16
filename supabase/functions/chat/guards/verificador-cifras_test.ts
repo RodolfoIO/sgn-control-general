@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
-import type { FilasConsulta } from "../contract.ts";
+import type { RpcEjecutarConsultaResponse } from "../contract.ts";
 import { extraerCifras, interpretar, verificarCifras } from "./verificador-cifras.ts";
 
 const valores = (t: string) => extraerCifras(t).map((c) => c.valor);
 
-const BIENES: FilasConsulta = [
+const BIENES: RpcEjecutarConsultaResponse = [
   { instalacion: "Estadio San Marcos", estado: "bueno", valor: 700, adquirido: "2026-06-01" },
   { instalacion: "Estadio San Marcos", estado: "malo", valor: 500, adquirido: "2025-02-11" },
   { instalacion: "Gimnasio Norte", estado: "bueno", valor: 300, adquirido: "2024-09-30" },
@@ -13,7 +13,7 @@ const BIENES: FilasConsulta = [
 
 const verificar = (
   respuesta: string,
-  filas: FilasConsulta | FilasConsulta[] = BIENES,
+  filas: RpcEjecutarConsultaResponse | RpcEjecutarConsultaResponse[] = BIENES,
   extra = {},
 ) =>
   verificarCifras({
@@ -76,7 +76,7 @@ Deno.test("verificar: cifra ausente se reporta", () => {
 });
 
 Deno.test("verificar: cifras formateadas (1,234 / 1 234 / Q1,234.50 / 45 %)", () => {
-  const filas: FilasConsulta = [{ total: 1234, monto: 1234.5, pct: 45 }];
+  const filas: RpcEjecutarConsultaResponse = [{ total: 1234, monto: 1234.5, pct: 45 }];
   assert(verificar("Son 1,234 bienes", filas).ok);
   assert(verificar("Son 1 234 bienes", filas).ok);
   assert(verificar("Suman Q1,234.50", filas).ok);
@@ -144,7 +144,7 @@ Deno.test("verificar: años y números pequeños de la pregunta; años en los da
 });
 
 Deno.test("verificar: varios grupos (uno por dominio) y respuesta sin cifras", () => {
-  const otro: FilasConsulta = [{ eventos: 12 }];
+  const otro: RpcEjecutarConsultaResponse = [{ eventos: 12 }];
   assert(verificar("Hay 4 bienes y 12 eventos.", [BIENES, otro]).ok);
   assert(verificar("No hay cifras aquí.", []).ok);
   assert(!verificar("Hay 4 bienes.", []).ok, "sin filas no hay de dónde sacar cifras");

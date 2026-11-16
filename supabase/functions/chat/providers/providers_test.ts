@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { SobreComunicacionEntrada, SobreEco, SobreOrquestador } from "../contract.ts";
+import { comunicacionEntradaSchema, ecoSchema, orquestadorSchema } from "../contract.ts";
 import { cargarConfig, nombreProveedor } from "../config.ts";
 import { crearProveedorFake, type Escenario } from "./fake.ts";
 import { type ClienteResponses, crearProveedorOpenAI, type RespuestaParseada } from "./openai.ts";
@@ -33,10 +33,10 @@ const sobreOk = (datos: unknown) => ({ estado: "OK", datos, mensaje: "m", faltan
 Deno.test("fake: sin escenario devuelve una salida genérica que cumple el esquema", async () => {
   const p = crearProveedorFake({ escenarios: [] });
   for (
-    const [agente, esquema] of [["eco", SobreEco], [
+    const [agente, esquema] of [["eco", ecoSchema], [
       "comunicacion_entrada",
-      SobreComunicacionEntrada,
-    ], ["orquestador", SobreOrquestador]] as const
+      comunicacionEntradaSchema,
+    ], ["orquestador", orquestadorSchema]] as const
   ) {
     const r = await p.generar(llamada(agente, esquema));
     assert(esquema.safeParse(r.salida).success, agente);
@@ -46,7 +46,7 @@ Deno.test("fake: sin escenario devuelve una salida genérica que cumple el esque
 
 Deno.test("fake: eco genérico devuelve la entrada", async () => {
   const r = await crearProveedorFake({ escenarios: [] }).generar(
-    llamada("eco", SobreEco, { entrada: "hola" }),
+    llamada("eco", ecoSchema, { entrada: "hola" }),
   );
   assertEquals(r.salida.datos.eco, "hola");
 });
@@ -57,7 +57,7 @@ Deno.test("fake: encuentra el escenario por pregunta normalizada", async () => {
     respuestas: { orquestador: sobreOk({ dominios: ["eventos"], requiere_analisis: true }) },
   }];
   const r = await crearProveedorFake({ escenarios: esc }).generar(
-    llamada("orquestador", SobreOrquestador, { claveEscenario: "  ¿cuántos bienes hay? " }),
+    llamada("orquestador", orquestadorSchema, { claveEscenario: "  ¿cuántos bienes hay? " }),
   );
   assertEquals(r.salida.datos.dominios, ["eventos"]);
 });
@@ -73,7 +73,7 @@ Deno.test("fake: una lista de respuestas se consume en orden y repite la última
     },
   }];
   const p = crearProveedorFake({ escenarios: esc });
-  const l = llamada("orquestador", SobreOrquestador, { claveEscenario: "p" });
+  const l = llamada("orquestador", orquestadorSchema, { claveEscenario: "p" });
   const e = await assertRejects(() => p.generar(l), ErrorProveedor);
   assertEquals(e.tipo, "salida_invalida");
   assertEquals((await p.generar(l)).salida.datos.dominios, ["ingresos"]);
@@ -88,7 +88,7 @@ Deno.test("fake: una salida del escenario fuera de contrato lanza salida_invalid
   const e = await assertRejects(
     () =>
       crearProveedorFake({ escenarios: esc }).generar(
-        llamada("orquestador", SobreOrquestador, { claveEscenario: "p" }),
+        llamada("orquestador", orquestadorSchema, { claveEscenario: "p" }),
       ),
     ErrorProveedor,
   );
@@ -96,7 +96,7 @@ Deno.test("fake: una salida del escenario fuera de contrato lanza salida_invalid
 });
 
 Deno.test("fake: reporta tokens simulados y respuestaId", async () => {
-  const r = await crearProveedorFake({ escenarios: [] }).generar(llamada("eco", SobreEco));
+  const r = await crearProveedorFake({ escenarios: [] }).generar(llamada("eco", ecoSchema));
   assert(r.uso.entrada > 0 && r.uso.salida > 0);
   assertEquals(r.respuestaId, "fake_1");
   assertEquals(r.modelo, "modelo-prueba");
@@ -106,7 +106,7 @@ Deno.test("fake: respeta demoras_ms del escenario", async () => {
   const esc: Escenario[] = [{ pregunta: "p", respuestas: {}, demoras_ms: { eco: 60 } }];
   const t0 = performance.now();
   await crearProveedorFake({ escenarios: esc }).generar(
-    llamada("eco", SobreEco, { claveEscenario: "p" }),
+    llamada("eco", ecoSchema, { claveEscenario: "p" }),
   );
   assert(performance.now() - t0 >= 55);
 });
@@ -114,7 +114,7 @@ Deno.test("fake: respeta demoras_ms del escenario", async () => {
 Deno.test("fake: los escenarios versionados cumplen sus esquemas", async () => {
   const p = crearProveedorFake();
   const r = await p.generar(
-    llamada("comunicacion_entrada", SobreComunicacionEntrada, {
+    llamada("comunicacion_entrada", comunicacionEntradaSchema, {
       claveEscenario: "¿Cuál es la receta del pepián?",
     }),
   );
@@ -153,7 +153,7 @@ Deno.test("openai: envía store=false, esfuerzo y límites, y mapea el uso", asy
     },
   });
   const r = await crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(
-    llamada("eco", SobreEco),
+    llamada("eco", ecoSchema),
   );
   assertEquals(r.uso, { entrada: 10, cache: 4, salida: 7, razonamiento: 2 });
   assertEquals(c.cuerpos[0].store, false);
@@ -168,7 +168,7 @@ Deno.test("openai: respuesta incompleta → ErrorProveedor incompleta", async ()
     incomplete_details: { reason: "max_output_tokens" },
   });
   const e = await assertRejects(
-    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", SobreEco)),
+    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", ecoSchema)),
     ErrorProveedor,
   );
   assertEquals(e.tipo, "incompleta");
@@ -180,7 +180,7 @@ Deno.test("openai: negativa del modelo → ErrorProveedor negativa", async () =>
     output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }],
   });
   const e = await assertRejects(
-    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", SobreEco)),
+    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", ecoSchema)),
     ErrorProveedor,
   );
   assertEquals(e.tipo, "negativa");
@@ -189,7 +189,7 @@ Deno.test("openai: negativa del modelo → ErrorProveedor negativa", async () =>
 Deno.test("openai: salida fuera de contrato → salida_invalida", async () => {
   const c = clienteDoble({ status: "completed", output_parsed: { estado: "QUIZAS" } });
   const e = await assertRejects(
-    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", SobreEco)),
+    () => crearProveedorOpenAI({ apiKey: "k", cliente: c }).generar(llamada("eco", ecoSchema)),
     ErrorProveedor,
   );
   assertEquals(e.tipo, "salida_invalida");
@@ -200,7 +200,7 @@ Deno.test("openai: error HTTP → tipo http sin filtrar la llave", async () => {
   const c = clienteDoble(err);
   const e = await assertRejects(
     () =>
-      crearProveedorOpenAI({ apiKey: "sk-secreta", cliente: c }).generar(llamada("eco", SobreEco)),
+      crearProveedorOpenAI({ apiKey: "sk-secreta", cliente: c }).generar(llamada("eco", ecoSchema)),
     ErrorProveedor,
   );
   assertEquals(e.tipo, "http");

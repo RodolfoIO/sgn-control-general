@@ -1,7 +1,7 @@
 // Piezas comunes de la parte VARIABLE de cada llamada (la `entrada`).
 // El prompt de sistema es estable; todo lo que cambia por petición se arma aquí.
 
-import type { MensajeHistorial } from "../../contract.ts";
+import type { HistorialItem } from "../../contract.ts";
 import { delimitarTexto } from "./delimitar.ts";
 
 /** Mensajes del historial que se envían a los agentes (los más recientes). */
@@ -18,7 +18,7 @@ export function bloquePregunta(pregunta: string): string {
  * Historial breve (los últimos `MAX_MENSAJES_HISTORIAL`, del más antiguo al más reciente),
  * delimitado como texto no confiable. Sin historial devuelve una línea fija.
  */
-export function bloqueHistorial(historial: readonly MensajeHistorial[]): string {
+export function bloqueHistorial(historial: readonly HistorialItem[]): string {
   const recientes = historial.slice(-MAX_MENSAJES_HISTORIAL);
   if (recientes.length === 0) return "HISTORIAL DE LA CONVERSACIÓN: (vacío)";
   const lineas = recientes
@@ -38,7 +38,7 @@ export function bloqueHistorial(historial: readonly MensajeHistorial[]): string 
 /** Entrada estándar de comunicación y orquestador: historial breve + pregunta. */
 export function entradaConversacion(
   pregunta: string,
-  historial: readonly MensajeHistorial[],
+  historial: readonly HistorialItem[],
 ): string {
   return `${bloqueHistorial(historial)}\n\n${bloquePregunta(pregunta)}`;
 }

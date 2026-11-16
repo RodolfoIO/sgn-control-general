@@ -9,7 +9,9 @@
 // ErrorProveedor("salida_invalida"), igual que haría el adaptador real.
 
 import type { z } from "zod";
-import escenariosPorDefecto from "./fake/escenarios.json" with { type: "json" };
+import { archivoEscenariosFakeSchema } from "../contract.ts";
+import type { EscenarioFake } from "../contract.ts";
+import escenariosJson from "./fake/escenarios.json" with { type: "json" };
 import {
   ErrorProveedor,
   type LlamadaLLM,
@@ -19,11 +21,16 @@ import {
 } from "./types.ts";
 
 /**
- * Formato de `fake/escenarios.json` (documentado en fake/README.md):
+ * Forma interna de un escenario: respuestas indexadas por nombre de agente
+ * (`comunicacion_entrada`, `orquestador`, `dominio_<d>`, `analista`, ...).
  * - `respuestas[agente]` es un sobre o una lista de sobres; con lista, la n-ésima llamada
  *   de ese agente para esa pregunta devuelve el n-ésimo elemento (el último se repite).
- * - Un elemento `{ "__error__": "salida_invalida" | "negativa" | ... }` simula un fallo.
+ * - Un elemento `{ "__error__": "salida_invalida" | "negativa" | ... }` simula un fallo
+ *   (solo en dobles de prueba escritos en código, no en el archivo compartido).
  * - `demoras_ms[agente]` simula latencia (pruebas de paralelismo).
+ *
+ * El archivo compartido `fake/escenarios.json` usa el formato congelado del contrato
+ * (`archivoEscenariosFakeSchema`, F2-T1) y se traduce a esta forma con `aEscenarioInterno`.
  */
 export interface Escenario {
   pregunta: string;
@@ -32,10 +39,36 @@ export interface Escenario {
   demoras_ms?: Record<string, number>;
 }
 
-export interface ArchivoEscenarios {
-  version: number;
-  escenarios: Escenario[];
+/** Traduce un escenario del contrato (campos por agente) a la forma interna. */
+export function aEscenarioInterno(e: EscenarioFake): Escenario {
+  const respuestas: Record<string, unknown> = {};
+  const simples = {
+    eco: e.eco,
+    comunicacion_entrada: e.comunicacion_entrada,
+    orquestador: e.orquestador,
+    analista: e.analista,
+    comunicacion_salida: e.comunicacion_salida,
+  };
+  for (const [agente, sobre] of Object.entries(simples)) {
+    if (sobre) respuestas[agente] = sobre;
+  }
+  for (const [dominio, sobre] of Object.entries(e.dominios ?? {})) {
+    if (sobre) respuestas[`dominio_${dominio}`] = sobre;
+  }
+  for (const [agente, lista] of Object.entries(e.secuencias ?? {})) {
+    respuestas[agente] = lista;
+  }
+  return {
+    pregunta: e.pregunta,
+    descripcion: e.descripcion,
+    respuestas,
+    demoras_ms: e.demoras_ms,
+  };
 }
+
+/** Escenarios del archivo compartido; si no cumple el contrato, falla al cargar el módulo. */
+export const ESCENARIOS_POR_DEFECTO: Escenario[] = archivoEscenariosFakeSchema
+  .parse(escenariosJson).escenarios.map(aEscenarioInterno);
 
 export interface LlamadaRegistrada {
   agente: string;
@@ -87,8 +120,7 @@ const tokensDe = (texto: string) => Math.ceil(texto.length / 4);
 export function crearProveedorFake(
   opciones: { escenarios?: Escenario[] } = {},
 ): ProveedorFake {
-  const escenarios = opciones.escenarios ??
-    (escenariosPorDefecto as ArchivoEscenarios).escenarios;
+  const escenarios = opciones.escenarios ?? ESCENARIOS_POR_DEFECTO;
   const indice = new Map(escenarios.map((e) => [normalizarPregunta(e.pregunta), e]));
   const contadores = new Map<string, number>();
   const llamadas: LlamadaRegistrada[] = [];

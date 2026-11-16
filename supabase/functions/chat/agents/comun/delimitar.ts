@@ -9,7 +9,7 @@
 // marca se neutraliza antes de serializar, así el bloque solo puede cerrarse donde lo cierra
 // el código.
 
-import type { FilasConsulta } from "../../contract.ts";
+import type { RpcEjecutarConsultaResponse } from "../../contract.ts";
 
 /** Marca de apertura y cierre de un bloque de filas de la base. */
 export const ETIQUETA_DATOS = "DATOS_NO_CONFIABLES";
@@ -72,7 +72,10 @@ export interface OpcionesDelimitar {
  * Serializa filas como JSON (una fila por línea) dentro de un bloque
  * `<<<DATOS_NO_CONFIABLES …` / `DATOS_NO_CONFIABLES>>>`. Determinista: mismas filas, mismo texto.
  */
-export function delimitarFilas(filas: FilasConsulta, opciones: OpcionesDelimitar = {}): string {
+export function delimitarFilas(
+  filas: RpcEjecutarConsultaResponse,
+  opciones: OpcionesDelimitar = {},
+): string {
   const maxLargo = opciones.maxLargoTexto ?? MAX_LARGO_TEXTO;
   const atributos = Object.entries(opciones.atributos ?? {})
     .map(([k, v]) => `${neutralizarMarcas(k).replace(/\s+/g, "_")}=${sanearAtributo(v)}`)

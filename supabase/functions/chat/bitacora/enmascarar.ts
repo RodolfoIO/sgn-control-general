@@ -12,7 +12,7 @@
 // 20261027 sin separadores) también se enmascara. En la bitácora preferimos un falso
 // positivo a filtrar un teléfono.
 
-import type { FilaBitacora } from "../contract.ts";
+import type { RegistroEjecucion } from "../contract.ts";
 import type { Registrador } from "../flujo/types.ts";
 
 const REGLAS: readonly [RegExp, string][] = [
@@ -31,7 +31,7 @@ export function enmascarar(texto: string | null): string | null {
 }
 
 /** Devuelve una copia de la fila con `entrada`, `salida` y `error` enmascarados. */
-export function enmascararFila(fila: FilaBitacora): FilaBitacora {
+export function enmascararFila(fila: RegistroEjecucion): RegistroEjecucion {
   return {
     ...fila,
     entrada: enmascarar(fila.entrada),

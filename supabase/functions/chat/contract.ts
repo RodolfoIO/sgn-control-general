@@ -1,37 +1,131 @@
-// Contrato del asistente multiagente (tarea F2-T1).
+// Contrato del asistente multiagente (tarea F2-T1), congelado por el carril A.
 // Fuente: docs/agentes/arquitectura/03-agentes-y-contrato.md y decisión D-010.
 //
-// PROVISIONAL(F2-T1): borrador del carril B. Queda "congelado" cuando los tres
-// carriles aprueben el PR del contrato. Cualquier cambio posterior requiere PR propio.
+// Las extensiones del carril B están al final, en la sección "Extensiones del carril B":
+// son aditivas (tipos derivados, campos opcionales, esquemas nuevos) y no cambian la
+// forma de lo congelado, salvo `proveedor: "ninguno"` en la bitácora. Ver
+// docs/agentes/decisiones.md (D-013) para su aprobación.
 //
 // El frontend NO importa este archivo (es Deno); C mantiene una copia de los tipos
 // en src/features/agents/.
 
 import { z } from "zod";
 
-// ---------------------------------------------------------------------------
-// Estados
-// ---------------------------------------------------------------------------
+export const dominioSchema = z.enum(["inventario", "ingresos", "eventos"]);
+export type Dominio = z.infer<typeof dominioSchema>;
 
-/** Estados que puede devolver un agente dentro del sobre. */
-export const EstadoAgente = z.enum(["OK", "FALTA_INFO", "SIN_DATOS", "ESCALAR"]);
-export type EstadoAgente = z.infer<typeof EstadoAgente>;
+export const estadoAgenteSchema = z.enum([
+  "OK",
+  "FALTA_INFO",
+  "SIN_DATOS",
+  "ESCALAR",
+]);
+export type EstadoAgente = z.infer<typeof estadoAgenteSchema>;
 
-/**
- * Estados de la respuesta de /chat. FUERA_DE_ALCANCE solo existe aquí: el agente
- * de comunicación lo expresa internamente como `en_alcance = false`.
- */
-export const EstadoRespuesta = z.enum([
+export const estadoChatSchema = z.enum([
   "OK",
   "FALTA_INFO",
   "SIN_DATOS",
   "ESCALAR",
   "FUERA_DE_ALCANCE",
 ]);
-export type EstadoRespuesta = z.infer<typeof EstadoRespuesta>;
+export type EstadoChat = z.infer<typeof estadoChatSchema>;
 
-/** Estados de una fila de la bitácora (incluye RECHAZADO y ERROR). */
-export const EstadoBitacora = z.enum([
+export const rolHistorialSchema = z.enum(["usuario", "asistente"]);
+export const historialItemSchema = z.strictObject({
+  rol: rolHistorialSchema,
+  texto: z.string().min(1),
+});
+export type HistorialItem = z.infer<typeof historialItemSchema>;
+
+export const chatRequestSchema = z.strictObject({
+  trace_id: z.string().uuid(),
+  pregunta: z.string().trim().min(1),
+  historial: z.array(historialItemSchema),
+});
+export type ChatRequest = z.infer<typeof chatRequestSchema>;
+
+export const consultaChatSchema = z.strictObject({
+  dominio: dominioSchema,
+  sql: z.string().min(1),
+  filas: z.number().int().nonnegative(),
+});
+
+export const chatResponseSchema = z.strictObject({
+  trace_id: z.string().uuid(),
+  estado: estadoChatSchema,
+  respuesta: z.string(),
+  faltante: z.string().nullable(),
+  consultas: z.array(consultaChatSchema),
+  duracion_ms: z.number().int().nonnegative(),
+});
+export type ChatResponse = z.infer<typeof chatResponseSchema>;
+
+export function crearSobreAgenteSchema<T extends z.ZodType>(datos: T) {
+  return z.strictObject({
+    estado: estadoAgenteSchema,
+    datos,
+    mensaje: z.string(),
+    faltante: z.string().nullable(),
+  });
+}
+
+export const comunicacionEntradaDatosSchema = z.strictObject({
+  en_alcance: z.boolean(),
+  motivo: z.string(),
+  pregunta_normalizada: z.string(),
+});
+export const comunicacionEntradaSchema = crearSobreAgenteSchema(
+  comunicacionEntradaDatosSchema,
+);
+
+export const orquestadorDatosSchema = z.strictObject({
+  dominios: z.array(dominioSchema),
+  requiere_analisis: z.boolean(),
+});
+export const orquestadorSchema = crearSobreAgenteSchema(
+  orquestadorDatosSchema,
+);
+
+export const dominioDatosSchema = z.strictObject({
+  sql: z.string(),
+  vistas: z.array(z.string()),
+});
+export const dominioAgenteSchema = crearSobreAgenteSchema(
+  dominioDatosSchema,
+);
+
+export const analistaDatosSchema = z.strictObject({
+  respuesta: z.string(),
+  cifras_usadas: z.array(z.number()),
+});
+export const analistaSchema = crearSobreAgenteSchema(
+  analistaDatosSchema,
+);
+
+export const comunicacionSalidaDatosSchema = z.strictObject({
+  respuesta_formateada: z.string(),
+});
+export const comunicacionSalidaSchema = crearSobreAgenteSchema(
+  comunicacionSalidaDatosSchema,
+);
+
+export const rpcEjecutarConsultaArgsSchema = z.strictObject({
+  dominio: dominioSchema,
+  sql: z.string().min(1),
+});
+export type RpcEjecutarConsultaArgs = z.infer<
+  typeof rpcEjecutarConsultaArgsSchema
+>;
+
+export const rpcEjecutarConsultaResponseSchema = z.array(
+  z.record(z.string(), z.unknown()),
+);
+export type RpcEjecutarConsultaResponse = z.infer<
+  typeof rpcEjecutarConsultaResponseSchema
+>;
+
+export const estadoBitacoraSchema = z.enum([
   "OK",
   "FALTA_INFO",
   "SIN_DATOS",
@@ -39,116 +133,98 @@ export const EstadoBitacora = z.enum([
   "RECHAZADO",
   "ERROR",
 ]);
-export type EstadoBitacora = z.infer<typeof EstadoBitacora>;
 
-/** Catálogo cerrado de dominios. Un dominio fuera de esta lista nunca se ejecuta. */
-export const Dominio = z.enum(["inventario", "ingresos", "eventos"]);
-export type Dominio = z.infer<typeof Dominio>;
-export const DOMINIOS: readonly Dominio[] = Dominio.options;
+export const bitacoraEjecucionSchema = z.strictObject({
+  trace_id: z.string().uuid(),
+  usuario_id: z.string().uuid(),
+  agente: z.string().min(1),
+  // Extensión B: "ninguno" para filas de nodos sin modelo (eco, prefiltro, verificador).
+  proveedor: z.enum(["openai", "fake", "ninguno"]),
+  modelo: z.string().nullable(),
+  esfuerzo: z.enum(["none", "low", "medium", "high"]).nullable(),
+  inicio: z.string().datetime(),
+  fin: z.string().datetime().nullable(),
+  entrada: z.string().nullable(),
+  salida: z.string().nullable(),
+  estado: estadoBitacoraSchema.nullable(),
+  herramientas: z.unknown().nullable(),
+  tokens_entrada: z.number().int().nonnegative().nullable(),
+  tokens_cache: z.number().int().nonnegative().nullable(),
+  tokens_salida: z.number().int().nonnegative().nullable(),
+  tokens_razonamiento: z.number().int().nonnegative().nullable(),
+  respuesta_id: z.string().nullable(),
+  error: z.string().nullable(),
+});
+export type BitacoraEjecucion = z.infer<typeof bitacoraEjecucionSchema>;
+
+const dominiosEscenarioSchema = z.strictObject({
+  inventario: dominioAgenteSchema.optional(),
+  ingresos: dominioAgenteSchema.optional(),
+  eventos: dominioAgenteSchema.optional(),
+});
+
+export const escenarioFakeSchema = z.strictObject({
+  id: z.string().min(1),
+  pregunta: z.string().min(1),
+  comunicacion_entrada: comunicacionEntradaSchema.optional(),
+  orquestador: orquestadorSchema.optional(),
+  dominios: dominiosEscenarioSchema.optional(),
+  analista: analistaSchema.optional(),
+  comunicacion_salida: comunicacionSalidaSchema.optional(),
+  // Extensiones B (opcionales): documentación del caso, agente de eco de la Fase 2 y
+  // demoras simuladas por agente para probar timeouts y paralelismo.
+  descripcion: z.string().optional(),
+  eco: z.lazy(() => ecoSchema).optional(),
+  demoras_ms: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  // Respuestas sucesivas de un agente (p. ej. el analista que inventa y luego corrige): la
+  // n-ésima llamada devuelve el n-ésimo sobre y el último se repite. Cada sobre se valida con
+  // el esquema del agente al usarse. Si existe, manda sobre el campo simple del agente.
+  secuencias: z.record(z.string(), z.array(z.unknown()).min(1)).optional(),
+});
+export type EscenarioFake = z.infer<typeof escenarioFakeSchema>;
+
+export const archivoEscenariosFakeSchema = z.strictObject({
+  version: z.literal(1),
+  escenarios: z.array(escenarioFakeSchema).min(1),
+});
+export type ArchivoEscenariosFake = z.infer<
+  typeof archivoEscenariosFakeSchema
+>;
 
 // ---------------------------------------------------------------------------
-// Sobre común entre agentes
+// Extensiones del carril B (aditivas; D-013)
 // ---------------------------------------------------------------------------
 
-/**
- * Todos los agentes devuelven el mismo sobre. Para salidas estructuradas estrictas
- * todas las propiedades son requeridas: `faltante` es `string | null` (nullable, no
- * optional) y `datos` usa un esquema concreto por agente.
- */
-export function sobre<T extends z.ZodType>(datos: T) {
-  return z.object({
-    estado: EstadoAgente,
-    datos,
-    mensaje: z.string(),
-    faltante: z.string().nullable(),
-  });
-}
+/** Catálogo cerrado como arreglo, para iterar. */
+export const DOMINIOS: readonly Dominio[] = dominioSchema.options;
 
-export const DatosComunicacionEntrada = z.object({
-  en_alcance: z.boolean(),
-  motivo: z.string(),
-  pregunta_normalizada: z.string(),
-});
+export type EstadoBitacora = z.infer<typeof estadoBitacoraSchema>;
+export type ConsultaChat = z.infer<typeof consultaChatSchema>;
 
-export const DatosOrquestador = z.object({
-  dominios: z.array(Dominio),
-  requiere_analisis: z.boolean(),
-});
-
-export const DatosDominio = z.object({
-  sql: z.string(),
-  vistas: z.array(z.string()),
-});
-
-export const DatosAnalista = z.object({
-  respuesta: z.string(),
-  cifras_usadas: z.array(z.number()),
-});
-
-export const DatosComunicacionSalida = z.object({
-  respuesta_formateada: z.string(),
-});
+/** Tipos inferidos de cada sobre (el contrato solo exporta los esquemas). */
+export type SobreComunicacionEntrada = z.infer<typeof comunicacionEntradaSchema>;
+export type SobreOrquestador = z.infer<typeof orquestadorSchema>;
+export type SobreDominio = z.infer<typeof dominioAgenteSchema>;
+export type SobreAnalista = z.infer<typeof analistaSchema>;
+export type SobreComunicacionSalida = z.infer<typeof comunicacionSalidaSchema>;
 
 /** Agente de eco de la Fase 2 (H1). Se retira cuando existan los agentes reales. */
-export const DatosEco = z.object({ eco: z.string() });
+export const ecoDatosSchema = z.strictObject({ eco: z.string() });
+export const ecoSchema = crearSobreAgenteSchema(ecoDatosSchema);
+export type SobreEco = z.infer<typeof ecoSchema>;
 
-export const SobreComunicacionEntrada = sobre(DatosComunicacionEntrada);
-export const SobreOrquestador = sobre(DatosOrquestador);
-export const SobreDominio = sobre(DatosDominio);
-export const SobreAnalista = sobre(DatosAnalista);
-export const SobreComunicacionSalida = sobre(DatosComunicacionSalida);
-export const SobreEco = sobre(DatosEco);
-
-export type SobreComunicacionEntrada = z.infer<typeof SobreComunicacionEntrada>;
-export type SobreOrquestador = z.infer<typeof SobreOrquestador>;
-export type SobreDominio = z.infer<typeof SobreDominio>;
-export type SobreAnalista = z.infer<typeof SobreAnalista>;
-export type SobreComunicacionSalida = z.infer<typeof SobreComunicacionSalida>;
-export type SobreEco = z.infer<typeof SobreEco>;
-
-// ---------------------------------------------------------------------------
-// Contrato HTTP de /functions/v1/chat
-// ---------------------------------------------------------------------------
-
+/**
+ * Límites de la petición que aplica el manejador después de `chatRequestSchema`
+ * (protegen costo y contexto sin cambiar la forma congelada de la petición).
+ */
 export const LIMITES_PETICION = {
   preguntaMax: 1000,
   historialMax: 20,
   textoHistorialMax: 4000,
 } as const;
 
-export const MensajeHistorial = z.object({
-  rol: z.enum(["usuario", "asistente"]),
-  texto: z.string().max(LIMITES_PETICION.textoHistorialMax),
-});
-export type MensajeHistorial = z.infer<typeof MensajeHistorial>;
-
-export const PeticionChat = z.object({
-  trace_id: z.uuid(),
-  pregunta: z.string().trim().min(1).max(LIMITES_PETICION.preguntaMax),
-  historial: z.array(MensajeHistorial).max(LIMITES_PETICION.historialMax).default([]),
-});
-export type PeticionChat = z.infer<typeof PeticionChat>;
-
-export const ConsultaEjecutada = z.object({
-  dominio: Dominio,
-  sql: z.string(),
-  filas: z.number().int().nonnegative(),
-});
-export type ConsultaEjecutada = z.infer<typeof ConsultaEjecutada>;
-
-/** HTTP 200 para todos los estados de negocio; 400/401/403 para errores de petición. */
-export const RespuestaChat = z.object({
-  trace_id: z.uuid(),
-  estado: EstadoRespuesta,
-  respuesta: z.string(),
-  faltante: z.string().nullable(),
-  consultas: z.array(ConsultaEjecutada),
-  duracion_ms: z.number().int().nonnegative(),
-});
-export type RespuestaChat = z.infer<typeof RespuestaChat>;
-
 /** Cuerpo de los errores HTTP (400, 401, 403, 405, 500). */
-export const ErrorChat = z.object({
+export const errorChatSchema = z.strictObject({
   error: z.enum([
     "PETICION_INVALIDA",
     "NO_AUTENTICADO",
@@ -159,46 +235,10 @@ export const ErrorChat = z.object({
   mensaje: z.string(),
   trace_id: z.string().nullable(),
 });
-export type ErrorChat = z.infer<typeof ErrorChat>;
-
-// ---------------------------------------------------------------------------
-// RPC de consulta (carril A, F4-A3)
-// ---------------------------------------------------------------------------
+export type ErrorChat = z.infer<typeof errorChatSchema>;
 
 /**
- * PROVISIONAL(F4-A3): firma supuesta de `public.agentes_ejecutar_consulta(dominio text, sql text)`.
- * Se asume que devuelve `jsonb` con un arreglo de filas (`coalesce(jsonb_agg(t), '[]')`).
- * Confirmar con Rodolfo: formato de retorno, errores, timeout y límite de filas.
+ * Fila de bitácora tal como la produce un nodo. `usuario_id` lo completa el registrador,
+ * que se crea por petición con el usuario verificado del JWT (los nodos no lo conocen).
  */
-export const FilasConsulta = z.array(z.record(z.string(), z.unknown()));
-export type FilasConsulta = z.infer<typeof FilasConsulta>;
-
-// ---------------------------------------------------------------------------
-// Bitácora (carril A, F2-A1)
-// ---------------------------------------------------------------------------
-
-/**
- * PROVISIONAL(F2-A1): una fila de `agentes.agent_execution_log` tal como la envía la
- * función a `public.agentes_registrar_ejecucion()`. `id` y `usuario_id` los pone la
- * base (el usuario sale de `auth.uid()` dentro de la función SECURITY DEFINER).
- */
-export const FilaBitacora = z.object({
-  trace_id: z.uuid(),
-  agente: z.string(),
-  proveedor: z.enum(["openai", "fake", "ninguno"]),
-  modelo: z.string().nullable(),
-  esfuerzo: z.string().nullable(),
-  inicio: z.iso.datetime(),
-  fin: z.iso.datetime().nullable(),
-  entrada: z.string().nullable(),
-  salida: z.string().nullable(),
-  estado: EstadoBitacora,
-  herramientas: z.unknown().nullable(),
-  tokens_entrada: z.number().int().nullable(),
-  tokens_cache: z.number().int().nullable(),
-  tokens_salida: z.number().int().nullable(),
-  tokens_razonamiento: z.number().int().nullable(),
-  respuesta_id: z.string().nullable(),
-  error: z.string().nullable(),
-});
-export type FilaBitacora = z.infer<typeof FilaBitacora>;
+export type RegistroEjecucion = Omit<BitacoraEjecucion, "usuario_id">;

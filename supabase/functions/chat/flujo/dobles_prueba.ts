@@ -6,15 +6,13 @@
 // PROVISIONAL(F4-B4): el agente de dominio falso imita la plantilla de Inventario.
 
 import {
-  type Dominio,
-  type FilaBitacora,
-  type FilasConsulta,
-  SobreAnalista,
-  SobreComunicacionEntrada,
-  SobreComunicacionSalida,
-  SobreDominio,
-  SobreOrquestador,
+  analistaSchema,
+  comunicacionEntradaSchema,
+  comunicacionSalidaSchema,
+  dominioAgenteSchema,
+  orquestadorSchema,
 } from "../contract.ts";
+import type { Dominio, RegistroEjecucion, RpcEjecutarConsultaResponse } from "../contract.ts";
 import { CONFIG_POR_DEFECTO } from "../config.ts";
 import { crearProveedorFake, type Escenario } from "../providers/fake.ts";
 import type { LLMProvider, UsoTokens } from "../providers/types.ts";
@@ -60,18 +58,18 @@ export function conTotal(base: LLMProvider) {
 }
 
 export interface CtxPrueba extends ContextoNodo {
-  filas: FilaBitacora[];
+  filas: RegistroEjecucion[];
 }
 
 export function crearCtx(opciones: {
   llm?: LLMProvider;
   escenarios?: Escenario[];
-  rpc?: Partial<Record<Dominio, FilasConsulta>>;
+  rpc?: Partial<Record<Dominio, RpcEjecutarConsultaResponse>>;
   demorasRpc?: Partial<Record<Dominio, number>>;
   limites?: Partial<ConfigAgentes["limites"]>;
   bitacoraFalla?: boolean;
 } = {}): CtxPrueba {
-  const filas: FilaBitacora[] = [];
+  const filas: RegistroEjecucion[] = [];
   return {
     filas,
     llm: opciones.llm ?? crearProveedorFake({ escenarios: opciones.escenarios ?? [] }),
@@ -115,7 +113,7 @@ const llamar = <T extends Parameters<LLMProvider["generar"]>[0]["esquema"]>(
 
 export const nodosFalsos: NodosAsistente = {
   async comunicacion_entrada(e, ctx) {
-    const { salida: s } = await llamar(ctx, "comunicacion_entrada", SobreComunicacionEntrada, e);
+    const { salida: s } = await llamar(ctx, "comunicacion_entrada", comunicacionEntradaSchema, e);
     if (!s.datos.en_alcance) {
       return { estado: "FUERA_DE_ALCANCE", respuesta: s.mensaje, motivo: s.datos.motivo };
     }
@@ -130,7 +128,7 @@ export const nodosFalsos: NodosAsistente = {
     return { estado: "OK" };
   },
   async orquestador(e, ctx) {
-    const { salida: s } = await llamar(ctx, "orquestador", SobreOrquestador, e);
+    const { salida: s } = await llamar(ctx, "orquestador", orquestadorSchema, e);
     return {
       estado: s.estado,
       plan: s.datos,
@@ -139,7 +137,7 @@ export const nodosFalsos: NodosAsistente = {
     };
   },
   async analista(e, ctx) {
-    const { salida: s } = await llamar(ctx, "analista", SobreAnalista, e);
+    const { salida: s } = await llamar(ctx, "analista", analistaSchema, e);
     return { estado: s.estado, analisis: s.datos };
   },
   async comunicacion_salida(e, ctx) {
@@ -147,7 +145,7 @@ export const nodosFalsos: NodosAsistente = {
     const { salida: s } = await llamar(
       ctx,
       "comunicacion_salida",
-      SobreComunicacionSalida,
+      comunicacionSalidaSchema,
       e,
       entrada,
     );
@@ -158,7 +156,7 @@ export const nodosFalsos: NodosAsistente = {
 /** Agente de dominio falso: llama al modelo (dominio_<d>) y a la RPC del contexto. */
 export function agenteFalso(dominio: Dominio): AgenteDominio {
   return async (e, ctx): Promise<ResultadoDominio> => {
-    const { salida: s } = await llamar(ctx, `dominio_${dominio}`, SobreDominio, e);
+    const { salida: s } = await llamar(ctx, `dominio_${dominio}`, dominioAgenteSchema, e);
     const filas = s.estado === "OK" ? await ctx.rpc.ejecutar(dominio, s.datos.sql) : [];
     return {
       dominio,

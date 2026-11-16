@@ -8,7 +8,8 @@
 // `datos/fixtures/<usuario>.json` trae reglas realistas por usuario de prueba con las
 // cifras del seed (docs/agentes/entorno-local.md).
 
-import { type Dominio, FilasConsulta } from "../contract.ts";
+import { rpcEjecutarConsultaResponseSchema } from "../contract.ts";
+import type { Dominio, RpcEjecutarConsultaResponse } from "../contract.ts";
 import type { ClienteRPC } from "../flujo/types.ts";
 import { ErrorConsulta, type TipoErrorConsulta } from "./errores.ts";
 import fixtureAdmin from "./fixtures/admin.json" with { type: "json" };
@@ -22,7 +23,7 @@ export interface ReglaConsulta {
   sql?: string;
   /** Expresión regular sobre el SQL, sin distinguir mayúsculas. */
   patron?: string;
-  filas?: FilasConsulta;
+  filas?: RpcEjecutarConsultaResponse;
   error?: TipoErrorConsulta;
   nota?: string;
 }
@@ -79,7 +80,9 @@ export function crearClienteRpcFake(
         return Promise.reject(new ErrorConsulta(regla.error, `error simulado (${regla.error})`));
       }
       // Copia validada: una prueba no puede alterar el fixture compartido.
-      return Promise.resolve(FilasConsulta.parse(structuredClone(regla.filas ?? [])));
+      return Promise.resolve(
+        rpcEjecutarConsultaResponseSchema.parse(structuredClone(regla.filas ?? [])),
+      );
     },
   };
 }
