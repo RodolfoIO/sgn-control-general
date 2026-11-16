@@ -236,6 +236,25 @@ grant(ROLES.director, AREAS.regional, [...DOMAIN_PAGES.inventory, ...DOMAIN_PAGE
 grant(ROLES.tecnico, AREAS.inventario, DOMAIN_PAGES.inventory, { editar: true });
 grant(ROLES.tecnico, AREAS.operaciones, [...DOMAIN_PAGES.admissions, ...DOMAIN_PAGES.events], { editar: true });
 
+// El asistente se asigna explícitamente para que el seed no dependa de que un
+// rol privilegiado omita la tabla de permisos. `sinasistente` queda sin acceso.
+const assistantPageAccess = [
+  { id: "7c409e6f-4a71-4a8f-909f-47681d593571", role: ROLES.heroe, area: AREAS.administracion },
+  { id: "97f8d21a-8a6b-4a40-8c72-fb199dcbfa5a", role: ROLES.director, area: AREAS.regional },
+  { id: "c02e69b9-37db-4ddc-b6a8-850b04dbbe84", role: ROLES.tecnico, area: AREAS.inventario },
+];
+for (const access of assistantPageAccess) {
+  pageAccess.push({
+    id: access.id,
+    rol_id: access.role.id,
+    area_id: access.area.id,
+    pagina_id: pageId("asistente"),
+    permiso_ver: true,
+    permiso_editar: false,
+    permiso_eliminar: false,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Inventario
 // ---------------------------------------------------------------------------
