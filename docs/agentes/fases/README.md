@@ -35,7 +35,7 @@ Para ejecutar una fase con un agente: `/ejecutar-fase <número> [carril o id de 
 | [3](fase-03-comunicacion-orquestador.md) | Agentes de comunicación y orquestador | B | C | Por iniciar | 9–20 nov | — |
 | [4](fase-04-dominios-validador.md) | Vistas, RPC, validador de SQL y agentes de dominio | A (datos) y B (validador) | Un dominio por persona | Por iniciar | 16 nov–21 dic | **H2** (1 dominio, 7 dic) |
 | [5](fase-05-analista-y-estados.md) | Analista, verificador de cifras y estados de "no sé" | B | A | Por iniciar | 7–18 dic | — |
-| [6](fase-06-gobernanza.md) | Gobernanza reforzada y pruebas adversarias | B | C | Por iniciar | 14–21 dic | **H3** (21 dic) |
+| [6](fase-06-gobernanza.md) | Gobernanza reforzada y pruebas adversarias | B | A, C | En curso | 14–21 dic | **H3** (21 dic) |
 | [7](fase-07-frontend-chat.md) | Frontend del chat integrado | C | B | Por iniciar | 9 nov–11 dic | — |
 | [8](fase-08-evaluacion.md) | Evaluación, costos y decisión de configuración | C | A, B | Por iniciar | 21 dic–8 ene | **H4** |
 | [9](fase-09-cierre.md) | Documentación final, pitch y entrega | C | Todos | Por iniciar | 4–15 ene | PR a `main` |

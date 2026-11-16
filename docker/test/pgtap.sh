@@ -33,7 +33,7 @@ for file in supabase/tests/*.test.sql; do
   fi
 
   cat "$output"
-  if grep -Eq '^(not ok|Bail out!)|^# Looks like' "$output"; then
+  if grep -Eq '^[[:space:]]*(not ok|Bail out!|# Looks like)' "$output"; then
     failed=1
   fi
   rm -f "$output"

@@ -13,3 +13,4 @@ Tipos de uso: `generación` (la IA escribió la primera versión), `asistencia` 
 | 2026-11-15 | `F2-A2` | `supabase/migrations/20261115101000_add_assistant_page_permission.sql`, `supabase/seed/generate.mjs`, `supabase/seed.sql` | Codex (GPT-5) | generación, pruebas | (completar por Rodolfo) | Rodolfo | (pendiente) |
 | 2026-11-15 | `F2-A3` | `docker/test/pgtap.sh`, `supabase/tests/agent_security.test.sql`, `package.json` | Codex (GPT-5) | generación, pruebas | (completar por Rodolfo) | Rodolfo | (pendiente) |
 | 2026-11-15 | `F2-A4` | `supabase/functions/crear-usuario/`, `docker/test/crear-usuario.sh`, `package.json`, `supabase/config.toml` | Codex (GPT-5) | generación, pruebas | (completar por Rodolfo) | Rodolfo | (pendiente) |
+| 2026-11-15 | `F6-A1` | `supabase/seed/generate.mjs`, `supabase/seed.sql`, `supabase/tests/seed_governance.test.sql`, `docker/test/pgtap.sh` | Codex (GPT-5) | generación, pruebas | (completar por Rodolfo) | Rodolfo | (pendiente) |
