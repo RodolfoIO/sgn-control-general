@@ -57,7 +57,7 @@ Cada fila dice qué puede hacer la persona **ya**, qué la bloquea y quién la d
 | 3 nov | `F2-A4` corregir `crear-usuario` | Nada | Ninguno | — (tarea independiente) |
 | 9–20 nov | `F1-A1` respuesta esperada de cada pregunta con SQL sobre el seed | `F1-C4` (las preguntas) y el seed estable | Duro | C |
 | 3–9 nov | `F2-A2`, `F2-A3` permiso `asistente` y pgTAP | `F2-A1` | Duro, interno | A mismo |
-| 16 nov | `F4-A1` decidir D-007 | Spike de B (`F2-B1`) sobre el parser y el tiempo de ejecución | Blando | B entrega el resultado del spike |
+| 15 nov | `F4-A1` decidir D-007 **(hecha)** | Spike de B (`F2-B1`) sobre el parser y el tiempo de ejecución | Blando | B entrega el resultado del spike |
 | 16 nov | `F4-A2` vistas de Inventario | `dominios.md` aprobado (F1) y `F4-A1` | **Duro** | C + dueño del producto (F1) y A |
 | 23 nov | `F4-A3` RPC `agentes_ejecutar_consulta` | `F2-T1` (firma) y `F4-A1` | Duro | A mismo |
 | 23 nov | `F4-A4` pgTAP de seguridad | `F4-A3` | Duro | A mismo |

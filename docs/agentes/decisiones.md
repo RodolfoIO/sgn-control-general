@@ -10,7 +10,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-004 | 28 oct 2026 | Vigente | Desarrollo, CI, evaluación y demo solo con datos sintéticos en Docker local | Equipo |
 | D-005 | 28 oct 2026 | Vigente | RRHH y datos personales fuera de la primera versión | Equipo |
 | D-006 | 2 nov 2026 | Vigente | Pruebas en cuatro capas: Deno test, Vitest, pgTAP y Playwright; evaluación con el modelo real aparte | Equipo |
-| D-007 | — | Pendiente (Fase 4) | Cómo se garantiza la solo lectura del agente: transacción `READ ONLY` + vistas, o rol `agente_lectura` | Carril A |
+| D-007 | 15 nov 2026 | Vigente | Sin rol nuevo: RPC `SECURITY INVOKER` en transacción de solo lectura, con timeout, límite de filas y vistas `security_invoker` sujetas a RLS | Carril A (Rodolfo) |
 | D-008 | — | Pendiente (Fase 1) | Vistas y columnas exactas por dominio | Dueño del producto con carril C |
 | D-009 | — | Pendiente (Fase 8) | Configuración final de modelos por agente | Equipo, con la evaluación |
 | D-010 | 13 nov 2026 | Vigente | El flujo propio se escribe con forma de grafo: nodos puros, tabla de transiciones y dominios en paralelo. LangGraph queda como alternativa con criterios de adopción; LangChain y OpenRouter, evaluados y no adoptados | Equipo |
@@ -26,14 +26,17 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
   - La API de Claude queda como adaptador alternativo documentado en [arquitectura/07-alternativas.md](arquitectura/07-alternativas.md).
   - Antes del piloto con datos reales se anexan a la autorización los términos vigentes de uso de datos de la API de OpenAI.
 
-## D-007: solo lectura del agente (pendiente)
+## D-007: solo lectura del agente (vigente)
 
-Validación del 2 nov 2026: la versión anterior pedía a la vez un rol `agente_lectura` y una RPC `SECURITY INVOKER` que corre con el JWT del usuario. Dentro de esa RPC el rol activo es `authenticated`, no `agente_lectura`, y las políticas RLS están escritas para `authenticated`, así que las dos ideas no se combinan sin trabajo adicional. Opciones:
-
-1. **Recomendada:** sin rol nuevo. La RPC fija `SET LOCAL transaction_read_only = on`, `statement_timeout` y `search_path = agentes`, envuelve el SQL en una subconsulta con `LIMIT`, y `authenticated` solo tiene `USAGE` sobre `agentes` (no expuesto en PostgREST) y `SELECT` sobre sus vistas.
-2. Rol `agente_lectura` miembro de `authenticated` con `SET LOCAL ROLE` dentro de la RPC: añade defensa, pero complica permisos y pruebas.
-
-Se decide en `F4-A1` con pruebas pgTAP que demuestren que ninguna escritura es posible.
+- **Contexto:** la versión anterior pedía a la vez un rol `agente_lectura` y una RPC `SECURITY INVOKER` que corre con el JWT del usuario. Dentro de esa RPC el rol activo es `authenticated`, no `agente_lectura`, y las políticas RLS están escritas para `authenticated`, así que las dos ideas no se combinaban sin trabajo adicional.
+- **Decisión de Rodolfo (15 nov 2026):** no crear un rol nuevo. La defensa de solo lectura queda así:
+  1. `public.agentes_ejecutar_consulta(dominio text, sql text)` es `SECURITY INVOKER`, vuelve a validar el dominio y ejecuta en una transacción con `SET LOCAL transaction_read_only = on`, `statement_timeout` y `search_path = agentes`.
+  2. El SQL se envuelve en una subconsulta con `LIMIT`, además de la validación previa que hace el carril B.
+  3. `authenticated` recibe únicamente `USAGE` sobre `agentes` y `SELECT` sobre las vistas aprobadas. No recibe acceso directo a las tablas base ni permiso de escritura.
+  4. Las vistas `agentes.*` usan `security_invoker = true` para que la RLS de las tablas base siga aplicando con la identidad del usuario.
+  5. El esquema `agentes` no se agrega a los esquemas expuestos por PostgREST.
+- **Alternativa descartada:** rol `agente_lectura` miembro de `authenticated` y `SET LOCAL ROLE` dentro de la RPC. Añade una capa, pero complica los permisos, la resolución de RLS y las pruebas sin aportar una garantía imprescindible frente a la transacción de solo lectura.
+- **Consecuencias:** `F4-A3` implementa exactamente este mecanismo. `F4-A4` debe demostrar con pgTAP que la RPC rechaza escrituras, respeta timeout y límite de filas, aplica RLS y no expone vistas fuera del dominio ni tablas de `rrhh.*`.
 
 ## D-010: flujo propio con forma de grafo; LangGraph como alternativa
 
