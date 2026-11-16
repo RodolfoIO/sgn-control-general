@@ -24,8 +24,8 @@ Medir con el modelo real cuánto acierta el sistema, cuánto tarda y cuánto cue
 - [ ] `F8-A1` Consulta de costo por `trace_id` y por agente desde la bitácora con los precios de `08-costos.md`; tasa de aciertos de caché.
 - [ ] `F8-T1` **[humano]** Corridas con `LLM_PROVIDER=openai` para al menos tres configuraciones (inicial, Luna + Terra, Luna + Sol solo en dominio), 3 repeticiones cada una. Requiere llave y presupuesto disponibles.
 - [ ] `F8-C2` Repetir la tabla de línea base con el sistema (clicks y tiempo).
-- [ ] `F8-B1` Endurecimiento según los resultados: reintentos, límites de tiempo, mensajes de error.
-- [ ] `F8-B2` Revisar los criterios de adopción de LangGraph de D-010 con las latencias p50/p95 por nodo medidas en la bitácora y el estado del orquestador. Registrar el resultado en D-010. Si se cumple algún criterio, planear la migración (modo plan) con pruebas de equivalencia, sin ejecutarla dentro de esta fase.
+- [ ] `F8-B1` Endurecimiento según los resultados: reintentos, límites de tiempo, mensajes de error. — *Base lista (14 nov): reintentos 429/5xx, timeouts por agente y presupuesto global; ajuste final con resultados de F8-T1.*
+- [ ] `F8-B2` Revisar los criterios de adopción de LangGraph de D-010 con las latencias p50/p95 por nodo medidas en la bitácora y el estado del orquestador. Registrar el resultado en D-010. Si se cumple algún criterio, planear la migración (modo plan) con pruebas de equivalencia, sin ejecutarla dentro de esta fase. — *Consultas listas en `consultas-bitacora.md`; falta la corrida de F8-T1.*
 - [ ] `F8-C3` Informe `docs/agentes/evaluacion.md`: aciertos, rechazos correctos, `SIN_DATOS` correctos, tiempo p50/p95 total y por nodo, costo por consulta por configuración, comparación con línea base, extracto de bitácora y decisión D-009.
 
 ## Pruebas automatizadas

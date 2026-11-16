@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | A (vistas, RPC, pgTAP) y B (validador) |
 | Agentes de dominio | Inventario → B (plantilla), Ingresos → A, Eventos → C |
-| Estado | Por iniciar |
+| Estado | En curso |
 | Fechas | 16 nov–21 dic 2026 (Inventario completo para H2, 7 dic) |
 | Depende de | Fase 1 (`dominios.md`), Fase 3 (orquestador) |
 | Desbloquea | Fase 5, integración real de la Fase 7 |
@@ -24,7 +24,7 @@ Que cada agente de dominio convierta una solicitud clara en SQL seguro sobre sus
 
 ### Carril A
 
-- [ ] `F4-A1` **[humano]** Decidir D-007 (mecanismo de solo lectura) y registrarlo.
+- [x] `F4-A1` **[humano]** Decidir D-007 (mecanismo de solo lectura) y registrarlo.
 - [ ] `F4-A2` Migración de vistas `agentes.inventario_*` con `security_invoker = true`, solo columnas aprobadas en `dominios.md`, comentarios (`comment on`) en vistas y columnas para el catálogo.
 - [ ] `F4-A3` Migración de la RPC `public.agentes_ejecutar_consulta(dominio text, sql text)` según la tabla de capas de seguridad; `grant execute` solo a `authenticated`.
 - [ ] `F4-A4` Pruebas pgTAP de seguridad: escritura imposible por la RPC aunque el SQL sea malicioso; timeout; límite de filas; dominio inválido; RLS por usuario de prueba; ninguna vista expone `rrhh.*`; `agentes` no está en PostgREST.
@@ -32,10 +32,10 @@ Que cada agente de dominio convierta una solicitud clara en SQL seguro sobre sus
 
 ### Carril B
 
-- [ ] `F4-B1` **[núcleo]** Validador de SQL en `guards/validador-sql.ts` con el parser elegido en el spike.
-- [ ] `F4-B2` Batería de pruebas del validador (la IA puede proponer casos): tabla de SQL aceptado/rechazado con motivo.
-- [ ] `F4-B3` Cliente de la RPC que reenvía el JWT del usuario (cliente de Supabase con el encabezado `Authorization` de la petición).
-- [ ] `F4-B4` **[núcleo]** Agente de dominio Inventario como plantilla: prompt con el catálogo de vistas (estable, al inicio para caché), ejemplos de consultas, salida `{ sql, vistas }`, validación, ejecución y bitácora de la herramienta. Se escribe como función pura que recibe el `ContextoNodo` y que el nodo `dominios` invoca en paralelo con los demás dominios (D-010). Ingresos (`F4-A5`) y Eventos (`F4-C1`) siguen la misma firma.
+- [ ] `F4-B1` **[núcleo]** Validador de SQL en `guards/validador-sql.ts` con el parser elegido en el spike. — *Código y pruebas listos (14 nov); se cierra cuando Angel confirme la explicación [núcleo].*
+- [x] `F4-B2` Batería de pruebas del validador (la IA puede proponer casos): tabla de SQL aceptado/rechazado con motivo.
+- [x] `F4-B3` Cliente de la RPC que reenvía el JWT del usuario (cliente de Supabase con el encabezado `Authorization` de la petición).
+- [ ] `F4-B4` **[núcleo]** Agente de dominio Inventario como plantilla: prompt con el catálogo de vistas (estable, al inicio para caché), ejemplos de consultas, salida `{ sql, vistas }`, validación, ejecución y bitácora de la herramienta. Se escribe como función pura que recibe el `ContextoNodo` y que el nodo `dominios` invoca en paralelo con los demás dominios (D-010). Ingresos (`F4-A5`) y Eventos (`F4-C1`) siguen la misma firma. — *Código y pruebas listos (14 nov); se cierra cuando Angel confirme la explicación [núcleo].*
 
 ### Carril C
 

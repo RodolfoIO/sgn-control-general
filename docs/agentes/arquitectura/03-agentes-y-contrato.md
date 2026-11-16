@@ -111,7 +111,7 @@ Reglas:
   3. Si todos devuelven `SIN_DATOS`, el resultado es `SIN_DATOS`.
   4. Si al menos uno devuelve `OK`, se sigue con los que tienen datos, y la respuesta indica qué dominios no tuvieron datos.
 
-## Contrato de `/functions/v1/chat` (borrador a congelar en la Fase 2)
+## Contrato de `/functions/v1/chat` (congelado en la Fase 2)
 
 Petición:
 

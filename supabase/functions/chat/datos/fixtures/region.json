@@ -1,0 +1,17 @@
+{
+  "usuario": "region@sgn.test",
+  "nota": "Cifras del seed (docs/agentes/entorno-local.md): las 3 instalaciones de la Región Norte. PROVISIONAL(F1-C2): patrones por palabra clave.",
+  "reglas": [
+    {
+      "dominio": "inventario",
+      "patron": "1991-01-01",
+      "filas": [],
+      "nota": "Hueco para SIN_DATOS (F5-B4): el seed no tiene bienes ingresados antes de 1991."
+    },
+    { "dominio": "inventario", "patron": "vale", "filas": [{ "total": 78 }] },
+    { "dominio": "inventario", "patron": "bien", "filas": [{ "total": 282 }] },
+    { "dominio": "ingresos", "patron": "ingreso", "filas": [{ "total": 1095 }] },
+    { "dominio": "eventos", "patron": "solicitud|dafa", "filas": [{ "total": 25 }] },
+    { "dominio": "eventos", "patron": "evento", "filas": [{ "total": 70 }] }
+  ]
+}

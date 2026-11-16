@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "seed:generate": "node supabase/seed/generate.mjs"
+    "seed:generate": "node supabase/seed/generate.mjs",
+    "test:functions": "deno test --config supabase/functions/chat/deno.json --allow-env --allow-read supabase/functions/chat",
+    "test:db": "sh docker/test/pgtap.sh",
+    "test:crear-usuario": "sh docker/test/crear-usuario.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

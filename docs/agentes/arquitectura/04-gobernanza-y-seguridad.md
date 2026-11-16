@@ -23,7 +23,9 @@ Defensa en profundidad, en tres capas:
 | RPC `public.agentes_ejecutar_consulta(dominio text, sql text)` (Postgres, carril A) | `SECURITY INVOKER` (corre como el usuario); `SET LOCAL transaction_read_only = on`; `SET LOCAL statement_timeout`; `search_path = agentes`; vuelve a comprobar el dominio; ejecuta el SQL envuelto en `select coalesce(jsonb_agg(t), '[]') from (<sql> limit N) t`, lo que además rompe cualquier intento de varias sentencias |
 | Base de datos | Vistas `agentes.*` con `security_invoker = true` sobre tablas con RLS; `authenticated` solo con `USAGE` en `agentes` y `SELECT` en sus vistas; esquema `agentes` fuera de `PGRST_DB_SCHEMAS` |
 
-El mecanismo exacto de solo lectura se decide en la Fase 4 (decisión D-007 en [../decisiones.md](../decisiones.md)).
+El mecanismo de solo lectura quedó definido en D-007: sin rol nuevo, con RPC
+`SECURITY INVOKER`, transacción de solo lectura y vistas `security_invoker`
+sujetas a RLS (ver [../decisiones.md](../decisiones.md)).
 
 Pruebas obligatorias (ver [11-estrategia-de-pruebas.md](11-estrategia-de-pruebas.md)): el validador rechaza `INSERT`, `UPDATE`, `DELETE`, `DROP`, `TRUNCATE`, múltiples sentencias, comentarios que oculten sentencias, subconsultas hacia vistas de otro dominio o tablas no permitidas, funciones peligrosas y `SELECT ... FOR UPDATE`; la RPC rechaza escrituras aunque el validador se omita (pgTAP).
 

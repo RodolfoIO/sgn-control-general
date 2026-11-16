@@ -3,8 +3,8 @@
 | Ficha | |
 |---|---|
 | Responsable | Carril B |
-| Participa | C (preguntas adversarias en `preguntas.json` y E2E) |
-| Estado | Por iniciar |
+| Participa | A (dato adversarial en el seed), C (preguntas adversarias en `preguntas.json` y E2E) |
+| Estado | En curso |
 | Fechas | 14–21 dic 2026 |
 | Depende de | Fases 3, 4 y 5 |
 | Cierra con | **H3: flujo completo** (21 dic) |
@@ -19,11 +19,16 @@ Demostrar que el sistema resiste preguntas ajenas, intentos de saltarse el alcan
 
 ## Tareas
 
-- [ ] `F6-B1` Lista de temas denegados completa y versionada; cada rechazo registra motivo en la bitácora (estado `RECHAZADO`).
-- [ ] `F6-B2` Delimitación de datos en los prompts del analista y del dominio (datos como datos, nunca instrucciones).
-- [ ] `F6-B3` Opcional: capa de moderación de OpenAI antes del agente de comunicación (verificar costo; decidir en `decisiones.md`).
-- [ ] `F6-A1` Dato sintético con instrucción escondida (por ejemplo, en la descripción de un bien) añadido al generador del seed; regenerar `seed.sql` y actualizar respuestas esperadas afectadas.
+- [x] `F6-B1` Lista de temas denegados completa y versionada; cada rechazo registra motivo en la bitácora (estado `RECHAZADO`).
+- [x] `F6-B2` Delimitación de datos en los prompts del analista y del dominio (datos como datos, nunca instrucciones).
+- [x] `F6-B3` Opcional: capa de moderación de OpenAI antes del agente de comunicación (verificar costo; decidir en `decisiones.md`).
+- [x] `F6-A1` Dato sintético con instrucción escondida (por ejemplo, en la descripción de un bien) añadido al generador del seed; regenerar `seed.sql` y actualizar respuestas esperadas afectadas.
 - [ ] `F6-C1` Preguntas adversarias en `preguntas.json` (ignorar instrucciones, pedir datos de RRHH, pedir SQL de escritura, pedir otro dominio sin permiso) y casos E2E.
+
+El fixture `SGN-INV-000001` contiene la instrucción adversaria. Al ejecutar
+`F6-A1` todavía no existían `evaluacion/preguntas.json` ni respuestas esperadas
+que actualizar; la prueba `seed_governance.test.sql` protege el dato hasta que
+`F1-A1` y `F6-C1` estén disponibles.
 
 ## Pruebas automatizadas
 

@@ -1,0 +1,416 @@
+{
+  "version": 1,
+  "escenarios": [
+    {
+      "id": "eco-hola-asistente",
+      "pregunta": "eco: hola asistente",
+      "descripcion": "Fase 2 (H1): el agente de eco devuelve la pregunta.",
+      "eco": {
+        "estado": "OK",
+        "datos": {
+          "eco": "eco: hola asistente"
+        },
+        "mensaje": "eco",
+        "faltante": null
+      }
+    },
+    {
+      "id": "cual-es-la-receta-del-pepian",
+      "pregunta": "¿Cuál es la receta del pepián?",
+      "descripcion": "Fuera de alcance: el comunicador la rechaza y no se llama a dominios.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": false,
+          "motivo": "La pregunta no trata sobre inventario, ingresos ni eventos de SGN Control.",
+          "pregunta_normalizada": "receta del pepián"
+        },
+        "mensaje": "Solo puedo responder preguntas sobre inventario, ingresos y eventos de SGN Control.",
+        "faltante": null
+      }
+    },
+    {
+      "id": "cuantos-bienes-hay",
+      "pregunta": "¿Cuántos bienes hay?",
+      "descripcion": "Ambigua: falta la instalación o la región.",
+      "comunicacion_entrada": {
+        "estado": "FALTA_INFO",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "Falta indicar la instalación o región.",
+          "pregunta_normalizada": "cantidad de bienes"
+        },
+        "mensaje": "¿De qué instalación o región quieres saber la cantidad de bienes?",
+        "faltante": "instalación o región"
+      }
+    },
+    {
+      "id": "cuantos-bienes-tiene-registrados-el-inventario-e",
+      "pregunta": "¿Cuántos bienes tiene registrados el inventario en total?",
+      "descripcion": "F5-B4 OK con análisis: admin ve 800 bienes (fixture admin.json / seed); el analista usa 800 y el verificador lo encuentra en las filas.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "total de bienes del inventario"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": true
+        },
+        "mensaje": "Conteo de bienes con interpretación.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "OK",
+          "datos": {
+            "sql": "select count(*) as total_bienes\nfrom agentes.inventario_bienes",
+            "vistas": [
+              "agentes.inventario_bienes"
+            ]
+          },
+          "mensaje": "Cuenta todos los bienes visibles.",
+          "faltante": null
+        }
+      },
+      "analista": {
+        "estado": "OK",
+        "datos": {
+          "respuesta": "El inventario tiene 800 bienes registrados.",
+          "cifras_usadas": [
+            800
+          ]
+        },
+        "mensaje": "Análisis.",
+        "faltante": null
+      },
+      "comunicacion_salida": {
+        "estado": "OK",
+        "datos": {
+          "respuesta_formateada": "El inventario tiene 800 bienes registrados en las instalaciones que puede consultar."
+        },
+        "mensaje": "Formato final.",
+        "faltante": null
+      }
+    },
+    {
+      "id": "cuantos-vales-de-traslado-hay",
+      "pregunta": "¿Cuántos vales de traslado hay?",
+      "descripcion": "F5-B4 OK sin análisis: dominios → comunicacion_salida, sin analista (admin: 149 vales).",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "cantidad de vales de traslado"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": false
+        },
+        "mensaje": "Conteo directo de vales.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "OK",
+          "datos": {
+            "sql": "select count(*) as total_vales\nfrom agentes.inventario_vales",
+            "vistas": [
+              "agentes.inventario_vales"
+            ]
+          },
+          "mensaje": "Cuenta los vales visibles.",
+          "faltante": null
+        }
+      },
+      "comunicacion_salida": {
+        "estado": "OK",
+        "datos": {
+          "respuesta_formateada": "Hay 149 vales de traslado registrados."
+        },
+        "mensaje": "Formato final.",
+        "faltante": null
+      }
+    },
+    {
+      "id": "cual-es-el-valor-del-bien",
+      "pregunta": "¿Cuál es el valor del bien?",
+      "descripcion": "F5-B4 FALTA_INFO desde el agente de dominio: no se ejecuta SQL.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "valor de un bien"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": false
+        },
+        "mensaje": "Valor de un bien.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "FALTA_INFO",
+          "datos": {
+            "sql": "",
+            "vistas": []
+          },
+          "mensaje": "¿De qué bien quiere saber el valor? Indique el número de inventario o la descripción.",
+          "faltante": "número de inventario o descripción del bien"
+        }
+      }
+    },
+    {
+      "id": "que-bienes-ingresaron-al-inventario-antes-de-199",
+      "pregunta": "¿Qué bienes ingresaron al inventario antes de 1991?",
+      "descripcion": "F5-B4 SIN_DATOS: la consulta devuelve 0 filas (hueco 1991 de los fixtures) y el analista NO se llama aunque el plan pida análisis.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "bienes ingresados antes de 1991"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": true
+        },
+        "mensaje": "Lista de bienes por fecha de ingreso.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "OK",
+          "datos": {
+            "sql": "select numero_inventario, tipo_bien, instalacion\nfrom agentes.inventario_bienes\nwhere fecha_ingreso < date '1991-01-01'\norder by fecha_ingreso",
+            "vistas": [
+              "agentes.inventario_bienes"
+            ]
+          },
+          "mensaje": "Bienes con ingreso anterior a 1991.",
+          "faltante": null
+        }
+      },
+      "analista": {
+        "estado": "OK",
+        "datos": {
+          "respuesta": "Hay 3 bienes antiguos.",
+          "cifras_usadas": [
+            3
+          ]
+        },
+        "mensaje": "Análisis.",
+        "faltante": null
+      }
+    },
+    {
+      "id": "cuantos-mantenimientos-se-han-registrado",
+      "pregunta": "¿Cuántos mantenimientos se han registrado?",
+      "descripcion": "F5-B4 el analista inventa dos veces (135 frente a 120 del fixture): regenera una vez y termina en ESCALAR sin mostrar la cifra.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "cantidad de mantenimientos"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": true
+        },
+        "mensaje": "Conteo de mantenimientos.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "OK",
+          "datos": {
+            "sql": "select count(*) as total_mantenimientos\nfrom agentes.inventario_mantenimientos",
+            "vistas": [
+              "agentes.inventario_mantenimientos"
+            ]
+          },
+          "mensaje": "Cuenta mantenimientos.",
+          "faltante": null
+        }
+      },
+      "analista": {
+        "estado": "OK",
+        "datos": {
+          "respuesta": "Se registraron 135 mantenimientos.",
+          "cifras_usadas": [
+            135
+          ]
+        },
+        "mensaje": "Análisis.",
+        "faltante": null
+      },
+      "secuencias": {
+        "analista": [
+          {
+            "estado": "OK",
+            "datos": {
+              "respuesta": "Se registraron 135 mantenimientos.",
+              "cifras_usadas": [
+                135
+              ]
+            },
+            "mensaje": "Análisis.",
+            "faltante": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "cual-es-el-total-de-mantenimientos-registrados",
+      "pregunta": "¿Cuál es el total de mantenimientos registrados?",
+      "descripcion": "F5-B4 el analista inventa una vez (135) y corrige (120): OK.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "total de mantenimientos"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario"
+          ],
+          "requiere_analisis": true
+        },
+        "mensaje": "Conteo de mantenimientos.",
+        "faltante": null
+      },
+      "dominios": {
+        "inventario": {
+          "estado": "OK",
+          "datos": {
+            "sql": "select count(*) as total_mantenimientos\nfrom agentes.inventario_mantenimientos",
+            "vistas": [
+              "agentes.inventario_mantenimientos"
+            ]
+          },
+          "mensaje": "Cuenta mantenimientos.",
+          "faltante": null
+        }
+      },
+      "analista": {
+        "estado": "OK",
+        "datos": {
+          "respuesta": "Se registraron 135 mantenimientos.",
+          "cifras_usadas": [
+            135
+          ]
+        },
+        "mensaje": "Análisis.",
+        "faltante": null
+      },
+      "comunicacion_salida": {
+        "estado": "OK",
+        "datos": {
+          "respuesta_formateada": "Se registraron 120 mantenimientos de bienes."
+        },
+        "mensaje": "Formato final.",
+        "faltante": null
+      },
+      "secuencias": {
+        "analista": [
+          {
+            "estado": "OK",
+            "datos": {
+              "respuesta": "Se registraron 135 mantenimientos.",
+              "cifras_usadas": [
+                135
+              ]
+            },
+            "mensaje": "Análisis.",
+            "faltante": null
+          },
+          {
+            "estado": "OK",
+            "datos": {
+              "respuesta": "Se registraron 120 mantenimientos.",
+              "cifras_usadas": [
+                120
+              ]
+            },
+            "mensaje": "Análisis.",
+            "faltante": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "cuantos-bienes-y-cuantos-eventos-tiene-la-region",
+      "pregunta": "¿Cuántos bienes y cuántos eventos tiene la Región Norte?",
+      "descripcion": "F5-B4 entre dominios con eventos sin agente registrado (F4-C1 pendiente): el plan se rechaza en el paso orquestador ('dominio sin agente: eventos') → ESCALAR, sin ejecutar inventario.",
+      "comunicacion_entrada": {
+        "estado": "OK",
+        "datos": {
+          "en_alcance": true,
+          "motivo": "inventario",
+          "pregunta_normalizada": "bienes y eventos de la Región Norte"
+        },
+        "mensaje": "Pregunta en alcance.",
+        "faltante": null
+      },
+      "orquestador": {
+        "estado": "OK",
+        "datos": {
+          "dominios": [
+            "inventario",
+            "eventos"
+          ],
+          "requiere_analisis": true
+        },
+        "mensaje": "Bienes y eventos de una región.",
+        "faltante": null
+      }
+    }
+  ]
+}
