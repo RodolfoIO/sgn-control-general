@@ -456,12 +456,12 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
   const [referenceType, setReferenceType] = useState<ScheduledWorkReferenceType>("requisicion");
   const [referenceValue, setReferenceValue] = useState("");
   const [formKey, setFormKey] = useState(0);
-  const [formFacility, setFormFacility] = useState("");
   const requisitions = requisitionsQuery.data ?? [];
   const requisitionMap = new Map(requisitions.map((requisition) => [requisition.correlativo ?? `${requisition.noGlobal}-${requisition.anio}`, requisition]));
   const vouchers = vouchersQuery.data ?? [];
   const voucherMap = new Map(vouchers.map((voucher) => [voucher.displayKey, voucher]));
   const nationalArea = selectedArea === GESTION_NACIONAL;
+  const selectedFacilityIsActive = selectedFacility !== ALL && selectableFacilities.some((facility) => facility.id === selectedFacility);
   const referenceLoading = referenceType === "requisicion" ? requisitionsQuery.isLoading : vouchersQuery.isLoading;
   const referenceError = referenceType === "requisicion" ? requisitionsQuery.isError : vouchersQuery.isError;
 
@@ -486,8 +486,8 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
     const numeroReferencia = nationalArea
       ? (referenceType === "requisicion" ? requisitionMap.get(referenceValue) && referenceValue : voucherMap.get(referenceValue) && referenceValue) ?? ""
       : String(form.get("numero_referencia") ?? "").trim();
-    if (!formFacility || selectedArea === ALL) {
-      toast.error("Seleccione la instalación y el área responsable.");
+    if (selectedFacility === ALL || selectedArea === ALL) {
+      toast.error("Seleccione una instalación y un área responsable.");
       return;
     }
     if (!descripcion) {
@@ -498,15 +498,15 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
       toast.error(nationalArea && referenceError ? "No se pudo cargar la referencia desde la API." : "Seleccione o ingrese una referencia.");
       return;
     }
-    const facility = selectableFacilities.find((item) => item.id === formFacility);
+    const facility = selectableFacilities.find((item) => item.id === selectedFacility);
     if (!facility) {
-      toast.error("Seleccione una instalación activa.");
+      toast.error("Seleccione una instalación activa para programar un trabajo.");
       return;
     }
     const added = await onAdd({
       id: null,
       region: facility.region || "Sin región",
-      instalacion_id: formFacility,
+      instalacion_id: selectedFacility,
       descripcion,
       area_responsable: selectedArea as ScheduledWorkArea,
       supervisor_id: supervisorId === NO_SUPERVISOR ? null : supervisorId,
@@ -516,7 +516,6 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
     if (added) {
       setSupervisorId(NO_SUPERVISOR);
       setReferenceValue("");
-      setFormFacility("");
       setFormKey((value) => value + 1);
     }
   };
@@ -532,24 +531,19 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
               <SelectContent><SelectItem value={ALL}>Todas las regiones</SelectItem>{regions.map((region) => <SelectItem key={region} value={region}>{regionLabel(region)}</SelectItem>)}</SelectContent>
             </Select>
           </Filter>
-          <Filter label="Instalación · filtra la tabla">
+          <Filter label="Instalación">
             <Select value={selectedFacility} onValueChange={onFacilityChange}>
-              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona instalación" /></SelectTrigger>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Seleccione una instalación" /></SelectTrigger>
               <SelectContent><SelectItem value={ALL}>Todas las instalaciones</SelectItem>{regionFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}</SelectContent>
             </Select>
           </Filter>
-          <Filter label="Área responsable · filtra la tabla">
+          <Filter label="Área responsable">
             <Select value={selectedArea} onValueChange={(value) => { onAreaChange(value); setReferenceType(value === GESTION_NACIONAL ? "requisicion" : "texto"); setReferenceValue(""); }}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona área" /></SelectTrigger>
               <SelectContent><SelectItem value={ALL}>Todas las áreas</SelectItem>{AREAS.map((area) => <SelectItem key={area} value={area}>{area}</SelectItem>)}</SelectContent>
             </Select>
           </Filter>
-          <Field label="Instalación a programar">
-            <Select value={formFacility} onValueChange={setFormFacility}>
-              <SelectTrigger className="w-full"><SelectValue placeholder="Selecciona instalación activa" /></SelectTrigger>
-              <SelectContent>{selectableFacilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion} · {facility.region || "Sin región"}</SelectItem>)}</SelectContent>
-            </Select>
-          </Field>
+          {selectedFacility !== ALL && !selectedFacilityIsActive && <p className="text-sm text-destructive sm:col-span-2 lg:col-span-3">Seleccione una instalación activa para programar un trabajo.</p>}
           <Field label="Supervisor (opcional)">
             <Select value={supervisorId} onValueChange={setSupervisorId}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Sin supervisor" /></SelectTrigger>
@@ -573,7 +567,7 @@ const NewScheduledWorkForm = ({ regions, regionFacilities, selectableFacilities,
           </> : <Field label="Número de requisición o vale"><Input name="numero_referencia" maxLength={180} required placeholder="Escribe el número de referencia" /></Field>}
         </div>
         <Field label="Descripción del trabajo"><Textarea name="descripcion" maxLength={3000} rows={3} required placeholder="Describe el trabajo programado" /></Field>
-        <div className="flex justify-end"><Button type="submit" disabled={isPending || !formFacility || selectedArea === ALL || (nationalArea && referenceLoading)}><Plus className="h-4 w-4" />{isPending ? "Agregando…" : "Agregar"}</Button></div>
+        <div className="flex justify-end"><Button type="submit" disabled={isPending || !selectedFacilityIsActive || selectedArea === ALL || (nationalArea && referenceLoading)}><Plus className="h-4 w-4" />{isPending ? "Agregando…" : "Agregar"}</Button></div>
       </form>
     </CardContent>
   </Card>;
