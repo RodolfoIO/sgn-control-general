@@ -5,16 +5,25 @@ import type {
 import type { RequisitionResponse } from "@/interfaces/requisition.response";
 import { parseCurrency } from "./parseCurrency";
 import type { EstadoRequisiciones } from "@/interfaces/budgetInfo.interface";
+import { normalizeWhitespace } from "./normalizeWhitespace";
 
 export function requisitionParse(
   requisitionRes: RequisitionResponse[],
   estados: EstadoRequisiciones[],
 ): Requisition[] {
+  const estadoGeneralByPedido = new Map(
+    estados.map((estado) => [
+      normalizeWhitespace(estado.estado_pedido),
+      normalizeWhitespace(estado.estado_general),
+    ]),
+  );
+
   const grouped = requisitionRes.reduce<Record<string, Requisition>>(
     (acc, item) => {
       const correlativo = item.Correlativo
         ? `${item.Correlativo}-${item.Año}`
         : `${item.No_Global}-${item.Año}`;
+      const estadoPedido = normalizeWhitespace(item.Estado_Pedido);
 
       const costoEstimado = parseCurrency(item.Total_Costo_Estimado);
 
@@ -54,7 +63,7 @@ export function requisitionParse(
 
           solicitante: item.Solicitante,
           aprobadoPor: item.Subgerente,
-          estadoPedido: item.Estado_Pedido.trim(),
+          estadoPedido,
 
           fechaRequisicion: new Date(item.Fecha_Requisicion),
           fechaIngresoACompras: item.fecha_ingreso_compras
@@ -71,9 +80,7 @@ export function requisitionParse(
           items: [],
           totalEstimado: 0,
           totalReal: 0,
-          estadoGeneral: estados.find(
-            (e) => e.estado_pedido.trim() === item.Estado_Pedido.trim(),
-          )?.estado_general ?? "Desconocido",
+          estadoGeneral: estadoGeneralByPedido.get(estadoPedido) ?? "Desconocido",
         };
       }
 
