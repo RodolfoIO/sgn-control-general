@@ -7,6 +7,7 @@ import {
   changeElementTypeStatus,
   changeFacilityAreaStatus,
   fetchAreaCatalogs,
+  fetchFacilityAreaSummary,
   fetchFacilityAreas,
   saveAreaElement,
   saveAreaType,
@@ -29,6 +30,13 @@ export const useFacilityAreasQuery = (instalacionId: string) =>
     queryKey: [...AREA_KEY, instalacionId],
     queryFn: () => fetchFacilityAreas(instalacionId),
     enabled: Boolean(instalacionId),
+    staleTime: 1000 * 60 * 5,
+  });
+
+export const useFacilityAreaSummaryQuery = () =>
+  useQuery({
+    queryKey: [...AREA_KEY, "summary"],
+    queryFn: fetchFacilityAreaSummary,
     staleTime: 1000 * 60 * 5,
   });
 

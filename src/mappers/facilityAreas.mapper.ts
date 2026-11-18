@@ -3,12 +3,14 @@ import type {
   AreaElementResponse,
   AreaElementTotalResponse,
   AreaManagementResponse,
+  FacilityAreaSummaryResponse,
 } from "@/interfaces/facilityAreas.response";
 import type {
   AreaCatalogs,
   AreaElement,
   ArchitecturalApplication,
   FacilityArea,
+  FacilityAreaSummarySource,
 } from "@/interfaces/facilityAreas.interface";
 
 const nullableText = (value: string | null | undefined) => {
@@ -103,6 +105,16 @@ export const mapFacilityAreaResponse = (
   cantidad_elementos_activos: toNumber(response.cantidad_elementos_activos),
   potencia_total_watts: toNumber(response.potencia_total_watts),
   superficie_total_m2: toNumber(response.superficie_total_m2),
+});
+
+export const mapFacilityAreaSummaryResponse = (
+  response: FacilityAreaSummaryResponse,
+): FacilityAreaSummarySource => ({
+  instalacion_id: response.instalacion_id,
+  area_padre_id: response.area_padre_id,
+  tipo_area_id: response.tipo_area_id,
+  es_activo: response.es_activo ?? true,
+  deporte_ids: (response.deportes ?? []).map((sport) => sport.id),
 });
 
 export const mapAreaCatalogResponse = (

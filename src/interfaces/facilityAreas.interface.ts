@@ -63,6 +63,39 @@ export interface FacilityArea {
   superficie_total_m2: number;
 }
 
+export interface FacilityAreaSummarySource {
+  instalacion_id: string;
+  area_padre_id: string | null;
+  tipo_area_id: string;
+  es_activo: boolean;
+  deporte_ids: number[];
+}
+
+export interface FacilityAreaSummaryRow {
+  instalacion_id: string;
+  instalacion_nombre: string;
+  instalacion_es_activo: boolean;
+  region: string | null;
+  total_areas: number;
+  areas_activas: number;
+  areas_principales: number;
+  subareas: number;
+  tipos_area_distintos: number;
+  deportes_distintos: number;
+}
+
+export interface FacilityAreaRegionSummary {
+  region: string;
+  instalaciones: number;
+  total_areas: number;
+  areas_activas: number;
+  areas_principales: number;
+  subareas: number;
+  tipos_area_distintos: number;
+  deportes_distintos: number;
+  filas: FacilityAreaSummaryRow[];
+}
+
 export interface AreaElementTotal {
   categoria_id: string;
   categoria: string;

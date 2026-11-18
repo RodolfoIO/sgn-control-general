@@ -61,6 +61,14 @@ export interface AreaManagementResponse {
   superficie_total_m2: number | string | null;
 }
 
+export interface FacilityAreaSummaryResponse {
+  instalacion_id: string;
+  area_padre_id: string | null;
+  tipo_area_id: string;
+  es_activo: boolean | null;
+  deportes: AreaSportResponse[] | null;
+}
+
 export interface AreaElementTotalResponse {
   categoria_id: string;
   categoria: string;

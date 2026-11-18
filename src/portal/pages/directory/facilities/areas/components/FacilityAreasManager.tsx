@@ -8,8 +8,10 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
+  Table2,
   Tags,
 } from "lucide-react";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -80,8 +82,11 @@ const formatNumber = (value: number, maximumFractionDigits = 2) =>
 
 export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManagerProps) => {
   const catalogsQuery = useAreaCatalogsQuery();
+  const [searchParams] = useSearchParams();
   const catalogs = catalogsQuery.data ?? EMPTY_CATALOGS;
-  const [selectedInstallationId, setSelectedInstallationId] = useState("");
+  const [selectedInstallationId, setSelectedInstallationId] = useState(
+    () => searchParams.get("instalacion") ?? "",
+  );
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -102,7 +107,12 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
   const [areaStatusTarget, setAreaStatusTarget] = useState<FacilityArea | null>(null);
   const [elementStatusTarget, setElementStatusTarget] = useState<AreaElement | null>(null);
 
-  const effectiveInstallationId = selectedInstallationId
+  const availableInstallationId = catalogs.instalaciones.some(
+    (installation) => installation.id === selectedInstallationId,
+  )
+    ? selectedInstallationId
+    : "";
+  const effectiveInstallationId = availableInstallationId
     || catalogs.instalaciones.find((installation) => installation.es_activo)?.id
     || catalogs.instalaciones[0]?.id
     || "";
@@ -266,6 +276,11 @@ export const FacilityAreasManager = ({ canEdit, canDelete }: FacilityAreasManage
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link to="/home/directorio/instalaciones/areas/resumen">
+              <Table2 className="size-4" /> Resumen por región
+            </Link>
+          </Button>
           <Button type="button" variant="outline" onClick={() => setAreaTypeDialogOpen(true)}>
             <Tags className="size-4" /> Tipos de área
           </Button>

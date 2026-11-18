@@ -1,6 +1,7 @@
 import type {
   AreaCatalogResponse,
   AreaManagementResponse,
+  FacilityAreaSummaryResponse,
 } from "@/interfaces/facilityAreas.response";
 import type {
   AreaCatalogs,
@@ -10,10 +11,12 @@ import type {
   ElementTypeInput,
   FacilityArea,
   FacilityAreaInput,
+  FacilityAreaSummarySource,
 } from "@/interfaces/facilityAreas.interface";
 import {
   mapAreaCatalogResponse,
   mapFacilityAreaResponse,
+  mapFacilityAreaSummaryResponse,
 } from "@/mappers/facilityAreas.mapper";
 import { supabase } from "@/supabase/client";
 
@@ -29,6 +32,22 @@ export const fetchFacilityAreas = async (
   if (error) throw error;
 
   return ((data ?? []) as AreaManagementResponse[]).map(mapFacilityAreaResponse);
+};
+
+export const fetchFacilityAreaSummary = async (): Promise<
+  FacilityAreaSummarySource[]
+> => {
+  const { data, error } = await supabase
+    .from("vw_areas_gestion")
+    .select(
+      "instalacion_id, area_padre_id, tipo_area_id, es_activo, deportes",
+    );
+
+  if (error) throw error;
+
+  return ((data ?? []) as FacilityAreaSummaryResponse[]).map(
+    mapFacilityAreaSummaryResponse,
+  );
 };
 
 export const fetchAreaCatalogs = async (): Promise<AreaCatalogs> => {
