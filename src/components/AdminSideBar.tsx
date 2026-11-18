@@ -69,7 +69,8 @@ const menuGroups: MenuGroup[] = [
     { name: "directorio de colaboradores", title: "Colaboradores", url: "/home/directorio/colaboradores", icon: UsersIcon, requiresPermission: false },
   ] },
   { title: "Presupuesto", items: [
-    { name: "estado de cuenta", title: "Estado de cuenta", url: "/home/presupuesto", icon: ChartAreaIcon },
+    { name: PAGE_PERMISSIONS.budgetAccount, title: "Estado de cuenta", url: "/home/presupuesto", icon: ChartAreaIcon },
+    { name: PAGE_PERMISSIONS.budgetAccount, title: "Datos presupuestarios", url: "/home/presupuesto/datos", icon: Database },
   ] },
   { title: "Personal", items: [
     { name: "colaboradores", title: "Colaboradores", url: "/home/personal/colaboradores", icon: UsersIcon },

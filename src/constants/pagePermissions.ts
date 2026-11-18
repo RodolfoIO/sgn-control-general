@@ -1,4 +1,5 @@
 export const PAGE_PERMISSIONS = {
+  budgetAccount: "estado de cuenta",
   jobTitles: "puestos",
   personalReports: "reportes de personal",
   maintenanceReports: "reportes manuales mantenimiento funcional",
