@@ -72,6 +72,7 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Presupuesto", items: [
     { name: PAGE_PERMISSIONS.budgetAccount, title: "Estado de cuenta", url: "/home/presupuesto", icon: ChartAreaIcon },
+    { name: PAGE_PERMISSIONS.budgetActionDocuments, title: "Documentos por acción", url: "/home/presupuesto/acciones", icon: Table2, requiresExplicitPermission: true },
     { name: PAGE_PERMISSIONS.budgetAccount, title: "Datos presupuestarios", url: "/home/presupuesto/datos", icon: Database },
   ] },
   { title: "Personal", items: [

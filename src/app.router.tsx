@@ -6,6 +6,7 @@ import { HomePage } from "./portal/pages/home/HomePage";
 import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 import { BudgetPage } from "./portal/pages/budget/BudgetPage";
 import BudgetDataPage from "./portal/pages/budget/BudgetDataPage";
+import BudgetActionDocumentsPage from "./portal/pages/budget/BudgetActionDocumentsPage";
 import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import UserManagementPage from "./auth/register/page/UserManagementPage";
@@ -69,6 +70,7 @@ export const appRouter = createHashRouter([
       { path: "directorio/instalaciones/areas/resumen", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityAreaManagement}><FacilityAreaSummaryPage /></PermissionRoute> },
       { path: "directorio/colaboradores", element: <CollaboratorsDirectoryPage /> },
       { path: "presupuesto", element: <BudgetPage /> },
+      { path: "presupuesto/acciones", element: <PermissionRoute page={PAGE_PERMISSIONS.budgetActionDocuments}><BudgetActionDocumentsPage /></PermissionRoute> },
       { path: "presupuesto/datos", element: <PermissionRoute page={PAGE_PERMISSIONS.budgetAccount}><BudgetDataPage /></PermissionRoute> },
       {
         path: "manuales", element: <ManualsPage />, children: [
