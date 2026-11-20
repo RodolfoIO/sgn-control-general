@@ -1,6 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { fetchBudgetDocumentCatalogs } from "@/api/budget.api";
 import { fetchGastos } from "@/api/gastos.api";
 import { fetchRequisiciones } from "@/api/requisiciones.api";
 import { fetchVales } from "@/api/vales.api";
@@ -28,6 +29,7 @@ export const useBudgetActionDocumentsQuery = (enabled = true) => {
     valesQuery,
     gastosQuery,
     viaticosQuery,
+    catalogsQuery,
   ] = useQueries({
     queries: [
       {
@@ -54,18 +56,28 @@ export const useBudgetActionDocumentsQuery = (enabled = true) => {
         enabled,
         staleTime: 1000 * 60 * 5,
       },
+      {
+        queryKey: ["budget", "document-catalogs"],
+        queryFn: fetchBudgetDocumentCatalogs,
+        enabled,
+        staleTime: 1000 * 60 * 5,
+      },
     ],
   });
 
   const data = useMemo(
     () =>
-      mapBudgetActionDocuments({
-        requisiciones: requisicionesQuery.data ?? [],
-        vales: valesQuery.data ?? [],
-        gastos: gastosQuery.data ?? [],
-        viaticos: viaticosQuery.data ?? [],
-      }),
+      mapBudgetActionDocuments(
+        {
+          requisiciones: requisicionesQuery.data ?? [],
+          vales: valesQuery.data ?? [],
+          gastos: gastosQuery.data ?? [],
+          viaticos: viaticosQuery.data ?? [],
+        },
+        catalogsQuery.data,
+      ),
     [
+      catalogsQuery.data,
       gastosQuery.data,
       requisicionesQuery.data,
       valesQuery.data,
@@ -112,12 +124,18 @@ export const useBudgetActionDocumentsQuery = (enabled = true) => {
       valesQuery.refetch(),
       gastosQuery.refetch(),
       viaticosQuery.refetch(),
+      catalogsQuery.refetch(),
     ]);
   };
 
   return {
     data,
     sourceErrors,
+    catalogError: catalogsQuery.isError
+      ? getErrorMessage(catalogsQuery.error)
+      : null,
+    isCatalogLoading: catalogsQuery.isLoading,
+    hasGeneralStatuses: Boolean(catalogsQuery.data),
     isLoading:
       requisicionesQuery.isLoading ||
       valesQuery.isLoading ||
@@ -127,7 +145,8 @@ export const useBudgetActionDocumentsQuery = (enabled = true) => {
       requisicionesQuery.isFetching ||
       valesQuery.isFetching ||
       gastosQuery.isFetching ||
-      viaticosQuery.isFetching,
+      viaticosQuery.isFetching ||
+      catalogsQuery.isFetching,
     refetchAll,
   };
 };

@@ -3,6 +3,7 @@ import type {
   BudgetRecord,
   SaveBudgetRecordVariables,
 } from "@/interfaces/budgetInfo.response";
+import type { BudgetActionDocumentCatalogs } from "@/interfaces/budgetActionDocument.interface";
 import { supabase } from "@/supabase/client";
 
 export const fetchBudget = async (): Promise<BudgetInfoResponse> => {
@@ -14,6 +15,19 @@ export const fetchBudget = async (): Promise<BudgetInfoResponse> => {
 
   return data as BudgetInfoResponse;
 };
+
+export const fetchBudgetDocumentCatalogs =
+  async (): Promise<BudgetActionDocumentCatalogs> => {
+    const { data, error } = await supabase.rpc(
+      "presupuesto_documentos_catalogos",
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    return data as BudgetActionDocumentCatalogs;
+  };
 
 export const saveBudgetRecord = async ({
   tipo,

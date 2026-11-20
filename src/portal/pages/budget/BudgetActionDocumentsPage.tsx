@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Eye,
   RefreshCw,
   Search,
   Table2,
@@ -40,10 +41,12 @@ import type {
 } from "@/interfaces/budgetActionDocument.interface";
 import { useBudgetActionDocumentsQuery } from "@/queries/budget/useBudgetActionDocumentsQuery";
 import { useAuthStore } from "@/store/auth.store";
+import { BudgetActionDocumentDetailDialog } from "./components/BudgetActionDocumentDetailDialog";
 
 const PAGE_SIZE = 25;
 const ALL_ACTIONS = "__todas_las_acciones__";
 const ALL_STATUSES = "__todos_los_estados__";
+const ALL_GENERAL_STATUSES = "__todos_los_estados_generales__";
 const ALL_DOCUMENT_TYPES = "__todos_los_tipos__";
 
 const TYPE_LABELS: Record<BudgetActionDocumentType, string> = {
@@ -71,6 +74,7 @@ const matchesSearch = (document: BudgetActionDocument, search: string) => {
       document.action,
       document.justification,
       document.status,
+      document.generalStatus,
       document.year,
     ].join(" "),
   ).includes(term);
@@ -86,9 +90,14 @@ const BudgetActionDocumentsPage = () => {
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [selectedAction, setSelectedAction] = useState(ALL_ACTIONS);
   const [selectedStatus, setSelectedStatus] = useState(ALL_STATUSES);
+  const [selectedGeneralStatus, setSelectedGeneralStatus] = useState(
+    ALL_GENERAL_STATUSES,
+  );
   const [selectedType, setSelectedType] = useState(ALL_DOCUMENT_TYPES);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [selectedDocument, setSelectedDocument] =
+    useState<BudgetActionDocument | null>(null);
 
   const years = useMemo(
     () =>
@@ -153,15 +162,40 @@ const BudgetActionDocumentsPage = () => {
       ? selectedStatus
       : ALL_STATUSES;
 
+  const generalStatusOptions = useMemo(
+    () =>
+      [
+        ...new Set(
+          actionDocuments
+            .map((document) => document.generalStatus)
+            .filter((status): status is string => Boolean(status)),
+        ),
+      ].sort((left, right) => left.localeCompare(right, "es")),
+    [actionDocuments],
+  );
+
+  const selectedGeneralStatusValue =
+    selectedGeneralStatus === ALL_GENERAL_STATUSES ||
+    generalStatusOptions.includes(selectedGeneralStatus)
+      ? selectedGeneralStatus
+      : ALL_GENERAL_STATUSES;
+
   const documentsBeforeTypeFilter = useMemo(
     () =>
       actionDocuments.filter(
         (document) =>
           (selectedStatusValue === ALL_STATUSES ||
             document.status === selectedStatusValue) &&
+          (selectedGeneralStatusValue === ALL_GENERAL_STATUSES ||
+            document.generalStatus === selectedGeneralStatusValue) &&
           matchesSearch(document, search),
       ),
-    [actionDocuments, search, selectedStatusValue],
+    [
+      actionDocuments,
+      search,
+      selectedGeneralStatusValue,
+      selectedStatusValue,
+    ],
   );
 
   const typeCounts = useMemo(
@@ -211,12 +245,14 @@ const BudgetActionDocumentsPage = () => {
     setSelectedYear(Number(value));
     setSelectedAction(ALL_ACTIONS);
     setSelectedStatus(ALL_STATUSES);
+    setSelectedGeneralStatus(ALL_GENERAL_STATUSES);
     setPage(0);
   };
 
   const handleActionChange = (value: string) => {
     setSelectedAction(value);
     setSelectedStatus(ALL_STATUSES);
+    setSelectedGeneralStatus(ALL_GENERAL_STATUSES);
     setPage(0);
   };
 
@@ -225,8 +261,14 @@ const BudgetActionDocumentsPage = () => {
     setPage(0);
   };
 
+  const handleGeneralStatusChange = (value: string) => {
+    setSelectedGeneralStatus(value);
+    setPage(0);
+  };
+
   const handleTypeChange = (value: string) => {
     setSelectedType(value);
+    setSelectedGeneralStatus(ALL_GENERAL_STATUSES);
     setPage(0);
   };
 
@@ -302,7 +344,7 @@ const BudgetActionDocumentsPage = () => {
       )}
 
       <Card className="gap-4 py-5">
-        <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(260px,1fr)_220px_minmax(280px,1fr)_230px]">
+        <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_180px_minmax(260px,1fr)_190px_190px]">
           <div className="space-y-2">
             <label
               className="text-sm font-medium"
@@ -402,6 +444,51 @@ const BudgetActionDocumentsPage = () => {
               </SelectContent>
             </Select>
           </div>
+
+          <div className="space-y-2">
+            <label
+              className="text-sm font-medium"
+              htmlFor="budget-action-general-status"
+            >
+              Estado general
+            </label>
+            <Select
+              disabled={
+                !query.hasGeneralStatuses ||
+                generalStatusOptions.length === 0
+              }
+              onValueChange={handleGeneralStatusChange}
+              value={selectedGeneralStatusValue}
+            >
+              <SelectTrigger
+                className="w-full"
+                id="budget-action-general-status"
+              >
+                <SelectValue
+                  placeholder={
+                    query.isCatalogLoading
+                      ? "Cargando estados..."
+                      : "Sin estados disponibles"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_GENERAL_STATUSES}>
+                  Todos los estados generales
+                </SelectItem>
+                {generalStatusOptions.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    <span className="line-clamp-1">{status}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {query.catalogError && (
+              <p className="text-xs text-amber-700">
+                Los estados generales no están disponibles.
+              </p>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -461,7 +548,7 @@ const BudgetActionDocumentsPage = () => {
           </p>
         </CardHeader>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1180px] text-sm">
+          <table className="w-full min-w-[1380px] text-sm">
             <thead className="bg-muted/60 text-left">
               <tr>
                 <TableHeading className="w-32">Tipo</TableHeading>
@@ -479,6 +566,8 @@ const BudgetActionDocumentsPage = () => {
                   Monto real
                 </TableHeading>
                 <TableHeading className="w-48">Estado</TableHeading>
+                <TableHeading className="w-48">Estado general</TableHeading>
+                <TableHeading className="w-28 text-right">Acciones</TableHeading>
               </tr>
             </thead>
             <tbody>
@@ -486,7 +575,7 @@ const BudgetActionDocumentsPage = () => {
                 <tr>
                   <td
                     className="px-6 py-14 text-center text-muted-foreground"
-                    colSpan={7}
+                    colSpan={9}
                   >
                     {query.sourceErrors.length > 0
                       ? "No hay datos disponibles con los conjuntos que pudieron cargarse."
@@ -547,6 +636,28 @@ const BudgetActionDocumentsPage = () => {
                         {document.status}
                       </Badge>
                     </td>
+                    <td className="px-4 py-3">
+                      <span className="text-sm">
+                        {document.generalStatus ??
+                          (document.type === "gasto"
+                            ? "No aplica"
+                            : query.hasGeneralStatuses
+                              ? "Sin asignar"
+                              : "No disponible")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button
+                        aria-label={`Ver detalle de ${TYPE_LABELS[document.type]} ${document.documentNumber}`}
+                        onClick={() => setSelectedDocument(document)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <Eye />
+                        Ver detalle
+                      </Button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -593,6 +704,15 @@ const BudgetActionDocumentsPage = () => {
           </div>
         </div>
       </Card>
+
+      <BudgetActionDocumentDetailDialog
+        document={selectedDocument}
+        generalStatusAvailable={query.hasGeneralStatuses}
+        onOpenChange={(open) => {
+          if (!open) setSelectedDocument(null);
+        }}
+        open={Boolean(selectedDocument)}
+      />
     </main>
   );
 };
