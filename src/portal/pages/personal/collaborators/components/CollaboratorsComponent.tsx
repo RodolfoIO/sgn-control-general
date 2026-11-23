@@ -26,11 +26,13 @@ import { ButtonGroup } from "@/components/ui/button-group";
 
 interface Props {
   canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-const CollaboratorsComponent = ({ canEdit }: Props) => {
+const CollaboratorsComponent = ({ canEdit, canDelete }: Props) => {
   const user = useAuthStore((state) => state.user);
   const [search, setSearch] = useState("");
+  const canManageUnassigned = Boolean(canEdit || canDelete);
 
   const [statusFilter, setStatusFilter] = useState<
     "all" | "active" | "inactive"
@@ -58,8 +60,11 @@ const CollaboratorsComponent = ({ canEdit }: Props) => {
   const isLoading = isCollaboratorsLoading || isFacilitiesLoading;
 
   const filteredData = data?.filter((collaborator) => {
+    const isUnassigned = !collaborator.instalacion_id;
     // Solo mostrar colaboradores de las instalaciones permitidas para el usuario.
-    const matchesFacility = availableFacilityIds.has(collaborator.instalacion_id);
+    const matchesFacility = isUnassigned
+      ? canManageUnassigned
+      : availableFacilityIds.has(collaborator.instalacion_id);
     const matchesRegionalVisibility = canUserViewRegionalCollaborator(
       collaborator,
       user,

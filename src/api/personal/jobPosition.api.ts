@@ -3,7 +3,11 @@ import type {
   JobPositionUpdate,
   Renglon,
 } from "@/interfaces/personal/jobPosition";
-import type { ColaboradorPlaza, ColaboradorPlazaDetalle } from "@/interfaces/personal/jobPositionEmpoyee";
+import type {
+  ColaboradorPlaza,
+  ColaboradorPlazaDetalle,
+  PlazaDisponibleFecha,
+} from "@/interfaces/personal/jobPositionEmpoyee";
 import { supabase } from "@/supabase/client";
 
 export const getJobPosition = async (
@@ -41,6 +45,27 @@ export const getAllJobPositions = async (): Promise<
   }
 
   return data as ColaboradorPlazaDetalle[];
+};
+
+export const getAvailableJobPositions = async (
+  instalacion: string,
+  fecha: string,
+): Promise<PlazaDisponibleFecha[]> => {
+  if (!instalacion) return [];
+
+  const { data, error } = await supabase
+    .schema("rrhh")
+    .rpc("plazas_disponibles_en_fecha", {
+      p_instalacion_id: instalacion,
+      p_fecha: fecha || null,
+    });
+
+  if (error) {
+    console.error("Error fetching available job positions:", error);
+    throw error;
+  }
+
+  return (data ?? []) as PlazaDisponibleFecha[];
 };
 
 export const getRenglones = async (): Promise<
@@ -112,17 +137,20 @@ export const updateJobPosition = async (
   }
 };
 
-export const createJobPositionEmployee = async ({plaza_id, colaborador_id, fecha_inicio, renglon_id}: Omit<ColaboradorPlaza, "id">): Promise<ColaboradorPlaza> => {
+export const createJobPositionEmployee = async ({
+  plaza_id,
+  colaborador_id,
+  fecha_inicio,
+  renglon_id,
+}: Omit<ColaboradorPlaza, "id">): Promise<ColaboradorPlaza> => {
   const { data, error } = await supabase
     .schema("rrhh")
-    .from("colaborador_plaza")
-    .insert({
-      plaza_id,
-      colaborador_id,
-      fecha_inicio,
-      renglon_id,
+    .rpc("asignar_plaza_colaborador", {
+      p_colaborador_id: colaborador_id,
+      p_plaza_id: plaza_id,
+      p_renglon_id: renglon_id,
+      p_fecha_inicio: fecha_inicio,
     })
-    .select()
     .single();
 
   if (error) {

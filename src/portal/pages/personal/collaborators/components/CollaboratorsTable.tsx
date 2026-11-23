@@ -26,10 +26,12 @@ const columns = [
     footer: (info) => info.column.id,
   }),
   columnHelper.accessor("puesto", {
+    cell: (info) => info.getValue() ?? "Sin asignar",
     header: () => <span>Puesto</span>,
     footer: (info) => info.column.id,
   }),
   columnHelper.accessor("instalacion", {
+    cell: (info) => info.getValue() ?? "Sin asignar",
     header: () => <span>Instalacion</span>,
     footer: (info) => info.column.id,
   }),

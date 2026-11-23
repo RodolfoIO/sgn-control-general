@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   useAddJobPositionMutation,
+  useAvailableJobPositionsQuery,
   useDeactivateJobPositionMutation,
   useJobPositionEmployeeMutation,
   useJobPositionQuery,
@@ -46,6 +47,9 @@ import type {
 } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toast } from "sonner";
 import { Pencil, Trash2 } from "lucide-react";
+import { getErrorMessage } from "@/lib/getErrorMessage";
+import { useAuthStore } from "@/store/auth.store";
+import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
 
 type CreatePositionFormProps = {
   canDelete: boolean;
@@ -56,6 +60,7 @@ export function CreatePositionForm({
   canDelete,
   canEdit,
 }: CreatePositionFormProps) {
+  const user = useAuthStore((state) => state.user);
   const [instalacion, setInstalacion] = useState("");
   const [puesto, setPuesto] = useState("");
   const [esRegional, setEsRegional] = useState(false);
@@ -73,11 +78,19 @@ export function CreatePositionForm({
   const [esRegionalEditada, setEsRegionalEditada] = useState(false);
 
   
-  const { data: instalaciones = [] } = useActiveFacilitiesQuery();
+  const { data: activeFacilities = [] } = useActiveFacilitiesQuery();
+  const instalaciones = useMemo(
+    () => getFacilitiesAvailableToUser(activeFacilities, user),
+    [activeFacilities, user],
+  );
 
   const { data: puestos = [] } = useJobTitleQuery();
 
   const { data: plazas = [] } = useJobPositionQuery(instalacion);
+  const { data: plazasDisponibles = [] } = useAvailableJobPositionsQuery(
+    instalacion,
+    fechaInicio,
+  );
 
   const { data: colaboradores = [] } = useCollaboratorsQuery();
 
@@ -94,6 +107,7 @@ export function CreatePositionForm({
   const [plazaSeleccionada, setPlazaSeleccionada] =
     useState<ColaboradorPlazaDetalle | null>(null);
   const [colaboradorSeleccionado, setColaboradorSeleccionado] = useState("");
+  const canAssign = canEdit || canDelete;
 
   const instalacionNombre =
     instalaciones.find((i) => i.id === instalacion)?.nombre_instalacion || "";
@@ -131,13 +145,13 @@ export function CreatePositionForm({
   };
 
   const handlePlazaClick = (plaza: ColaboradorPlazaDetalle) => {
-    if (plaza.nombres) return;
+    if (!canAssign) return;
     setPlazaSeleccionada(plaza);
     setColaboradorSeleccionado("");
     setModalOpen(true);
   };
 
-  const handleAsignarColaborador = () => {
+  const handleAsignarColaborador = async () => {
     if (!plazaSeleccionada || !colaboradorSeleccionado) return;
     const payload: Omit<ColaboradorPlaza, "id"> = {
       plaza_id: plazaSeleccionada.id,
@@ -146,15 +160,22 @@ export function CreatePositionForm({
       renglon_id: renglonSeleccionado,
     };
 
-    jobPositionEmployeeMutation.mutate(payload);
-
-    setModalOpen(false);
-    setPlazaSeleccionada(null);
-    setColaboradorSeleccionado("");
-    setRenglonSeleccionado("");
-    setFechaInicio("");
+    try {
+      await jobPositionEmployeeMutation.mutateAsync(payload);
+      setModalOpen(false);
+      setPlazaSeleccionada(null);
+      setColaboradorSeleccionado("");
+      setRenglonSeleccionado("");
+      setFechaInicio("");
+      toast.success("La plaza fue asignada y el historial quedó actualizado.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "No fue posible asignar la plaza."));
+    }
   };
   const isFormValid = puesto && plazaJefe && parseInt(cantidad) > 0;
+  const disponibilidadPlazaSeleccionada = plazasDisponibles.find(
+    (plaza) => plaza.id === plazaSeleccionada?.id,
+  );
 
   const handleDesactivarPlaza = async () => {
     if (!canDelete || !plazaParaDesactivar) return;
@@ -332,7 +353,8 @@ export function CreatePositionForm({
                 </span>
               </div>
               <CardDescription>
-                Seleccione una plaza vacante para asignar un colaborador.
+                Seleccione una plaza y una fecha para asignar o transferir un
+                colaborador.
                 {canEdit && " Use el lápiz para editar su información."}
               </CardDescription>
             </CardHeader>
@@ -347,7 +369,7 @@ export function CreatePositionForm({
                       <button
                         type="button"
                         onClick={() => handlePlazaClick(plaza)}
-                        className={`flex min-w-0 flex-1 items-center justify-between p-1 text-left ${plaza.nombres ? "cursor-default" : "cursor-pointer"}`}
+                        className={`flex min-w-0 flex-1 items-center justify-between p-1 text-left ${canAssign ? "cursor-pointer" : "cursor-default"}`}
                       >
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <span className="truncate text-sm font-medium">
@@ -359,6 +381,9 @@ export function CreatePositionForm({
                             {plaza.nombres
                               ? `${plaza.nombres} ${plaza.apellidos ? plaza.apellidos : ""}`
                               : "Vacante"}
+                            {plaza.proxima_fecha_inicio
+                              ? ` · Programada: ${plaza.proximo_nombres ?? ""} ${plaza.proximo_apellidos ?? ""} desde ${plaza.proxima_fecha_inicio}`
+                              : ""}
                           </span>
                         </div>
                         <span
@@ -424,6 +449,13 @@ export function CreatePositionForm({
                   Plaza seleccionada
                 </p>
                 <p className="font-medium">{plazaSeleccionada.puesto}</p>
+                {fechaInicio && disponibilidadPlazaSeleccionada && (
+                  <p className="text-xs text-muted-foreground">
+                    {disponibilidadPlazaSeleccionada.disponible
+                      ? "Disponible en la fecha seleccionada"
+                      : `Ocupada por ${disponibilidadPlazaSeleccionada.ocupante_nombres ?? ""} ${disponibilidadPlazaSeleccionada.ocupante_apellidos ?? ""}`}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -436,10 +468,11 @@ export function CreatePositionForm({
                     <SelectValue placeholder="Seleccione un colaborador" />
                   </SelectTrigger>
                   <SelectContent>
-                    {colaboradores.filter(c => c.puesto == null).map((c) => (
+                    {colaboradores.filter((c) => c.es_activo).map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         <span className="flex items-center gap-2">
                           {c.nombres} {c.apellidos}
+                          {c.puesto ? ` · Actual: ${c.puesto}` : " · Sin plaza"}
                         </span>
                       </SelectItem>
                     ))}
@@ -494,6 +527,11 @@ export function CreatePositionForm({
                   </p>
                   <p className="text-sm text-muted-foreground">
                     a la plaza de {plazaSeleccionada.puesto}
+                    {colaboradores.find(
+                      (item) => item.id === colaboradorSeleccionado,
+                    )?.colaborador_plaza_id
+                      ? ". Su plaza actual se cerrará el día anterior."
+                      : "."}
                   </p>
                 </div>
               )}
@@ -506,9 +544,17 @@ export function CreatePositionForm({
             </Button>
             <Button
               onClick={handleAsignarColaborador}
-              disabled={!colaboradorSeleccionado}
+              disabled={
+                !colaboradorSeleccionado ||
+                !fechaInicio ||
+                !renglonSeleccionado ||
+                disponibilidadPlazaSeleccionada?.disponible !== true ||
+                jobPositionEmployeeMutation.isPending
+              }
             >
-              Asignar
+              {jobPositionEmployeeMutation.isPending
+                ? "Guardando..."
+                : "Asignar"}
             </Button>
           </DialogFooter>
         </DialogContent>

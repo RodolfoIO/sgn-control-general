@@ -4,6 +4,7 @@ import {
   createJobPositionEmployee,
   deactivateJobPosition,
   getAllJobPositions,
+  getAvailableJobPositions,
   getJobPosition,
   getRenglones,
   updateJobPosition,
@@ -19,6 +20,18 @@ export const useJobPositionQuery = (instalacion: string) => {
     queryKey: ["job-positions", instalacion],
     queryFn: () => getJobPosition(instalacion),
     staleTime: 1000 * 60 * 3600,
+  });
+};
+
+export const useAvailableJobPositionsQuery = (
+  instalacion: string,
+  fecha: string,
+) => {
+  return useQuery({
+    queryKey: ["job-positions", "available", instalacion, fecha],
+    queryFn: () => getAvailableJobPositions(instalacion, fecha),
+    enabled: Boolean(instalacion && fecha),
+    staleTime: 1000 * 60 * 5,
   });
 };
 
@@ -45,6 +58,7 @@ export const useAddJobPositionMutation = () => {
       createJobPosition(position),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+      queryClient.invalidateQueries({ queryKey: ["collaborators"] });
     },
   });
 };
@@ -55,6 +69,7 @@ export const useJobPositionEmployeeMutation = () => {
     mutationFn: (payload: Omit<ColaboradorPlaza, "id">) => createJobPositionEmployee(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+      queryClient.invalidateQueries({ queryKey: ["collaborators"] });
     },
   });
 }
@@ -66,6 +81,7 @@ export const useDeactivateJobPositionMutation = () => {
     mutationFn: deactivateJobPosition,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+      queryClient.invalidateQueries({ queryKey: ["collaborators"] });
     },
   });
 };
@@ -78,6 +94,7 @@ export const useUpdateJobPositionMutation = () => {
       updateJobPosition(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+      queryClient.invalidateQueries({ queryKey: ["collaborators"] });
     },
   });
 };
