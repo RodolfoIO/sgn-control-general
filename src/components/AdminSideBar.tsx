@@ -1,4 +1,5 @@
 import {
+  Bot,
   BriefcaseBusiness,
   BuildingIcon,
   CalendarIcon,
@@ -106,6 +107,9 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Intervenciones", items: [
     { name: PAGE_PERMISSIONS.scheduledInfrastructureWorks, title: "Trabajos programados", url: "/home/trabajos-programados", icon: ClipboardList, requiresExplicitPermission: true },
+  ] },
+  { title: "Asistente", items: [
+    { name: PAGE_PERMISSIONS.assistant, title: "Asistente de consultas", url: "/home/asistente", icon: Bot, requiresExplicitPermission: true },
   ] },
 ];
 

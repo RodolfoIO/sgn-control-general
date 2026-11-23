@@ -47,7 +47,7 @@ abierta hasta completar la revisión de los tres carriles.
 
 ### Carril C
 
-- [ ] `F2-C1` Página del asistente en `src/portal/pages/assistant/` con ruta `home/asistente` protegida por `PermissionRoute` y una entrada nueva en `PAGE_PERMISSIONS`; enlace en el menú solo con permiso. Hook en `src/queries/agents/` y tipos del contrato en `src/features/agents/`.
+- [x] `F2-C1` Página del asistente en `src/portal/pages/assistant/` con ruta `home/asistente` protegida por `PermissionRoute` y una entrada nueva en `PAGE_PERMISSIONS`; enlace en el menú solo con permiso. Hook en `src/queries/agents/` y tipos del contrato en `src/features/agents/`.
 - [ ] `F2-C2` Modo simulado del cliente (`VITE_ASISTENTE_SIMULADO=true`) que devuelve cada estado del contrato, para avanzar sin backend.
 - [ ] `F2-C3` Vitest + Testing Library: configuración, script `test` y pruebas del componente con el modo simulado.
 - [ ] `F2-C4` Playwright: `playwright.config.ts`, `e2e/auth.setup.ts` con los usuarios de prueba, casos de la Fase 2 y script `test:e2e`. CI en `.github/workflows/agentes.yml` con las cuatro capas.
