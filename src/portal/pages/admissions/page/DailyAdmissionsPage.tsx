@@ -71,8 +71,7 @@ const asMessage = (error: unknown) => error instanceof Error ? error.message : "
 
 const DailyAdmissionsPage = () => {
   const user = useAuthStore((state) => state.user);
-  const { canView, canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.dailyAdmissions, user);
-  const canCreate = canView || canEdit || canDelete;
+  const { canCreate, canEdit, canDelete } = useGetPermissionsByPage(PAGE_PERMISSIONS.dailyAdmissions, user);
   const canUpdate = canEdit || canDelete;
   const facilitiesQuery = useAdmissionsFacilitiesQuery();
   const facilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);

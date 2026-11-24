@@ -104,8 +104,8 @@ const menuGroups: MenuGroup[] = [
     { name: "informe de resultados", title: "Informe de resultados", url: "/home/resultados", icon: NotebookIcon },
   ] },
   { title: "Ingreso de personas", items: [
-    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
-    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined },
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon },
   ] },
   { title: "Calendario de eventos", items: [
     { name: PAGE_PERMISSIONS.authorizedEvents, title: "Eventos autorizados", url: "/home/eventos-autorizados", icon: CalendarCheck2, requiresExplicitPermission: true },
