@@ -33,6 +33,7 @@ import {
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ChartDataLabels);
 
 const NO_REGION = "__sin_region__";
+const ALL_REGIONS = "__todas_las_regiones__";
 const MONTHS = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
@@ -80,15 +81,17 @@ const DailyAdmissionsPage = () => {
       .sort((left, right) => left.localeCompare(right, "es")),
     [facilities],
   );
-  const [selectedRegion, setSelectedRegion] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState(ALL_REGIONS);
   const [selectedFacilityId, setSelectedFacilityId] = useState("");
-  const region = regions.includes(selectedRegion) ? selectedRegion : regions[0] ?? "";
-  const facilitiesInRegion = facilities.filter(
-    (facility) => (facility.region ?? NO_REGION) === region,
-  );
-  const facilityId = facilitiesInRegion.some((facility) => facility.id === selectedFacilityId)
+  const region = selectedRegion === ALL_REGIONS || regions.includes(selectedRegion)
+    ? selectedRegion
+    : ALL_REGIONS;
+  const facilitiesForSelection = region === ALL_REGIONS
+    ? facilities
+    : facilities.filter((facility) => (facility.region ?? NO_REGION) === region);
+  const facilityId = facilitiesForSelection.some((facility) => facility.id === selectedFacilityId)
     ? selectedFacilityId
-    : facilitiesInRegion[0]?.id ?? "";
+    : facilitiesForSelection[0]?.id ?? "";
   const currentMonth = getCurrentMonth();
   const currentYear = Number(currentMonth.slice(0, 4));
   const [year, setYear] = useState(currentYear);
@@ -223,6 +226,7 @@ const DailyAdmissionsPage = () => {
           >
             <SelectTrigger id="admissions-region" className="w-full"><SelectValue placeholder="Selecciona una región" /></SelectTrigger>
             <SelectContent>
+              <SelectItem value={ALL_REGIONS}>Todas las regiones</SelectItem>
               {regions.map((regionOption) => <SelectItem key={regionOption} value={regionOption}>{regionOption === NO_REGION ? "Sin región" : regionOption}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -232,7 +236,7 @@ const DailyAdmissionsPage = () => {
           <Select value={facilityId} onValueChange={setSelectedFacilityId}>
             <SelectTrigger id="admissions-facility" className="w-full"><SelectValue placeholder="Selecciona una instalación" /></SelectTrigger>
             <SelectContent>
-              {facilitiesInRegion.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}
+              {facilitiesForSelection.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.nombre_instalacion}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
