@@ -14,6 +14,7 @@ export const PAGE_PERMISSIONS = {
   eventAuthorizations: "autorizaciones de eventos",
   availabilityVerification: "verificación de disponibilidades",
   scheduledInfrastructureWorks: "trabajos programados de infraestructura",
+  assistant: "asistente",
 } as const;
 
 export const ADMIN_ROLE = "admin";
