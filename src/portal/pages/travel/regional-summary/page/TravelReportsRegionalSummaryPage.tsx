@@ -18,19 +18,18 @@ import { getMonthOptions } from "../../gantt/helpers/facilityReportGantt";
 import { getFacilitiesAvailableToUser } from "../../gantt/helpers/facilityReportAccess";
 import {
   ALL_MONTHS,
+  ALL_YEARS,
   buildFacilityReportSummaries,
   getSummaryYearOptions,
   groupSummariesByRegion,
 } from "../helpers/travelReportRegionalSummary";
 
 const currentYearValue = () => String(new Date().getFullYear());
-const currentMonthValue = () =>
-  String(new Date().getMonth() + 1).padStart(2, "0");
 
 const TravelReportsRegionalSummaryPage = () => {
   const user = useAuthStore((state) => state.user);
   const [selectedYear, setSelectedYear] = useState(currentYearValue);
-  const [selectedMonth, setSelectedMonth] = useState(currentMonthValue);
+  const [selectedMonth, setSelectedMonth] = useState(ALL_MONTHS);
   const {
     facilitiesData,
     isLoading: isFacilitiesLoading,
@@ -102,6 +101,7 @@ const TravelReportsRegionalSummaryPage = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value={ALL_YEARS}>Todos los años</SelectItem>
                 {yearOptions.map((year) => (
                   <SelectItem key={year} value={year}>
                     {year}
