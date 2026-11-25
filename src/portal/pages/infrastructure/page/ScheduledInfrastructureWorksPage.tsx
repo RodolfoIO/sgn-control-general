@@ -36,7 +36,7 @@ import type {
   ScheduledWorkSupervisor,
 } from "@/interfaces/scheduledWork.interface";
 import { useAuthStore } from "@/store/auth.store";
-import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
+import { getScheduledWorkFacilities } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
 
 const ALL = "__todas__";
 const NO_REGION = "__sin_region__";
@@ -90,9 +90,9 @@ const ScheduledInfrastructureWorksPage = () => {
   const activeFacilitiesQuery = useActiveFacilitiesQuery();
   const supervisorsQuery = useScheduledWorkSupervisorsQuery();
   const allFacilities = useMemo(() => facilitiesQuery.data ?? [], [facilitiesQuery.data]);
-  const facilities = useMemo(() => getFacilitiesAvailableToUser(allFacilities, user), [allFacilities, user]);
+  const facilities = useMemo(() => getScheduledWorkFacilities(allFacilities, user), [allFacilities, user]);
   const selectableFacilities = useMemo(
-    () => getFacilitiesAvailableToUser(activeFacilitiesQuery.data ?? [], user),
+    () => getScheduledWorkFacilities(activeFacilitiesQuery.data ?? [], user),
     [activeFacilitiesQuery.data, user],
   );
   const regions = useMemo(() => [...new Set(facilities.map((facility) => regionKey(facility.region)))]
