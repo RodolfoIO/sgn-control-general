@@ -37,7 +37,7 @@ export const useFacilityAreaSummaryQuery = () =>
   useQuery({
     queryKey: [...AREA_KEY, "summary"],
     queryFn: fetchFacilityAreaSummary,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
   });
 
 export const useAreaCatalogsQuery = () =>

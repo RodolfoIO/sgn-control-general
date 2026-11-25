@@ -62,6 +62,7 @@ export interface AreaManagementResponse {
 }
 
 export interface FacilityAreaSummaryResponse {
+  id: string;
   instalacion_id: string;
   area_padre_id: string | null;
   tipo_area_id: string;

@@ -20,6 +20,8 @@ import {
 } from "@/mappers/facilityAreas.mapper";
 import { supabase } from "@/supabase/client";
 
+const FACILITY_AREA_SUMMARY_PAGE_SIZE = 1000;
+
 export const fetchFacilityAreas = async (
   instalacionId: string,
 ): Promise<FacilityArea[]> => {
@@ -37,15 +39,30 @@ export const fetchFacilityAreas = async (
 export const fetchFacilityAreaSummary = async (): Promise<
   FacilityAreaSummarySource[]
 > => {
-  const { data, error } = await supabase
-    .from("vw_areas_gestion")
-    .select(
-      "instalacion_id, area_padre_id, tipo_area_id, es_activo, deportes",
-    );
+  const rows: FacilityAreaSummaryResponse[] = [];
 
-  if (error) throw error;
+  for (
+    let from = 0;
+    ;
+    from += FACILITY_AREA_SUMMARY_PAGE_SIZE
+  ) {
+    const { data, error } = await supabase
+      .from("vw_areas_gestion")
+      .select(
+        "id, instalacion_id, area_padre_id, tipo_area_id, es_activo, deportes",
+      )
+      .order("id", { ascending: true })
+      .range(from, from + FACILITY_AREA_SUMMARY_PAGE_SIZE - 1);
 
-  return ((data ?? []) as FacilityAreaSummaryResponse[]).map(
+    if (error) throw error;
+
+    const page = (data ?? []) as FacilityAreaSummaryResponse[];
+    rows.push(...page);
+
+    if (page.length < FACILITY_AREA_SUMMARY_PAGE_SIZE) break;
+  }
+
+  return rows.map(
     mapFacilityAreaSummaryResponse,
   );
 };
