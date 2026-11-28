@@ -50,7 +50,7 @@ function opciones(extra: Partial<OpcionesNotificadorCorreo> = {}): OpcionesNotif
   return {
     url: "https://script.google.com/macros/s/ABC/exec",
     apiKey: LLAVE,
-    destinatarios: ["Responsable@Cdag.com.gt", "otra@cdag.com.gt"],
+    destinatarios: ["Responsable@sgn.test", "otra@sgn.test"],
     entorno: "staging",
     advertir: () => {},
     ...extra,
@@ -63,14 +63,14 @@ function opciones(extra: Partial<OpcionesNotificadorCorreo> = {}): OpcionesNotif
 
 Deno.test("correo: envía un POST al servicio con la llave, destinatarios y el trace_id", async () => {
   const { f, envios } = fetchDoble();
-  const n = crearNotificadorCorreo(opciones({ fetch: f, responderA: "soporte@cdag.com.gt" }));
+  const n = crearNotificadorCorreo(opciones({ fetch: f, responderA: "soporte@sgn.test" }));
   await n.notificarEscalamiento({ trace_id: TRACE, motivo: "dominios que escalaron: inventario" });
   assertEquals(envios.length, 1);
   const { url, cuerpo, signal } = envios[0];
   assertEquals(url, "https://script.google.com/macros/s/ABC/exec");
   assertEquals(cuerpo.apiKey, LLAVE);
-  assertEquals(cuerpo.to, "responsable@cdag.com.gt,otra@cdag.com.gt");
-  assertEquals(cuerpo.replyTo, "soporte@cdag.com.gt");
+  assertEquals(cuerpo.to, "responsable@sgn.test,otra@sgn.test");
+  assertEquals(cuerpo.replyTo, "soporte@sgn.test");
   assertEquals(cuerpo.senderName, "SGN Control - Asistente");
   assert(cuerpo.subject.includes("6f1c2b9e") && cuerpo.subject.includes("staging"));
   assert(cuerpo.htmlBody.includes(TRACE));
@@ -192,7 +192,7 @@ Deno.test("correo: configuración inválida falla al crear, sin mencionar la lla
     const e = assertThrows(() => crearNotificadorCorreo(opciones(c)));
     assertFalse((e as Error).message.includes(LLAVE));
   }
-  assertEquals(validarOpcionesCorreo(opciones()), ["responsable@cdag.com.gt", "otra@cdag.com.gt"]);
+  assertEquals(validarOpcionesCorreo(opciones()), ["responsable@sgn.test", "otra@sgn.test"]);
 });
 
 // ---------------------------------------------------------------------------
@@ -238,7 +238,7 @@ Deno.test("fábrica: correo con configuración completa usa el servicio y respet
   const r = crearNotificador(
     entorno({
       ASISTENTE_NOTIFICAR_ESCALAMIENTO: "correo",
-      ASISTENTE_NOTIFICAR_A: "a@cdag.com.gt, b@cdag.com.gt",
+      ASISTENTE_NOTIFICAR_A: "a@sgn.test, b@sgn.test",
       GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/X/exec",
       GOOGLE_APPS_SCRIPT_API_KEY: LLAVE,
       EMAIL_SENDER_NAME: "CDAG",
@@ -251,14 +251,14 @@ Deno.test("fábrica: correo con configuración completa usa el servicio y respet
   await r.notificador!.notificarEscalamiento({ trace_id: TRACE, motivo: "m" });
   await r.notificador!.notificarEscalamiento({ trace_id: TRACE_2, motivo: "m" });
   assertEquals(envios.length, 1, "ASISTENTE_NOTIFICAR_MAX=1");
-  assertEquals(envios[0].cuerpo.to, "a@cdag.com.gt,b@cdag.com.gt");
+  assertEquals(envios[0].cuerpo.to, "a@sgn.test,b@sgn.test");
   assertEquals(envios[0].cuerpo.senderName, "CDAG");
 });
 
 Deno.test("fábrica: correo mal configurado degrada a consola con advertencia y sin la llave", () => {
   const base = {
     ASISTENTE_NOTIFICAR_ESCALAMIENTO: "correo",
-    ASISTENTE_NOTIFICAR_A: "a@cdag.com.gt",
+    ASISTENTE_NOTIFICAR_A: "a@sgn.test",
     GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/X/exec",
     GOOGLE_APPS_SCRIPT_API_KEY: LLAVE,
   };

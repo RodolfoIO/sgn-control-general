@@ -18,7 +18,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-012 | 14 nov 2026 | Propuesta | Sin capa de moderación de OpenAI en el MVP (F6-B3) | Carril B, a confirmar por el equipo |
 | D-013 | 15 nov 2026 | Propuesta | El carril B adopta el contrato congelado de F2-T1 y lo extiende solo de forma aditiva (incluye `proveedor: "ninguno"` en la bitácora) | Carril B, a aprobar por Rodolfo |
 | D-014 | 27 nov 2026 | Propuesta | `search_path = pg_catalog` en la RPC en lugar de `agentes` (diverge de D-007) | Carril A, a aprobar por Rodolfo |
-| D-015 | 27 nov 2026 | Propuesta | La RPC revalida el SQL con una comprobación textual propia además del validador de la función `chat` | Carril A, a aprobar por Rodolfo |
+| D-015 | 27 nov 2026 | Propuesta | La RPC revalida el SQL con una comprobación textual propia además del validador de la función `chat` (la lista negra quedó superada por la lista blanca de D-025) | Carril A, a aprobar por Rodolfo |
 | D-016 | 27 nov 2026 | Propuesta | Solo lectura con `set_config('transaction_read_only','on')` dentro de la RPC | Carril A, a aprobar por Rodolfo |
 | D-017 | 27 nov 2026 | Propuesta | El timeout del rol `authenticated` (8 s) es el límite real; la RPC falla cerrada si `statement_timeout` es 0 o mayor de 30 s | Carril A, a aprobar por Rodolfo |
 | D-018 | 27 nov 2026 | Propuesta | `descripcion` acotada a 200 caracteres como excepción a «sin texto libre» (`dominios.md`) | Pregunta abierta al dueño del producto |
@@ -28,6 +28,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-022 | 27 nov 2026 | Propuesta | Antiabuso del notificador de `ESCALAR` (un aviso por `trace_id`, tope 10 cada 10 min, solo `trace_id` y motivo saneado) | Carril B, a aprobar por Rodolfo |
 | D-023 | 27 nov 2026 | Propuesta | Selección de escenario del proveedor falso por clave normalizada de la pregunta | Carril B, a aprobar por Cristian |
 | D-024 | 27 nov 2026 | Propuesta | Resultado parcial entre dominios: termina `OK` con una nota | Carril B, a aprobar por el equipo |
+| D-025 | 27 nov 2026 | Propuesta | La RPC pasa a lista blanca de funciones, comprueba el permiso `asistente` y no filtra el contenido de literales; `CONSULTA_MODO` por defecto `rpc` | Carril A, a aprobar por Rodolfo |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -116,6 +117,7 @@ Todas las entradas siguientes las propuso un agente de IA mientras construía co
 ## D-015: revalidación textual en la RPC (propuesta)
 
 - **Propuesta:** la RPC repite una comprobación textual (rechaza comentarios, comillas dobles, `$`, `;`, esquemas distintos de `agentes`, vistas de otro dominio y funciones de sistema como `pg_*`, `dblink` o `set_config`) aunque `chat` ya validó con `libpg-query`. Si alguien llama la RPC directamente con su JWT, la base no depende de que el validador de la Edge Function haya corrido.
+- **Actualización:** la revisión de seguridad evadió esta lista negra (D-025); la RPC ahora usa lista blanca de funciones y comprueba el permiso `asistente`.
 - **Costo:** dos validaciones que mantener alineadas; la de la base es deliberadamente más simple y estricta, y puede rechazar SQL que el AST aceptaría.
 - **Aprueba:** Rodolfo.
 
@@ -167,3 +169,13 @@ Todas las entradas siguientes las propuso un agente de IA mientras construía co
 
 - **Propuesta:** si en una pregunta entre dominios uno responde `OK` y otro `SIN_DATOS`, el resultado termina `OK` con una nota que dice qué parte no tuvo datos (se aplica la regla de combinación de D-010: `ESCALAR` > `FALTA_INFO` > todos `SIN_DATOS` > `OK` parcial).
 - **Aprueba:** el equipo.
+
+## D-025: lista blanca y permiso en la RPC tras la revisión de seguridad (propuesta)
+
+- **Hallazgo (bloqueante):** la RPC `public.agentes_ejecutar_consulta` filtraba con listas negras textuales y se evadía con funciones que reciben el nombre de la tabla como texto (`table_to_xml(('rrhh'||'.colaboradores')::regclass,...)`, `schema_to_xml`, `ts_stat('select ... rrhh.colaboradores')`, `table_to_xml` sobre `agentes.agent_execution_log`). Funcionaba incluso con `sinasistente@sgn.test` llamando directo a `/rest/v1/rpc/...`, sin pasar por la Edge Function. `repeat`/`lpad` permitían agotar la memoria, `CONSULTA_MODO` caía en `fake` por defecto y `'auth.x'` dentro de un literal daba falso positivo.
+- **Propuesta:** (1) lista blanca cerrada de funciones en la RPC, igual a `FUNCIONES_PERMITIDAS_POR_DEFECTO` del validador Deno sin `generate_series`, `lpad`, `rpad`, `replace`, `concat` y `concat_ws` (amplifican memoria o filas; se quitan en ambos lados) y sin el operador `||`; (2) rechazo de `::reg*`, `regclass`, `oid`, `xml`, `ts_stat`, `tsvector`, `chr`, `current_user` y no ASCII fuera de literales; (3) el contenido de los literales se elimina antes de los filtros textuales (`$`, `"`, comentarios, `;` y `\` se siguen rechazando sobre el texto completo); (4) la RPC comprueba el permiso de página `asistente` con `eventos_privado.tiene_permiso_pagina('asistente','ver')` (rol `heroe` o `permiso_ver`) y lanza `P0001 SIN_PERMISO:`, que la función `chat` clasifica como `permiso`; (5) `CONSULTA_MODO` por defecto `rpc`, con `console.warn` al arrancar si el proveedor o la consulta son `fake`; (6) la bitácora enmascara también `herramientas` (donde se guarda el SQL).
+- **Rechazada: ejecutar bajo un rol de solo lectura sin grants sobre `rrhh`.** `SET ROLE` cambia `current_user`: las políticas RLS están escritas `to authenticated` y las vistas `security_invoker` necesitan los grants del rol; un rol nuevo tendría que ser miembro de `authenticated` (y heredaría `rrhh`, lo que anula la defensa) o duplicar políticas y grants de todas las tablas base. Cambiaría la identidad de la RLS. Se mantiene la defensa por lista blanca más RLS con la identidad de quien pregunta.
+- **Diferencia conocida:** la Edge Function exige además un área no nula para el permiso; la RPC usa la regla del helper SQL existente (`area_id is not distinct from`).
+- **Costo:** una consulta que use `concat`, `replace`, `||` o un alias con lista de columnas (`as t(a, b)` precedido por algo distinto de `as`) se rechaza; el agente debe reformularla.
+- **Aprueba:** Rodolfo.
+
