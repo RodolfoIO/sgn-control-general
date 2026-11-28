@@ -18,7 +18,7 @@ import { AGENTES_DOMINIO, crearGrafoCompleto } from "./flujo/grafo-asistente.ts"
 import { crearGrafoAsistente } from "./flujo/transiciones.ts";
 import { estadoInicial } from "./flujo/types.ts";
 import { crearManejador } from "./http/manejador.ts";
-import { modoConsulta, modoGrafo } from "./modos.ts";
+import { avisosModosFake, modoConsulta, modoGrafo } from "./modos.ts";
 import { crearNotificadorFake } from "./notificaciones/fake.ts";
 import { crearProveedorFake } from "./providers/fake.ts";
 
@@ -296,11 +296,16 @@ Deno.test("e2e: la bitácora del flujo completo no guarda el correo del usuario 
   assertEquals((dominio.herramientas as { filas: number }).filas, 1);
 });
 
-Deno.test("modos: grafo completo y consulta fake por defecto", () => {
+Deno.test("modos: grafo completo y consulta rpc por defecto", () => {
   const env = (m: Record<string, string>) => (k: string) => m[k];
   assertEquals(modoGrafo(env({})), "completo");
   assertEquals(modoGrafo(env({ ASISTENTE_GRAFO: "eco" })), "eco");
   assertEquals(modoGrafo(env({ ASISTENTE_GRAFO: "otro" })), "completo");
-  assertEquals(modoConsulta(env({})), "fake");
+  assertEquals(modoConsulta(env({})), "rpc");
   assertEquals(modoConsulta(env({ CONSULTA_MODO: "rpc" })), "rpc");
+  assertEquals(modoConsulta(env({ CONSULTA_MODO: "otro" })), "rpc");
+  assertEquals(modoConsulta(env({ CONSULTA_MODO: "fake" })), "fake");
+  assertEquals(avisosModosFake(env({})), []);
+  assertEquals(avisosModosFake(env({ LLM_PROVIDER: "fake", CONSULTA_MODO: "fake" })).length, 2);
+  assertEquals(avisosModosFake(env({ LLM_PROVIDER: "openai" })), []);
 });
