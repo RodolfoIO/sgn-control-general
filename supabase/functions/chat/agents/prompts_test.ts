@@ -8,6 +8,8 @@ import { PROMPT_ORQUESTADOR } from "./orquestador/prompt.ts";
 import { PROMPT_ANALISTA } from "./analista/prompt.ts";
 import { PROMPT_COMUNICACION_SALIDA } from "./comunicacion-salida/prompt.ts";
 import { PROMPT_DOMINIO_INVENTARIO } from "./dominio-inventario/prompt.ts";
+import { PROMPT_DOMINIO_INGRESOS } from "./dominio-ingresos/prompt.ts";
+import { PROMPT_DOMINIO_EVENTOS } from "./dominio-eventos/prompt.ts";
 
 const PROMPTS: Record<string, string> = {
   PROMPT_COMUNICACION,
@@ -15,6 +17,8 @@ const PROMPTS: Record<string, string> = {
   PROMPT_ANALISTA,
   PROMPT_COMUNICACION_SALIDA,
   PROMPT_DOMINIO_INVENTARIO,
+  PROMPT_DOMINIO_INGRESOS,
+  PROMPT_DOMINIO_EVENTOS,
 };
 
 for (const agente of AGENTES_CON_PROMPT) {

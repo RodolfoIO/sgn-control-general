@@ -1,6 +1,6 @@
 {
   "usuario": "inventario@sgn.test",
-  "nota": "Cifras del seed (docs/agentes/entorno-local.md): una instalación de Occidente más el Palacio de los Deportes en inventario; sin acceso a ingresos ni eventos (la RPC responde permiso). PROVISIONAL(F1-C2, F4-A3): patrones por palabra clave y error de permiso supuesto.",
+  "nota": "Cifras del seed (docs/agentes/entorno-local.md): una instalación de Occidente más el Palacio de los Deportes en inventario; sin acceso a ingresos ni eventos (la RLS de las vistas devuelve cero filas). PROVISIONAL(F1-C2, F4-A3): patrones por palabra clave y error de permiso supuesto.",
   "reglas": [
     {
       "dominio": "inventario",
@@ -10,7 +10,17 @@
     },
     { "dominio": "inventario", "patron": "vale", "filas": [{ "total": 41 }] },
     { "dominio": "inventario", "patron": "bien", "filas": [{ "total": 143 }] },
-    { "dominio": "ingresos", "patron": ".*", "error": "permiso" },
-    { "dominio": "eventos", "patron": ".*", "error": "permiso" }
+    {
+      "dominio": "ingresos",
+      "patron": ".*",
+      "filas": [],
+      "nota": "Sin alcance sobre ingresos: las vistas con RLS devuelven cero filas (F4-C2)."
+    },
+    {
+      "dominio": "eventos",
+      "patron": ".*",
+      "filas": [],
+      "nota": "Sin alcance sobre eventos: cero filas por RLS (F4-C2)."
+    }
   ]
 }
