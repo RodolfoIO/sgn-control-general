@@ -44,4 +44,22 @@ if [ "$found" -eq 0 ]; then
   exit 1
 fi
 
+# `agentes` no debe estar expuesto en PostgREST (F4-A4): pedir ese perfil debe fallar (406).
+# Se omite si el gateway local no está publicado.
+gateway="${PGTAP_GATEWAY_URL:-http://localhost:8000}"
+anon_key=$(sed -n 's/^SUPABASE_ANON_KEY=//p' docker/local.env | head -1)
+if [ -n "$anon_key" ] && curl -s -o /dev/null --max-time 3 "$gateway/rest/v1/"; then
+  status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
+    -H "apikey: $anon_key" -H "Authorization: Bearer $anon_key" -H "Accept-Profile: agentes" \
+    "$gateway/rest/v1/inventario_bienes?limit=1")
+  if [ "$status" = "406" ]; then
+    echo "ok - PostgREST no expone el esquema agentes (HTTP 406)"
+  else
+    echo "not ok - PostgREST respondió HTTP $status al perfil agentes; debe ser 406"
+    failed=1
+  fi
+else
+  echo "pgtap: gateway no disponible; se omite la comprobación de PostgREST"
+fi
+
 exit "$failed"
