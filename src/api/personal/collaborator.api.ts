@@ -175,22 +175,77 @@ export const createCollaborator = async (
 };
 
 export const deactivateCollaborator = async (
-  colaborador_plaza_id: string,
+  colaborador_id: string,
   payload: Partial<ColaboradorPlaza>,
-): Promise<boolean> => {
-
+): Promise<void> => {
   const { error } = await supabase
-  .schema('rrhh')
-  .rpc('registrar_retiro_colaborador', {
-    p_id_colaborador_plaza: colaborador_plaza_id,
-    p_fecha_fin: payload.fecha_fin,
-    p_motivo_retiro: payload.motivo_retiro,
-  });
+    .schema("rrhh")
+    .rpc("registrar_baja_colaborador", {
+      p_colaborador_id: colaborador_id,
+      p_fecha_baja: payload.fecha_fin,
+      p_motivo: payload.motivo_retiro,
+    });
 
   if (error) {
-    console.error("Error al crear colaborador", error)
-    return false;
-  };
+    console.error("Error al dar de baja al colaborador", error);
+    throw error;
+  }
+};
 
-  return true;
+export const finalizeCollaboratorPosition = async (
+  colaborador_plaza_id: string,
+  payload: Pick<ColaboradorPlaza, "fecha_fin" | "motivo_retiro">,
+): Promise<ColaboradorPlaza> => {
+  const { data, error } = await supabase
+    .schema("rrhh")
+    .rpc("finalizar_plaza_colaborador", {
+      p_colaborador_plaza_id: colaborador_plaza_id,
+      p_fecha_fin: payload.fecha_fin,
+      p_motivo: payload.motivo_retiro,
+    })
+    .single();
+
+  if (error) {
+    console.error("Error al finalizar la plaza del colaborador", error);
+    throw error;
+  }
+
+  return data as ColaboradorPlaza;
+};
+
+export const cancelScheduledCollaboratorPosition = async (
+  colaborador_plaza_id: string,
+  motivo: string,
+): Promise<ColaboradorPlaza> => {
+  const { data, error } = await supabase
+    .schema("rrhh")
+    .rpc("cancelar_plaza_programada", {
+      p_colaborador_plaza_id: colaborador_plaza_id,
+      p_motivo: motivo,
+    })
+    .single();
+
+  if (error) {
+    console.error("Error al cancelar la plaza programada", error);
+    throw error;
+  }
+
+  return data as ColaboradorPlaza;
+};
+
+export const cancelScheduledCollaboratorTermination = async (
+  colaborador_id: string,
+  motivo: string,
+): Promise<void> => {
+  const { error } = await supabase
+    .schema("rrhh")
+    .rpc("cancelar_baja_programada", {
+      p_colaborador_id: colaborador_id,
+      p_motivo: motivo,
+    });
+
+  if (error) {
+    console.error("Error al cancelar la baja programada", error);
+    throw error;
+  }
 };

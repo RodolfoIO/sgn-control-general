@@ -1,0 +1,21 @@
+begin;
+insert into public.paginas (nombre) values ('catálogo de análisis de datos'), ('gestión de análisis de datos') on conflict (nombre) do nothing;
+create schema if not exists analisis_privado;
+revoke all on schema analisis_privado from public, anon;
+grant usage on schema analisis_privado to authenticated;
+create or replace function analisis_privado.tiene_permiso(p_pagina text,p_permiso text) returns boolean language sql stable security definer set search_path = '' as $$
+ select coalesce(exists(select 1 from autorizacion.perfil p join autorizacion.roles r on r.id=p.rol_id where p.user_id=(select auth.uid()) and (lower(btrim(r.rol))='heroe' or exists(select 1 from autorizacion.acceso_paginas a join public.paginas pg on pg.id=a.pagina_id where a.rol_id=p.rol_id and a.area_id is not distinct from p.area_id and pg.nombre=p_pagina and case p_permiso when 'ver' then a.permiso_ver when 'editar' then a.permiso_editar when 'eliminar' then a.permiso_eliminar else false end))),false);
+$$;
+revoke all on function analisis_privado.tiene_permiso(text,text) from public,anon;
+grant execute on function analisis_privado.tiene_permiso(text,text) to authenticated;
+create table public.data_analysis_apis(id uuid primary key default gen_random_uuid(),name text not null check(length(btrim(name)) between 1 and 180),url text not null check(length(btrim(url)) between 1 and 2048),description text not null check(length(btrim(description)) between 1 and 5000),columns jsonb not null default '[]'::jsonb check(jsonb_typeof(columns)='array'),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create unique index data_analysis_apis_name_ci_uidx on public.data_analysis_apis(lower(btrim(name)));
+alter table public.data_analysis_apis enable row level security;
+revoke all on public.data_analysis_apis from public,anon,authenticated;
+grant select,insert,update,delete on public.data_analysis_apis to authenticated;
+create policy data_analysis_apis_select on public.data_analysis_apis for select to authenticated using (analisis_privado.tiene_permiso('catálogo de análisis de datos','ver') or analisis_privado.tiene_permiso('gestión de análisis de datos','ver'));
+create policy data_analysis_apis_insert on public.data_analysis_apis for insert to authenticated with check (analisis_privado.tiene_permiso('gestión de análisis de datos','editar'));
+create policy data_analysis_apis_update on public.data_analysis_apis for update to authenticated using (analisis_privado.tiene_permiso('gestión de análisis de datos','editar')) with check (analisis_privado.tiene_permiso('gestión de análisis de datos','editar'));
+create policy data_analysis_apis_delete on public.data_analysis_apis for delete to authenticated using (analisis_privado.tiene_permiso('gestión de análisis de datos','eliminar'));
+notify pgrst, 'reload schema';
+commit;

@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
-import { Briefcase } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Briefcase, XCircle } from 'lucide-react';
 import SectionCard from '../SectionCard';
 import type { HistorialPlazasColaborador } from '@/interfaces/personal/collaborator.interface';
 import { dateDiff, handleDate } from '@/lib/handleDate';
@@ -7,9 +8,32 @@ import { dateDiff, handleDate } from '@/lib/handleDate';
 
 interface Props {
   data: HistorialPlazasColaborador[];
+  onCancelScheduled?: (asignacion: HistorialPlazasColaborador) => void;
+  cancellingId?: string | null;
 }
 
-export default function WorkHistorySection({ data }: Props) {
+const statusLabels: Record<HistorialPlazasColaborador["estado"], string> = {
+  vigente: "Vigente",
+  programada: "Programada",
+  finalizada: "Finalizada",
+  anulada: "Anulada",
+};
+
+const statusVariants: Record<
+  HistorialPlazasColaborador["estado"],
+  "default" | "secondary" | "outline" | "destructive"
+> = {
+  vigente: "default",
+  programada: "secondary",
+  finalizada: "outline",
+  anulada: "destructive",
+};
+
+export default function WorkHistorySection({
+  data,
+  onCancelScheduled,
+  cancellingId,
+}: Props) {
 
   return (
     <>
@@ -31,10 +55,65 @@ export default function WorkHistorySection({ data }: Props) {
                     <div>
                       <p className="font-semibold text-sm">{job.puesto}</p>
                       <p className="text-sm text-muted-foreground">{job.instalacion}</p>
-                      <p className="text-xs text-muted-foreground">{handleDate(job.fecha_inicio)} – {handleDate(job.fecha_fin) === "Sin información" ? 'Presente':handleDate(job.fecha_fin)} – ({dateDiff(job.fecha_inicio)}) </p>
+                      <p className="text-xs text-muted-foreground">
+                        {handleDate(job.fecha_inicio)} –{" "}
+                        {job.fecha_fin
+                          ? handleDate(job.fecha_fin)
+                          : "Presente"}{" "}
+                        · {dateDiff(job.fecha_inicio)}
+                      </p>
+                      {job.renglon && (
+                        <p className="text-xs text-muted-foreground">
+                          Renglón {job.renglon}
+                        </p>
+                      )}
+                      {job.motivo_retiro && (
+                        <p className="text-xs text-muted-foreground">
+                          Motivo de finalización: {job.motivo_retiro}
+                        </p>
+                      )}
+                      {job.motivo_cancelacion && (
+                        <p className="text-xs text-muted-foreground">
+                          Cancelación: {job.motivo_cancelacion}
+                        </p>
+                      )}
+                      {job.motivo_correccion && (
+                        <p className="text-xs text-muted-foreground">
+                          Corrección: {job.motivo_correccion}
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Asignó: {job.asignado_por_nombre ?? "No registrado"}
+                        {job.finalizado_por_nombre
+                          ? ` · Finalizó: ${job.finalizado_por_nombre}`
+                          : ""}
+                        {job.cancelada_por_nombre
+                          ? ` · Canceló: ${job.cancelada_por_nombre}`
+                          : ""}
+                      </p>
                     </div>
                     <div className="flex items-center justify-center gap-2 shrink-0">
-                      <Badge variant={job.fecha_fin ? 'outline' : 'default'} className="text-xs">{job.fecha_fin ? 'Anterior' : 'Actual'}</Badge>
+                      <Badge
+                        variant={statusVariants[job.estado]}
+                        className="text-xs"
+                      >
+                        {statusLabels[job.estado]}
+                      </Badge>
+                      {job.estado === "programada" && onCancelScheduled && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          disabled={cancellingId === job.id}
+                          onClick={() => onCancelScheduled(job)}
+                        >
+                          <XCircle className="size-4" />
+                          {cancellingId === job.id
+                            ? "Cancelando..."
+                            : "Cancelar"}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>

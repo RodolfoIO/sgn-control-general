@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth.store";
 const JobPositionsPage = () => {
   
   const user = useAuthStore((state) => state.user);
-  const { canView, canDelete } = useGetPermissionsByPage("plazas", user);
+  const { canView, canEdit, canDelete } = useGetPermissionsByPage("plazas", user);
 
   if (!canView) {
     return (
@@ -17,7 +17,7 @@ const JobPositionsPage = () => {
   return (
     <main className="min-h-screen">
       <div className="container mx-auto py-10 px-4">
-        <CreatePositionForm canDelete={canDelete} />
+        <CreatePositionForm canDelete={canDelete} canEdit={canEdit} />
       </div>
     </main>
   )

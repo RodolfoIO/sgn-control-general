@@ -18,7 +18,7 @@ export interface EventEntityType {
 }
 
 export type EventFacility = Facility;
-export type RequestMedium = "Gerencia" | "Localmente" | "Solicitud por escrito";
+export type RequestMedium = "Gerencia" | "Localmente" | "Solicitud por escrito" | "Sistema de la DAFA";
 
 export interface AuthorizedEvent {
   id: string;
@@ -29,8 +29,8 @@ export interface AuthorizedEvent {
   hora_fin: string;
   cantidad_personas: number;
   deporte_id: number;
-  tipo_evento_id: number;
-  tipo_entidad_id: number;
+  tipo_evento_id: number | null;
+  tipo_entidad_id: number | null;
   es_internacional: boolean;
   traslape_forzado: boolean;
   nombre_evento: string;
@@ -50,8 +50,8 @@ export interface AuthorizedEventInput {
   hora_fin: string;
   cantidad_personas: number;
   deporte_id: number;
-  tipo_evento_id: number;
-  tipo_entidad_id: number;
+  tipo_evento_id: number | null;
+  tipo_entidad_id: number | null;
   es_internacional: boolean;
   nombre_evento: string;
   medio_solicitud: RequestMedium | null;

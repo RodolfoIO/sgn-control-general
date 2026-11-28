@@ -13,6 +13,7 @@ import {
 import { getEffectiveReportStatus } from "../../helpers/reportStatus";
 
 export const ALL_MONTHS = "all";
+export const ALL_YEARS = "all";
 
 export interface FacilityReportSummary {
   facilityId: string;
@@ -53,6 +54,23 @@ const isInPeriod = (
 ) => {
   const interval = getInterval(report, facility, inform);
   if (!interval) return false;
+
+  if (year === ALL_YEARS) {
+    if (month === ALL_MONTHS) return true;
+
+    const firstMonth = interval.start.getFullYear() * 12 + interval.start.getMonth();
+    const lastDate = addCalendarDays(interval.end, -1);
+    const lastMonth = lastDate.getFullYear() * 12 + lastDate.getMonth();
+    const selectedMonth = Number(month) - 1;
+    const firstYear = interval.start.getFullYear();
+    const firstCandidate = firstYear * 12 + selectedMonth;
+    const nextCandidate = (firstYear + 1) * 12 + selectedMonth;
+
+    return (
+      (firstCandidate >= firstMonth && firstCandidate <= lastMonth) ||
+      (nextCandidate >= firstMonth && nextCandidate <= lastMonth)
+    );
+  }
 
   const period = getPeriodBounds(year, month);
   return interval.start < period.end && interval.end > period.start;

@@ -1,4 +1,6 @@
 export const PAGE_PERMISSIONS = {
+  budgetAccount: "estado de cuenta",
+  budgetActionDocuments: "documentos por acción presupuestaria",
   jobTitles: "puestos",
   personalReports: "reportes de personal",
   maintenanceReports: "reportes manuales mantenimiento funcional",
@@ -14,6 +16,10 @@ export const PAGE_PERMISSIONS = {
   eventAuthorizations: "autorizaciones de eventos",
   availabilityVerification: "verificación de disponibilidades",
   scheduledInfrastructureWorks: "trabajos programados de infraestructura",
+  apiCatalog: "catálogo de análisis de datos",
+  apiManagement: "gestión de análisis de datos",
+  facilityManagement: "gestión de instalaciones",
+  facilityAreaManagement: "gestión de áreas de instalaciones",
   assistant: "asistente",
 } as const;
 

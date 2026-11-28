@@ -30,6 +30,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-024 | 27 nov 2026 | Propuesta | Resultado parcial entre dominios: termina `OK` con una nota | Carril B, a aprobar por el equipo |
 | D-025 | 27 nov 2026 | Propuesta | La RPC pasa a lista blanca de funciones, comprueba el permiso `asistente` y no filtra el contenido de literales; `CONSULTA_MODO` por defecto `rpc` | Carril A, a aprobar por Rodolfo |
 | D-026 | 28 nov 2026 | Propuesta | La bitácora se lee desde la aplicación con dos RPC `SECURITY INVOKER`, solo para administración | Dueño del producto |
+| D-027 | 28 nov 2026 | Propuesta | Las vistas del asistente leen instalaciones por una vista privada, sin reabrir la tabla que `main` bloqueó | Dueño del producto |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -186,5 +187,12 @@ Todas las entradas siguientes las propuso un agente de IA mientras construía co
 - **Propuesta:** página `home/bitacora-asistente` que lee con `public.agentes_bitacora_consultas` y `public.agentes_bitacora_detalle`. Ambas son `SECURITY INVOKER`, así que la RLS existente (solo `heroe` y `admin`) sigue siendo la barrera; `agentes` continúa sin exponerse en PostgREST. Es de solo lectura.
 - **Consecuencia:** un dueño del producto sin rol `heroe` o `admin` no puede verla. La bitácora muestra preguntas y respuestas de todos los usuarios (enmascaradas al guardarse).
 - **Alternativa descartada:** un permiso de página nuevo, porque exigiría ampliar la política RLS de la bitácora.
+- **Aprueba:** dueño del producto (Rodolfo).
+
+## D-027: instalaciones para el asistente tras el bloqueo de `main` (propuesta)
+
+- **Contexto:** la migración `20261110130000_manage_sports_facilities.sql` revocó el acceso directo a `infraestructura.instalaciones_deportivas`. Al unir `main` con la integración, las ocho vistas `agentes.*` fallaban con «permission denied».
+- **Propuesta:** `agentes_privado.instalaciones` (`security_invoker = false`) publica ocho columnas no sensibles y las vistas del asistente la usan en lugar de la tabla (`20261128110000`). La tabla sigue bloqueada; la RLS de inventario, ingresos y eventos no cambia.
+- **Alternativa descartada:** devolver `SELECT` sobre la tabla a `authenticated`, porque revierte el bloqueo y expone columnas de contacto.
 - **Aprueba:** dueño del producto (Rodolfo).
 

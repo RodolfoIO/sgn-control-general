@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useAuthStore } from "@/store/auth.store";
-import { useFacilities } from "@/hooks/useFacilities";
+import { useActiveFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import { useViaticos } from "@/hooks/useViaticos";
 import { textToCompare } from "@/lib/handleString";
 
@@ -8,7 +8,7 @@ export const useNewReport = (selectedYear: number) => {
   const user = useAuthStore((state) => state.user);
 
   const { viaticosData, isLoading: isLoadingViaticos, years } = useViaticos();
-  const { facilitiesData, isLoading: isLoadingFacilities } = useFacilities();
+  const { data: facilitiesData = [], isLoading: isLoadingFacilities } = useActiveFacilitiesQuery();
 
   const isLoading = isLoadingFacilities || isLoadingViaticos;
 

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -25,11 +26,12 @@ import {
 import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toInputDate } from "@/lib/handleDate";
-import { useUpdateCollaboratorJobPositionMutation } from "@/queries/personal/useCollaboratorQuery";
+import { useDeactivateCollaboratorMutation } from "@/queries/personal/useCollaboratorQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import { getErrorMessage } from "@/lib/getErrorMessage";
 
 const schema = z.object({
   fecha_fin: z.string().min(1, "La fecha es requerida"),
@@ -45,8 +47,9 @@ interface Props {
 }
 
 const DeactivateCollaborator = ({ collaborator, open, setOpen }: Props) => {
-  const deactivateCollaboratorMutation =
-    useUpdateCollaboratorJobPositionMutation(collaborator.colaborador_plaza_id);
+  const deactivateCollaboratorMutation = useDeactivateCollaboratorMutation(
+    collaborator.id,
+  );
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -69,18 +72,28 @@ const DeactivateCollaborator = ({ collaborator, open, setOpen }: Props) => {
     setOpen(isOpen);
   };
 
-  const handleDeactivateCollaborator = (values: Partial<ColaboradorPlaza>) => {
-    deactivateCollaboratorMutation.mutate(values);
-    setOpen(false);
-    toast("Colaborador dado de baja correctamente.");
+  const handleDeactivateCollaborator = async (
+    values: Partial<ColaboradorPlaza>,
+  ) => {
+    try {
+      await deactivateCollaboratorMutation.mutateAsync(values);
+      setOpen(false);
+      toast.success("Colaborador dado de baja correctamente.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "No fue posible registrar la baja."));
+    }
   };
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg" aria-describedby={undefined}>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
             Dar de baja a {collaborator.nombres} {collaborator.apellidos}
           </DialogTitle>
+          <DialogDescription>
+            La fecha indicada será el último día activo. Si es futura, la baja
+            quedará programada y las asignaciones posteriores se cancelarán.
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -145,7 +158,14 @@ const DeactivateCollaborator = ({ collaborator, open, setOpen }: Props) => {
               >
                 Cancelar
               </Button>
-              <Button type="submit">Guardar</Button>
+              <Button
+                type="submit"
+                disabled={deactivateCollaboratorMutation.isPending}
+              >
+                {deactivateCollaboratorMutation.isPending
+                  ? "Guardando..."
+                  : "Guardar"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

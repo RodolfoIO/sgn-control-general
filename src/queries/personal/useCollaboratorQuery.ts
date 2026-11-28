@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  cancelScheduledCollaboratorPosition,
+  cancelScheduledCollaboratorTermination,
   createCollaborator,
   deactivateCollaborator,
+  finalizeCollaboratorPosition,
   getCollaborators,
   updateContactInformation,
   updatePersonalInformation,
@@ -188,11 +191,57 @@ export const useUpdateCollaboratorJobPositionMutation = (colaborador_plaza_id: s
 
   return useMutation({
     mutationFn: (payload: Partial<ColaboradorPlaza>) =>
-      deactivateCollaborator(colaborador_plaza_id, payload),
+      finalizeCollaboratorPosition(colaborador_plaza_id, {
+        fecha_fin: payload.fecha_fin,
+        motivo_retiro: payload.motivo_retiro,
+      }),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: collaboratorKeys.all,
-      });
+      queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useDeactivateCollaboratorMutation = (colaborador_id: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: Partial<ColaboradorPlaza>) =>
+      deactivateCollaborator(colaborador_id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useCancelScheduledPositionMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      colaborador_plaza_id,
+      motivo,
+    }: {
+      colaborador_plaza_id: string;
+      motivo: string;
+    }) => cancelScheduledCollaboratorPosition(colaborador_plaza_id, motivo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useCancelScheduledTerminationMutation = (colaborador_id: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (motivo: string) =>
+      cancelScheduledCollaboratorTermination(colaborador_id, motivo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
     },
   });
 };

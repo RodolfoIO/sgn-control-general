@@ -25,13 +25,20 @@ import {
 import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
 import { toInputDate } from "@/lib/handleDate";
-import { useFacilitiesQuery } from "@/queries/useFacilitiesQuery";
-import { useJobPositionEmployeeMutation, useJobPositionQuery, useRenglonQuery } from "@/queries/personal/useJobPositionQuery";
+import { useActiveFacilitiesQuery } from "@/queries/useFacilitiesQuery";
+import {
+  useAvailableJobPositionsQuery,
+  useJobPositionEmployeeMutation,
+  useRenglonQuery,
+} from "@/queries/personal/useJobPositionQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import { getErrorMessage } from "@/lib/getErrorMessage";
+import { useAuthStore } from "@/store/auth.store";
+import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
 
 const schema = z.object({
   instalacion_id: z.string().min(1, "Es necesario seleccionar la instalacion"),
@@ -50,17 +57,16 @@ interface Props {
 
 const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
   const [instalacion, setInstalacion] = useState("");
-  const [plaza, setPlaza] = useState("");
-  const [renglon, setRenglon] = useState("");
+  const user = useAuthStore((state) => state.user);
 
-  const { data: facilities = [] } = useFacilitiesQuery();
+  const { data: activeFacilities = [] } = useActiveFacilitiesQuery();
+  const facilities = useMemo(
+    () => getFacilitiesAvailableToUser(activeFacilities, user),
+    [activeFacilities, user],
+  );
 
-  const { data: plazas = [] } = useJobPositionQuery(instalacion);
-
-    const { data: renglones = [] } = useRenglonQuery();
-  
-    const addJobPositionMutation = useJobPositionEmployeeMutation();
-  
+  const { data: renglones = [] } = useRenglonQuery();
+  const addJobPositionMutation = useJobPositionEmployeeMutation();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -71,6 +77,22 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
       renglon_id: ""
     },
   });
+  const fechaInicio = form.watch("fecha_inicio");
+  const plazaSeleccionada = form.watch("plaza_id");
+  const { data: plazas = [] } = useAvailableJobPositionsQuery(
+    instalacion,
+    fechaInicio,
+  );
+
+  useEffect(() => {
+    if (!fechaInicio) return;
+    const selectedPlaza = plazas.find(
+      (item) => item.id === plazaSeleccionada,
+    );
+    if (selectedPlaza && !selectedPlaza.disponible) {
+      form.setValue("plaza_id", "");
+    }
+  }, [fechaInicio, form, plazaSeleccionada, plazas]);
 
   const handleCancel = () => {
     form.reset();
@@ -85,17 +107,27 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
     setOpen(isOpen);
   };
 
-  const handleAssignCollaborator = (values: FormValues) => {
+  const handleAssignCollaborator = async (values: FormValues) => {
     const payload: Omit<ColaboradorPlaza, "id"> = {
-      plaza_id: plaza,
+      plaza_id: values.plaza_id,
       colaborador_id: collaborator.id,
       fecha_inicio: values.fecha_inicio,
-      renglon_id: renglon,
+      renglon_id: values.renglon_id,
     };
 
-    addJobPositionMutation.mutate(payload);
-  
-    toast("Datos listos para guardar.");
+    try {
+      await addJobPositionMutation.mutateAsync(payload);
+      form.reset();
+      setInstalacion("");
+      setOpen(false);
+      toast.success(
+        collaborator.colaborador_plaza_id
+          ? "El cambio de plaza fue registrado."
+          : "La plaza fue asignada correctamente.",
+      );
+    } catch (error) {
+      toast.error(getErrorMessage(error, "No fue posible registrar la plaza."));
+    }
   };
 
   return (
@@ -103,7 +135,8 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
       <DialogContent className="max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>
-            Asignar plaza a {collaborator.nombres} {collaborator.apellidos}
+            {collaborator.colaborador_plaza_id ? "Cambiar" : "Asignar"} plaza a{" "}
+            {collaborator.nombres} {collaborator.apellidos}
           </DialogTitle>
         </DialogHeader>
 
@@ -112,6 +145,14 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
             onSubmit={form.handleSubmit(handleAssignCollaborator)}
             className="space-y-4"
           >
+            {collaborator.colaborador_plaza_id && (
+              <div className="rounded-lg border bg-muted/40 p-3 text-sm">
+                Plaza actual:{" "}
+                <span className="font-medium">{collaborator.puesto}</span> en{" "}
+                <span className="font-medium">{collaborator.instalacion}</span>.
+                El tramo actual se cerrará el día anterior a la nueva fecha.
+              </div>
+            )}
             <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={form.control}
@@ -170,7 +211,6 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
                     <Select 
                     onValueChange={(value) => {
                       field.onChange(value);
-                      setPlaza(value);
                     }}
                     value={field.value}
                     >
@@ -182,10 +222,13 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
 
                       <SelectContent>
                         {plazas
-                          .filter((p) => p.nombres === null)
+                          .filter((p) => p.disponible)
                           .map((p) => (
                             <SelectItem key={p.id} value={p.id}>
                               {p.puesto}
+                              {p.proxima_fecha_inicio
+                                ? ` · próxima ocupación ${p.proxima_fecha_inicio}`
+                                : ""}
                             </SelectItem>
                           ))}
                       </SelectContent>
@@ -203,7 +246,6 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
                     <Select
                       onValueChange={(value) => {
                         field.onChange(value);
-                        setRenglon(value);
                       }}
                       value={field.value}
                     >
@@ -229,7 +271,16 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
               <Button type="button" variant="outline" onClick={handleCancel}>
                 Cancelar
               </Button>
-              <Button type="submit">Asignar</Button>
+              <Button
+                type="submit"
+                disabled={addJobPositionMutation.isPending}
+              >
+                {addJobPositionMutation.isPending
+                  ? "Guardando..."
+                  : collaborator.colaborador_plaza_id
+                    ? "Cambiar plaza"
+                    : "Asignar"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

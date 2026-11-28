@@ -5,6 +5,8 @@ import { LayoutPage } from "./portal/layout/LayoutPage";
 import { HomePage } from "./portal/pages/home/HomePage";
 import { TicketsPage } from "./portal/pages/tickets/TicketsPage";
 import { BudgetPage } from "./portal/pages/budget/BudgetPage";
+import BudgetDataPage from "./portal/pages/budget/BudgetDataPage";
+import BudgetActionDocumentsPage from "./portal/pages/budget/BudgetActionDocumentsPage";
 import { PublicRoute } from "./auth/PublicRouter";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import UserManagementPage from "./auth/register/page/UserManagementPage";
@@ -47,6 +49,11 @@ import AuthorizedEventsPage from "./portal/pages/events/page/AuthorizedEventsPag
 import ScheduledInfrastructureWorksPage from "./portal/pages/infrastructure/page/ScheduledInfrastructureWorksPage";
 import DafaAvailabilityPage from "./portal/pages/events/page/DafaAvailabilityPage";
 import EventAuthorizationsPage from "./portal/pages/events/page/EventAuthorizationsPage";
+import ApiCatalogPage from "./portal/pages/data-analysis/ApiCatalogPage";
+import { ApiManagementPage } from "./portal/pages/data-analysis/ApiCatalogPage";
+import FacilitiesManagementPage from "./portal/pages/directory/facilities/page/FacilitiesManagementPage";
+import FacilityAreasPage from "./portal/pages/directory/facilities/areas/page/FacilityAreasPage";
+import FacilityAreaSummaryPage from "./portal/pages/directory/facilities/areas/page/FacilityAreaSummaryPage";
 import AssistantPage from "./portal/pages/assistant/page/AssistantPage";
 import AssistantLogPage from "./portal/pages/assistant-log/page/AssistantLogPage";
 import { AdministrationRoute } from "./auth/AdministrationRoute";
@@ -61,8 +68,13 @@ export const appRouter = createHashRouter([
       { index: true, element: <HomePage /> },
       { path: "tickets", element: <TicketsPage /> },
       { path: "directorio/instalaciones", element: <PublicPage /> },
+      { path: "directorio/instalaciones/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityManagement}><FacilitiesManagementPage /></PermissionRoute> },
+      { path: "directorio/instalaciones/areas", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityAreaManagement}><FacilityAreasPage /></PermissionRoute> },
+      { path: "directorio/instalaciones/areas/resumen", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityAreaManagement}><FacilityAreaSummaryPage /></PermissionRoute> },
       { path: "directorio/colaboradores", element: <CollaboratorsDirectoryPage /> },
       { path: "presupuesto", element: <BudgetPage /> },
+      { path: "presupuesto/acciones", element: <PermissionRoute page={PAGE_PERMISSIONS.budgetActionDocuments}><BudgetActionDocumentsPage /></PermissionRoute> },
+      { path: "presupuesto/datos", element: <PermissionRoute page={PAGE_PERMISSIONS.budgetAccount}><BudgetDataPage /></PermissionRoute> },
       {
         path: "manuales", element: <ManualsPage />, children: [
           { path: "cronograma", element: <PermissionRoute page={PAGE_PERMISSIONS.maintenanceSchedule}><MaintenanceSchedulePage /></PermissionRoute> },
@@ -87,6 +99,8 @@ export const appRouter = createHashRouter([
       { path: "autorizaciones-eventos", element: <PermissionRoute page={PAGE_PERMISSIONS.eventAuthorizations}><EventAuthorizationsPage /></PermissionRoute> },
       { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.availabilityVerification}><DafaAvailabilityPage /></PermissionRoute> },
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
+      { path: "analisis-datos", element: <PermissionRoute page={PAGE_PERMISSIONS.apiCatalog}><ApiCatalogPage /></PermissionRoute> },
+      { path: "analisis-datos/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.apiManagement}><ApiManagementPage /></PermissionRoute> },
       { path: "asistente", element: <PermissionRoute page={PAGE_PERMISSIONS.assistant}><AssistantPage /></PermissionRoute> },
       { path: "bitacora-asistente", element: <AdministrationRoute><AssistantLogPage /></AdministrationRoute> },
       {

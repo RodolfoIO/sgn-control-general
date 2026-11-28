@@ -1,5 +1,7 @@
 # Asistente multiagente de SGN Control
 
+> Antes de probar con el modelo y datos reales: [pruebas-reales.md](pruebas-reales.md).
+
 Chat dentro de SGN Control para consultar datos estructurados en lenguaje natural. Seis agentes de IA (comunicación, orquestador, analista y tres de dominio: Inventario, Ingresos y Eventos) viven en una Edge Function de Supabase y usan modelos de **OpenAI mediante la Responses API**. El SQL que generan se ejecuta con el JWT del usuario, así que las políticas RLS existentes siguen aplicando.
 
 - Estado al 27 nov 2026: construido y verificado en el compose local con proveedor falso (`LLM_PROVIDER=fake`, sin llave de OpenAI). H1 y H2 cumplidos con proveedor falso; H3 cumplido salvo la verificación con el modelo real y las tareas humanas; H4 pendiente de `F8-T1`. Lo que falta y solo pueden hacer personas: [pendientes-humanos.md](pendientes-humanos.md). Guía para quien lo use: [guia-usuario.md](guia-usuario.md).

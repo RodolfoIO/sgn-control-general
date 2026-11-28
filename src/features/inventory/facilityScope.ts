@@ -1,15 +1,18 @@
 import type { Facility } from "@/interfaces/facilities.response";
 import type { AuthUser } from "@/store/auth.store";
 
-const normalize = (value?: string) =>
+export const normalizeFacilityName = (value?: string | null) =>
   (value ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLowerCase();
 
+export const isPalacioDeLosDeportesName = (value?: string | null) =>
+  normalizeFacilityName(value) === "palacio de los deportes";
+
 export const isPalacioDeLosDeportes = (facility: Facility) =>
-  normalize(facility.nombre_instalacion) === "palacio de los deportes";
+  isPalacioDeLosDeportesName(facility.nombre_instalacion);
 
 export const isInventoryFacilitySelectable = (facility: Facility) =>
   facility.es_activo || isPalacioDeLosDeportes(facility);
@@ -23,12 +26,13 @@ export const getInventoryFacilitiesInScope = (
   const assignedFacility = facilities.find(
     (facility) =>
       facility.id === user.instalacion ||
-      normalize(facility.nombre_instalacion) === normalize(user.instalacion),
+      normalizeFacilityName(facility.nombre_instalacion) ===
+        normalizeFacilityName(user.instalacion),
   );
   const isGlobal =
-    normalize(user.rol) === "heroe" ||
+    normalizeFacilityName(user.rol) === "heroe" ||
     (assignedFacility ? isPalacioDeLosDeportes(assignedFacility) : false) ||
-    normalize(user.instalacion) === "palacio de los deportes";
+    isPalacioDeLosDeportesName(user.instalacion);
 
   if (isGlobal) return facilities;
   if (!assignedFacility) return [];

@@ -1,5 +1,5 @@
 import { getGastosMetrics } from "@/helpers/getGastosMetrics";
-import type { CategoriaGasto } from "@/interfaces/budgetInfo.response";
+import type { CategoriaGasto } from "@/interfaces/budgetInfo.interface";
 import { useGastosQuery } from "@/queries/useGastosQuery";
 import { useMemo } from "react";
 
