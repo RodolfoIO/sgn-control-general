@@ -4,10 +4,11 @@ Consultas SQL listas para medir latencia, consumo, costo y calidad del asistente
 `agentes.agent_execution_log`. Sirven para la evaluación de la Fase 8 (`F8-B1`, `F8-B2`) y para
 revisar los criterios de adopción de LangGraph de [D-010](decisiones.md#d-010-flujo-propio-con-forma-de-grafo-langgraph-como-alternativa).
 
-> PROVISIONAL(F2-A1): las columnas siguen el esquema de
-> [arquitectura/04-gobernanza-y-seguridad.md](arquitectura/04-gobernanza-y-seguridad.md#bitácora-de-ejecución).
-> Si la migración final cambia nombres o tipos, ajustar estas consultas. No se han ejecutado contra
-> una base con datos reales de evaluación todavía; se escribieron contra el esquema documentado.
+> Las columnas siguen la migración `20261115100000_add_agent_execution_log.sql`. Las consultas de
+> costo (3 y 3 bis) usan la vista `agentes.costo_ejecucion` de la migración
+> `20261127122000_agentes_costo_ejecucion.sql` (F8-A1), probada con pgTAP
+> (`supabase/tests/agent_rpc_seguridad.test.sql`). Las demás se escribieron contra el esquema y
+> aún no se han corrido con datos reales de evaluación.
 
 ## Cómo usarlas
 
@@ -139,9 +140,61 @@ group by trace_id
 order by usd_estimado desc;
 ```
 
-Para el promedio por consulta y por agente, envolver la consulta anterior y agrupar por `agente`
-o calcular `avg(usd_estimado)`. Las filas del proveedor `fake` traen tokens simulados (largo del
-texto / 4): sirven para probar la consulta, no para estimar costo.
+Las filas del proveedor `fake` traen tokens simulados (largo del texto / 4): sirven para probar
+la consulta, no para estimar costo. Con la vista de abajo su costo sale nulo (no tienen precio).
+
+### 3 bis. Con la vista `agentes.costo_ejecucion`
+
+La vista ya aplica los precios (de [08-costos.md](arquitectura/08-costos.md)) y la RLS de la
+bitácora: solo administración ve filas. Si aparece un modelo nuevo, `sin_precio` sale verdadero y
+hay que actualizar la vista con una migración.
+
+```sql
+-- Costo por consulta (trace_id), de mayor a menor.
+select
+  trace_id,
+  min(inicio)                          as inicio,
+  count(*)                             as ejecuciones,
+  sum(tokens_entrada)                  as tokens_entrada,
+  sum(tokens_cache)                    as tokens_cache,
+  sum(tokens_salida)                   as tokens_salida,
+  round(sum(usd_estimado), 6)          as usd_estimado,
+  bool_or(sin_precio)                  as hay_modelo_sin_precio
+from agentes.costo_ejecucion
+where inicio >= :'desde' and inicio < :'hasta'
+  and proveedor = 'openai'
+group by trace_id
+order by usd_estimado desc nulls last;
+
+-- Costo por agente: total, promedio por ejecución y por consulta, y participación.
+select
+  agente,
+  modelo,
+  count(*)                                                       as ejecuciones,
+  count(distinct trace_id)                                       as consultas,
+  round(sum(usd_estimado), 6)                                    as usd_total,
+  round(avg(usd_estimado), 6)                                    as usd_por_ejecucion,
+  round(sum(usd_estimado) / nullif(count(distinct trace_id), 0), 6) as usd_por_consulta,
+  round(100.0 * sum(usd_estimado) / nullif(sum(sum(usd_estimado)) over (), 0), 1) as pct_del_total
+from agentes.costo_ejecucion
+where inicio >= :'desde' and inicio < :'hasta'
+  and proveedor = 'openai'
+group by agente, modelo
+order by usd_total desc nulls last;
+
+-- Resumen para el techo del proyecto (08-costos.md sugiere $150): costo total y promedio por consulta.
+select
+  count(distinct trace_id)                       as consultas,
+  round(sum(usd_estimado), 4)                    as usd_total,
+  round(sum(usd_estimado) / nullif(count(distinct trace_id), 0), 6) as usd_promedio_por_consulta
+from agentes.costo_ejecucion
+where inicio >= :'desde' and inicio < :'hasta'
+  and proveedor = 'openai';
+```
+
+Contraste con el supuesto: 08-costos.md estima ~$0.024 por consulta (~$0.031 con margen) para la
+configuración inicial sin contar caché. Si `usd_promedio_por_consulta` queda muy por encima, mirar
+primero `tokens_razonamiento` y los reintentos (filas `ERROR` del mismo agente y traza).
 
 ## 4. Tasa de ESCALAR y RECHAZADO por agente
 
@@ -207,6 +260,28 @@ where inicio >= :'desde' and inicio < :'hasta'
   and proveedor = 'openai'
 group by agente, modelo
 order by agente;
+```
+
+### Tasa de aciertos global y ahorro estimado
+
+```sql
+-- Tasa global y por modelo: qué parte de la entrada se sirvió desde caché y cuánto se ahorró.
+with precios(modelo, entrada, cache) as (
+  values ('gpt-6-luna', 0.10, 0.01), ('gpt-6.1-terra', 1.00, 0.05),
+         ('gpt-6.1-sol', 2.00, 0.10), ('gpt-6-astra', 10.00, 1.00)
+)
+select
+  l.modelo,
+  count(*)                                                                as llamadas,
+  round(100.0 * count(*) filter (where l.tokens_cache > 0) / count(*), 1) as pct_llamadas_con_cache,
+  round(100.0 * sum(l.tokens_cache) / nullif(sum(l.tokens_entrada), 0), 1) as pct_tokens_en_cache,
+  round(sum(l.tokens_cache * (p.entrada - p.cache)) / 1e6, 6)             as usd_ahorrados
+from agentes.agent_execution_log l
+join precios p on p.modelo = l.modelo
+where l.inicio >= :'desde' and l.inicio < :'hasta'
+  and l.proveedor = 'openai'
+group by l.modelo
+order by l.modelo;
 ```
 
 Un `pct_tokens_en_cache` bajo en un agente con prompt largo indica que el prefijo cambia entre
