@@ -220,7 +220,8 @@ select set_config(
   json_build_object('sub', :'admin_id', 'role', 'authenticated')::text,
   true
 );
-set local statement_timeout = '5s';
+-- 25 s (la RPC acepta hasta 30 s): estas pruebas no deben depender de la velocidad del runner.
+set local statement_timeout = '25s';
 
 select throws_ok(
   $$select public.agentes_ejecutar_consulta('rrhh', 'select 1 from agentes.instalaciones')$$,
@@ -623,7 +624,10 @@ select is(
   'una consulta lenta se cancela por statement_timeout (57014)'
 );
 
-set local statement_timeout = '5s';
+-- Las consultas legítimas no deben depender de la velocidad del runner: la RLS de ingresos evalúa
+-- una función por fila (~0.7 s en local, varios segundos en CI), así que aquí se usa un tope cercano
+-- al máximo que acepta la RPC (30 s). El corte por tiempo ya quedó probado arriba con 300 ms.
+set local statement_timeout = '25s';
 
 -- ---------------------------------------------------------------------------
 -- Consultas válidas: RLS por usuario, límite de filas, forma del retorno
