@@ -48,6 +48,8 @@ import ScheduledInfrastructureWorksPage from "./portal/pages/infrastructure/page
 import DafaAvailabilityPage from "./portal/pages/events/page/DafaAvailabilityPage";
 import EventAuthorizationsPage from "./portal/pages/events/page/EventAuthorizationsPage";
 import AssistantPage from "./portal/pages/assistant/page/AssistantPage";
+import AssistantLogPage from "./portal/pages/assistant-log/page/AssistantLogPage";
+import { AdministrationRoute } from "./auth/AdministrationRoute";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -86,6 +88,7 @@ export const appRouter = createHashRouter([
       { path: "verificacion-disponibilidad", element: <PermissionRoute page={PAGE_PERMISSIONS.availabilityVerification}><DafaAvailabilityPage /></PermissionRoute> },
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
       { path: "asistente", element: <PermissionRoute page={PAGE_PERMISSIONS.assistant}><AssistantPage /></PermissionRoute> },
+      { path: "bitacora-asistente", element: <AdministrationRoute><AssistantLogPage /></AdministrationRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [
           { path: "plazas", element: <JobPositionsPage /> },

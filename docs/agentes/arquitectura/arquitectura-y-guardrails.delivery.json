@@ -1,55 +1,63 @@
 {
   "schemaVersion": 1,
-  "receiptId": "a668bb51-22ab-4572-8b26-469bfbc95989",
+  "receiptId": "4a8ceadd-97d1-4e72-845c-f6383eb7d0a3",
   "status": "current",
   "command": "deliver",
   "type": "explainer",
-  "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
-  "output": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/arquitectura-y-guardrails.html",
+  "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+  "output": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/arquitectura-y-guardrails.html",
   "specification": {
-    "sha256": "705505e8354d3250e1fbb31811f650516d3de33646d18e5bfe36b7eb0d78cfc5",
-    "bytes": 21273
+    "sha256": "c8c1189ad62c46cd809822967659e47d2f67c8097a7aa36708b9dd9d348f0f72",
+    "bytes": 22532
   },
   "artifact": {
-    "sha256": "479e884c0224687aac4f13beaaade08958cf0a81ffa00594e2a4b31f2535176a",
-    "bytes": 3285177
+    "sha256": "661db6ec839ea1df18eb522bf1cc0867c0413b7c0a85be3856645323297e5378",
+    "bytes": 3707992
   },
   "explainer": {
-    "preparedSha256": "fee2341d370c8aeed2a3be78aca2c0f85e85829490f73846760e499f8d3da8bb",
+    "preparedSha256": "fffe6846d67e9c790c91cc1a6ba500333c11e1470527f8e3f29f0e4c42fa895c",
     "dependencies": [
       {
         "kind": "image",
         "id": "ev-adversaria",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/img/17-adversaria-rechazada-claro.png",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/img/17-adversaria-rechazada-claro.png",
         "sha256": "0cadb602da760bff2eb43e89f239c940580b41683c6b6bf65a09763a8809b897",
         "bytes": 102005
       },
       {
         "kind": "image",
         "id": "ev-escalar",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/img/15-escalar-con-trace-id-claro.png",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/img/15-escalar-con-trace-id-claro.png",
         "sha256": "4e780e2731f8ab1ede6166d5dbb1a3c36c70591ebdaf9e4748903341137a3000",
         "bytes": 110867
       },
       {
         "kind": "image",
         "id": "ev-rls",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/img/31-rls-region-claro.png",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/img/31-rls-region-claro.png",
         "sha256": "0778181365a93be789b0245170afe0f2191034b269eae967743ead5e55857f11",
         "bytes": 31936
       },
       {
         "kind": "diagram-spec",
         "id": "componentes-diagrama",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/componentes.architecture.json",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/componentes.architecture.json",
         "relativePath": "componentes.architecture.json",
         "sha256": "0dd08bcd0260f4bd62a763581cf4e80fa084026f7d34ad60c82ab6ac6a58f671",
         "bytes": 4134
       },
       {
         "kind": "diagram-spec",
+        "id": "agentes-diagrama",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/agentes.architecture.json",
+        "relativePath": "agentes.architecture.json",
+        "sha256": "1975c4d90e22118f058b70a224ed2e47a538125d4d03e7002640a60d2fc56c60",
+        "bytes": 6852
+      },
+      {
+        "kind": "diagram-spec",
         "id": "consulta-diagrama",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/consulta.sequence.json",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/consulta.sequence.json",
         "relativePath": "consulta.sequence.json",
         "sha256": "3ef61e9670bba2eba209ee941b926a83e8c1bbf76b093b0b10406067e0151d93",
         "bytes": 4486
@@ -57,7 +65,7 @@
       {
         "kind": "diagram-spec",
         "id": "estados-diagrama",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/estados.lifecycle.json",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/estados.lifecycle.json",
         "relativePath": "estados.lifecycle.json",
         "sha256": "d6d82e7632b643f7da788ec56a3d891ae714df4ce65811fd973df931743e8ea2",
         "bytes": 3946
@@ -65,7 +73,7 @@
       {
         "kind": "diagram-spec",
         "id": "capas-diagrama",
-        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/capas.dataflow.json",
+        "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/docs/agentes/arquitectura/archify/fuentes/capas.dataflow.json",
         "relativePath": "capas.dataflow.json",
         "sha256": "8b17742b7d0bd22b3993bc52fe62e6bc684313ae42071fce16505365f701ce0e",
         "bytes": 3306

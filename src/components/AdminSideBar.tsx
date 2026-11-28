@@ -110,6 +110,8 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Asistente", items: [
     { name: PAGE_PERMISSIONS.assistant, title: "Asistente de consultas", url: "/home/asistente", icon: Bot, requiresExplicitPermission: true },
+    // No existe como página con permiso: solo la ven los roles de administración.
+    { name: "bitacora del asistente", title: "Bitácora del asistente", url: "/home/bitacora-asistente", icon: ClipboardList },
   ] },
 ];
 

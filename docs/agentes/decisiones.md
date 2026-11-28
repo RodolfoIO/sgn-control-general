@@ -29,6 +29,7 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-023 | 27 nov 2026 | Propuesta | Selección de escenario del proveedor falso por clave normalizada de la pregunta | Carril B, a aprobar por Cristian |
 | D-024 | 27 nov 2026 | Propuesta | Resultado parcial entre dominios: termina `OK` con una nota | Carril B, a aprobar por el equipo |
 | D-025 | 27 nov 2026 | Propuesta | La RPC pasa a lista blanca de funciones, comprueba el permiso `asistente` y no filtra el contenido de literales; `CONSULTA_MODO` por defecto `rpc` | Carril A, a aprobar por Rodolfo |
+| D-026 | 28 nov 2026 | Propuesta | La bitácora se lee desde la aplicación con dos RPC `SECURITY INVOKER`, solo para administración | Dueño del producto |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -178,4 +179,12 @@ Todas las entradas siguientes las propuso un agente de IA mientras construía co
 - **Diferencia conocida:** la Edge Function exige además un área no nula para el permiso; la RPC usa la regla del helper SQL existente (`area_id is not distinct from`).
 - **Costo:** una consulta que use `concat`, `replace`, `||` o un alias con lista de columnas (`as t(a, b)` precedido por algo distinto de `as`) se rechaza; el agente debe reformularla.
 - **Aprueba:** Rodolfo.
+
+## D-026: lectura de la bitácora desde la aplicación (propuesta)
+
+- **Contexto:** la bitácora solo se podía consultar por SQL; los dueños del producto no tenían cómo validarla.
+- **Propuesta:** página `home/bitacora-asistente` que lee con `public.agentes_bitacora_consultas` y `public.agentes_bitacora_detalle`. Ambas son `SECURITY INVOKER`, así que la RLS existente (solo `heroe` y `admin`) sigue siendo la barrera; `agentes` continúa sin exponerse en PostgREST. Es de solo lectura.
+- **Consecuencia:** un dueño del producto sin rol `heroe` o `admin` no puede verla. La bitácora muestra preguntas y respuestas de todos los usuarios (enmascaradas al guardarse).
+- **Alternativa descartada:** un permiso de página nuevo, porque exigiría ampliar la política RLS de la bitácora.
+- **Aprueba:** dueño del producto (Rodolfo).
 
