@@ -25,7 +25,7 @@ export default defineConfig({
     { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       name: "chromium",
-      testIgnore: [/auth\.setup\.ts/, /demo\.spec\.ts/],
+      testIgnore: [/auth\.setup\.ts/, /demo\.spec\.ts/, /evidencias\.spec\.ts/],
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["setup"],
     },
@@ -39,6 +39,14 @@ export default defineConfig({
         viewport: { width: 1280, height: 800 },
         video: { mode: "on", size: { width: 1280, height: 800 } },
       },
+      dependencies: ["setup"],
+    },
+    {
+      // Capturas y videos para docs/agentes/evidencias: `npm run test:evidencias`.
+      name: "evidencias",
+      testMatch: /evidencias\.spec\.ts/,
+      timeout: 5 * 60_000,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, video: "off", screenshot: "off" },
       dependencies: ["setup"],
     },
   ],

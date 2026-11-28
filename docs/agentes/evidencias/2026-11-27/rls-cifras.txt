@@ -1,0 +1,5 @@
+Pregunta: ¿Cuántas personas ingresaron en total a mis instalaciones durante el año registrado?
+[admin] estado: OK
+admin@sgn.test: A sus instalaciones ingresaron 1,606,670 personas durante el año registrado.
+[region] estado: OK
+region@sgn.test: A sus instalaciones ingresaron 223,607 personas durante el año registrado.
