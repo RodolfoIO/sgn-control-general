@@ -19,6 +19,23 @@ La pregunta viaja con el JWT del usuario hasta la RPC. La bitácora usa la llave
 - El navegador solo ofrece comodidad: la seguridad vive en el servidor.
 - El esquema `agentes` no está en `PGRST_DB_SCHEMAS`: solo se llega a las vistas por la RPC.
 
+## ¿Qué agentes existen y hasta dónde llega cada uno? {#agentes}
+
+Son seis. Cada uno propone; el código y Postgres deciden. El validador de SQL y el verificador de cifras no son agentes.
+
+@diagram architecture id=agentes-diagrama source=agentes.architecture.json title="Los seis agentes del asistente"
+
+| Agente | Responsabilidad | Limitaciones |
+| --- | --- | --- |
+| Comunicación | Filtra el alcance, pide el dato que falta y da formato final | No consulta datos; solo inventario, ingresos y eventos; no puede añadir cifras |
+| Orquestador | Elige dominios y si hace falta análisis | No responde ni escribe SQL; solo dominios del catálogo |
+| Inventario | Un `SELECT` sobre bienes, vales de traslado y mantenimientos | No ve filas; solo sus vistas; un SQL rechazado escala sin corregirse |
+| Ingresos | Un `SELECT` de personas por día o por mes | Personas, nunca dinero; un día sin registro no aparece como cero |
+| Eventos | Un `SELECT` de eventos autorizados y solicitudes DAFA | Sin solicitantes ni observaciones; no modifica datos |
+| Analista | Responde usando solo las filas recibidas | Máximo 200 filas y 2 intentos; una cifra ajena se rechaza |
+
+- Probados solo con el proveedor falso: falta medir calidad y latencia con el modelo real.
+
 ## ¿Qué pasa con una pregunta, paso a paso? {#consulta}
 
 Seis nodos, uno tras otro. Los dominios corren en paralelo y cada agente deja una fila de bitácora.

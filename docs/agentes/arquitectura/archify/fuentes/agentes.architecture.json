@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Los seis agentes del asistente",
+    "locale": "es",
+    "output": "docs/agentes/arquitectura/archify/agentes.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/RodolfoIO/sgn-control-general.git",
+      "revision": "e045a5aebf4ac8ed0031d756f9f80c023e58629f"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Agente de conversación y análisis"
+        },
+        "database": {
+          "label": "Agente de dominio (escribe SQL)"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "com",
+      "type": "backend",
+      "label": "Comunicación",
+      "sublabel": "filtra y da formato",
+      "pos": [
+        40,
+        186
+      ],
+      "size": [
+        180,
+        100
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/comunicacion/nodo.ts",
+          "line": 1,
+          "end_line": 92
+        },
+        {
+          "path": "supabase/functions/chat/agents/comunicacion-salida/nodo.ts",
+          "line": 1,
+          "end_line": 204
+        }
+      ]
+    },
+    {
+      "id": "orq",
+      "type": "backend",
+      "label": "Orquestador",
+      "sublabel": "elige dominios",
+      "pos": [
+        340,
+        186
+      ],
+      "size": [
+        180,
+        100
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/orquestador/nodo.ts",
+          "line": 1,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "inv",
+      "type": "database",
+      "label": "Inventario",
+      "sublabel": "SQL de bienes y vales",
+      "pos": [
+        640,
+        60
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/dominio-inventario/agente.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "supabase/functions/chat/agents/comun/agente-dominio.ts",
+          "line": 1,
+          "end_line": 155
+        }
+      ]
+    },
+    {
+      "id": "ing",
+      "type": "database",
+      "label": "Ingresos",
+      "sublabel": "SQL de personas que entran",
+      "pos": [
+        640,
+        200
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/dominio-ingresos/agente.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "supabase/functions/chat/agents/comun/agente-dominio.ts",
+          "line": 1,
+          "end_line": 155
+        }
+      ]
+    },
+    {
+      "id": "eve",
+      "type": "database",
+      "label": "Eventos",
+      "sublabel": "SQL de eventos y DAFA",
+      "pos": [
+        640,
+        340
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/dominio-eventos/agente.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "supabase/functions/chat/agents/comun/agente-dominio.ts",
+          "line": 1,
+          "end_line": 155
+        }
+      ]
+    },
+    {
+      "id": "ana",
+      "type": "backend",
+      "label": "Analista",
+      "sublabel": "interpreta las filas",
+      "pos": [
+        940,
+        186
+      ],
+      "size": [
+        180,
+        100
+      ],
+      "sources": [
+        {
+          "path": "supabase/functions/chat/agents/analista/nodo.ts",
+          "line": 1,
+          "end_line": 130
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "com-orq",
+      "from": "com",
+      "to": "orq",
+      "label": "en alcance",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orq-inv",
+      "from": "orq",
+      "to": "inv"
+    },
+    {
+      "id": "orq-ing",
+      "from": "orq",
+      "to": "ing",
+      "label": "plan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "orq-eve",
+      "from": "orq",
+      "to": "eve"
+    },
+    {
+      "id": "inv-ana",
+      "from": "inv",
+      "to": "ana"
+    },
+    {
+      "id": "ing-ana",
+      "from": "ing",
+      "to": "ana",
+      "label": "filas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "eve-ana",
+      "from": "eve",
+      "to": "ana"
+    },
+    {
+      "id": "ana-com",
+      "from": "ana",
+      "to": "com",
+      "label": "borrador verificado; sin análisis, filas directas",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          1030,
+          470
+        ],
+        [
+          130,
+          470
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Comunicación (entrada y salida)",
+      "items": [
+        "Hace: decide si la pregunta está en alcance o falta un dato; al final da formato a la respuesta",
+        "Límite: no consulta datos; solo atiende inventario, ingresos y eventos",
+        "Límite: no puede añadir cifras; si lo hace, el código descarta su texto"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Orquestador",
+      "items": [
+        "Hace: elige uno o más dominios y si hace falta análisis",
+        "Límite: no responde ni escribe SQL; solo dominios del catálogo",
+        "Límite: sin dominio seguro, pide aclaración (FALTA_INFO)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Inventario",
+      "items": [
+        "Hace: un SELECT sobre bienes, vales de traslado y mantenimientos",
+        "Límite: no ve las filas ni sale de sus vistas agentes.*",
+        "Límite: SQL rechazado escala; no lo corrige"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Ingresos",
+      "items": [
+        "Hace: un SELECT de personas por día o por mes",
+        "Límite: son personas, nunca dinero",
+        "Límite: un día sin registro no aparece como cero; SQL rechazado escala"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Eventos",
+      "items": [
+        "Hace: un SELECT de eventos autorizados y solicitudes DAFA",
+        "Límite: sin nombres de solicitantes ni observaciones",
+        "Límite: no modifica datos; SQL rechazado escala"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Analista",
+      "items": [
+        "Hace: responde la pregunta usando solo las filas recibidas",
+        "Límite: máximo 200 filas y 2 intentos",
+        "Límite: una cifra que no esté en las filas se rechaza"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Límites comunes",
+      "items": [
+        "Probados solo con el proveedor falso: falta medir calidad y latencia reales",
+        "Como máximo 10 pasos y 120 s por consulta",
+        "Ven los últimos 6 mensajes, de hasta 500 caracteres",
+        "El validador SQL y el verificador de cifras son código, no agentes"
+      ]
+    }
+  ]
+}

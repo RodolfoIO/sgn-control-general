@@ -2,9 +2,24 @@
 
 Explica con diagramas cómo está construido el asistente y, sobre todo, qué impide que se rompa, invente cifras, escriba datos, salga de su dominio, lea lo que el usuario no puede ver o obedezca instrucciones escondidas en los datos. Todo sale del código y de las pruebas de la rama de integración (28 nov 2026).
 
-Página explicativa de una sola hoja, con diagramas explorables en tema claro y oscuro: [arquitectura-y-guardrails.html](arquitectura-y-guardrails.html) (se abre con doble clic). Cada diagrama tiene además su propia página en [archify/](archify/): [componentes](archify/componentes.html), [secuencia](archify/consulta.html), [estados](archify/estados.html), [capas](archify/capas.html) y [datos](archify/datos.html).
+Página explicativa de una sola hoja, con diagramas explorables en tema claro y oscuro: [arquitectura-y-guardrails.html](arquitectura-y-guardrails.html) (se abre con doble clic). Cada diagrama tiene además su propia página en [archify/](archify/): [agentes](archify/agentes.html), [componentes](archify/componentes.html), [secuencia](archify/consulta.html), [estados](archify/estados.html), [capas](archify/capas.html) y [datos](archify/datos.html).
 
 Convenciones: las rutas de `chat/` son relativas a `supabase/functions/chat/`; las migraciones y pruebas SQL, a `supabase/`. Las decisiones D-0xx están en [../decisiones.md](../decisiones.md).
+
+## Los seis agentes: responsabilidades y limitaciones
+
+Diagrama que muestra solo los agentes: [archify/agentes.html](archify/agentes.html).
+
+| Agente | Responsabilidad | Limitaciones |
+|---|---|---|
+| Comunicación (entrada y salida) | Filtra el alcance, pide el dato que falta y da formato final | No consulta datos; solo inventario, ingresos y eventos; no puede añadir cifras |
+| Orquestador | Elige dominios y si hace falta análisis | No responde ni escribe SQL; solo dominios del catálogo |
+| Inventario | Un `SELECT` sobre bienes, vales de traslado y mantenimientos | No ve filas; solo sus vistas; un SQL rechazado escala sin corregirse |
+| Ingresos | Un `SELECT` de personas por día o por mes | Personas, nunca dinero; un día sin registro no aparece como cero |
+| Eventos | Un `SELECT` de eventos autorizados y solicitudes DAFA | Sin solicitantes ni observaciones; no modifica datos |
+| Analista | Responde usando solo las filas recibidas | Máximo 200 filas y 2 intentos; una cifra ajena se rechaza |
+
+Comunes a los seis: solo se han probado con el proveedor falso (falta medir calidad y latencia reales), como máximo 10 pasos y 120 s por consulta, y ven los últimos 6 mensajes de hasta 500 caracteres. El validador de SQL, el verificador de cifras y el agente `eco` de pruebas no se cuentan: los dos primeros son código y el tercero solo existió para el esqueleto.
 
 ## 1. Vista general de componentes
 
