@@ -11,7 +11,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 | Si eres... | Lee primero | Después |
 |---|---|---|
 | Integrante del equipo con una fase asignada | [fases/README.md](fases/README.md) y el archivo de tu fase | [arquitectura/02-arquitectura.md](arquitectura/02-arquitectura.md) y [arquitectura/09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md) |
-| Dueño del producto o catedrático | [arquitectura/01-contexto-y-objetivo.md](arquitectura/01-contexto-y-objetivo.md) | [arquitectura/08-costos.md](arquitectura/08-costos.md), [arquitectura/10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md) |
+| Dueño del producto o catedrático | [arquitectura/01-contexto-y-objetivo.md](arquitectura/01-contexto-y-objetivo.md) y la página [arquitectura/arquitectura-y-guardrails.html](arquitectura/arquitectura-y-guardrails.html) | [arquitectura/08-costos.md](arquitectura/08-costos.md), [arquitectura/10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md) |
 | Agente de IA que ejecuta una fase | Skill `ejecutar-fase` (`.claude/skills/` para Claude Code, `.agents/skills/` para Codex); ejemplos en [fases/como-usar-la-skill.md](fases/como-usar-la-skill.md) | El archivo de la fase y los documentos que esa fase cita en "Lecturas obligatorias" |
 | Quien levanta el entorno por primera vez | [entorno-local.md](entorno-local.md) | [00-descubrimiento.md](00-descubrimiento.md) |
 
@@ -32,6 +32,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 | [09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md) | Carriles A, B y C, contratos congelados, ramas, construcción propia y uso de IA |
 | [10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md) | Riesgos con mitigación y plan de adopción |
 | [11-estrategia-de-pruebas.md](arquitectura/11-estrategia-de-pruebas.md) | Capas de prueba (Deno, Vitest, pgTAP, Playwright, evaluación), comandos y CI |
+| [12-arquitectura-y-guardrails.md](arquitectura/12-arquitectura-y-guardrails.md) | Diagramas (componentes, secuencia, estados, capas, datos), tabla amenaza → capa → archivo → prueba, hallazgo de la revisión del 27 nov y riesgos residuales. Versión interactiva: [arquitectura-y-guardrails.html](arquitectura/arquitectura-y-guardrails.html) |
 
 ### Fases (`fases/`)
 
