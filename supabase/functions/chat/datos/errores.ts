@@ -1,8 +1,6 @@
 // Errores tipados de la RPC de consulta (tarea F4-B3). Los usan el cliente real y el falso.
 //
-// PROVISIONAL(F4-A3): el mapeo depende de cómo Rodolfo implemente
-// `public.agentes_ejecutar_consulta` (D-007): qué SQLSTATE lanza al rechazar SQL, el
-// `statement_timeout` y si usa `raise exception` con códigos propios.
+// Mapeo de los errores de `public.agentes_ejecutar_consulta` (D-007, D-025).
 
 export type TipoErrorConsulta =
   /** `statement_timeout` en la base (57014) o tiempo máximo del cliente. */
@@ -13,6 +11,8 @@ export type TipoErrorConsulta =
   | "sql_invalido"
   /** Dominio fuera del catálogo (se rechaza antes de llamar a la base). */
   | "dominio_invalido"
+  /** La base no tiene configurado el timeout de la RPC (`TIMEOUT_NO_CONFIGURADO:`): error de despliegue. */
+  | "timeout_no_configurado"
   /** La RPC no existe todavía o PostgREST no la ve (PGRST202). */
   | "no_disponible"
   /** La RPC respondió algo que no es un arreglo de filas. */
@@ -42,9 +42,22 @@ const POR_CODIGO: Record<string, TipoErrorConsulta> = {
   "42803": "sql_invalido", // grouping_error
   "22P02": "sql_invalido", // invalid_text_representation
   "25006": "sql_invalido", // read_only_sql_transaction (intento de escritura)
-  "P0001": "sql_invalido", // raise_exception (validación dentro de la RPC)
+  "P0001": "sql_invalido", // raise_exception (validación dentro de la RPC); ver PREFIJOS_P0001
+  "0A000": "sql_invalido", // feature_not_supported (CTE que escribe)
   "PGRST202": "no_disponible", // función no encontrada en la caché de esquema
 };
+
+/**
+ * La RPC real lanza P0001 con un prefijo en el mensaje (F4-A3): `DOMINIO_INVALIDO:`,
+ * `SIN_PERMISO:` (D-025), `SQL_RECHAZADO:` o `TIMEOUT_NO_CONFIGURADO:`. El prefijo distingue lo que el código puede
+ * corregir (SQL rechazado) de lo que es un error de despliegue o de contrato.
+ */
+const PREFIJOS_P0001: readonly [RegExp, TipoErrorConsulta][] = [
+  [/^\s*DOMINIO_INVALIDO:/, "dominio_invalido"],
+  [/^\s*SIN_PERMISO:/, "permiso"],
+  [/^\s*TIMEOUT_NO_CONFIGURADO:/, "timeout_no_configurado"],
+  [/^\s*SQL_RECHAZADO:/, "sql_invalido"],
+];
 
 /** Clasifica un error de PostgREST/supabase-js. */
 export function clasificarError(
@@ -52,6 +65,10 @@ export function clasificarError(
   status?: number,
 ): TipoErrorConsulta {
   const codigo = e.code ?? "";
+  if (codigo === "P0001") {
+    const porPrefijo = PREFIJOS_P0001.find(([re]) => re.test(e.message ?? ""));
+    if (porPrefijo) return porPrefijo[1];
+  }
   if (codigo in POR_CODIGO) return POR_CODIGO[codigo];
   const mensaje = e.message ?? "";
   if (/AbortError|aborted|timeout/i.test(mensaje)) return "timeout";

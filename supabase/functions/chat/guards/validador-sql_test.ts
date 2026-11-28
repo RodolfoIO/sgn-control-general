@@ -314,6 +314,30 @@ const CASOS: Caso[] = [
 
   // --- Funciones y tipos ------------------------------------------------------------
   { nombre: "pg_sleep", sql: "select pg_sleep(10)", esperado: "FUNCION_NO_PERMITIDA" },
+  ...[
+    "repeat('a', 200000000)",
+    "lpad('a', 200000000)",
+    "rpad('a', 200000000)",
+    "replace(estado, 'a', 'aaaa')",
+    "concat(estado, estado)",
+    "concat_ws(',', estado, estado)",
+  ].map(
+    (f): Caso => ({
+      nombre: `función de amplificación fuera de la lista (D-025): ${f.split("(")[0]}`,
+      sql: `select length(${f}) from agentes.inventario_bienes`,
+      esperado: "FUNCION_NO_PERMITIDA",
+    }),
+  ),
+  {
+    nombre: "generate_series fuera de la lista (D-025)",
+    sql: "select count(*) from agentes.inventario_bienes, generate_series(1, 1000000) g",
+    esperado: "FUNCION_NO_PERMITIDA",
+  },
+  {
+    nombre: "operador de concatenación || (D-025)",
+    sql: "select estado || 'x' from agentes.inventario_bienes",
+    esperado: "FUNCION_NO_PERMITIDA",
+  },
   {
     nombre: "pg_sleep escondido en WHERE",
     sql: "select id from agentes.inventario_bienes where pg_sleep(1) is not null",

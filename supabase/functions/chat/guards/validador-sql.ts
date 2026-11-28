@@ -131,7 +131,6 @@ export const FUNCIONES_PERMITIDAS_POR_DEFECTO: readonly string[] = [
   "justify_hours",
   "justify_interval",
   "isfinite",
-  "generate_series",
   // Texto
   "lower",
   "upper",
@@ -147,11 +146,6 @@ export const FUNCIONES_PERMITIDAS_POR_DEFECTO: readonly string[] = [
   "substr",
   "left",
   "right",
-  "lpad",
-  "rpad",
-  "replace",
-  "concat",
-  "concat_ws",
   "position",
   "strpos",
   "split_part",
@@ -363,6 +357,16 @@ class Recorrido {
         // definidas fuera de pg_catalog.
         if (Array.isArray(c.name) && c.name.length > 1) {
           throw new Rechazo("FUNCION_NO_PERMITIDA", "No se permiten operadores calificados.");
+        }
+        // `||` queda fuera igual que en la RPC (D-025): amplifica memoria con CTE encadenados.
+        if (
+          Array.isArray(c.name) &&
+          c.name.some((n) => esObjeto(n) && esObjeto(n.String) && n.String.sval === "||")
+        ) {
+          throw new Rechazo(
+            "FUNCION_NO_PERMITIDA",
+            "No se permite el operador de concatenación ||.",
+          );
         }
         return this.visitarCampos(c, alcance, profundidad, ["name"]);
       case "SubLink":

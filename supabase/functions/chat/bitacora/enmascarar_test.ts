@@ -97,3 +97,38 @@ Deno.test("conEnmascarado: enmascara antes de delegar en cualquier registrador",
   // Idempotente: enmascarar lo ya enmascarado no cambia nada.
   assertEquals(enmascararFila(recibidas[0]), recibidas[0]);
 });
+
+Deno.test("enmascararFila: enmascara los literales del SQL guardado en herramientas", () => {
+  const fila: RegistroEjecucion = {
+    trace_id: "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b",
+    agente: "dominio_inventario",
+    proveedor: "fake",
+    modelo: null,
+    esfuerzo: null,
+    inicio: "2026-11-13T10:00:00.000Z",
+    fin: null,
+    entrada: null,
+    salida: null,
+    estado: "OK",
+    herramientas: {
+      sql:
+        "select * from agentes.instalaciones where correo = 'ana@example.com' or tel = '5555-1234'",
+      filas: 3,
+      lista: [{ q: "ana@example.com" }],
+    },
+    tokens_entrada: null,
+    tokens_cache: null,
+    tokens_salida: null,
+    tokens_razonamiento: null,
+    respuesta_id: null,
+    error: null,
+  };
+  const r = enmascararFila(fila);
+  assertEquals(r.herramientas, {
+    sql: "select * from agentes.instalaciones where correo = '[CORREO]' or tel = '[TELEFONO]'",
+    filas: 3,
+    lista: [{ q: "[CORREO]" }],
+  });
+  assertEquals((fila.herramientas as { filas: number }).filas, 3);
+  assertEquals(enmascararFila({ ...fila, herramientas: null }).herramientas, null);
+});

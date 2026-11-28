@@ -226,10 +226,46 @@ Deno.test("fixtures: huecos intencionales y permisos del seed", async () => {
     await admin.ejecutar("eventos", "select * from agentes.eventos where region = 'Oriente'"),
     [],
   );
-  const e = await assertRejects(
-    () => crearClienteRpcFakeDe("inventario").ejecutar("ingresos", "select 1"),
-    ErrorConsulta,
-  );
-  assertEquals(e.tipo, "permiso");
+  // Sin alcance sobre ingresos/eventos la RLS de las vistas devuelve cero filas (no un error).
+  assertEquals(await crearClienteRpcFakeDe("inventario").ejecutar("ingresos", "select 1"), []);
+  assertEquals(await crearClienteRpcFakeDe("inventario").ejecutar("eventos", "select 1"), []);
   for (const fx of Object.values(FIXTURES)) assert(fx.reglas.length > 0, fx.usuario);
+});
+
+Deno.test("clasificarError: P0001 de la RPC real se distingue por el prefijo del mensaje (F4-A3)", () => {
+  const p = (message: string) => clasificarError({ code: "P0001", message }, 400);
+  assertEquals(p("DOMINIO_INVALIDO: pruebas"), "dominio_invalido");
+  assertEquals(p("TIMEOUT_NO_CONFIGURADO: falta statement_timeout"), "timeout_no_configurado");
+  assertEquals(p("SQL_RECHAZADO: solo SELECT"), "sql_invalido");
+  assertEquals(p("otro mensaje"), "sql_invalido", "sin prefijo conserva la clasificación anterior");
+  // Un prefijo en otro SQLSTATE no cambia nada; 0A000 (CTE que escribe) es SQL rechazado.
+  assertEquals(clasificarError({ code: "42501", message: "DOMINIO_INVALIDO: x" }), "permiso");
+  assertEquals(clasificarError({ code: "0A000", message: "WITH que escribe" }), "sql_invalido");
+});
+
+Deno.test("rpc real: DOMINIO_INVALIDO y TIMEOUT_NO_CONFIGURADO llegan como tipos propios", async () => {
+  for (
+    const [mensaje, tipo] of [
+      ["DOMINIO_INVALIDO: x", "dominio_invalido"],
+      ["TIMEOUT_NO_CONFIGURADO: x", "timeout_no_configurado"],
+      ["SQL_RECHAZADO: x", "sql_invalido"],
+    ] as const
+  ) {
+    const { f } = fetchDoble(() => json({ code: "P0001", message: mensaje }, 400));
+    const e = await assertRejects(
+      () => cliente(f).ejecutar("inventario", "select 1"),
+      ErrorConsulta,
+    );
+    assertEquals(e.tipo, tipo, mensaje);
+  }
+});
+
+Deno.test("clasificarError: P0001 SIN_PERMISO se clasifica como permiso (D-025)", () => {
+  assertEquals(
+    clasificarError({
+      code: "P0001",
+      message: "SIN_PERMISO: la persona no tiene el permiso de página asistente",
+    }),
+    "permiso",
+  );
 });

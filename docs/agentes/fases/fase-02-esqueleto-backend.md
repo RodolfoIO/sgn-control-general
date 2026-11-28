@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | Carril B |
 | Participan | A (bitácora, permiso, pgTAP, `crear-usuario`), C (chat simulado, Vitest, Playwright, CI) |
-| Estado | En curso |
+| Estado | Hecha con proveedor falso (27 nov); pendiente spike con OpenAI y revisión cruzada |
 | Fechas | 3–9 nov 2026 |
 | Depende de | Fase 0 |
 | Desbloquea | Fases 3, 4, 7 |
@@ -48,9 +48,9 @@ abierta hasta completar la revisión de los tres carriles.
 ### Carril C
 
 - [x] `F2-C1` Página del asistente en `src/portal/pages/assistant/` con ruta `home/asistente` protegida por `PermissionRoute` y una entrada nueva en `PAGE_PERMISSIONS`; enlace en el menú solo con permiso. Hook en `src/queries/agents/` y tipos del contrato en `src/features/agents/`.
-- [ ] `F2-C2` Modo simulado del cliente (`VITE_ASISTENTE_SIMULADO=true`) que devuelve cada estado del contrato, para avanzar sin backend.
-- [ ] `F2-C3` Vitest + Testing Library: configuración, script `test` y pruebas del componente con el modo simulado.
-- [ ] `F2-C4` Playwright: `playwright.config.ts`, `e2e/auth.setup.ts` con los usuarios de prueba, casos de la Fase 2 y script `test:e2e`. CI en `.github/workflows/agentes.yml` con las cuatro capas.
+- [x] `F2-C2` Modo simulado del cliente (`VITE_ASISTENTE_SIMULADO=true`) que devuelve cada estado del contrato, para avanzar sin backend. — *Hecho 27 nov con IA; pendiente revisión de Cristian (modo simulado `VITE_ASISTENTE_SIMULADO`)*
+- [x] `F2-C3` Vitest + Testing Library: configuración, script `test` y pruebas del componente con el modo simulado. — *Hecho 27 nov con IA; 63 pruebas Vitest en verde; pendiente revisión de Cristian*
+- [x] `F2-C4` Playwright: `playwright.config.ts`, `e2e/auth.setup.ts` con los usuarios de prueba, casos de la Fase 2 y script `test:e2e`. CI en `.github/workflows/agentes.yml` con las cuatro capas. — *Playwright (permisos, estados, valoración, tema oscuro y demo) y CI `.github/workflows/agentes.yml` escritos el 27 nov con IA; 21 specs en verde contra el compose (`test:e2e`), más `test:demo` y `test:evidencias` (ver `../evidencias/2026-11-27/`); CI sin ejecutar todavía en GitHub; pendiente revisión de Cristian*
 
 ## Pruebas automatizadas
 
@@ -63,9 +63,9 @@ abierta hasta completar la revisión de los tres carriles.
 
 ## Criterios de aceptación (H1)
 
-- [ ] `npm run test:all` en verde en local y en CI.
-- [ ] Con `LLM_PROVIDER=fake` y sin llave, el chat responde en el compose.
-- [ ] `select count(*) from agentes.agent_execution_log where trace_id = '<trace>'` devuelve una fila por agente ejecutado, con hora, entrada, salida, estado y tokens.
+- [ ] `npm run test:all` en verde en local y en CI. — *Deno (601), Vitest (63) y pgTAP (92) en verde el 27 nov; Playwright (21) en verde; `npm run lint` global arrastra 50 errores previos de `src/` (usar `lint:agentes`)*
+- [x] Con `LLM_PROVIDER=fake` y sin llave, el chat responde en el compose. — *Verificado el 27 nov en el compose (corrida `fake-rpc`, 49 preguntas)*
+- [x] `select count(*) from agentes.agent_execution_log where trace_id = '<trace>'` devuelve una fila por agente ejecutado, con hora, entrada, salida, estado y tokens. — *Cubierto por pruebas Deno y pgTAP; consultas de revisión en `../consultas-bitacora.md`*
 - [x] `crear-usuario` rechaza llamadas sin JWT válido de administración.
 - [ ] Spike documentado con versiones fijadas y plan B si algo falló, latencia secuencial frente a paralela y resultado de la prueba de carga de LangGraph (dato para D-010).
 

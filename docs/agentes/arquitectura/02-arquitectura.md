@@ -96,6 +96,71 @@ La interfaz muestra la consulta ejecutada (para que el usuario confíe en el dat
 
 El esquema de las vistas y los resultados de las consultas sí se envían a OpenAI para que los agentes trabajen; por eso aplica la [política de datos](04-gobernanza-y-seguridad.md#política-de-datos-y-proveedores-externos).
 
+## Lo construido (estado al 27 nov 2026)
+
+Implementado y verificado con `LLM_PROVIDER=fake` en el compose local. El adaptador de OpenAI existe pero no se ha ejecutado contra la API real (pendiente de `F1-T2` y `F8-T1`). Las rutas son relativas a la raíz del repositorio.
+
+### Base de datos (carril A)
+
+| Pieza | Archivo |
+|---|---|
+| Esquema `agentes`, bitácora `agentes.agent_execution_log`, valoraciones `agentes.agent_feedback`, `public.agentes_registrar_ejecucion()` y `public.agentes_valorar()` | `supabase/migrations/20261115100000_add_agent_execution_log.sql` |
+| Permiso de página `asistente` (administración, región e inventario; no `sinasistente`) | `supabase/migrations/20261115101000_add_assistant_page_permission.sql` |
+| Vistas `agentes.instalaciones`, `inventario_bienes`, `inventario_vales`, `inventario_mantenimientos`, `ingresos_diarios`, `ingresos_mensuales`, `eventos_registros` y `eventos_solicitudes_dafa`, todas con `security_invoker = true` | `supabase/migrations/20261127120000_agentes_vistas_dominios.sql` |
+| RPC `public.agentes_ejecutar_consulta(dominio, sql)`: `SECURITY INVOKER`, `search_path = pg_catalog`, revalidación textual, transacción de solo lectura, límite de 500 filas, falla cerrada si `statement_timeout` es 0 o mayor de 30 s (D-014 a D-017, propuestas) | `supabase/migrations/20261127121000_agentes_ejecutar_consulta.sql` |
+| Vista de costo por ejecución `agentes.costo_ejecucion` | `supabase/migrations/20261127122000_agentes_costo_ejecucion.sql` |
+| Pruebas pgTAP (92 en total, 67 de ellas de la RPC y las vistas) | `supabase/tests/agent_security.test.sql`, `agent_rpc_seguridad.test.sql`, `seed_governance.test.sql` |
+| Columnas aprobadas por dominio (borrador pendiente de D-008) | [dominios.md](../dominios.md) |
+
+### Edge Function `chat` (carril B)
+
+Todo bajo `supabase/functions/chat/`; 601 pruebas Deno en verde (`npm run test:functions`).
+
+| Pieza | Archivo |
+|---|---|
+| Punto de entrada, grafo y modos (`LLM_PROVIDER`, `CONSULTA_MODO`, `ASISTENTE_PERMISO_MODO`) | `index.ts`, `modos.ts`, `config.ts` |
+| Contrato congelado de petición, respuesta, bitácora y escenarios | `contract.ts` |
+| Validación de JWT y permiso `asistente`, CORS y manejador HTTP | `auth/`, `http/` |
+| Nodos del grafo: `comunicacion_entrada`, `orquestador`, `dominios`, `analista`, `verificador`, `comunicacion_salida` (y `eco`, de la Fase 2) | `agents/comunicacion/`, `agents/orquestador/`, `nodos/dominios.ts`, `agents/analista/`, `nodos/verificador.ts`, `agents/comunicacion-salida/`, `agents/eco/` |
+| Agentes de dominio con la misma plantilla | `agents/comun/agente-dominio.ts`, `agents/dominio-inventario/`, `agents/dominio-ingresos/`, `agents/dominio-eventos/` |
+| Tabla de transiciones, ejecutor genérico y regla de combinación de dominios (D-010) | `flujo/transiciones.ts`, `flujo/ejecutor.ts`, `flujo/combinar.ts`, `flujo/grafo-asistente.ts` |
+| Guardas: validador de SQL (`libpg-query`, D-011), temas denegados, verificador de cifras | `guards/validador-sql.ts`, `guards/temas-denegados.ts`, `guards/verificador-cifras.ts` |
+| Cliente de la RPC con el JWT del usuario y errores `P0001` clasificados | `datos/cliente.rpc.ts`, `datos/errores.ts` |
+| Bitácora con enmascarado | `bitacora/rpc.ts`, `bitacora/enmascarar.ts` |
+| `LLMProvider`: adaptador OpenAI (con reintentos y timeouts) y proveedor falso con 83 escenarios con SQL real | `providers/openai.ts`, `providers/fake.ts`, `providers/fake/escenarios.json` |
+| Notificador de `ESCALAR` (`ninguno`, `consola` o `correo` por Google Apps Script) | `notificaciones/` |
+
+### Interfaz (carril C)
+
+| Pieza | Archivo |
+|---|---|
+| Página del chat, mensajes por estado y valoración | `src/portal/pages/assistant/` |
+| Contrato, cliente de `/chat`, errores y modo simulado (`VITE_ASISTENTE_SIMULADO`) | `src/features/agents/` |
+| Hooks de TanStack Query | `src/queries/agents/` |
+| Valoración (`agentes_valorar`) | `src/api/agents/feedback.api.ts` |
+| Pruebas: Vitest (63) y Playwright | `src/**/*.test.ts(x)`, `e2e/` |
+
+### Evaluación y CI
+
+| Pieza | Archivo |
+|---|---|
+| 49 preguntas con cifras esperadas, verificador sobre Postgres real y script de corrida | `evaluacion/preguntas.json`, `evaluacion/verificar-esperadas.ts`, `evaluacion/run.ts` |
+| Corrida `fake-rpc`: 49 de 49 (mide la tubería, no el modelo; ver [evaluacion.md](../evaluacion.md)) | `evaluacion/resultados/2026-11-28-fake-rpc.json` |
+| CI de las capas de prueba | `.github/workflows/agentes.yml` |
+| Capturas, videos y reporte de E2E | [`docs/agentes/evidencias/2026-11-27/README.md`](../evidencias/2026-11-27/README.md) |
+
+### Diferencias con el diseño original
+
+- **`search_path`:** la RPC usa `pg_catalog`, no `agentes` (D-014, propuesta; diverge de D-007).
+- **Revalidación:** la RPC repite una comprobación textual del SQL además del validador de `chat` (D-015, propuesta).
+- **Solo lectura:** se hace con `set_config('transaction_read_only', ...)` dentro de la RPC (D-016, propuesta), sin rol nuevo.
+- **Timeout:** el límite real es el del rol `authenticated` (8 s en el compose); en producción debe comprobarse (D-017 y «Límites conocidos» en [10-riesgos-y-adopcion.md](10-riesgos-y-adopcion.md#límites-conocidos)).
+- **Texto libre:** `descripcion` en inventario se mantiene acotada a 200 caracteres (D-018, pregunta abierta al dueño del producto).
+- **Sin permiso:** quien no tiene permiso sobre un dominio recibe cero filas y `SIN_DATOS` (D-019, propuesta).
+- **Contrato:** `proveedor: "ninguno"` en la bitácora y otras extensiones aditivas (D-013, propuesta).
+- **Moderación de OpenAI:** no incluida en el MVP (D-012, propuesta).
+- Lo que sigue **sin verificarse** con el modelo real: latencia por nodo, límite de tiempo de la Edge Function con 5 o 6 llamadas, y el SDK `openai` con `zodTextFormat` contra la API (punto del spike `F2-B1`).
+
 ## Decisiones de diseño
 
 | Decisión | Motivo |

@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | A (vistas, RPC, pgTAP) y B (validador) |
 | Agentes de dominio | Inventario → B (plantilla), Ingresos → A, Eventos → C |
-| Estado | En curso |
+| Estado | Hecha con proveedor falso (27 nov); [núcleo] pendientes de explicación y revisión de seguridad |
 | Fechas | 16 nov–21 dic 2026 (Inventario completo para H2, 7 dic) |
 | Depende de | Fase 1 (`dominios.md`), Fase 3 (orquestador) |
 | Desbloquea | Fase 5, integración real de la Fase 7 |
@@ -25,10 +25,10 @@ Que cada agente de dominio convierta una solicitud clara en SQL seguro sobre sus
 ### Carril A
 
 - [x] `F4-A1` **[humano]** Decidir D-007 (mecanismo de solo lectura) y registrarlo.
-- [ ] `F4-A2` Migración de vistas `agentes.inventario_*` con `security_invoker = true`, solo columnas aprobadas en `dominios.md`, comentarios (`comment on`) en vistas y columnas para el catálogo.
-- [ ] `F4-A3` Migración de la RPC `public.agentes_ejecutar_consulta(dominio text, sql text)` según la tabla de capas de seguridad; `grant execute` solo a `authenticated`.
-- [ ] `F4-A4` Pruebas pgTAP de seguridad: escritura imposible por la RPC aunque el SQL sea malicioso; timeout; límite de filas; dominio inválido; RLS por usuario de prueba; ninguna vista expone `rrhh.*`; `agentes` no está en PostgREST.
-- [ ] `F4-A5` Vistas de Ingresos y agente de dominio Ingresos (siguiendo la plantilla de Inventario).
+- [x] `F4-A2` Migración de vistas `agentes.inventario_*` con `security_invoker = true`, solo columnas aprobadas en `dominios.md`, comentarios (`comment on`) en vistas y columnas para el catálogo. — *Hecho 27 nov con IA; migración `20261127120000_agentes_vistas_dominios.sql`; columnas pendientes de aprobación del dueño del producto (D-008); pendiente revisión de Rodolfo*
+- [x] `F4-A3` Migración de la RPC `public.agentes_ejecutar_consulta(dominio text, sql text)` según la tabla de capas de seguridad; `grant execute` solo a `authenticated`. — *Hecho 27 nov con IA; migración `20261127121000_agentes_ejecutar_consulta.sql`; decisiones propuestas D-014 a D-018; pendiente revisión de Rodolfo*
+- [x] `F4-A4` Pruebas pgTAP de seguridad: escritura imposible por la RPC aunque el SQL sea malicioso; timeout; límite de filas; dominio inválido; RLS por usuario de prueba; ninguna vista expone `rrhh.*`; `agentes` no está en PostgREST. — *Hecho 27 nov con IA; 67 pruebas pgTAP nuevas (92 en total) en `supabase/tests/agent_rpc_seguridad.test.sql`; pendiente revisión de Rodolfo*
+- [x] `F4-A5` Vistas de Ingresos y agente de dominio Ingresos (siguiendo la plantilla de Inventario). — *Hecho 27 nov con IA; vistas y agente Ingresos con la plantilla de Inventario; pendiente revisión de Rodolfo*
 
 ### Carril B
 
@@ -39,8 +39,8 @@ Que cada agente de dominio convierta una solicitud clara en SQL seguro sobre sus
 
 ### Carril C
 
-- [ ] `F4-C1` Vistas de Eventos (con revisión de A) y agente de dominio Eventos.
-- [ ] `F4-C2` Escenarios del proveedor falso con SQL real para preguntas de cada dominio; casos Playwright de la Fase 4.
+- [x] `F4-C1` Vistas de Eventos (con revisión de A) y agente de dominio Eventos. — *Hecho 27 nov con IA; vistas de Eventos y agente `dominio-eventos`; pendiente revisión de Cristian y de A*
+- [x] `F4-C2` Escenarios del proveedor falso con SQL real para preguntas de cada dominio; casos Playwright de la Fase 4. — *Hecho 27 nov con IA; 83 escenarios con SQL real que cubren las 49 preguntas de evaluación; pendiente revisión de Cristian*
 
 ## Pruebas automatizadas
 
@@ -52,10 +52,10 @@ Que cada agente de dominio convierta una solicitud clara en SQL seguro sobre sus
 
 ## Criterios de aceptación
 
-- [ ] H2: una pregunta de Inventario llega a Postgres por la RPC con el JWT del usuario; `admin` y `region` obtienen cifras distintas y correctas según el seed.
-- [ ] Todas las pruebas de seguridad (Deno y pgTAP) pasan; revisión de seguridad registrada en el PR.
-- [ ] Los tres dominios funcionan antes de H3 con la misma plantilla.
-- [ ] Cada integrante construyó y puede explicar su agente de dominio.
+- [x] H2: una pregunta de Inventario llega a Postgres por la RPC con el JWT del usuario; `admin` y `region` obtienen cifras distintas y correctas según el seed. — *Cumplido el 27 nov con proveedor falso: `admin` y `region` obtienen cifras distintas (ING-001 y ING-007) por la RPC real con su JWT*
+- [ ] Todas las pruebas de seguridad (Deno y pgTAP) pasan; revisión de seguridad registrada en el PR. — *Deno y pgTAP pasan; falta registrar la revisión de seguridad en el PR*
+- [x] Los tres dominios funcionan antes de H3 con la misma plantilla. — *Hecho 27 nov con la plantilla de Inventario*
+- [ ] Cada integrante construyó y puede explicar su agente de dominio. — *Pendiente: depende de las explicaciones [núcleo] y de que cada persona explique su agente*
 
 ## Fuera de alcance
 

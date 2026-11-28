@@ -2,9 +2,14 @@
 // Determinista, sin red. Lo usan CI, Playwright y el desarrollo sin llave.
 //
 // Orden de resolución para cada llamada:
-//   1. Escenario cuya `pregunta` coincide (normalizada) con `llamada.claveEscenario`
-//      y que define una respuesta para `llamada.agente`.
+//   1. Escenario cuya `pregunta` coincide con `llamada.claveEscenario` (comparación tolerante:
+//      sin mayúsculas, tildes, signos ¿?¡! ni espacios extra; ver `claveDePregunta`) y que
+//      define una respuesta para `llamada.agente`. La elección depende SOLO de la pregunta:
+//      misma pregunta, mismo escenario, en cualquier orden y en cualquier petición.
 //   2. Respuesta genérica válida por agente (sirve para el eco de la Fase 2).
+// El texto del analista y de la comunicación de salida puede llevar marcadores `{{...}}` que se
+// resuelven con las filas que el agente recibió (ver fake/interpolar.ts), de modo que las cifras
+// siempre salgan de los datos reales y el verificador las acepte.
 // La salida siempre se valida con `llamada.esquema`: si no lo cumple se lanza
 // ErrorProveedor("salida_invalida"), igual que haría el adaptador real.
 
@@ -12,6 +17,12 @@ import type { z } from "zod";
 import { archivoEscenariosFakeSchema } from "../contract.ts";
 import type { EscenarioFake } from "../contract.ts";
 import escenariosJson from "./fake/escenarios.json" with { type: "json" };
+import {
+  contieneMarcadores,
+  extraerBorrador,
+  extraerFilasDeEntrada,
+  interpolar,
+} from "./fake/interpolar.ts";
 import {
   ErrorProveedor,
   type LlamadaLLM,
@@ -86,6 +97,64 @@ export function normalizarPregunta(texto: string): string {
   return texto.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * Clave con la que se busca el escenario: `normalizarPregunta` más sin tildes ni signos de
+ * puntuación. "¿Cuántos bienes hay?" y "cuantos bienes hay" eligen el mismo escenario; así una
+ * prueba o la interfaz no fallan por un acento o un signo de interrogación.
+ */
+export function claveDePregunta(texto: string): string {
+  return normalizarPregunta(texto)
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[¿?¡!.,;:"“”«»]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Construye el índice pregunta → escenario. Dos escenarios con la misma clave serían ambiguos
+ * (el segundo taparía al primero sin avisar): falla al cargar en lugar de elegir uno.
+ */
+export function indexarEscenarios(escenarios: readonly Escenario[]): Map<string, Escenario> {
+  const indice = new Map<string, Escenario>();
+  for (const e of escenarios) {
+    const clave = claveDePregunta(e.pregunta);
+    if (indice.has(clave)) throw new Error(`escenarios con la misma pregunta: "${e.pregunta}"`);
+    indice.set(clave, e);
+  }
+  return indice;
+}
+
+/**
+ * Resuelve los marcadores del texto de un agente de salida con las filas de su entrada. Solo
+ * toca al analista y a la comunicación de salida, y devuelve una copia (el escenario compartido
+ * no se muta).
+ */
+function aplicarMarcadores(agente: string, candidata: unknown, entrada: string): unknown {
+  if (agente !== "analista" && agente !== "comunicacion_salida") return candidata;
+  const campo = agente === "analista" ? "respuesta" : "respuesta_formateada";
+  const datos = (candidata as { datos?: Record<string, unknown> } | null)?.datos;
+  const plantilla = datos?.[campo];
+  if (typeof plantilla !== "string" || !contieneMarcadores(plantilla)) return candidata;
+  let resuelto;
+  try {
+    resuelto = interpolar(plantilla, {
+      filas: extraerFilasDeEntrada(entrada),
+      borrador: extraerBorrador(entrada),
+    });
+  } catch (e) {
+    const motivo = e instanceof Error ? e.message : String(e);
+    throw new ErrorProveedor("salida_invalida", `escenario del fake para ${agente}: ${motivo}`);
+  }
+  const copia = structuredClone(candidata) as { datos: Record<string, unknown> };
+  copia.datos[campo] = resuelto.texto;
+  // Las cifras declaradas son las que salieron de las filas, no las del texto de ejemplo.
+  if (agente === "analista" && resuelto.numeros.length > 0) {
+    copia.datos.cifras_usadas = resuelto.numeros;
+  }
+  return copia;
+}
+
 function respuestaGenerica(agente: string, entrada: string): unknown {
   const base = { estado: "OK", mensaje: "respuesta simulada", faltante: null };
   if (agente === "eco") return { ...base, datos: { eco: entrada } };
@@ -121,7 +190,7 @@ export function crearProveedorFake(
   opciones: { escenarios?: Escenario[] } = {},
 ): ProveedorFake {
   const escenarios = opciones.escenarios ?? ESCENARIOS_POR_DEFECTO;
-  const indice = new Map(escenarios.map((e) => [normalizarPregunta(e.pregunta), e]));
+  const indice = indexarEscenarios(escenarios);
   const contadores = new Map<string, number>();
   const llamadas: LlamadaRegistrada[] = [];
   let secuencia = 0;
@@ -135,7 +204,7 @@ export function crearProveedorFake(
         claveEscenario: llamada.claveEscenario,
         entrada: llamada.entrada,
       });
-      const clave = llamada.claveEscenario ? normalizarPregunta(llamada.claveEscenario) : null;
+      const clave = llamada.claveEscenario ? claveDePregunta(llamada.claveEscenario) : null;
       const escenario = clave ? indice.get(clave) : undefined;
 
       let candidata: unknown = respuestaGenerica(llamada.agente, llamada.entrada);
@@ -154,6 +223,8 @@ export function crearProveedorFake(
         const tipo = (candidata as { __error__: TipoErrorProveedor }).__error__;
         throw new ErrorProveedor(tipo, `error simulado (${tipo}) para ${llamada.agente}`);
       }
+
+      candidata = aplicarMarcadores(llamada.agente, candidata, llamada.entrada);
 
       const r = llamada.esquema.safeParse(candidata);
       if (!r.success) {

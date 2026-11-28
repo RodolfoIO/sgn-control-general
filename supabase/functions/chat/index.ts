@@ -10,7 +10,9 @@
 // - ASISTENTE_PERMISO_MODO: estricto (por defecto) | permitir_autenticados (solo depuración).
 // - BITACORA_MODO: rpc | consola | memoria (por defecto consola).
 // - ASISTENTE_GRAFO: completo | eco (por defecto completo; eco mantiene el H1 de la Fase 2).
-// - CONSULTA_MODO: rpc | fake (por defecto fake). PROVISIONAL(F4-A3).
+// - CONSULTA_MODO: rpc | fake (por defecto rpc; fake solo con valor explícito, D-025).
+// - ASISTENTE_NOTIFICAR_ESCALAMIENTO: ninguno | consola | correo (por defecto ninguno; el compose
+//   usa consola). Con `correo` ver notificaciones/index.ts (F5-A1).
 
 import { cargarConfig, type LectorEntorno } from "./config.ts";
 import { crearProveedor } from "./providers/index.ts";
@@ -27,8 +29,9 @@ import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { GRAFO_ECO } from "./flujo/grafo-eco.ts";
 import { crearGrafoCompleto } from "./flujo/grafo-asistente.ts";
 import { crearEncabezadosCors } from "./http/cors.ts";
+import { crearNotificador } from "./notificaciones/index.ts";
 import { crearManejador } from "./http/manejador.ts";
-import { modoConsulta, modoGrafo } from "./modos.ts";
+import { avisosModosFake, modoConsulta, modoGrafo } from "./modos.ts";
 
 const env: LectorEntorno = (clave) => Deno.env.get(clave);
 
@@ -44,6 +47,9 @@ const llm = crearProveedor(env);
 const config = cargarConfig(env);
 const grafo = modoGrafo(env) === "eco" ? GRAFO_ECO : crearGrafoCompleto(config);
 const consulta = modoConsulta(env);
+for (const aviso of avisosModosFake(env)) console.warn(`[chat] ADVERTENCIA ${aviso}`);
+const { notificador, advertencia: advertenciaNotificador } = crearNotificador(env);
+if (advertenciaNotificador) console.warn(advertenciaNotificador);
 
 /** `consola` por defecto; `rpc` escribe en `agentes.agent_execution_log` (F2-A1). */
 type ModoBitacora = "rpc" | "consola" | "memoria";
@@ -88,5 +94,6 @@ Deno.serve(crearManejador({
   }),
   ejecutar: ejecutarFlujo,
   grafo,
+  notificador,
   cors: crearEncabezadosCors(env("ALLOWED_ORIGIN")),
 }));

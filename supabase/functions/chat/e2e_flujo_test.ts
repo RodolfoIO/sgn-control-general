@@ -15,8 +15,10 @@ import {
 } from "./datos/cliente.fake.ts";
 import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { AGENTES_DOMINIO, crearGrafoCompleto } from "./flujo/grafo-asistente.ts";
+import { crearGrafoAsistente } from "./flujo/transiciones.ts";
+import { estadoInicial } from "./flujo/types.ts";
 import { crearManejador } from "./http/manejador.ts";
-import { modoConsulta, modoGrafo } from "./modos.ts";
+import { avisosModosFake, modoConsulta, modoGrafo } from "./modos.ts";
 import { crearNotificadorFake } from "./notificaciones/fake.ts";
 import { crearProveedorFake } from "./providers/fake.ts";
 
@@ -224,25 +226,63 @@ Deno.test("e2e: el analista inventa una vez y corrige → OK con la cifra real",
   assertEquals(agentes.at(-1), "comunicacion_salida");
 });
 
-Deno.test("e2e: inventario+eventos sin agente de eventos → ESCALAR sin ejecutar dominios", async () => {
-  // Decisión documentada: mientras F4-C1 no registre Eventos, un plan que lo incluya se
-  // rechaza en el paso orquestador ("dominio sin agente") y NO se responde a medias.
-  assertEquals(AGENTES_DOMINIO.eventos, undefined);
+Deno.test("e2e: inventario+eventos corren en paralelo, ambos con su agente (F4-C1) → OK con las dos cifras", async () => {
+  assertEquals(Object.keys(AGENTES_DOMINIO).sort(), ["eventos", "ingresos", "inventario"]);
   const { preguntar } = armar();
   const { cuerpo, agentes, filas, rpc, avisos } = await preguntar(
     "¿Cuántos bienes y cuántos eventos tiene la Región Norte?",
   );
-  assertEquals(cuerpo.estado, "ESCALAR");
-  assertEquals(cuerpo.consultas, []);
-  assertEquals(rpc.llamadas, []);
-  assertEquals(agentes, ["comunicacion_entrada", "orquestador"]);
-  assertEquals(filas, [
-    ["comunicacion_entrada", "OK"],
-    // ESCALAR de negocio (lo fijó el paso orquestador), no un corte por error: no hay fila
-    // "flujo" adicional.
-    ["orquestador", "ESCALAR"],
+  assertEquals(cuerpo.estado, "OK");
+  assertStringIncludes(cuerpo.respuesta, "172");
+  assertStringIncludes(cuerpo.respuesta, "69");
+  assertEquals(cuerpo.consultas.map((c) => c.dominio), ["inventario", "eventos"]);
+  assertEquals(rpc.llamadas.map((l) => l.dominio).sort(), ["eventos", "inventario"]);
+  assertEquals(agentes.filter((a) => a.startsWith("dominio_")).sort(), [
+    "dominio_eventos",
+    "dominio_inventario",
   ]);
-  assertEquals(avisos.map((a) => a.motivo), ["dominio sin agente: eventos"]);
+  // Los dos dominios corren en paralelo: su orden de bitácora no está fijado, pero el nodo
+  // `dominios` (que los combina) se registra después de ambos.
+  const orden = filas.map((f) => f[0]);
+  assertEquals(orden.slice(0, 2), ["comunicacion_entrada", "orquestador"]);
+  assertEquals(orden.slice(2, 4).sort(), ["dominio_eventos", "dominio_inventario"]);
+  assertEquals(orden.slice(4), ["dominios", "analista", "verificador", "comunicacion_salida"]);
+  assertEquals(avisos, []);
+});
+
+Deno.test("e2e: un dominio del plan sin agente registrado → ESCALAR sin ejecutar ningún dominio", async () => {
+  // Si en el futuro se añade un dominio al catálogo y aún no tiene agente, el plan se rechaza en
+  // el paso orquestador y NO se responde a medias.
+  const completo = crearGrafoCompleto(CONFIG_POR_DEFECTO);
+  const grafo = crearGrafoAsistente({
+    nodos: {
+      comunicacion_entrada: completo.nodos.comunicacion_entrada!,
+      orquestador: completo.nodos.orquestador!,
+      analista: completo.nodos.analista!,
+      comunicacion_salida: completo.nodos.comunicacion_salida!,
+    },
+    agentesDominio: { inventario: AGENTES_DOMINIO.inventario },
+  });
+  const rpc = crearClienteRpcFakePorEmail("admin@sgn.test");
+  const notificador = crearNotificadorFake();
+  const final = await ejecutarFlujo(
+    estadoInicial({
+      trace_id: TRACE,
+      pregunta: "¿Cuántos bienes y cuántos eventos tiene la Región Norte?",
+      historial: [],
+    }),
+    {
+      llm: crearProveedorFake(),
+      rpc,
+      bitacora: crearRegistradorMemoria(),
+      config: CONFIG_POR_DEFECTO,
+    },
+    grafo,
+    { notificador },
+  );
+  assertEquals(final.estado, "ESCALAR");
+  assertEquals(rpc.llamadas, []);
+  assertEquals(notificador.avisos.map((a) => a.motivo), ["dominio sin agente: eventos"]);
 });
 
 Deno.test("e2e: la bitácora del flujo completo no guarda el correo del usuario ni filas crudas", async () => {
@@ -256,11 +296,16 @@ Deno.test("e2e: la bitácora del flujo completo no guarda el correo del usuario 
   assertEquals((dominio.herramientas as { filas: number }).filas, 1);
 });
 
-Deno.test("modos: grafo completo y consulta fake por defecto", () => {
+Deno.test("modos: grafo completo y consulta rpc por defecto", () => {
   const env = (m: Record<string, string>) => (k: string) => m[k];
   assertEquals(modoGrafo(env({})), "completo");
   assertEquals(modoGrafo(env({ ASISTENTE_GRAFO: "eco" })), "eco");
   assertEquals(modoGrafo(env({ ASISTENTE_GRAFO: "otro" })), "completo");
-  assertEquals(modoConsulta(env({})), "fake");
+  assertEquals(modoConsulta(env({})), "rpc");
   assertEquals(modoConsulta(env({ CONSULTA_MODO: "rpc" })), "rpc");
+  assertEquals(modoConsulta(env({ CONSULTA_MODO: "otro" })), "rpc");
+  assertEquals(modoConsulta(env({ CONSULTA_MODO: "fake" })), "fake");
+  assertEquals(avisosModosFake(env({})), []);
+  assertEquals(avisosModosFake(env({ LLM_PROVIDER: "fake", CONSULTA_MODO: "fake" })).length, 2);
+  assertEquals(avisosModosFake(env({ LLM_PROVIDER: "openai" })), []);
 });

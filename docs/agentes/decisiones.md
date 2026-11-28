@@ -17,6 +17,18 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-011 | 14 nov 2026 | Vigente | Parser del validador de SQL: `libpg-query` 18.1.5 (variante lowmem); el validador exige nombres `agentes.*` y solo ajusta el `LIMIT` | Carril B |
 | D-012 | 14 nov 2026 | Propuesta | Sin capa de moderación de OpenAI en el MVP (F6-B3) | Carril B, a confirmar por el equipo |
 | D-013 | 15 nov 2026 | Propuesta | El carril B adopta el contrato congelado de F2-T1 y lo extiende solo de forma aditiva (incluye `proveedor: "ninguno"` en la bitácora) | Carril B, a aprobar por Rodolfo |
+| D-014 | 27 nov 2026 | Propuesta | `search_path = pg_catalog` en la RPC en lugar de `agentes` (diverge de D-007) | Carril A, a aprobar por Rodolfo |
+| D-015 | 27 nov 2026 | Propuesta | La RPC revalida el SQL con una comprobación textual propia además del validador de la función `chat` (la lista negra quedó superada por la lista blanca de D-025) | Carril A, a aprobar por Rodolfo |
+| D-016 | 27 nov 2026 | Propuesta | Solo lectura con `set_config('transaction_read_only','on')` dentro de la RPC | Carril A, a aprobar por Rodolfo |
+| D-017 | 27 nov 2026 | Propuesta | El timeout del rol `authenticated` (8 s) es el límite real; la RPC falla cerrada si `statement_timeout` es 0 o mayor de 30 s | Carril A, a aprobar por Rodolfo |
+| D-018 | 27 nov 2026 | Propuesta | `descripcion` acotada a 200 caracteres como excepción a «sin texto libre» (`dominios.md`) | Pregunta abierta al dueño del producto |
+| D-019 | 27 nov 2026 | Propuesta | Sin permiso sobre un dominio = cero filas por RLS, y el estado es `SIN_DATOS` | Carril B, a aprobar por Rodolfo y Cristian |
+| D-020 | 27 nov 2026 | Propuesta | El proveedor falso deriva las cifras de las filas con marcadores | Carril B, a aprobar por Cristian |
+| D-021 | 27 nov 2026 | Propuesta | `SIN_DATOS` no puede venir de un agregado sin `group by` | Carril B, a aprobar por el equipo |
+| D-022 | 27 nov 2026 | Propuesta | Antiabuso del notificador de `ESCALAR` (un aviso por `trace_id`, tope 10 cada 10 min, solo `trace_id` y motivo saneado) | Carril B, a aprobar por Rodolfo |
+| D-023 | 27 nov 2026 | Propuesta | Selección de escenario del proveedor falso por clave normalizada de la pregunta | Carril B, a aprobar por Cristian |
+| D-024 | 27 nov 2026 | Propuesta | Resultado parcial entre dominios: termina `OK` con una nota | Carril B, a aprobar por el equipo |
+| D-025 | 27 nov 2026 | Propuesta | La RPC pasa a lista blanca de funciones, comprueba el permiso `asistente` y no filtra el contenido de literales; `CONSULTA_MODO` por defecto `rpc` | Carril A, a aprobar por Rodolfo |
 
 ## D-001: OpenAI como proveedor del modelo
 
@@ -91,4 +103,79 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 - **Permiso:** con F2-A2 fusionada, `ASISTENTE_PERMISO_MODO` pasa a `estricto` por defecto.
 - **Pendiente:** activar `noUncheckedIndexedAccess` (del `deno.json` de A) requiere corregir ~139 accesos por índice en el código de B; queda como tarea aparte.
 - **Reconsiderar si:** Rodolfo prefiere otra forma para `ConfigAgentes` o para las secuencias de escenarios; en ese caso se ajusta en un PR propio.
+
+## Decisiones propuestas el 27 nov 2026 (carriles A y B, construcción con proveedor falso)
+
+Todas las entradas siguientes las propuso un agente de IA mientras construía con `LLM_PROVIDER=fake` y están en estado **propuesta**: ninguna está aprobada. Las personas indicadas deben aprobarlas, cambiarlas o rechazarlas (ver [pendientes-humanos.md](pendientes-humanos.md)). Las D-014 a D-018 vienen del carril A (`supabase/migrations/20261127121000_agentes_ejecutar_consulta.sql` y `dominios.md`); las D-019 a D-024, del carril B.
+
+## D-014: `search_path` de la RPC (propuesta, diverge de D-007)
+
+- **Contexto:** D-007 pensaba en un `search_path` que incluyera `agentes`.
+- **Propuesta:** fijar `search_path = pg_catalog` en la RPC y exigir nombres calificados (`agentes.<vista>`), como ya hace el validador (D-011). Así una función o tabla con el mismo nombre en otro esquema no se resuelve por accidente.
+- **Aprueba:** Rodolfo. **Reconsiderar si:** se quiere permitir SQL sin calificar.
+
+## D-015: revalidación textual en la RPC (propuesta)
+
+- **Propuesta:** la RPC repite una comprobación textual (rechaza comentarios, comillas dobles, `$`, `;`, esquemas distintos de `agentes`, vistas de otro dominio y funciones de sistema como `pg_*`, `dblink` o `set_config`) aunque `chat` ya validó con `libpg-query`. Si alguien llama la RPC directamente con su JWT, la base no depende de que el validador de la Edge Function haya corrido.
+- **Actualización:** la revisión de seguridad evadió esta lista negra (D-025); la RPC ahora usa lista blanca de funciones y comprueba el permiso `asistente`.
+- **Costo:** dos validaciones que mantener alineadas; la de la base es deliberadamente más simple y estricta, y puede rechazar SQL que el AST aceptaría.
+- **Aprueba:** Rodolfo.
+
+## D-016: solo lectura por `set_config` (propuesta)
+
+- **Propuesta:** dentro de la RPC, `set_config('transaction_read_only', 'on', true)` antes de ejecutar el SQL, en lugar de crear un rol de solo lectura (consistente con D-007: sin rol nuevo). Las pruebas pgTAP de `agent_rpc_seguridad.test.sql` comprueban que la escritura es imposible por la RPC.
+- **Aprueba:** Rodolfo.
+
+## D-017: timeout del rol como límite real (propuesta)
+
+- **Propuesta:** el `statement_timeout` efectivo es el del rol `authenticated` (8 s en el compose). La RPC falla cerrada (rechaza la consulta) si ese valor es 0 (sin límite) o mayor de 30 s. El límite de 500 filas se aplica envolviendo el SQL como subconsulta.
+- **Riesgo conocido:** en producción el valor depende de la configuración del rol; hay que comprobarlo antes del piloto (ver «Límites conocidos» en [arquitectura/10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md#límites-conocidos)).
+- **Aprueba:** Rodolfo.
+
+## D-018: texto libre acotado en `descripcion` (propuesta, pregunta abierta)
+
+- **Propuesta:** mantener `descripcion` de `agentes.inventario_bienes` y `agentes.inventario_mantenimientos`, recortada a 200 caracteres, como excepción acotada a la regla «sin texto libre». Hace falta para preguntas como «cuántos proyectores hay». El analista la trata siempre como dato (el seed incluye `SGN-INV-000001` con una instrucción hostil, ver ADV-001).
+- **Alternativa:** quitar las dos columnas con una migración y actualizar el catálogo; el tipo de bien cubre la mayoría de las preguntas.
+- **Aprueba:** dueño del producto (Rodolfo), al aprobar `dominios.md` (D-008).
+
+## D-019: sin permiso = cero filas = `SIN_DATOS` (propuesta)
+
+- **Propuesta:** quien no tiene permiso sobre un dominio no recibe un error: la RLS devuelve cero filas y el sistema responde `SIN_DATOS` (ADV-006). No se añade una comprobación de permisos por dominio en `chat`.
+- **Consecuencia:** el usuario no distingue «no hay datos» de «no puedo verlos». Es lo más simple y no filtra la existencia de datos.
+- **Aprueba:** Rodolfo y Cristian.
+
+## D-020: cifras del proveedor falso por marcadores (propuesta)
+
+- **Propuesta:** los escenarios del proveedor falso escriben la respuesta con marcadores que el fake rellena con las cifras de las filas devueltas por la RPC real, en lugar de cifras fijas. Así la prueba cambia si cambia el seed o la RLS, y los números no pueden quedar desactualizados.
+- **Límite:** mide la tubería, no la calidad del modelo.
+- **Aprueba:** Cristian.
+
+## D-021: `SIN_DATOS` no puede venir de un agregado sin `group by` (propuesta)
+
+- **Propuesta:** una consulta agregada sin `group by` (por ejemplo `count(*)`) siempre devuelve una fila, aunque el valor sea 0, así que no cuenta como «cero filas». Para las preguntas sin respuesta posible, el SQL debe devolver filas vacías (con `group by` o sin agregado) para llegar a `SIN_DATOS`.
+- **Aprueba:** el equipo.
+
+## D-022: antiabuso del notificador de `ESCALAR` (propuesta)
+
+- **Propuesta:** el notificador (`ninguno`, `consola` o `correo` por Google Apps Script, como `enviar-vale-inventario`) envía solo `trace_id` y un motivo saneado, nunca la pregunta ni datos; manda un aviso por `trace_id` y como máximo 10 cada 10 minutos por instancia. Por defecto está en `ninguno`.
+- **Aprueba:** Rodolfo.
+
+## D-023: escenario del proveedor falso por clave normalizada (propuesta)
+
+- **Propuesta:** el fake elige el escenario por la pregunta normalizada (espacios, mayúsculas y NFC). Una pregunta sin escenario recibe la respuesta genérica, no un error.
+- **Aprueba:** Cristian.
+
+## D-024: resultado parcial entre dominios (propuesta)
+
+- **Propuesta:** si en una pregunta entre dominios uno responde `OK` y otro `SIN_DATOS`, el resultado termina `OK` con una nota que dice qué parte no tuvo datos (se aplica la regla de combinación de D-010: `ESCALAR` > `FALTA_INFO` > todos `SIN_DATOS` > `OK` parcial).
+- **Aprueba:** el equipo.
+
+## D-025: lista blanca y permiso en la RPC tras la revisión de seguridad (propuesta)
+
+- **Hallazgo (bloqueante):** la RPC `public.agentes_ejecutar_consulta` filtraba con listas negras textuales y se evadía con funciones que reciben el nombre de la tabla como texto (`table_to_xml(('rrhh'||'.colaboradores')::regclass,...)`, `schema_to_xml`, `ts_stat('select ... rrhh.colaboradores')`, `table_to_xml` sobre `agentes.agent_execution_log`). Funcionaba incluso con `sinasistente@sgn.test` llamando directo a `/rest/v1/rpc/...`, sin pasar por la Edge Function. `repeat`/`lpad` permitían agotar la memoria, `CONSULTA_MODO` caía en `fake` por defecto y `'auth.x'` dentro de un literal daba falso positivo.
+- **Propuesta:** (1) lista blanca cerrada de funciones en la RPC, igual a `FUNCIONES_PERMITIDAS_POR_DEFECTO` del validador Deno sin `generate_series`, `lpad`, `rpad`, `replace`, `concat` y `concat_ws` (amplifican memoria o filas; se quitan en ambos lados) y sin el operador `||`; (2) rechazo de `::reg*`, `regclass`, `oid`, `xml`, `ts_stat`, `tsvector`, `chr`, `current_user` y no ASCII fuera de literales; (3) el contenido de los literales se elimina antes de los filtros textuales (`$`, `"`, comentarios, `;` y `\` se siguen rechazando sobre el texto completo); (4) la RPC comprueba el permiso de página `asistente` con `eventos_privado.tiene_permiso_pagina('asistente','ver')` (rol `heroe` o `permiso_ver`) y lanza `P0001 SIN_PERMISO:`, que la función `chat` clasifica como `permiso`; (5) `CONSULTA_MODO` por defecto `rpc`, con `console.warn` al arrancar si el proveedor o la consulta son `fake`; (6) la bitácora enmascara también `herramientas` (donde se guarda el SQL).
+- **Rechazada: ejecutar bajo un rol de solo lectura sin grants sobre `rrhh`.** `SET ROLE` cambia `current_user`: las políticas RLS están escritas `to authenticated` y las vistas `security_invoker` necesitan los grants del rol; un rol nuevo tendría que ser miembro de `authenticated` (y heredaría `rrhh`, lo que anula la defensa) o duplicar políticas y grants de todas las tablas base. Cambiaría la identidad de la RLS. Se mantiene la defensa por lista blanca más RLS con la identidad de quien pregunta.
+- **Diferencia conocida:** la Edge Function exige además un área no nula para el permiso; la RPC usa la regla del helper SQL existente (`area_id is not distinct from`).
+- **Costo:** una consulta que use `concat`, `replace`, `||` o un alias con lista de columnas (`as t(a, b)` precedido por algo distinto de `as`) se rechaza; el agente debe reformularla.
+- **Aprueba:** Rodolfo.
 

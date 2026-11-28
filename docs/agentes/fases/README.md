@@ -30,17 +30,26 @@ Para ejecutar una fase con un agente: `/ejecutar-fase <número> [carril o id de 
 | Fase | Nombre | Responsable principal | Participan | Estado | Fechas | Cierra con |
 |---|---|---|---|---|---|---|
 | [0](fase-00-entorno-local.md) | Entorno local con Docker y datos sintéticos | Todos | A, B, C | **Hecha** | 26–30 oct | — |
-| [1](fase-01-linea-base-y-dominios.md) | Línea base, dominios y preguntas de prueba | C + dueño del producto | A | En curso | 26 oct–20 nov | `dominios.md` y `preguntas.json` aprobados |
-| [2](fase-02-esqueleto-backend.md) | Esqueleto: bitácora, `/chat` de eco, chat simulado e infraestructura de pruebas | B | A, C | En curso | 3–9 nov | **H1** |
-| [3](fase-03-comunicacion-orquestador.md) | Agentes de comunicación y orquestador | B | C | En curso | 9–20 nov | — |
-| [4](fase-04-dominios-validador.md) | Vistas, RPC, validador de SQL y agentes de dominio | A (datos) y B (validador) | Un dominio por persona | En curso | 16 nov–21 dic | **H2** (1 dominio, 7 dic) |
-| [5](fase-05-analista-y-estados.md) | Analista, verificador de cifras y estados de "no sé" | B | A | En curso | 7–18 dic | — |
-| [6](fase-06-gobernanza.md) | Gobernanza reforzada y pruebas adversarias | B | A, C | En curso | 14–21 dic | **H3** (21 dic) |
-| [7](fase-07-frontend-chat.md) | Frontend del chat integrado | C | B | Por iniciar | 9 nov–11 dic | — |
-| [8](fase-08-evaluacion.md) | Evaluación, costos y decisión de configuración | C | A, B | Por iniciar | 21 dic–8 ene | **H4** |
-| [9](fase-09-cierre.md) | Documentación final, pitch y entrega | C | Todos | Por iniciar | 4–15 ene | PR a `main` |
+| [1](fase-01-linea-base-y-dominios.md) | Línea base, dominios y preguntas de prueba | C + dueño del producto | A | `preguntas.json` hecho; `dominios.md` en borrador; faltan tareas humanas (27 nov) | 26 oct–20 nov | `dominios.md` y `preguntas.json` aprobados |
+| [2](fase-02-esqueleto-backend.md) | Esqueleto: bitácora, `/chat` de eco, chat simulado e infraestructura de pruebas | B | A, C | Hecha con proveedor falso (27 nov); falta spike con OpenAI y revisión | 3–9 nov | **H1** |
+| [3](fase-03-comunicacion-orquestador.md) | Agentes de comunicación y orquestador | B | C | Hecha con proveedor falso (27 nov); [núcleo] sin confirmar | 9–20 nov | — |
+| [4](fase-04-dominios-validador.md) | Vistas, RPC, validador de SQL y agentes de dominio | A (datos) y B (validador) | Un dominio por persona | Hecha con proveedor falso (27 nov); [núcleo] sin confirmar | 16 nov–21 dic | **H2** (1 dominio, 7 dic) |
+| [5](fase-05-analista-y-estados.md) | Analista, verificador de cifras y estados de "no sé" | B | A | Hecha con proveedor falso (27 nov); [núcleo] sin confirmar | 7–18 dic | — |
+| [6](fase-06-gobernanza.md) | Gobernanza reforzada y pruebas adversarias | B | A, C | Hecha con proveedor falso (27 nov); falta batería con modelo real | 14–21 dic | **H3** (21 dic) |
+| [7](fase-07-frontend-chat.md) | Frontend del chat integrado | C | B | Hecha con proveedor falso (27 nov); evidencia E2E en revisión | 9 nov–11 dic | — |
+| [8](fase-08-evaluacion.md) | Evaluación, costos y decisión de configuración | C | A, B | En curso: corrida `fake-rpc` hecha (27 nov); faltan corridas con OpenAI (F8-T1) | 21 dic–8 ene | **H4** |
+| [9](fase-09-cierre.md) | Documentación final, pitch y entrega | C | Todos | En curso: guía de usuario y arquitectura (27 nov); faltan tareas humanas | 4–15 ene | PR a `main` |
 
 Las fechas se ajustan a las que fijen los catedráticos para el documento final y el pitch.
+
+**Estado al 27 nov 2026.** Se construyó todo lo que un agente de IA puede hacer sin llave de OpenAI, con `LLM_PROVIDER=fake` y verificado en el compose. Lo que queda abierto, y por qué, está en [../pendientes-humanos.md](../pendientes-humanos.md).
+
+| Hito | Estado al 27 nov 2026 |
+|---|---|
+| H1 | Cumplido con proveedor falso |
+| H2 | Cumplido con proveedor falso (`admin` y `region` ven cifras distintas por la RPC real) |
+| H3 | Cumplido salvo la verificación con el modelo real y las tareas humanas |
+| H4 | Pendiente de `F8-T1` (corridas con OpenAI) |
 
 ## Calendario
 

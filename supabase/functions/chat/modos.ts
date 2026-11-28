@@ -12,12 +12,20 @@ export function modoGrafo(env: LectorEntorno): ModoGrafo {
 
 /**
  * `rpc` = `public.agentes_ejecutar_consulta` con el JWT del usuario; `fake` = fixtures del seed
- * según el correo del usuario (datos/cliente.fake.ts).
- * PROVISIONAL(F4-A3): `fake` por defecto mientras no exista la RPC de consulta; al entregarse,
- * el valor por defecto pasa a `rpc`.
+ * según el correo del usuario (datos/cliente.fake.ts). Por defecto `rpc` (D-025): `fake` solo
+ * con el valor explícito `CONSULTA_MODO=fake`, para que producción sin la variable nunca
+ * responda con fixtures.
  */
 export type ModoConsulta = "rpc" | "fake";
 
 export function modoConsulta(env: LectorEntorno): ModoConsulta {
-  return env("CONSULTA_MODO") === "rpc" ? "rpc" : "fake";
+  return env("CONSULTA_MODO") === "fake" ? "fake" : "rpc";
+}
+
+/** Avisos de arranque cuando se usan dobles de prueba (no deben llegar a producción). */
+export function avisosModosFake(env: LectorEntorno): string[] {
+  const avisos: string[] = [];
+  if (env("LLM_PROVIDER") === "fake") avisos.push("LLM_PROVIDER=fake: respuestas simuladas");
+  if (modoConsulta(env) === "fake") avisos.push("CONSULTA_MODO=fake: consultas con fixtures");
+  return avisos;
 }
