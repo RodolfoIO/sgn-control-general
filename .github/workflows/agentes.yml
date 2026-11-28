@@ -28,9 +28,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # El repositorio arrastra errores de lint previos al asistente (src/ y supabase/functions/,
-      # este último se valida con deno lint). Se publican sin bloquear hasta limpiarlos.
-      - name: Lint
+      # El código del asistente debe pasar lint sin errores. El resto del repositorio arrastra
+      # errores previos al asistente (src/ heredado); se publican sin bloquear hasta limpiarlos.
+      # supabase/functions/ se valida con deno lint en su propio job.
+      - name: Lint del asistente
+        run: npm run lint:agentes
+      - name: Lint completo (informativo)
         run: npm run lint
         continue-on-error: true
       - name: Build
