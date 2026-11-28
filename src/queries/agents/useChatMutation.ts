@@ -6,6 +6,8 @@ import type { ChatResponse, HistorialItem } from "@/features/agents/chat.contrac
 export interface EnviarPreguntaInput {
   pregunta: string;
   historial: HistorialItem[];
+  /** Permite cancelar la consulta en curso (AbortController de la página). */
+  signal?: AbortSignal;
 }
 
 /**
@@ -15,10 +17,14 @@ export interface EnviarPreguntaInput {
 export const useChatMutation = () =>
   useMutation<ChatResponse, Error, EnviarPreguntaInput>({
     mutationKey: ["agents", "chat"],
-    mutationFn: ({ pregunta, historial }) =>
-      enviarPregunta({
-        trace_id: crypto.randomUUID(),
-        pregunta: pregunta.trim(),
-        historial: construirHistorial(historial),
-      }),
+    retry: false,
+    mutationFn: ({ pregunta, historial, signal }) =>
+      enviarPregunta(
+        {
+          trace_id: crypto.randomUUID(),
+          pregunta: pregunta.trim(),
+          historial: construirHistorial(historial),
+        },
+        { signal },
+      ),
   });
