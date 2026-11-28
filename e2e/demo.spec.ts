@@ -28,7 +28,7 @@ test("demo: recorrido completo del asistente de consultas", async ({ page }) => 
   await test.step("Entrar al portal y abrir el asistente desde el menú", async () => {
     await page.goto("/#/home");
     await pausa(page, PAUSA * 2);
-    await page.locator('[data-slot="sidebar-group-label"]').getByText("Asistente", { exact: true }).click();
+    await page.locator('[data-sidebar="group-label"]').getByText("Asistente", { exact: true }).click();
     await pausa(page);
     await page.getByRole("link", { name: "Asistente de consultas" }).click();
     await expect(page.getByRole("heading", { name: "Asistente de consultas" })).toBeVisible();

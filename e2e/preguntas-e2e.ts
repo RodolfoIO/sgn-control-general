@@ -9,10 +9,10 @@ export const PREGUNTAS = {
     texto: "¿Cuántos bienes tiene registrados el inventario en total?",
     contiene: /800/,
   },
-  /** OK sin análisis: el admin ve 149 vales. */
+  /** OK sin análisis: el admin ve 139 vales (seed actual). */
   okSinAnalisis: {
     texto: "¿Cuántos vales de traslado hay?",
-    contiene: /149/,
+    contiene: /139/,
   },
   /** Ambigua: falta la instalación o la región. */
   faltaInfo: {

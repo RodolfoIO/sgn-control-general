@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { abrirAsistente, ESTADO_SESION, type Usuario } from "./helpers";
 
 const grupoAsistente = (page: import("@playwright/test").Page) =>
-  page.locator('[data-slot="sidebar-group-label"]').getByText("Asistente", { exact: true });
+  page.locator('[data-sidebar="group-label"]').getByText("Asistente", { exact: true });
 
 test.describe("admin", () => {
   test.use({ storageState: ESTADO_SESION("admin") });
@@ -25,7 +25,7 @@ test.describe("sinasistente", () => {
   test("no ve la entrada del menú", async ({ page }) => {
     await page.goto("/#/home");
     // Ancla: el menú ya cargó (hay otros grupos) antes de comprobar la ausencia.
-    await expect(page.locator('[data-slot="sidebar-group-label"]').first()).toBeVisible();
+    await expect(page.locator('[data-sidebar="group-label"]').first()).toBeVisible();
     await page.waitForLoadState("networkidle");
     await expect(grupoAsistente(page)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Asistente de consultas" })).toHaveCount(0);
