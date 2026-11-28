@@ -28,5 +28,10 @@ supabase/functions/**/.env*
 *.sln
 *.sw?
 
+# Pruebas (Vitest y Playwright)
+test-results/
+playwright-report/
+e2e/.auth/
+
 # Archify working files
 .archify/

@@ -1,5 +1,3 @@
-import { FunctionsHttpError } from "@supabase/supabase-js";
-
 import { supabase } from "@/supabase/client";
 import {
   chatRequestSchema,
@@ -11,27 +9,18 @@ import {
   type CodigoErrorChat,
   type HistorialItem,
 } from "@/features/agents/chat.contract";
+import { ChatClientError } from "@/features/agents/chatErrors";
+import { esModoSimulado, responderSimulado } from "@/features/agents/chatSimulado";
 
-const MENSAJES_ERROR: Record<CodigoErrorChat | "RESPUESTA_INVALIDA" | "SIN_CONEXION", string> = {
-  PETICION_INVALIDA: "La pregunta no es válida. Revisa el texto e intenta de nuevo.",
-  NO_AUTENTICADO: "Tu sesión expiró. Vuelve a iniciar sesión.",
-  SIN_PERMISO: "No tienes permiso para usar el asistente.",
-  METODO_NO_PERMITIDO: "El asistente rechazó la solicitud.",
-  ERROR_INTERNO: "El asistente tuvo un problema. Intenta de nuevo en unos minutos.",
-  RESPUESTA_INVALIDA: "El asistente devolvió una respuesta inesperada.",
-  SIN_CONEXION: "No se pudo contactar al asistente. Revisa tu conexión.",
-};
+export { ChatClientError } from "@/features/agents/chatErrors";
 
-export class ChatClientError extends Error {
-  readonly codigo: CodigoErrorChat | "RESPUESTA_INVALIDA" | "SIN_CONEXION";
-  readonly traceId: string | null;
+export const TIMEOUT_CHAT_MS = 60_000;
 
-  constructor(codigo: ChatClientError["codigo"], traceId: string | null) {
-    super(MENSAJES_ERROR[codigo]);
-    this.name = "ChatClientError";
-    this.codigo = codigo;
-    this.traceId = traceId;
-  }
+export interface OpcionesEnvio {
+  /** Cancela la consulta desde la interfaz. */
+  signal?: AbortSignal;
+  /** Tiempo máximo de espera antes de abandonar la petición. */
+  timeoutMs?: number;
 }
 
 /**
@@ -47,26 +36,77 @@ export const construirHistorial = (turnos: HistorialItem[]): HistorialItem[] =>
       texto: turno.texto.slice(0, LIMITES_PETICION.textoHistorialMax),
     }));
 
-const leerErrorHttp = async (error: FunctionsHttpError, traceId: string): Promise<ChatClientError> => {
-  try {
-    const cuerpo = errorChatSchema.safeParse(await (error.context as Response).json());
-    if (cuerpo.success) return new ChatClientError(cuerpo.data.error, cuerpo.data.trace_id ?? traceId);
-  } catch { /* El cuerpo del error no siempre es JSON (p. ej. un 502 del gateway). */ }
-  return new ChatClientError("ERROR_INTERNO", traceId);
+const codigoPorEstado = (estado: number): CodigoErrorChat => {
+  if (estado === 401) return "NO_AUTENTICADO";
+  if (estado === 403) return "SIN_PERMISO";
+  if (estado === 400) return "PETICION_INVALIDA";
+  if (estado === 405) return "METODO_NO_PERMITIDO";
+  return "ERROR_INTERNO";
 };
 
-/** Envía una pregunta a la Edge Function `chat` con el JWT del usuario (lo adjunta el cliente). */
-export const enviarPregunta = async (peticion: ChatRequest): Promise<ChatResponse> => {
+const leerErrorHttp = async (respuesta: Response, traceId: string): Promise<ChatClientError> => {
+  try {
+    const cuerpo = errorChatSchema.safeParse(await respuesta.json());
+    if (cuerpo.success) return new ChatClientError(cuerpo.data.error, cuerpo.data.trace_id ?? traceId);
+  } catch { /* El cuerpo del error no siempre es JSON (p. ej. un 502 del gateway). */ }
+  return new ChatClientError(codigoPorEstado(respuesta.status), traceId);
+};
+
+const peticionReal = async (
+  peticion: ChatRequest,
+  { signal, timeoutMs = TIMEOUT_CHAT_MS }: OpcionesEnvio,
+): Promise<ChatResponse> => {
+  const { data: sesion } = await supabase.auth.getSession();
+  const token = sesion.session?.access_token;
+  if (!token) throw new ChatClientError("NO_AUTENTICADO", peticion.trace_id);
+
+  const porTiempo = AbortSignal.timeout(timeoutMs);
+  const senales = signal ? [signal, porTiempo] : [porTiempo];
+
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: JSON.stringify(peticion),
+      signal: AbortSignal.any(senales),
+    });
+  } catch {
+    if (signal?.aborted) throw new ChatClientError("CANCELADO", peticion.trace_id);
+    if (porTiempo.aborted) throw new ChatClientError("TIMEOUT", peticion.trace_id);
+    throw new ChatClientError("SIN_CONEXION", peticion.trace_id);
+  }
+
+  if (!respuesta.ok) throw await leerErrorHttp(respuesta, peticion.trace_id);
+
+  let cuerpo: unknown;
+  try {
+    cuerpo = await respuesta.json();
+  } catch {
+    throw new ChatClientError("RESPUESTA_INVALIDA", peticion.trace_id);
+  }
+  const validada = chatResponseSchema.safeParse(cuerpo);
+  if (!validada.success) throw new ChatClientError("RESPUESTA_INVALIDA", peticion.trace_id);
+  return validada.data;
+};
+
+/**
+ * Envía una pregunta al asistente. Con `VITE_ASISTENTE_SIMULADO=true` responde un escenario local
+ * sin tocar la red; sin la variable usa la Edge Function `chat` con el JWT de la sesión de Supabase.
+ */
+export const enviarPregunta = async (
+  peticion: ChatRequest,
+  opciones: OpcionesEnvio = {},
+): Promise<ChatResponse> => {
   const cuerpo = chatRequestSchema.safeParse(peticion);
   if (!cuerpo.success || cuerpo.data.pregunta.length > LIMITES_PETICION.preguntaMax) {
     throw new ChatClientError("PETICION_INVALIDA", peticion.trace_id);
   }
 
-  const { data, error } = await supabase.functions.invoke("chat", { body: cuerpo.data });
-  if (error instanceof FunctionsHttpError) throw await leerErrorHttp(error, peticion.trace_id);
-  if (error) throw new ChatClientError("SIN_CONEXION", peticion.trace_id);
-
-  const respuesta = chatResponseSchema.safeParse(data);
-  if (!respuesta.success) throw new ChatClientError("RESPUESTA_INVALIDA", peticion.trace_id);
-  return respuesta.data;
+  if (esModoSimulado()) return responderSimulado(cuerpo.data, opciones.signal);
+  return peticionReal(cuerpo.data, opciones);
 };
