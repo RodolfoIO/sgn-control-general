@@ -1,0 +1,88 @@
+name: agentes
+
+# Pruebas del asistente multiagente (docs/agentes/arquitectura/11-estrategia-de-pruebas.md).
+# Sin secretos: el compose usa docker/local.env (llaves locales) y LLM_PROVIDER=fake.
+# Ninguna capa llama a OpenAI.
+
+on:
+  pull_request:
+    branches: [integracion/agentes-ia]
+  push:
+    branches: [integracion/agentes-ia]
+
+concurrency:
+  group: agentes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Lint, build y Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # El repositorio arrastra errores de lint previos al asistente (src/ y supabase/functions/,
+      # este último se valida con deno lint). Se publican sin bloquear hasta limpiarlos.
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: http://localhost:8000
+          VITE_SUPABASE_PUBLISHABLE_KEY: clave-publica-de-ci
+      - name: Vitest
+        run: npm run test
+
+  functions:
+    name: Deno (Edge Function chat)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: npm run test:functions
+
+  e2e:
+    name: pgTAP y Playwright (compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LLM_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Levantar el compose con el proveedor falso
+        run: docker compose up -d --wait
+      - name: pgTAP
+        run: npm run test:db
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npm run test:e2e
+      - name: Logs del compose (si falló)
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Reporte de Playwright (capturas, video y trazas)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Apagar el compose
+        if: always()
+        run: docker compose down -v
