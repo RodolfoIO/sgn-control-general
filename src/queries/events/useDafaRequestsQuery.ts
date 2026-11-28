@@ -7,6 +7,7 @@ import {
   saveDafaRequestAssignment,
 } from "@/api/events/dafaRequests.api";
 import type { DafaRequest } from "@/interfaces/events/dafaRequest.interface";
+import { fetchDafaFacilityNames } from "@/api/facilities.api";
 
 const DAFA_KEY = ["dafa-requests"] as const;
 
@@ -15,10 +16,11 @@ export const useDafaRequestsQuery = (dateFrom: string, dateTo: string) =>
     queryKey: [...DAFA_KEY, dateFrom, dateTo],
     queryFn: () => fetchDafaRequests(dateFrom, dateTo),
     enabled: Boolean(dateFrom && dateTo && dateFrom <= dateTo),
+    retry: false,
   });
 
 export const useDafaRequestAssignmentsQuery = (requests: DafaRequest[] | undefined) => {
-  const requestIds = (requests ?? []).map((request) => request.id);
+  const requestIds = (requests ?? []).map((request) => request.solicitud);
   return useQuery({
     queryKey: [...DAFA_KEY, "assignments", requestIds],
     queryFn: () => fetchDafaRequestAssignments(requestIds),
@@ -30,6 +32,13 @@ export const useLinkedDafaRequestIdsQuery = () =>
   useQuery({
     queryKey: [...DAFA_KEY, "linked-event-ids"],
     queryFn: fetchLinkedDafaRequestIds,
+  });
+
+export const useDafaFacilityNamesQuery = () =>
+  useQuery({
+    queryKey: [...DAFA_KEY, "facility-names"],
+    queryFn: fetchDafaFacilityNames,
+    staleTime: 1000 * 60 * 60,
   });
 
 export const usePendingDafaRequestsQuery = () =>

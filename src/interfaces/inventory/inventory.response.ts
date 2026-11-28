@@ -47,11 +47,13 @@ export interface InventoryVoucherResponse {
   origen_puesto: string | null;
   origen_instalacion_id: string;
   origen_instalacion: string;
+  origen_region: string | null;
   destino_responsable_id: string;
   destino_responsable: string;
   destino_puesto: string | null;
   destino_instalacion_id: string;
   destino_instalacion: string;
+  destino_region: string | null;
   fecha_traslado: string | null;
   fecha_recepcion_fisica: string | null;
   fecha_entrega_inventario: string | null;

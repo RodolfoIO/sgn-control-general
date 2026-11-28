@@ -104,7 +104,9 @@ export const fetchAuthorizedEvents = async ({
       .gte("fecha_fin", dateFrom || dateTo);
   }
   const pageSize = 25;
-  const { data, error, count } = await request.range(page * pageSize, (page + 1) * pageSize - 1);
+  // Load the prefix needed to paginate correctly after DAFA API rows are merged
+  // with Supabase rows in the page.
+  const { data, error, count } = await request.range(0, (page + 1) * pageSize - 1);
   if (error) throw error;
   return { records: (data ?? []) as AuthorizedEvent[], total: count ?? 0 };
 };

@@ -83,8 +83,11 @@ const columns = [
   }),
   columnHelper.accessor("porcentaje_avance", {
     cell: (info) => {
-      const porcentaje_avance = info.getValue() ?? 0;
-      const porcentaje = Math.round(porcentaje_avance * 100);
+      const porcentajeAvance = info.getValue() ?? 0;
+      const porcentaje = Math.min(
+        100,
+        Math.max(0, Math.round(porcentajeAvance)),
+      );
       const color = progressColor(porcentaje);
       
       return (

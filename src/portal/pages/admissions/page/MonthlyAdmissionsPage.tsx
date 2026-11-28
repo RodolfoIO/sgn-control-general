@@ -46,18 +46,20 @@ const getExpectedReportDays = (year: number) => {
     const month = index + 1;
     const daysInMonth = new Date(year, month, 0).getDate();
     if (year < todayYear || month < todayMonth) return daysInMonth;
-    if (month === todayMonth) return todayDay;
+    if (month === todayMonth) return Math.max(0, todayDay - 1);
     return 0;
   }).reduce((sum, days) => sum + days, 0);
 };
 const asMessage = (error: unknown) => error instanceof Error ? error.message : "Ocurrió un error inesperado.";
 
 type YearMonthSummary = { hombres: number; mujeres: number; reportes: number };
-type MissingReportRow = YearMonthSummary & {
+type MissingReportRow = {
   key: string;
   nombre: string;
   instalaciones: number;
   diasSinReporte: number;
+  hombres: number;
+  mujeres: number;
 };
 const emptySummary = (): YearMonthSummary => ({ hombres: 0, mujeres: 0, reportes: 0 });
 const sumReports = (reports: MonthlyAdmissionRecord[]) => reports.reduce(
@@ -130,11 +132,11 @@ const MonthlyAdmissionsPage = () => {
         nombre: groupName,
         instalaciones: 0,
         diasSinReporte: 0,
-        ...emptySummary(),
+        hombres: 0,
+        mujeres: 0,
       };
       const facilityReports = reportsByFacility.get(facility.id) ?? [];
       row.instalaciones += 1;
-      row.reportes += facilityReports.length;
       row.diasSinReporte += Math.max(0, expectedDays - new Set(facilityReports.map((report) => report.fecha)).size);
       for (const report of facilityReports) {
         row.hombres += report.hombres;
@@ -148,10 +150,9 @@ const MonthlyAdmissionsPage = () => {
   const missingReportTotals = missingReportRows.reduce((totals, row) => ({
     instalaciones: totals.instalaciones + row.instalaciones,
     diasSinReporte: totals.diasSinReporte + row.diasSinReporte,
-    reportes: totals.reportes + row.reportes,
     hombres: totals.hombres + row.hombres,
     mujeres: totals.mujeres + row.mujeres,
-  }), { instalaciones: 0, diasSinReporte: 0, reportes: 0, hombres: 0, mujeres: 0 });
+  }), { instalaciones: 0, diasSinReporte: 0, hombres: 0, mujeres: 0 });
   const regionName = selectedRegion === ALL ? "Todas las regiones" : selectedRegion === NO_REGION ? "Sin región" : selectedRegion;
   const selectedFacility = selectedFacilities.length === 1 && facilityId !== ALL ? selectedFacilities[0] : null;
   const scopeLabel = selectedFacility?.nombre_instalacion
@@ -276,17 +277,17 @@ const MonthlyAdmissionsPage = () => {
       <Card>
         <CardHeader>
           <CardTitle>{selectedRegion === ALL ? "Días sin reporte por región" : "Días sin reporte por instalación"} · {year}</CardTitle>
-          <p className="text-sm text-muted-foreground">Se cuentan los días transcurridos del año; los días futuros no se consideran pendientes.</p>
+          <p className="text-sm text-muted-foreground">Se cuentan los días transcurridos del año hasta ayer; hoy y los días futuros no se consideran pendientes.</p>
         </CardHeader>
         <CardContent>
           {reportsQuery.isLoading ? <p className="py-6 text-center text-muted-foreground">Cargando detalle…</p> : reportsQuery.isError ? (
             <p className="py-6 text-center text-destructive">No se pudo cargar el detalle de faltantes.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
-                <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-3 font-medium">{selectedRegion === ALL ? "Región" : "Instalación deportiva"}</th>{selectedRegion === ALL && <th className="px-3 py-3 text-right font-medium">Instalaciones</th>}<th className="px-3 py-3 text-right font-medium">Reportes diarios</th><th className="px-3 py-3 text-right font-medium">Días sin reporte</th><th className="px-3 py-3 text-right font-medium">Hombres</th><th className="px-3 py-3 text-right font-medium">Mujeres</th><th className="px-3 py-3 text-right font-medium">Total</th></tr></thead>
-                <tbody>{missingReportRows.map((row) => <tr key={row.key} className="border-b last:border-0"><td className="px-3 py-3 font-medium">{row.nombre}</td>{selectedRegion === ALL && <td className="px-3 py-3 text-right tabular-nums">{row.instalaciones.toLocaleString("es-GT")}</td>}<td className="px-3 py-3 text-right tabular-nums">{row.reportes.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right font-semibold tabular-nums">{row.diasSinReporte.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{row.hombres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{row.mujeres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right font-semibold tabular-nums">{(row.hombres + row.mujeres).toLocaleString("es-GT")}</td></tr>)}</tbody>
-                <tfoot><tr className="border-t-2 bg-muted/40 font-semibold"><td className="px-3 py-3">Total</td>{selectedRegion === ALL && <td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.instalaciones.toLocaleString("es-GT")}</td>}<td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.reportes.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.diasSinReporte.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.hombres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.mujeres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{(missingReportTotals.hombres + missingReportTotals.mujeres).toLocaleString("es-GT")}</td></tr></tfoot>
+              <table className="w-full min-w-[640px] text-sm">
+                <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-3 font-medium">{selectedRegion === ALL ? "Región" : "Instalación deportiva"}</th>{selectedRegion === ALL && <th className="px-3 py-3 text-right font-medium">Instalaciones</th>}<th className="px-3 py-3 text-right font-medium">Días sin reporte</th><th className="px-3 py-3 text-right font-medium">Hombres</th><th className="px-3 py-3 text-right font-medium">Mujeres</th><th className="px-3 py-3 text-right font-medium">Total</th></tr></thead>
+                <tbody>{missingReportRows.map((row) => <tr key={row.key} className="border-b last:border-0"><td className="px-3 py-3 font-medium">{row.nombre}</td>{selectedRegion === ALL && <td className="px-3 py-3 text-right tabular-nums">{row.instalaciones.toLocaleString("es-GT")}</td>}<td className="px-3 py-3 text-right font-semibold tabular-nums">{row.diasSinReporte.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{row.hombres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{row.mujeres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right font-semibold tabular-nums">{(row.hombres + row.mujeres).toLocaleString("es-GT")}</td></tr>)}</tbody>
+                <tfoot><tr className="border-t-2 bg-muted/40 font-semibold"><td className="px-3 py-3">Total</td>{selectedRegion === ALL && <td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.instalaciones.toLocaleString("es-GT")}</td>}<td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.diasSinReporte.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.hombres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{missingReportTotals.mujeres.toLocaleString("es-GT")}</td><td className="px-3 py-3 text-right tabular-nums">{(missingReportTotals.hombres + missingReportTotals.mujeres).toLocaleString("es-GT")}</td></tr></tfoot>
               </table>
             </div>
           )}

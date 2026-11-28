@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
 import {
   ClipboardList,
   HandCoins,
   Plane,
   ReceiptText,
+  Settings2,
 } from "lucide-react";
 
 import { BudgetKPICards } from "@/components/BudgetKPICards";
@@ -23,6 +25,7 @@ import { getValeMetrics } from "@/helpers/getValeMetrics";
 import { getViaticosMetrics } from "@/helpers/getViaticosMetrics";
 import { formatCurrency } from "@/helpers/parseCurrency";
 import { useBudgetDashboard } from "@/hooks/useBudgetDashboard";
+import { Button } from "@/components/ui/button";
 
 interface ChartDatum extends Record<string, unknown> {
   label: string;
@@ -262,6 +265,14 @@ const EstadoCuenta = () => {
 
   return (
     <>
+      <div className="mb-4 flex justify-end">
+        <Button asChild variant="outline">
+          <Link to="/home/presupuesto/datos">
+            <Settings2 />
+            Administrar datos
+          </Link>
+        </Button>
+      </div>
       <YearSelector
         setYear={setSelectedYear}
         selectedYear={selectedYear}

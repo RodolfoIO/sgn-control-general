@@ -15,7 +15,7 @@ select id as region_id from auth.users where email = 'region@sgn.test' \gset
 select id as inventario_id from auth.users where email = 'inventario@sgn.test' \gset
 select id as sinasistente_id from auth.users where email = 'sinasistente@sgn.test' \gset
 
-select plan(92);
+select plan(94);
 
 -- ---------------------------------------------------------------------------
 -- Estructura: vistas, security_invoker, permisos, columnas
@@ -83,9 +83,24 @@ select is(
      and d.refclassid = 'pg_class'::regclass
      and vn.nspname = 'agentes'
      and v.relkind = 'v'
-     and tn.nspname not in ('agentes', 'infraestructura', 'inventario', 'ingresos', 'eventos')),
+     and tn.nspname not in ('agentes', 'agentes_privado', 'infraestructura', 'inventario', 'ingresos', 'eventos')),
   0::bigint,
   'ninguna vista depende de rrhh, auth, autorizacion ni otros esquemas fuera de los 4 de negocio'
+);
+
+-- D-027: la vista privada corre con permisos de su dueño; sus columnas quedan fijadas aquí.
+select is(
+  (select string_agg(column_name::text, ',' order by ordinal_position)
+   from information_schema.columns
+   where table_schema = 'agentes_privado' and table_name = 'instalaciones'),
+  'id,nombre,region_id,tipo_instalacion_id,municipio,departamento,es_activo,es_sede_regional',
+  'agentes_privado.instalaciones solo expone columnas no sensibles'
+);
+select is(
+  has_table_privilege('authenticated', 'infraestructura.instalaciones_deportivas', 'select')
+    or has_table_privilege('anon', 'agentes_privado.instalaciones', 'select'),
+  false,
+  'la tabla de instalaciones sigue bloqueada y anon no lee la vista privada'
 );
 
 select is(

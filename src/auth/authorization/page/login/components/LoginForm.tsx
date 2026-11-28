@@ -72,6 +72,7 @@ export function LoginForm({
         rol: perfil.rol,
         area: perfil.area,
         instalacion: perfil.instalacion,
+        region: perfil.region,
         colaborador_id: perfil.colaborador_id,
         es_regional: perfil.es_regional,
         avatar: perfil.avatar ?? "/LOGO-CDAG-MARGEN-CUADRADO.jpg",
@@ -79,7 +80,7 @@ export function LoginForm({
   
       // 4. Redirigir
       navigate("/home");
-    } catch (error) {
+    } catch {
       setErrorMsg("Ocurrió un error inesperado.");
     } finally {
       setLoading(false);

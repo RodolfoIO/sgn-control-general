@@ -14,6 +14,9 @@ import {
   TicketIcon,
   UsersIcon,
   Wrench,
+  Database,
+  Network,
+  Table2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
@@ -63,10 +66,15 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Directorio SGN", items: [
     { name: "directorio", title: "Instalaciones", url: "/home/directorio/instalaciones", icon: BuildingIcon },
+    { name: PAGE_PERMISSIONS.facilityManagement, title: "Gestión de instalaciones", url: "/home/directorio/instalaciones/gestion", icon: BuildingIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.facilityAreaManagement, title: "Áreas de instalaciones", url: "/home/directorio/instalaciones/areas", icon: Network, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.facilityAreaManagement, title: "Resumen de áreas", url: "/home/directorio/instalaciones/areas/resumen", icon: Table2, requiresExplicitPermission: true },
     { name: "directorio de colaboradores", title: "Colaboradores", url: "/home/directorio/colaboradores", icon: UsersIcon, requiresPermission: false },
   ] },
   { title: "Presupuesto", items: [
-    { name: "estado de cuenta", title: "Estado de cuenta", url: "/home/presupuesto", icon: ChartAreaIcon },
+    { name: PAGE_PERMISSIONS.budgetAccount, title: "Estado de cuenta", url: "/home/presupuesto", icon: ChartAreaIcon },
+    { name: PAGE_PERMISSIONS.budgetActionDocuments, title: "Documentos por acción", url: "/home/presupuesto/acciones", icon: Table2, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.budgetAccount, title: "Datos presupuestarios", url: "/home/presupuesto/datos", icon: Database },
   ] },
   { title: "Personal", items: [
     { name: "colaboradores", title: "Colaboradores", url: "/home/personal/colaboradores", icon: UsersIcon },
@@ -97,8 +105,8 @@ const menuGroups: MenuGroup[] = [
     { name: "informe de resultados", title: "Informe de resultados", url: "/home/resultados", icon: NotebookIcon },
   ] },
   { title: "Ingreso de personas", items: [
-    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined, requiresExplicitPermission: true },
-    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Ingresos diarios", url: "/home/ingresos-diarios", icon: ChartNoAxesCombined },
+    { name: PAGE_PERMISSIONS.dailyAdmissions, title: "Visualización mensual", url: "/home/ingresos-mensuales", icon: ChartAreaIcon },
   ] },
   { title: "Calendario de eventos", items: [
     { name: PAGE_PERMISSIONS.authorizedEvents, title: "Eventos autorizados", url: "/home/eventos-autorizados", icon: CalendarCheck2, requiresExplicitPermission: true },
@@ -107,6 +115,10 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Intervenciones", items: [
     { name: PAGE_PERMISSIONS.scheduledInfrastructureWorks, title: "Trabajos programados", url: "/home/trabajos-programados", icon: ClipboardList, requiresExplicitPermission: true },
+  ] },
+  { title: "Análisis de datos", items: [
+    { name: PAGE_PERMISSIONS.apiCatalog, title: "Catálogo de APIs", url: "/home/analisis-datos", icon: Database, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.apiManagement, title: "Gestionar APIs", url: "/home/analisis-datos/gestion", icon: Database, requiresExplicitPermission: true },
   ] },
   { title: "Asistente", items: [
     { name: PAGE_PERMISSIONS.assistant, title: "Asistente de consultas", url: "/home/asistente", icon: Bot, requiresExplicitPermission: true },

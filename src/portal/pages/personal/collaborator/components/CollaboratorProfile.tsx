@@ -9,6 +9,8 @@ import PersonalSection from "./sections/PersonalSection";
 import {
   useCollaboratorsQuery,
   useContactInformationMutation,
+  useCancelScheduledPositionMutation,
+  useCancelScheduledTerminationMutation,
   usePersonalInformationMutation,
 } from "@/queries/personal/useCollaboratorQuery";
 import type {
@@ -28,6 +30,11 @@ import { useAuthStore } from "@/store/auth.store";
 import { useFacilities } from "@/hooks/useFacilities";
 import { getFacilitiesAvailableToUser } from "@/portal/pages/travel/gantt/helpers/facilityReportAccess";
 import { canUserViewRegionalCollaborator } from "../../collaborators/helpers/collaboratorAccess";
+import { useGetPermissionsByPage } from "@/hooks/usePermissions";
+import FinalizeCollaboratorPosition from "./FinalizeCollaboratorPosition";
+import { toast } from "sonner";
+import type { HistorialPlazasColaborador } from "@/interfaces/personal/collaborator.interface";
+import { handleDate } from "@/lib/handleDate";
 
 // import VacationsSection from './sections/VacationsSection';
 // import JustificationsSection from './sections/JustificationsSection';
@@ -51,8 +58,20 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
   const user = useAuthStore((state) => state.user);
   const [openDelete, setOpenDelete] = useState(false);
   const [openAsign, setOpenAsign] = useState(false);
+  const [openFinalize, setOpenFinalize] = useState(false);
+  const collaboratorPermissions = useGetPermissionsByPage("colaborador", user);
+  const plazaPermissions = useGetPermissionsByPage("plazas", user);
+  const canManagePlacements = Boolean(
+    collaboratorPermissions.canEdit ||
+      collaboratorPermissions.canDelete ||
+      plazaPermissions.canEdit ||
+      plazaPermissions.canDelete,
+  );
+  const canManageUnassigned = Boolean(
+    collaboratorPermissions.canEdit || collaboratorPermissions.canDelete,
+  );
 
-  const { data, isLoading: isCollaboratorsLoading } = useCollaboratorsQuery();
+  const { data, isLoading: isCollaboratorsLoading } = useCollaboratorsQuery(id);
   const { facilitiesData, isLoading: isFacilitiesLoading } = useFacilities();
   const availableFacilityIds = useMemo(
     () =>
@@ -63,16 +82,33 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
       ),
     [facilitiesData, user],
   );
-  const collaborator = data?.find(
-    (candidate) =>
-      candidate.id === id &&
-      (candidate.id === user?.colaborador_id ||
-        (availableFacilityIds.has(candidate.instalacion_id) &&
-          canUserViewRegionalCollaborator(candidate, user, facilitiesData))),
+  const collaborator = data?.[0];
+  const canViewCollaborator = Boolean(
+    collaborator &&
+      (collaborator.id === user?.colaborador_id ||
+        (collaborator.instalacion_id
+          ? availableFacilityIds.has(collaborator.instalacion_id) &&
+            canUserViewRegionalCollaborator(
+              collaborator,
+              user,
+              facilitiesData,
+            )
+          : canManageUnassigned)),
   );
   const isLoading = isCollaboratorsLoading || isFacilitiesLoading;
   const updatePersonalInformation = usePersonalInformationMutation(id);
   const updateContactInformation = useContactInformationMutation(id);
+  const cancelScheduledTermination =
+    useCancelScheduledTerminationMutation(collaborator?.id ?? id);
+  const cancelScheduledPosition = useCancelScheduledPositionMutation();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const terminationDate = collaborator?.fecha_baja_programada
+    ? new Date(`${collaborator.fecha_baja_programada}T12:00:00`)
+    : null;
+  const hasActiveScheduledTermination = Boolean(
+    terminationDate && terminationDate >= today,
+  );
 
   const handlePersonalInformationUpdate = (payload: Partial<Collaborator>) => {
     updatePersonalInformation.mutate(payload);
@@ -83,11 +119,36 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
   ): Promise<void> => {
     await updateContactInformation.mutateAsync(payload);
   };
+
+  const handleCancelScheduledTermination = async () => {
+    try {
+      await cancelScheduledTermination.mutateAsync(
+        "Cancelación solicitada desde el expediente",
+      );
+      toast.success("La baja programada fue cancelada.");
+    } catch {
+      toast.error("No fue posible cancelar la baja programada.");
+    }
+  };
+
+  const handleCancelScheduledPosition = async (
+    asignacion: HistorialPlazasColaborador,
+  ) => {
+    try {
+      await cancelScheduledPosition.mutateAsync({
+        colaborador_plaza_id: asignacion.id,
+        motivo: "Cancelación solicitada desde el expediente",
+      });
+      toast.success("La asignación programada fue cancelada.");
+    } catch {
+      toast.error("No fue posible cancelar la asignación programada.");
+    }
+  };
   return (
     <div className="flex flex-col h-full">
       {isLoading ? (
         "Cargando información del colaborador..."
-      ) : collaborator ? (
+      ) : collaborator && canViewCollaborator ? (
         <div>
           <div className="flex items-center justify-between px-6 py-5 bg-white border-b rounded-lg shrink-0">
             <div className="flex items-center gap-6">
@@ -125,30 +186,70 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
                 >
                   {collaborator.es_activo ? "Activo" : "Inactivo"}
                 </Badge>
+                {collaborator.asignacion_programada && (
+                  <Badge variant="secondary" className="w-fit bg-amber-100">
+                    Próxima plaza: {collaborator.asignacion_programada.puesto}{" "}
+                    desde{" "}
+                    {handleDate(collaborator.asignacion_programada.fecha_inicio)}
+                  </Badge>
+                )}
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              {canDelete && (
-                <div>
+              {(canManagePlacements || canDelete) && (
+                <div className="flex flex-wrap gap-2">
+                  {collaborator.fecha_baja_programada && (
+                    <p className="w-full text-sm font-medium text-amber-700">
+                      Baja programada:{" "}
+                      {handleDate(collaborator.fecha_baja_programada)}
+                    </p>
+                  )}
                   <Button
                     className="bg-green-600"
-                    disabled={
-                      collaborator.puesto !== null && collaborator.es_activo
-                    }
+                    disabled={!collaborator.es_activo || !canManagePlacements}
                     type="button"
                     onClick={() => setOpenAsign(true)}
                   >
-                    Asignar plaza
+                    {collaborator.colaborador_plaza_id
+                      ? "Cambiar plaza"
+                      : "Asignar plaza"}
                   </Button>
 
                   <Button
-                    disabled={!collaborator.es_activo}
+                    disabled={
+                      !collaborator.colaborador_plaza_id ||
+                      !canManagePlacements
+                    }
+                    type="button"
+                    variant="outline"
+                    onClick={() => setOpenFinalize(true)}
+                  >
+                    Finalizar plaza
+                  </Button>
+
+                  <Button
+                    disabled={
+                      !collaborator.es_activo ||
+                      !canDelete ||
+                      hasActiveScheduledTermination
+                    }
                     variant="destructive"
                     type="button"
                     onClick={() => setOpenDelete(true)}
                   >
                     Dar de baja
                   </Button>
+
+                  {hasActiveScheduledTermination && canDelete && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleCancelScheduledTermination}
+                      disabled={cancelScheduledTermination.isPending}
+                    >
+                      Cancelar baja programada
+                    </Button>
+                  )}
                 </div>
               )}
             </div>
@@ -185,6 +286,15 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
 
                 <WorkHistorySection 
                   data={collaborator.historial_plazas}
+                  onCancelScheduled={
+                    canManagePlacements
+                      ? handleCancelScheduledPosition
+                      : undefined
+                  }
+                  cancellingId={
+                    cancelScheduledPosition.variables?.colaborador_plaza_id ??
+                    null
+                  }
                 />
 
                 <ChildrenSection 
@@ -204,6 +314,11 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
             collaborator={collaborator}
             open={openAsign}
             setOpen={setOpenAsign}
+          />
+          <FinalizeCollaboratorPosition
+            collaborator={collaborator}
+            open={openFinalize}
+            setOpen={setOpenFinalize}
           />
         </div>
       ) : (

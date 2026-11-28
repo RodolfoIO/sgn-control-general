@@ -1,4 +1,6 @@
 import { formatInventoryCurrency } from "@/features/inventory/format";
+import { generateFinFor36VoucherPdf } from "@/features/inventory/finFor36VoucherPdf";
+import { usesFinFor36Document } from "@/features/inventory/voucherDocument";
 import type { InventoryVoucherDetail } from "@/interfaces/inventory/inventory.interface";
 import { jsPDF } from "jspdf";
 
@@ -101,10 +103,10 @@ const drawHeader = (
     { size: bodyFontSize, bold: true, align: "center" },
   );
   const meta = [
-    ["Del proceso:", "Instalaciones Deportivas"],
+    ["Del proceso:", "Uso de Instalaciones Deportivas de CDAG"],
     ["Código:", "SGN-FOR-13"],
-    ["Versión:", "1"],
-    ["Fecha de aprobación:", "18/07/2016"],
+    ["Versión:", "2"],
+    ["Fecha de aprobación:", "30/10/2026"],
     ["Página:", "1 de 1"],
   ];
   const widths = [0.29, 0.16, 0.13, 0.26, 0.16].map(
@@ -153,7 +155,7 @@ const drawHeader = (
   return descriptionY + 8.2;
 };
 
-export const generateInventoryVoucherPdf = async (
+export const generateLegacyInventoryVoucherPdf = async (
   detail: InventoryVoucherDetail,
 ) => {
   const { voucher, assets } = detail;
@@ -329,3 +331,10 @@ export const generateInventoryVoucherPdf = async (
     fileName: `vale-${voucher.correlation}.pdf`,
   };
 };
+
+export const generateInventoryVoucherPdf = async (
+  detail: InventoryVoucherDetail,
+) =>
+  usesFinFor36Document(detail.voucher)
+    ? generateFinFor36VoucherPdf(detail)
+    : generateLegacyInventoryVoucherPdf(detail);

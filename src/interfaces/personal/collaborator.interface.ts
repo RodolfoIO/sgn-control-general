@@ -49,10 +49,36 @@ export interface HistorialPlazasColaborador {
   id: string;
   plaza_id: string;
   fecha_inicio: string;
-  fecha_fin: string;
+  fecha_fin: string | null;
   puesto: string;
   instalacion: string;
   instalacion_id: string;
+  renglon: string;
+  estado: "vigente" | "programada" | "finalizada" | "anulada";
+  motivo_retiro: string | null;
+  motivo_cancelacion: string | null;
+  asignado_por: string | null;
+  asignado_por_nombre: string | null;
+  asignado_en: string;
+  finalizado_por: string | null;
+  finalizado_por_nombre: string | null;
+  finalizado_en: string | null;
+  cancelada_por: string | null;
+  cancelada_por_nombre: string | null;
+  cancelada_en: string | null;
+  corregido_en: string | null;
+  motivo_correccion: string | null;
+}
+
+export interface AsignacionProgramada {
+  id: string;
+  plaza_id: string;
+  puesto: string;
+  instalacion: string;
+  instalacion_id: string;
+  renglon: string;
+  fecha_inicio: string;
+  es_regional: boolean;
 }
 
 export interface Collaborator {
@@ -77,4 +103,10 @@ export interface Collaborator {
   informacion_academica: Education[];
   historial_plazas: HistorialPlazasColaborador[];
   hijos_colaborador: HijosColaborador[];
+  fecha_baja_programada: string | null;
+  baja_registrada_por: string | null;
+  baja_registrada_por_nombre: string | null;
+  baja_registrada_en: string | null;
+  motivo_baja: string | null;
+  asignacion_programada: AsignacionProgramada | null;
 }
