@@ -71,8 +71,10 @@ supabase functions deploy crear-usuario
 
 ## 3. Aplicación y permisos
 
-- [ ] Publicar el frontend desde `main` como se haga habitualmente (el repositorio no tiene
-      despliegue automático configurado).
+- [ ] Confirmar en Netlify (proyecto `sgn-control-general`) que el frontend de `main` quedó
+      publicado. Netlify construye cada PR y, si `main` es la rama de producción, publica al
+      integrar. Hasta completar los pasos 1 y 2, el rol `heroe` verá el asistente y la bitácora
+      (y `admin` la bitácora) con un error al usarlos.
 - [ ] En **Autorizaciones**, dar la página `asistente` a los roles que vayan a probar. El rol
       `heroe` la ve siempre.
 - [ ] La bitácora no usa permiso de página: la ven los roles `heroe` y `admin`.
