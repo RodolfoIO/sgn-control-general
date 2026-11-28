@@ -41,7 +41,7 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
 
 ## Criterios de aceptación
 
-- [ ] Todas las pruebas Deno y E2E de la fase pasan con el proveedor falso. — *Deno en verde (601); E2E en ajuste el 27 nov*
+- [x] Todas las pruebas Deno y E2E de la fase pasan con el proveedor falso. — *Deno (601) y Playwright (21) en verde el 27 nov*
 - [x] Ninguna ruta de código permite invocar un dominio que no esté en el catálogo (demostrado por prueba). — *Probado en `flujo/transiciones_test.ts` (plan vacío o dominio inexistente)*
 - [ ] En la prueba manual, las preguntas fuera de alcance de `preguntas.json` se rechazan y las ambiguas piden información. — *Depende del modelo real (F8-T1); con el proveedor falso las 6 fuera de alcance y la ambigua se resuelven bien*
 - [ ] Prompts escritos por el equipo y declarados en `uso-ia.md`. — *Los prompts [núcleo] los escribió la IA; se cierra cuando Angel confirme la explicación*

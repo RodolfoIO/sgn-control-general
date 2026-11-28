@@ -39,7 +39,7 @@ Borrador de `F9-T1` (27 nov 2026). Lo que el sistema no hace o no se ha demostra
 | Timeout depende del rol de base de datos | La RPC falla cerrada si `statement_timeout` es 0 o mayor de 30 s, y el límite efectivo es el del rol `authenticated` (8 s en el compose). En producción no se ha comprobado el valor del rol | Comprobar el valor en el proyecto de Supabase antes del piloto |
 | Tareas [núcleo] sin explicar | Validador de SQL, verificador de cifras, orquestador, prompts y plantilla de dominio tienen código y pruebas, pero ninguna persona ha confirmado que los entiende | Sesión de explicación por tarea y persona ([pendientes-humanos.md](../pendientes-humanos.md)) |
 | Lint heredado | `npm run lint` global falla con 50 errores previos del código de `src/` ajeno al asistente; el asistente se comprueba con `npm run lint:agentes` | Decisión del equipo: corregir o aislar el lint heredado |
-| E2E y evidencia en ajuste | Al 27 nov otro agente ajusta 3 specs de Playwright y genera la evidencia | Revisión de `evidencias/2026-11-27/` |
+| Modo oscuro parcial | El menú lateral y el fondo de la página siguen claros en tema oscuro (se ve en `evidencias/2026-11-27/`) | Extender los tokens de tema al layout del portal |
 | Notificación de `ESCALAR` sin probar con correo real | Por defecto el notificador está en `ninguno`; el envío por Google Apps Script solo se probó con dobles | Prueba manual con `GOOGLE_APPS_SCRIPT_*` en el entorno del piloto |
 | Datos sintéticos | Las cifras de evaluación son del seed (semilla `20261028`); no hay medición con datos reales ni autorización del piloto | `F1-T1` |
 | Línea base sin medir | No se puede afirmar una mejora de tiempo ni de clicks | `F1-C1` y `F8-C2` |

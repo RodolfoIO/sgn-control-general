@@ -41,4 +41,4 @@ Reglas: usar componentes existentes de `src/components/ui/`; no modificar compon
 
 - [ ] Flujo completo desde el navegador con los cuatro usuarios de prueba, respetando permisos. — *Specs de permisos y estados escritos; la confirmación del verde y la evidencia están en `../evidencias/2026-11-27/`*
 - [ ] Capturas de cada estado en el PR (claro y oscuro). — *Las genera otro agente en `../evidencias/2026-11-27/`; se marca al revisarlas*
-- [ ] `npm run lint`, `npm run build`, Vitest y Playwright en verde. — *Vitest en verde y `lint:agentes` limpio; el lint global arrastra 50 errores previos del código heredado de `src/`; E2E en ajuste*
+- [ ] `npm run lint`, `npm run build`, Vitest y Playwright en verde. — *Vitest en verde y `lint:agentes` limpio; el lint global arrastra 50 errores previos del código heredado de `src/`; Playwright (21) en verde el 27 nov*
