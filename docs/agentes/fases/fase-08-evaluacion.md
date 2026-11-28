@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | Carril C |
 | Participan | A (costos desde la bitácora), B (endurecimiento y reintentos) |
-| Estado | Por iniciar |
+| Estado | En curso: infraestructura y corrida `fake-rpc` hechas (27 nov); faltan las corridas con OpenAI (F8-T1) |
 | Fechas | 21 dic 2026–8 ene 2027 (script desde el 14 dic) |
 | Depende de | H3 y `preguntas.json` |
 | Cierra con | **H4** |
@@ -20,8 +20,8 @@ Medir con el modelo real cuánto acierta el sistema, cuánto tarda y cuánto cue
 
 ## Tareas
 
-- [ ] `F8-C1` Script `evaluacion/run.ts`: ejecuta `preguntas.json` contra `/chat` del compose con cada usuario indicado, compara estado y valor con tolerancia, y guarda resultados por corrida en `evaluacion/resultados/<fecha>-<config>.json`.
-- [ ] `F8-A1` Consulta de costo por `trace_id` y por agente desde la bitácora con los precios de `08-costos.md`; tasa de aciertos de caché.
+- [x] `F8-C1` Script `evaluacion/run.ts`: ejecuta `preguntas.json` contra `/chat` del compose con cada usuario indicado, compara estado y valor con tolerancia, y guarda resultados por corrida en `evaluacion/resultados/<fecha>-<config>.json`. — *Hecho 27 nov con IA; corrida `fake-rpc` 49/49; pendiente revisión de Cristian*
+- [x] `F8-A1` Consulta de costo por `trace_id` y por agente desde la bitácora con los precios de `08-costos.md`; tasa de aciertos de caché. — *Hecho 27 nov con IA; vista `agentes.costo_ejecucion` y consultas de costo y caché en `../consultas-bitacora.md`; pendiente revisión de Rodolfo*
 - [ ] `F8-T1` **[humano]** Corridas con `LLM_PROVIDER=openai` para al menos tres configuraciones (inicial, Luna + Terra, Luna + Sol solo en dominio), 3 repeticiones cada una. Requiere llave y presupuesto disponibles.
 - [ ] `F8-C2` Repetir la tabla de línea base con el sistema (clicks y tiempo).
 - [ ] `F8-B1` Endurecimiento según los resultados: reintentos, límites de tiempo, mensajes de error. — *Base lista (14 nov): reintentos 429/5xx, timeouts por agente y presupuesto global; ajuste final con resultados de F8-T1.*

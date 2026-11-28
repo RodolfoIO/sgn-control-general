@@ -2,7 +2,7 @@
 
 Chat dentro de SGN Control para consultar datos estructurados en lenguaje natural. Seis agentes de IA (comunicación, orquestador, analista y tres de dominio: Inventario, Ingresos y Eventos) viven en una Edge Function de Supabase y usan modelos de **OpenAI mediante la Responses API**. El SQL que generan se ejecuta con el JWT del usuario, así que las políticas RLS existentes siguen aplicando.
 
-- Estado: propuesta aprobada para construir. Fase 0 implementada; Fase 1 en curso.
+- Estado al 27 nov 2026: construido y verificado en el compose local con proveedor falso (`LLM_PROVIDER=fake`, sin llave de OpenAI). H1 y H2 cumplidos con proveedor falso; H3 cumplido salvo la verificación con el modelo real y las tareas humanas; H4 pendiente de `F8-T1`. Lo que falta y solo pueden hacer personas: [pendientes-humanos.md](pendientes-humanos.md). Guía para quien lo use: [guia-usuario.md](guia-usuario.md).
 - Proveedor del modelo: OpenAI (decisión del dueño del producto, 2 de noviembre de 2026; ver [decisiones.md](decisiones.md), D-001).
 - Rama base: `integracion/agentes-ia`. Nunca se hace PR ni *push* a `main`.
 
@@ -47,7 +47,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 | [uso-ia.md](uso-ia.md) | Registro obligatorio del uso de IA por componente |
 | [arquitecturas.html](arquitecturas.html) | Página explicativa del 28 de octubre de 2026. **Histórica**: muestra la API de Claude; la arquitectura vigente está en `arquitectura/` |
 
-Se crearán durante el proyecto: `dominios.md` (Fase 1), `evaluacion.md` (Fase 8) y `guia-usuario.md` (Fase 9).
+Documentos del proyecto ya creados: [dominios.md](dominios.md) (borrador pendiente de aprobación, D-008), [evaluacion.md](evaluacion.md) (con la corrida del proveedor falso; resultados con OpenAI pendientes), [guia-usuario.md](guia-usuario.md), [pendientes-humanos.md](pendientes-humanos.md) y la evidencia de pruebas en `evidencias/2026-11-27/`.
 
 ## Convenciones de estos documentos
 
@@ -75,3 +75,4 @@ Se crearán durante el proyecto: `dominios.md` (Fase 1), `evaluacion.md` (Fase 8
 | 30 oct 2026 | Fase 0 implementada |
 | 2 nov 2026 | Cambio de proveedor a OpenAI (D-001), validación completa del contenido y división en esta carpeta; fases con responsables, tareas y pruebas; skill `ejecutar-fase` |
 | 13 nov 2026 | D-010: flujo propio con forma de grafo (nodos puros, tabla de transiciones, dominios en paralelo); LangGraph como alternativa preparada con criterios; LangChain y OpenRouter evaluados y no adoptados |
+| 27 nov 2026 | Construcción con proveedor falso: vistas y RPC, tres agentes de dominio, notificador, chat completo, evaluación `fake-rpc` 49/49; guía de usuario, decisiones D-014 a D-024 propuestas y lista de pendientes humanos |
