@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Capas de defensa por las que pasa una pregunta",
+    "locale": "es",
+    "output": "docs/agentes/arquitectura/archify/capas.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "Navegador" },
+    { "label": "Manejador HTTP" },
+    { "label": "Agentes y guards" },
+    { "label": "Postgres" },
+    { "label": "Salida y bitácora" }
+  ],
+  "nodes": [
+    { "id": "ui", "type": "frontend", "label": "Página Asistente", "sublabel": "ruta con permiso", "stage": 0, "row": 1, "tag": "capa 1" },
+    { "id": "jwt", "type": "security", "label": "JWT y permiso", "sublabel": "401 o 403", "stage": 1, "row": 0, "tag": "capa 2" },
+    { "id": "limites", "type": "security", "label": "Zod y límites", "sublabel": "400", "stage": 1, "row": 2, "tag": "capa 2" },
+    { "id": "prefiltro", "type": "security", "label": "Prefiltro de temas", "sublabel": "sin LLM", "stage": 2, "row": 0, "tag": "capa 3" },
+    { "id": "validador", "type": "security", "label": "Validador de SQL", "sublabel": "AST de Postgres", "stage": 2, "row": 2, "tag": "capa 4" },
+    { "id": "rpc", "type": "security", "label": "RPC de lectura", "sublabel": "lista blanca", "stage": 3, "row": 1, "tag": "capa 5" },
+    { "id": "rls", "type": "database", "label": "Vistas y RLS", "sublabel": "con el JWT", "stage": 3, "row": 3, "tag": "capas 6 y 7" },
+    { "id": "verificador", "type": "security", "label": "Verificador", "sublabel": "cifras en filas", "stage": 4, "row": 1, "tag": "capa 8" },
+    { "id": "bitacora", "type": "database", "label": "Bitácora", "sublabel": "enmascarada", "stage": 4, "row": 3, "tag": "capa 9" }
+  ],
+  "flows": [
+    { "id": "pregunta", "from": "ui", "to": "jwt", "label": "pregunta + JWT", "classification": "entrada", "variant": "emphasis" },
+    { "id": "sesion", "from": "jwt", "to": "limites", "label": "sesión válida", "classification": "autenticada" },
+    { "id": "cuerpo", "from": "limites", "to": "prefiltro", "label": "cuerpo válido", "classification": "texto", "variant": "emphasis" },
+    { "id": "alcance", "from": "prefiltro", "to": "validador", "label": "SQL del LLM", "classification": "propuesta", "variant": "emphasis" },
+    { "id": "select", "from": "validador", "to": "rpc", "label": "SELECT validado", "classification": "con LIMIT", "variant": "emphasis" },
+    { "id": "jwt-rpc", "from": "rpc", "to": "rls", "label": "con el JWT", "classification": "solo lectura", "variant": "security" },
+    { "id": "filas", "from": "rls", "to": "verificador", "label": "filas por RLS", "classification": "datos no confiables", "variant": "emphasis" },
+    { "id": "resumen", "from": "verificador", "to": "bitacora", "label": "fila enmascarada", "classification": "sin filas crudas", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "Cada capa se basta sola", "items": ["La RPC revalida aunque el validador se omita", "La RLS decide aunque el SQL sea válido"] },
+    { "dot": "emerald", "title": "Camino de los datos", "items": ["El SQL sale del LLM y no vuelve a ver filas", "Las filas solo llegan al analista y a la salida"] },
+    { "dot": "amber", "title": "Registro", "items": ["Una fila por agente, con SQL y tokens", "Enmascara correos, DPI, teléfonos y tokens"] }
+  ]
+}

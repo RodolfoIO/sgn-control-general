@@ -32,7 +32,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 | [09-equipo-y-ramas.md](arquitectura/09-equipo-y-ramas.md) | Carriles A, B y C, contratos congelados, ramas, construcción propia y uso de IA |
 | [10-riesgos-y-adopcion.md](arquitectura/10-riesgos-y-adopcion.md) | Riesgos con mitigación y plan de adopción |
 | [11-estrategia-de-pruebas.md](arquitectura/11-estrategia-de-pruebas.md) | Capas de prueba (Deno, Vitest, pgTAP, Playwright, evaluación), comandos y CI |
-| [12-arquitectura-y-guardrails.md](arquitectura/12-arquitectura-y-guardrails.md) | Diagramas (componentes, secuencia, estados, capas, datos), tabla amenaza → capa → archivo → prueba, hallazgo de la revisión del 27 nov y riesgos residuales. Versión interactiva: [arquitectura-y-guardrails.html](arquitectura/arquitectura-y-guardrails.html) |
+| [12-arquitectura-y-guardrails.md](arquitectura/12-arquitectura-y-guardrails.md) | Diagramas (componentes, secuencia, estados, capas, datos), tabla amenaza → capa → archivo → prueba y diseño de la RPC. Página explicativa: [arquitectura-y-guardrails.html](arquitectura/arquitectura-y-guardrails.html), con los diagramas explorables en [arquitectura/archify/](arquitectura/archify/) |
 
 ### Fases (`fases/`)
 

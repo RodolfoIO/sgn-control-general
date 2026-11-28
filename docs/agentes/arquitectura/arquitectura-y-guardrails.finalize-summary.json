@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+    "sha256": "705505e8354d3250e1fbb31811f650516d3de33646d18e5bfe36b7eb0d78cfc5",
+    "bytes": 21273
+  },
+  "artifact": {
+    "path": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/arquitectura-y-guardrails.html",
+    "sha256": "479e884c0224687aac4f13beaaade08958cf0a81ffa00594e2a4b31f2535176a",
+    "bytes": 3285177
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 34 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 89,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 34 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 34,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 33 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 90,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 33 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 33,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 46 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 93,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 46 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 46,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 36 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 96,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 36 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 36,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 46 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 97,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 46 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 46,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 59 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 98,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 59 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 59,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 47 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 101,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 47 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 47,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    },
+    {
+      "code": "explainer/writing-sentence-length",
+      "severity": "warning",
+      "message": "Sentence has 32 reading units, above the configured en limit of 28.",
+      "subject": {
+        "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/candidate.archify.md",
+        "line": 102,
+        "component": "comparison",
+        "panelId": "amenazas"
+      },
+      "evidence": {
+        "reason": "Sentence has 32 reading units, above the configured en limit of 28.",
+        "example": "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",
+        "rule": "sentence-length",
+        "units": 32,
+        "limit": 28
+      },
+      "supportedFixes": [
+        "Split at a logical action or condition boundary while preserving qualifications and causal links."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 14,
+    "shown": 8,
+    "truncated": true,
+    "omittedByCode": {
+      "explainer/writing-sentence-length": 6
+    }
+  },
+  "evidence": {
+    "receipt": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/arquitectura-y-guardrails.finalize.json",
+    "summaryReceipt": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/arquitectura-y-guardrails.finalize-summary.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-28T06:22:27.110Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.2. A previous check at 2026-11-28T06:22:27.110Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1801,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

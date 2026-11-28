@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3b7d9016-0598-4eae-88a6-46780a43949e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/fuentes/consulta.sequence.json",
+  "output": "/Users/manuelmiranda/Documents/Universidad/Maestria/Cuarto Trimestre 2026/Data Science at Work/sgn-control-general/.claude/worktrees/agent-a5bc2835b2d300fc0/docs/agentes/arquitectura/archify/consulta.html",
+  "specification": {
+    "sha256": "3ef61e9670bba2eba209ee941b926a83e8c1bbf76b093b0b10406067e0151d93",
+    "bytes": 4486
+  },
+  "artifact": {
+    "sha256": "a440c2bd78de0e1374453f0f90b5682ee7d041211ca3d3f9ac2173153b47f654",
+    "bytes": 851615
+  }
+}
