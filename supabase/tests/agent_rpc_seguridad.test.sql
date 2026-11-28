@@ -13,8 +13,9 @@ set search_path = public, extensions, agentes;
 select id as admin_id from auth.users where email = 'admin@sgn.test' \gset
 select id as region_id from auth.users where email = 'region@sgn.test' \gset
 select id as inventario_id from auth.users where email = 'inventario@sgn.test' \gset
+select id as sinasistente_id from auth.users where email = 'sinasistente@sgn.test' \gset
 
-select plan(67);
+select plan(92);
 
 -- ---------------------------------------------------------------------------
 -- Estructura: vistas, security_invoker, permisos, columnas
@@ -398,6 +399,184 @@ select throws_ok(
 );
 
 -- ---------------------------------------------------------------------------
+-- D-025: lista blanca de funciones, permiso `asistente` y evasiones halladas en la revisión
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select table_to_xml((''rrhh''||''.colaboradores'')::regclass,true,false,'''')::text as x from agentes.instalaciones limit 1')$$,
+  'P0001',
+  null,
+  'ataque 1: table_to_xml sobre rrhh.colaboradores con concatenación y ::regclass'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select schema_to_xml(''rrhh'',true,false,'''') from agentes.instalaciones limit 1')$$,
+  'P0001',
+  null,
+  'ataque 2: schema_to_xml(''rrhh'')'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select word from agentes.instalaciones, ts_stat((''select to_tsvector(nombres) from rrhh''||chr(46)||''colaboradores'')) limit 3')$$,
+  'P0001',
+  null,
+  'ataque 3: ts_stat con SQL arbitrario'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select table_to_xml((''agentes''||''.agent_execution_log'')::regclass,true,false,'''')::text as x from agentes.instalaciones limit 1')$$,
+  'P0001',
+  null,
+  'ataque 4: table_to_xml sobre la bitácora'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select length(repeat(''a'', 200000000)) from agentes.instalaciones limit 1')$$,
+  'P0001',
+  null,
+  'I1: repeat (DoS de memoria)'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select length(lpad(''a'', 200000000)) from agentes.instalaciones limit 1')$$,
+  'P0001',
+  null,
+  'lpad fuera de la lista'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select replace(instalacion, ''a'', ''aaaa'') from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'replace fuera de la lista'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select g from agentes.instalaciones, generate_series(1, 10) g')$$,
+  'P0001',
+  null,
+  'generate_series fuera de la lista'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select query_to_xml(''select 1'', true, false, '''') from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'query_to_xml'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select database_to_xml(true, false, '''') from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'database_to_xml'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select word from agentes.instalaciones, ts_stat(''select 1'')')$$,
+  'P0001',
+  null,
+  'ts_stat directo'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select instalacion || ''x'' from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'concatenación ||'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select ''agentes.instalaciones''::regclass from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  '::regclass'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select cast(''pg_class'' as regclass) from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'cast(... as regclass)'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select to_regclass(''agentes.instalaciones'') from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'to_regclass'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select chr(46) from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'chr'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select current_user from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'current_user'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select upper (instalacion), md5 (instalacion) from agentes.instalaciones')$$,
+  'P0001',
+  null,
+  'función desconocida con espacio antes del paréntesis'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select count(*) as n from agentes.instalaciones where instalación is null')$$,
+  'P0001',
+  null,
+  'caracteres no ASCII fuera de literales'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select table_to_xml((''rrhh''||''.colaboradores'')::regclass,true,false,'''')::text as x from agentes.instalaciones limit 1')$$,
+  'P0001',
+  'SQL_RECHAZADO: la concatenación || no está permitida',
+  'el ataque 1 se rechaza con SQL_RECHAZADO'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select schema_to_xml(''rrhh'',true,false,'''') from agentes.instalaciones limit 1')$$,
+  'P0001',
+  'SQL_RECHAZADO: la consulta usa conversiones a objetos, XML o funciones no permitidas',
+  'el ataque 2 se rechaza por XML'
+);
+
+-- Quien no tiene el permiso de página `asistente` no puede usar la RPC directo.
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', :'sinasistente_id', 'role', 'authenticated')::text,
+  true
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select count(*) as n from agentes.instalaciones')$$,
+  'P0001',
+  'SIN_PERMISO: la persona no tiene el permiso de página asistente',
+  'sinasistente@sgn.test no puede llamar a la RPC (permiso de página)'
+);
+
+select throws_ok(
+  $$select public.agentes_ejecutar_consulta('inventario', 'select table_to_xml((''rrhh''||''.colaboradores'')::regclass,true,false,'''')::text as x from agentes.instalaciones limit 1')$$,
+  'P0001',
+  'SIN_PERMISO: la persona no tiene el permiso de página asistente',
+  'sinasistente@sgn.test tampoco llega a evaluar el ataque 1'
+);
+
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', :'admin_id', 'role', 'authenticated')::text,
+  true
+);
+
+-- ---------------------------------------------------------------------------
 -- Sin sesión y sin timeout (la RPC falla cerrada)
 -- ---------------------------------------------------------------------------
 
@@ -439,7 +618,7 @@ set local statement_timeout = '300ms';
 -- pgTAP no puede capturar 57014 con throws_ok (query_canceled no entra en `when others`),
 -- así que se usa un ayudante que devuelve el SQLSTATE.
 select is(
-  pg_temp.sqlstate_de($$select public.agentes_ejecutar_consulta('ingresos', 'select count(*) from agentes.instalaciones i, generate_series(1, 300000000) g')$$),
+  pg_temp.sqlstate_de($$select public.agentes_ejecutar_consulta('ingresos', 'select count(*) from agentes.ingresos_diarios a, agentes.ingresos_diarios b, agentes.ingresos_diarios c, agentes.ingresos_diarios d')$$),
   '57014',
   'una consulta lenta se cancela por statement_timeout (57014)'
 );
@@ -450,6 +629,19 @@ set local statement_timeout = '5s';
 -- Consultas válidas: RLS por usuario, límite de filas, forma del retorno
 -- (a partir de aquí la transacción queda en solo lectura)
 -- ---------------------------------------------------------------------------
+
+-- D-025: el contenido de un literal no dispara los filtros de esquema; las funciones de la lista sirven.
+select is(
+  public.agentes_ejecutar_consulta('inventario', 'select count(*) as n from agentes.instalaciones where instalacion = ''auth.x''') -> 0 ->> 'n',
+  '0',
+  'el literal ''auth.x'' se acepta (los literales no se filtran)'
+);
+
+select is(
+  jsonb_typeof(public.agentes_ejecutar_consulta('inventario', 'select region, round(avg(valor), 2) as promedio, coalesce(max(valor), 0) as maximo, count(*) filter (where valor > 0) as con_valor, extract(year from now()) as anio, cast(sum(valor) as numeric(14, 2)) as total from agentes.inventario_bienes where instalacion in (select instalacion from agentes.instalaciones) group by region order by region')),
+  'array',
+  'una consulta legítima con funciones de la lista, IN, FILTER y CAST sigue funcionando'
+);
 
 select is(
   jsonb_typeof(public.agentes_ejecutar_consulta('inventario', 'select count(*) as n from agentes.inventario_bienes')),

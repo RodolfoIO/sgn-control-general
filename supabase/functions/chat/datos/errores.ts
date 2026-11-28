@@ -1,8 +1,6 @@
 // Errores tipados de la RPC de consulta (tarea F4-B3). Los usan el cliente real y el falso.
 //
-// PROVISIONAL(F4-A3): el mapeo depende de cómo Rodolfo implemente
-// `public.agentes_ejecutar_consulta` (D-007): qué SQLSTATE lanza al rechazar SQL, el
-// `statement_timeout` y si usa `raise exception` con códigos propios.
+// Mapeo de los errores de `public.agentes_ejecutar_consulta` (D-007, D-025).
 
 export type TipoErrorConsulta =
   /** `statement_timeout` en la base (57014) o tiempo máximo del cliente. */
@@ -51,11 +49,12 @@ const POR_CODIGO: Record<string, TipoErrorConsulta> = {
 
 /**
  * La RPC real lanza P0001 con un prefijo en el mensaje (F4-A3): `DOMINIO_INVALIDO:`,
- * `SQL_RECHAZADO:` o `TIMEOUT_NO_CONFIGURADO:`. El prefijo distingue lo que el código puede
+ * `SIN_PERMISO:` (D-025), `SQL_RECHAZADO:` o `TIMEOUT_NO_CONFIGURADO:`. El prefijo distingue lo que el código puede
  * corregir (SQL rechazado) de lo que es un error de despliegue o de contrato.
  */
 const PREFIJOS_P0001: readonly [RegExp, TipoErrorConsulta][] = [
   [/^\s*DOMINIO_INVALIDO:/, "dominio_invalido"],
+  [/^\s*SIN_PERMISO:/, "permiso"],
   [/^\s*TIMEOUT_NO_CONFIGURADO:/, "timeout_no_configurado"],
   [/^\s*SQL_RECHAZADO:/, "sql_invalido"],
 ];

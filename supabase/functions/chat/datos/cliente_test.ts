@@ -259,3 +259,13 @@ Deno.test("rpc real: DOMINIO_INVALIDO y TIMEOUT_NO_CONFIGURADO llegan como tipos
     assertEquals(e.tipo, tipo, mensaje);
   }
 });
+
+Deno.test("clasificarError: P0001 SIN_PERMISO se clasifica como permiso (D-025)", () => {
+  assertEquals(
+    clasificarError({
+      code: "P0001",
+      message: "SIN_PERMISO: la persona no tiene el permiso de página asistente",
+    }),
+    "permiso",
+  );
+});
