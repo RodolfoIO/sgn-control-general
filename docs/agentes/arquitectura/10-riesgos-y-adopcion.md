@@ -26,6 +26,26 @@ Riesgos conocidos con su mitigación y cómo pasa el sistema del prototipo al us
 | Calendario: H1 a una semana con la Fase 1 y los contratos pendientes (estado al 2 nov) | Congelar contratos el 4 nov; H1 se limita al eco con proveedor falso | 2 |
 | Falla de conexión durante el pitch | Demo sobre el entorno local y video de respaldo | 9 |
 
+## Límites conocidos
+
+Borrador de `F9-T1` (27 nov 2026). Lo que el sistema no hace o no se ha demostrado todavía; se actualiza al cerrar la Fase 8.
+
+| Límite | Detalle | Cómo se cierra |
+|---|---|---|
+| Sin pruebas con el modelo real | Todo se verificó con `LLM_PROVIDER=fake`. La corrida `fake-rpc` (49 de 49) mide la tubería, no la calidad del modelo. Prompts, esquemas estructurados con Zod y adaptador OpenAI no se han ejecutado contra la API | `F1-T2` (cuenta y llave) y `F8-T1` (corridas con OpenAI) |
+| Latencia real desconocida | Los 68 ms de p50 y 630 ms de p95 de `fake-rpc` no incluyen al modelo. Una consulta encadena 5 o 6 llamadas; falta medir el total y el límite de tiempo de la Edge Function | `F2-B1` (spike con llave), `F8-T1` y `F8-B2` |
+| `dominios.md` sin aprobar | Las vistas y columnas son un borrador del carril A. Incluye la excepción de `descripcion` (D-018). Si cambia algo, deben cambiar a la vez la migración, `catalogo.ts` y el documento | Aprobación del dueño del producto (D-008) |
+| Decisiones D-014 a D-024 son propuestas | Nadie las ha aprobado; algunas divergen de D-007 | Aprobación por las personas indicadas en [decisiones.md](../decisiones.md) |
+| Timeout depende del rol de base de datos | La RPC falla cerrada si `statement_timeout` es 0 o mayor de 30 s, y el límite efectivo es el del rol `authenticated` (8 s en el compose). En producción no se ha comprobado el valor del rol | Comprobar el valor en el proyecto de Supabase antes del piloto |
+| Tareas [núcleo] sin explicar | Validador de SQL, verificador de cifras, orquestador, prompts y plantilla de dominio tienen código y pruebas, pero ninguna persona ha confirmado que los entiende | Sesión de explicación por tarea y persona ([pendientes-humanos.md](../pendientes-humanos.md)) |
+| Lint heredado | `npm run lint` global falla con 50 errores previos del código de `src/` ajeno al asistente; el asistente se comprueba con `npm run lint:agentes` | Decisión del equipo: corregir o aislar el lint heredado |
+| E2E y evidencia en ajuste | Al 27 nov otro agente ajusta 3 specs de Playwright y genera la evidencia | Revisión de `evidencias/2026-11-27/` |
+| Notificación de `ESCALAR` sin probar con correo real | Por defecto el notificador está en `ninguno`; el envío por Google Apps Script solo se probó con dobles | Prueba manual con `GOOGLE_APPS_SCRIPT_*` en el entorno del piloto |
+| Datos sintéticos | Las cifras de evaluación son del seed (semilla `20261028`); no hay medición con datos reales ni autorización del piloto | `F1-T1` |
+| Línea base sin medir | No se puede afirmar una mejora de tiempo ni de clicks | `F1-C1` y `F8-C2` |
+| Alcance | Solo inventario, ingresos y eventos, y solo lectura. RRHH, visitas y Google Sheets quedan fuera (D-005) | Siguientes dominios del plan de adopción |
+| Revisión cruzada pendiente | Los PR de los tres carriles no se han revisado por una persona de otro carril | Revisión por carril |
+
 ## Plan de adopción
 
 La métrica de éxito es la adopción; el documento final debe mostrar cómo pasa el sistema al uso real.

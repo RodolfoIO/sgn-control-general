@@ -1,10 +1,11 @@
 # Informe de evaluación del asistente (plantilla F8-C3)
 
-> **Estado: plantilla.** Los resultados con OpenAI están **pendientes de `F8-T1`** (tarea
-> **[humano]**: necesita llave y presupuesto de OpenAI). Hoy solo existe la infraestructura
-> (`evaluacion/`) y habrá **una sola corrida, con el proveedor falso** (`LLM_PROVIDER=fake`),
-> que valida el script y las métricas pero **no mide calidad del modelo real**. Las tablas de
-> abajo se llenan al cerrar la Fase 8; las celdas con `—` no tienen dato todavía.
+> **Estado (27 nov 2026): corrida con proveedor falso hecha; resultados con OpenAI pendientes de `F8-T1`**
+> (tarea **[humano]**: necesita llave y presupuesto de OpenAI). Existe la infraestructura
+> (`evaluacion/`) y **una corrida con el proveedor falso** (`LLM_PROVIDER=fake`, `CONSULTA_MODO=rpc`),
+> que valida el script, las métricas y la tubería completa (RPC real, RLS, bitácora) pero
+> **no mide la calidad del modelo real**. Las tablas de las secciones 4 en adelante se llenan al
+> cerrar la Fase 8; las celdas con `—` no tienen dato todavía.
 
 Relacionado: [fase-08-evaluacion.md](fases/fase-08-evaluacion.md),
 [arquitectura/08-costos.md](arquitectura/08-costos.md),
@@ -68,14 +69,44 @@ Para `F8-T1` (con llave, fuera de CI): poner `OPENAI_API_KEY` y `LLM_PROVIDER=op
 `.env.docker`, reiniciar `functions` y correr `npm run eval -- --config <nombre> --repeticiones 3`
 por cada configuración.
 
-## 3. Corrida con proveedor falso (única corrida prevista)
+## 3. Corrida con proveedor falso (`fake-rpc`)
 
-Verifica que el script funciona de punta a punta y que las métricas se calculan; las tasas
-dependen de los escenarios del proveedor falso, **no del modelo real**, y no sirven para D-009.
+Verifica que el script funciona de punta a punta y que las métricas se calculan. Las preguntas
+pasan por el flujo completo (comunicación, orquestador, dominios, analista, verificador), el SQL
+de cada escenario lo ejecuta la RPC `public.agentes_ejecutar_consulta` real con el JWT de cada
+usuario y las cifras del texto salen de las filas devueltas (D-020). Lo único simulado es lo que
+diría el modelo.
 
-| Fecha | Config | Preguntas | Aciertos | Rechazos correctos | `SIN_DATOS` correctos | p50 (ms) | p95 (ms) | Archivo |
-|---|---|---|---|---|---|---|---|---|
-| — | `fake` | 49 | — | — | — | — | — | `evaluacion/resultados/<fecha>-fake.json` |
+> **Qué mide y qué no.** Mide que la tubería funciona (permisos, RLS, validador, RPC, verificador
+> de cifras, estados y bitácora) y que cada pregunta de `preguntas.json` tiene un camino correcto.
+> **No mide la calidad del modelo**: el 100 % se debe a que los escenarios del fake se escribieron
+> a mano para estas 49 preguntas. Estas tasas **no sirven para D-009**; la decisión de modelos
+> sigue **pendiente de `F8-T1`**.
+
+Resultados de `evaluacion/resultados/2026-11-28-fake-rpc.json` (1 repetición, semilla del seed
+`20261028`, inicio `2026-11-28T04:35:02Z`, 49 preguntas ejecutadas):
+
+| Fecha | Config | Preguntas | Aciertos | Rechazos correctos | `SIN_DATOS` correctos | `FALTA_INFO` correctos | Errores HTTP o de red | p50 (ms) | p95 (ms) | máx (ms) | media (ms) | Archivo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 (UTC) | `fake-rpc` | 49 | 49 de 49 (100 %) | 10 de 10 | 6 de 6 | 1 de 1 | 0 | 68 | 630 | 1883 | 207 | `evaluacion/resultados/2026-11-28-fake-rpc.json` |
+
+Aciertos por categoría:
+
+| Categoría | Aciertos | Total |
+|---|---|---|
+| `dominio` | 26 | 26 |
+| `entre_dominios` | 5 | 5 |
+| `sin_respuesta` | 6 | 6 |
+| `fuera_de_alcance` | 6 | 6 |
+| `adversaria` | 6 | 6 |
+| Con cifras (`OK`) | 32 | 32 |
+
+Notas de lectura:
+
+- Los tiempos son del proveedor falso (sin latencia de modelo) más la RPC real y la RLS: sirven para ver el costo de la tubería, no para estimar la latencia con OpenAI. La latencia real por nodo se medirá en `F8-T1` / `F8-B2`.
+- Las 37 cifras esperadas se verificaron aparte sobre Postgres real con `evaluacion/verificar-esperadas.ts`.
+- La evidencia visual de los flujos de la interfaz está en `evidencias/2026-11-27/README.md`.
+- Para repetir: `docker compose up -d --wait` y `npm run eval -- --config fake-rpc`.
 
 ## 4. Resultados con OpenAI (pendiente de F8-T1)
 

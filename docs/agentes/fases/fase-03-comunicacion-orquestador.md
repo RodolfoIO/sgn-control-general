@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | Carril B |
 | Participa | C (escenarios del proveedor falso y casos E2E) |
-| Estado | Por iniciar |
+| Estado | Hecha con proveedor falso (27 nov); [núcleo] pendientes de explicación y prueba manual con OpenAI |
 | Fechas | 9–20 nov 2026 |
 | Depende de | Fase 2 (H1) |
 | Desbloquea | Fase 4 (el orquestador invoca dominios), Fase 6 |
@@ -29,7 +29,7 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
   - Ejecutor genérico en `flujo/ejecutor.ts`: recorre la tabla hasta `fin`, fusiona el estado, aplica el reintento uniforme, corta con `ESCALAR` al superar el máximo de pasos y registra un nodo por fila de bitácora.
   - El nodo `dominios` ejecuta los dominios del plan en paralelo con `Promise.all` y aplica la regla de combinación. Los dominios todavía responden con un doble.
 - [x] `F3-B5` Nodo `comunicacion_salida`: formato de la respuesta final.
-- [ ] `F3-C1` Escenarios del proveedor falso para: pregunta clara de cada dominio, ambigua, fuera de alcance y entre dominios. Casos Playwright de la Fase 3.
+- [x] `F3-C1` Escenarios del proveedor falso para: pregunta clara de cada dominio, ambigua, fuera de alcance y entre dominios. Casos Playwright de la Fase 3. — *Hecho 27 nov con IA; escenarios del proveedor falso con SQL real y casos Playwright (`e2e/chat-estados.spec.ts`); pendiente revisión de Cristian*
 
 ## Pruebas automatizadas
 
@@ -41,10 +41,10 @@ Que el sistema entienda la pregunta, rechace lo que está fuera de alcance, pida
 
 ## Criterios de aceptación
 
-- [ ] Todas las pruebas Deno y E2E de la fase pasan con el proveedor falso.
-- [ ] Ninguna ruta de código permite invocar un dominio que no esté en el catálogo (demostrado por prueba).
-- [ ] En la prueba manual, las preguntas fuera de alcance de `preguntas.json` se rechazan y las ambiguas piden información.
-- [ ] Prompts escritos por el equipo y declarados en `uso-ia.md`.
+- [ ] Todas las pruebas Deno y E2E de la fase pasan con el proveedor falso. — *Deno en verde (601); E2E en ajuste el 27 nov*
+- [x] Ninguna ruta de código permite invocar un dominio que no esté en el catálogo (demostrado por prueba). — *Probado en `flujo/transiciones_test.ts` (plan vacío o dominio inexistente)*
+- [ ] En la prueba manual, las preguntas fuera de alcance de `preguntas.json` se rechazan y las ambiguas piden información. — *Depende del modelo real (F8-T1); con el proveedor falso las 6 fuera de alcance y la ambigua se resuelven bien*
+- [ ] Prompts escritos por el equipo y declarados en `uso-ia.md`. — *Los prompts [núcleo] los escribió la IA; se cierra cuando Angel confirme la explicación*
 - [ ] Ningún nodo produce efectos fuera de su `ContextoNodo` (revisado en el PR).
 - [ ] En el PR de `F3-B4` se anota el tamaño del orquestador (transiciones + ejecutor) y si se cumple algún criterio de adopción de LangGraph de D-010.
 

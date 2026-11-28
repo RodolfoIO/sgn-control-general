@@ -4,7 +4,7 @@
 |---|---|
 | Responsable | Carril C |
 | Participan | Todos |
-| Estado | Por iniciar |
+| Estado | En curso: guía de usuario y arquitectura actualizadas (27 nov); faltan las tareas humanas |
 | Fechas | 4–15 ene 2027 (ajustar a fechas del curso) |
 | Depende de | H4 |
 
@@ -14,9 +14,9 @@ Entregar el documento final, el pitch con demo y el PR para el dueño del produc
 
 ## Tareas
 
-- [ ] `F9-C1` Actualizar [../arquitectura/02-arquitectura.md](../arquitectura/02-arquitectura.md) con lo construido y la tabla de requisitos de [01](../arquitectura/01-contexto-y-objetivo.md) con evidencia (capturas, pruebas, enlaces a código).
-- [ ] `F9-C2` Guía de usuario `docs/agentes/guia-usuario.md` (10 preguntas de ejemplo, qué puede y qué no, cómo leer los estados).
-- [ ] `F9-T1` Límites conocidos, riesgos actualizados y plan de adopción revisado.
+- [ ] `F9-C1` Actualizar [../arquitectura/02-arquitectura.md](../arquitectura/02-arquitectura.md) con lo construido y la tabla de requisitos de [01](../arquitectura/01-contexto-y-objetivo.md) con evidencia (capturas, pruebas, enlaces a código). — *Parcial 27 nov: `02-arquitectura.md` y la tabla de `01` actualizados con lo construido; faltan las capturas finales y la evidencia de H4*
+- [x] `F9-C2` Guía de usuario `docs/agentes/guia-usuario.md` (10 preguntas de ejemplo, qué puede y qué no, cómo leer los estados). — *Hecho 27 nov con IA; `../guia-usuario.md`; pendiente revisión de Cristian*
+- [ ] `F9-T1` Límites conocidos, riesgos actualizados y plan de adopción revisado. — *Borrador 27 nov: sección «Límites conocidos» en `../arquitectura/10-riesgos-y-adopcion.md`; se cierra al actualizar riesgos tras F8-T1*
 - [ ] `F9-T2` `uso-ia.md` completo y revisado por los tres.
 - [ ] `F9-T3` **[humano]** Pitch de 10 minutos: guion, demo en vivo sobre el compose, video de respaldo y ensayo con preguntas cruzadas.
 - [ ] `F9-T4` Prueba de humo con el modelo real el día anterior a la demo (modelo disponible, llave válida, presupuesto).
