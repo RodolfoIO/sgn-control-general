@@ -31,13 +31,13 @@ Contraseña de todos: `sgn-local-123`.
 | `inventario@sgn.test` | `tecnico` / Inventario | Una instalación de Occidente (más el Palacio de los Deportes en inventario) | Solo páginas de inventario: no ve ingresos ni eventos |
 | `sinasistente@sgn.test` | `tecnico` / Operaciones | Una instalación de Oriente | No tendrá el permiso `asistente` cuando exista (Fase 2) |
 
-Filas visibles por usuario con el seed actual (comprobadas con PostgREST):
+Filas visibles por usuario con el seed actual (comprobadas con psql bajo la RLS de cada usuario el 27 nov 2026):
 
 | Usuario | Bienes | Vales | Ingresos diarios | Eventos | Solicitudes DAFA |
 |---|---|---|---|---|---|
-| admin | 800 | 149 | 4,715 | 200 | 60 |
-| region | 282 | 78 | 1,095 | 70 | 25 |
-| inventario | 143 | 41 | 0 | 0 | 0 |
+| admin | 800 | 139 | 4,715 | 200 | 60 |
+| region | 241 | 72 | 1,095 | 69 | 25 |
+| inventario | 127 | 32 | 0 | 0 | 0 |
 | sinasistente | 0 | 0 | 365 | 0 | 0 |
 
 ## Qué levanta el compose
@@ -80,7 +80,7 @@ docker compose down -v && docker compose up
 Contenido:
 
 - 4 regiones y 13 instalaciones ficticias (3 por región y el Palacio de los Deportes, cuyo nombre activa el alcance global en la lógica existente).
-- Inventario: 800 bienes, 149 vales en todos los estados y 120 mantenimientos.
+- Inventario: 800 bienes, 139 vales en todos los estados y 120 mantenimientos.
 - Ingresos: un año de ingresos diarios por instalación (4,715 filas) con estacionalidad mensual y fines de semana.
 - Eventos: 200 registros y 60 solicitudes DAFA, 22 de ellas (las atendidas) ligadas a un evento.
 - Trabajos programados: 30.
