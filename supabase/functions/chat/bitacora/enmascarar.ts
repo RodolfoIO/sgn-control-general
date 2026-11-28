@@ -30,13 +30,26 @@ export function enmascarar(texto: string | null): string | null {
   return REGLAS.reduce((acc, [patron, reemplazo]) => acc.replace(patron, reemplazo), texto);
 }
 
-/** Devuelve una copia de la fila con `entrada`, `salida` y `error` enmascarados. */
+/** Enmascara todas las cadenas (valores y llaves) de un valor JSON arbitrario, sin mutarlo. */
+export function enmascararJson(valor: unknown): unknown {
+  if (typeof valor === "string") return enmascarar(valor);
+  if (Array.isArray(valor)) return valor.map(enmascararJson);
+  if (valor !== null && typeof valor === "object") {
+    return Object.fromEntries(
+      Object.entries(valor).map(([k, v]) => [enmascarar(k), enmascararJson(v)]),
+    );
+  }
+  return valor;
+}
+
+/** Devuelve una copia de la fila con `entrada`, `salida`, `error` y `herramientas` (SQL) enmascarados. */
 export function enmascararFila(fila: RegistroEjecucion): RegistroEjecucion {
   return {
     ...fila,
     entrada: enmascarar(fila.entrada),
     salida: enmascarar(fila.salida),
     error: enmascarar(fila.error),
+    herramientas: enmascararJson(fila.herramientas),
   };
 }
 
