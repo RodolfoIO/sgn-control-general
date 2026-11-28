@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "evaluacion/**/*.test.ts"],
     css: false,
     env: {
       VITE_SUPABASE_URL: "http://localhost:8000",
