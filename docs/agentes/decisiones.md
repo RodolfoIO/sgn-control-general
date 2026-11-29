@@ -31,8 +31,11 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
 | D-025 | 27 nov 2026 | Propuesta | La RPC pasa a lista blanca de funciones, comprueba el permiso `asistente` y no filtra el contenido de literales; `CONSULTA_MODO` por defecto `rpc` | Carril A, a aprobar por Rodolfo |
 | D-026 | 28 nov 2026 | Propuesta | La bitácora se lee desde la aplicación con dos RPC `SECURITY INVOKER`, solo para administración | Dueño del producto |
 | D-027 | 28 nov 2026 | Propuesta | Las vistas del asistente leen instalaciones por una vista privada, sin reabrir la tabla que `main` bloqueó | Dueño del producto |
+| D-028 | 29 nov 2026 | Vigente | Proveedor del modelo: DeepSeek Chat Completions; reemplaza OpenAI Responses API (D-001) | Dueño del producto |
 
 ## D-001: OpenAI como proveedor del modelo
+
+**Reemplazada por D-028 (29 nov 2026): el proyecto usará DeepSeek.** Se conserva la entrada como historial; las instrucciones y configuración vigentes están en D-028.
 
 - **Contexto:** la versión del 28 de octubre usaba la Messages API de Anthropic. El dueño del producto decidió usar OpenAI.
 - **Decisión:** el adaptador de producción de `LLMProvider` usa el SDK oficial `openai` con la Responses API, salidas estructuradas con Zod (`zodTextFormat`) y `store: false`. Modelos iniciales: `gpt-6-luna` en comunicación y orquestador, `gpt-6.1-sol` en dominios y analista (ver [arquitectura/05-proveedor-openai.md](arquitectura/05-proveedor-openai.md)).
@@ -42,6 +45,13 @@ Decisiones de arquitectura y de proyecto del asistente multiagente. Una entrada 
   - Sin cambios en agentes, contrato JSON, validador, RPC, bitácora, frontend ni preguntas de prueba, gracias a `LLMProvider`.
   - La API de Claude queda como adaptador alternativo documentado en [arquitectura/07-alternativas.md](arquitectura/07-alternativas.md).
   - Antes del piloto con datos reales se anexan a la autorización los términos vigentes de uso de datos de la API de OpenAI.
+
+## D-028: DeepSeek como proveedor del modelo
+
+- **Contexto:** el dueño del proyecto indicó que usará una API de DeepSeek.
+- **Decisión:** el proveedor de producción usa `POST /chat/completions`, `response_format: { type: "json_object" }` y valida localmente cada respuesta con el esquema Zod del agente. La llave se guarda solo como `DEEPSEEK_API_KEY` en secretos de Supabase o `.env.docker`.
+- **Modelo inicial:** `deepseek-flash` para todos los agentes; `LLM_MODEL_*` permite sobrescribirlo. DeepSeek no garantiza aquí un esquema JSON estricto: el proveedor asegura JSON sintáctico y la aplicación valida el contrato antes de aceptar la respuesta.
+- **Consecuencias:** `LLM_PROVIDER=deepseek`; las pruebas siguen usando `fake`. El costo de `deepseek-flash` se estima con tarifa pico y se debe revisar contra la página vigente de modelos y precios antes del piloto.
 
 ## D-007: solo lectura del agente (vigente)
 

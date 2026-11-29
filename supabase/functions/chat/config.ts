@@ -8,12 +8,12 @@ import type { ConfigAgentes } from "./flujo/types.ts";
 export type LectorEntorno = (clave: string) => string | undefined;
 
 export const CONFIG_POR_DEFECTO: ConfigAgentes = {
-  comunicacion: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 1024 },
+  comunicacion: { modelo: "deepseek-flash", esfuerzo: "none", maxTokensSalida: 1024 },
   // PROVISIONAL(F2-T1): igual a comunicación hasta medir si la salida necesita otro modelo.
-  comunicacionSalida: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 1024 },
-  orquestador: { modelo: "gpt-6-luna", esfuerzo: "none", maxTokensSalida: 512 },
-  dominio: { modelo: "gpt-6.1-sol", esfuerzo: "medium", maxTokensSalida: 2048 },
-  analista: { modelo: "gpt-6.1-sol", esfuerzo: "low", maxTokensSalida: 1536 },
+  comunicacionSalida: { modelo: "deepseek-flash", esfuerzo: "none", maxTokensSalida: 1024 },
+  orquestador: { modelo: "deepseek-flash", esfuerzo: "none", maxTokensSalida: 512 },
+  dominio: { modelo: "deepseek-flash", esfuerzo: "medium", maxTokensSalida: 2048 },
+  analista: { modelo: "deepseek-flash", esfuerzo: "low", maxTokensSalida: 1536 },
   limites: {
     maxPasos: 10,
     reintentosSalidaInvalida: 1,
@@ -31,13 +31,25 @@ function esfuerzo(valor: string | undefined, porDefecto: Esfuerzo): Esfuerzo {
 
 export function cargarConfig(env: LectorEntorno): ConfigAgentes {
   const d = CONFIG_POR_DEFECTO;
+  const modelosOpenAI: Record<Exclude<keyof ConfigAgentes, "limites">, string> = {
+    comunicacion: "gpt-6-luna",
+    comunicacionSalida: "gpt-6-luna",
+    orquestador: "gpt-6-luna",
+    dominio: "gpt-6.1-sol",
+    analista: "gpt-6.1-sol",
+  };
   const agente = (
     clave: Exclude<keyof ConfigAgentes, "limites">,
     sufijo: string,
   ) => ({
     ...d[clave],
-    modelo: env(`OPENAI_MODEL_${sufijo}`) || d[clave].modelo,
-    esfuerzo: esfuerzo(env(`OPENAI_EFFORT_${sufijo}`), d[clave].esfuerzo),
+    modelo: env(`LLM_MODEL_${sufijo}`) || env(`DEEPSEEK_MODEL_${sufijo}`) ||
+      env(`OPENAI_MODEL_${sufijo}`) ||
+      (env("LLM_PROVIDER") === "openai" ? modelosOpenAI[clave] : d[clave].modelo),
+    esfuerzo: esfuerzo(
+      env(`LLM_EFFORT_${sufijo}`) || env(`OPENAI_EFFORT_${sufijo}`),
+      d[clave].esfuerzo,
+    ),
   });
   return {
     comunicacion: agente("comunicacion", "COMUNICACION"),
@@ -49,9 +61,10 @@ export function cargarConfig(env: LectorEntorno): ConfigAgentes {
   };
 }
 
-export type NombreProveedor = "openai" | "fake";
+export type NombreProveedor = "deepseek" | "openai" | "fake";
 
 /** `fake` por defecto: sin llave nunca se llama a OpenAI. */
 export function nombreProveedor(env: LectorEntorno): NombreProveedor {
-  return env("LLM_PROVIDER") === "openai" ? "openai" : "fake";
+  const proveedor = env("LLM_PROVIDER");
+  return proveedor === "deepseek" || proveedor === "openai" ? proveedor : "fake";
 }

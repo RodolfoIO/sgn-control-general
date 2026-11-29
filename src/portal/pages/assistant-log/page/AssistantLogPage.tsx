@@ -54,7 +54,7 @@ const Resumen = ({ resumen }: { resumen: ResumenBitacora }) => (
       />
       <Indicador
         testid="bitacora-costo"
-        titulo="Costo estimado en OpenAI"
+        titulo="Costo estimado del modelo"
         valor={resumen.usdEstimado === null ? "Sin gasto" : `US$ ${resumen.usdEstimado.toFixed(4)}`}
         nota={`${formatoNumero(resumen.tokensEntrada + resumen.tokensSalida)} tokens`}
       />

@@ -5,7 +5,7 @@
 // - SUPABASE_URL, SUPABASE_ANON_KEY: GoTrue y PostgREST como el usuario (consulta y permiso).
 // - SUPABASE_SERVICE_ROLE_KEY: solo para la bitácora en modo rpc, porque
 //   `agentes_registrar_ejecucion` es ejecutable únicamente por `service_role` (F2-A1).
-// - LLM_PROVIDER (fake | openai), OPENAI_API_KEY, OPENAI_MODEL_*, OPENAI_EFFORT_*.
+// - LLM_PROVIDER (fake | deepseek | openai), DEEPSEEK_API_KEY, DEEPSEEK_MODEL_*.
 // - ALLOWED_ORIGIN: origen CORS (por defecto http://localhost:5173).
 // - ASISTENTE_PERMISO_MODO: estricto (por defecto) | permitir_autenticados (solo depuración).
 // - BITACORA_MODO: rpc | consola | memoria (por defecto consola).

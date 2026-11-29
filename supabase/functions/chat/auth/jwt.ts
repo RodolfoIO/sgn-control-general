@@ -1,9 +1,8 @@
 // Verificador real del JWT de usuario (tarea F2-B2).
 //
-// En la nube, con `verify_jwt = true`, el router de Supabase ya revisa la firma; en el
-// compose local el router corre con `VERIFY_JWT=false`. En ambos casos la función vuelve
-// a verificar el token con GoTrue (`auth.getUser`), que además detecta usuarios borrados
-// o sesiones cerradas, y obtiene el id del usuario de forma confiable.
+// El gateway no valida JWT (`verify_jwt = false`) para que OPTIONS llegue al manejador CORS.
+// Cada POST se valida aquí con GoTrue (`auth.getUser`), que también detecta usuarios borrados
+// o sesiones cerradas y obtiene el id del usuario de forma confiable.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { crearClienteSupabase } from "../datos/supabase.ts";

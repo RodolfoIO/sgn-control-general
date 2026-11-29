@@ -139,7 +139,7 @@ export const bitacoraEjecucionSchema = z.strictObject({
   usuario_id: z.string().uuid(),
   agente: z.string().min(1),
   // Extensión B: "ninguno" para filas de nodos sin modelo (eco, prefiltro, verificador).
-  proveedor: z.enum(["openai", "fake", "ninguno"]),
+  proveedor: z.enum(["deepseek", "openai", "fake", "ninguno"]),
   modelo: z.string().nullable(),
   esfuerzo: z.enum(["none", "low", "medium", "high"]).nullable(),
   inicio: z.string().datetime(),

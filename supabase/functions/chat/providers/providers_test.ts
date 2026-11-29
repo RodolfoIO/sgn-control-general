@@ -4,6 +4,7 @@ import { cargarConfig, nombreProveedor } from "../config.ts";
 import { crearProveedorFake, type Escenario } from "./fake.ts";
 import { type ClienteResponses, crearProveedorOpenAI, type RespuestaParseada } from "./openai.ts";
 import { crearProveedor } from "./index.ts";
+import { crearProveedorDeepSeek } from "./deepseek.ts";
 import { ErrorProveedor, type LlamadaLLM } from "./types.ts";
 import type { z } from "zod";
 
@@ -247,4 +248,28 @@ Deno.test("fábrica: openai sin llave falla; fake no necesita llave", () => {
     fallo = true;
   }
   assert(fallo);
+});
+
+Deno.test("deepseek: modelo flash no recibe opciones de razonamiento", async () => {
+  let cuerpo: Record<string, unknown> | null = null;
+  const proveedor = crearProveedorDeepSeek({
+    apiKey: "k",
+    fetch: async (_input, init) => {
+      cuerpo = JSON.parse(String(init?.body));
+      return Response.json({
+        id: "resp_1",
+        model: "deepseek-flash",
+        choices: [{ message: { content: JSON.stringify(sobreOk({ en_alcance: true, motivo: "", dominios: [] })) } }],
+        usage: { prompt_tokens: 12, completion_tokens: 8 },
+      });
+    },
+  });
+  await proveedor.generar(llamada("comunicacion_entrada", comunicacionEntradaSchema, {
+    modelo: "deepseek-flash",
+    esfuerzo: "none",
+  }));
+  assert(cuerpo !== null);
+  assert(!("thinking" in cuerpo));
+  assert(!("reasoning_effort" in cuerpo));
+  assertEquals(cuerpo.model, "deepseek-flash");
 });

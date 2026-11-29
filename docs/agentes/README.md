@@ -2,10 +2,10 @@
 
 > Antes de probar con el modelo y datos reales: [pruebas-reales.md](pruebas-reales.md).
 
-Chat dentro de SGN Control para consultar datos estructurados en lenguaje natural. Seis agentes de IA (comunicación, orquestador, analista y tres de dominio: Inventario, Ingresos y Eventos) viven en una Edge Function de Supabase y usan modelos de **OpenAI mediante la Responses API**. El SQL que generan se ejecuta con el JWT del usuario, así que las políticas RLS existentes siguen aplicando.
+Chat dentro de SGN Control para consultar datos estructurados en lenguaje natural. Seis agentes de IA (comunicación, orquestador, analista y tres de dominio: Inventario, Ingresos y Eventos) viven en una Edge Function de Supabase y usan **DeepSeek mediante Chat Completions y salida JSON**. El SQL que generan se ejecuta con el JWT del usuario, así que las políticas RLS existentes siguen aplicando.
 
-- Estado al 27 nov 2026: construido y verificado en el compose local con proveedor falso (`LLM_PROVIDER=fake`, sin llave de OpenAI). H1 y H2 cumplidos con proveedor falso; H3 cumplido salvo la verificación con el modelo real y las tareas humanas; H4 pendiente de `F8-T1`. Lo que falta y solo pueden hacer personas: [pendientes-humanos.md](pendientes-humanos.md). Guía para quien lo use: [guia-usuario.md](guia-usuario.md).
-- Proveedor del modelo: OpenAI (decisión del dueño del producto, 2 de noviembre de 2026; ver [decisiones.md](decisiones.md), D-001).
+- Estado al 29 nov 2026: construido y verificado en el compose local con proveedor falso (`LLM_PROVIDER=fake`). El adaptador DeepSeek está agregado, pero requiere prueba manual con una llave antes del uso real. H1 y H2 se verificaron con proveedor falso; ver [pendientes-humanos.md](pendientes-humanos.md).
+- Proveedor del modelo: DeepSeek (D-001 reemplazada por D-028; ver [decisiones.md](decisiones.md)).
 - Rama base: `integracion/agentes-ia`. Nunca se hace PR ni *push* a `main`.
 
 ## Por dónde empezar
@@ -27,7 +27,7 @@ Chat dentro de SGN Control para consultar datos estructurados en lenguaje natura
 | [02-arquitectura.md](arquitectura/02-arquitectura.md) | Diagrama sobre Supabase, flujo de una consulta y decisiones de diseño |
 | [03-agentes-y-contrato.md](arquitectura/03-agentes-y-contrato.md) | Rol, herramientas, límites y modelo de cada agente; contrato JSON entre agentes y de `/chat` |
 | [04-gobernanza-y-seguridad.md](arquitectura/04-gobernanza-y-seguridad.md) | Anti-alucinación, filtros, seguridad del SQL, RPC, bitácora y política de datos |
-| [05-proveedor-openai.md](arquitectura/05-proveedor-openai.md) | Interfaz `LLMProvider`, adaptador de OpenAI, proveedor falso, configuración y variables |
+| [05-proveedor-openai.md](arquitectura/05-proveedor-openai.md) | Interfaz `LLMProvider`, adaptadores de DeepSeek/OpenAI, proveedor falso, configuración y variables |
 | [06-herramientas-y-componentes.md](arquitectura/06-herramientas-y-componentes.md) | Servicios y librerías externas; componentes por crear y su dueño |
 | [07-alternativas.md](arquitectura/07-alternativas.md) | Opciones evaluadas, comparativa y criterios para cambiar de opción |
 | [08-costos.md](arquitectura/08-costos.md) | Supuestos, precios de OpenAI, costo por configuración y cómo reducirlo |

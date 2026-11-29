@@ -1,16 +1,17 @@
 # Antes de las pruebas reales (para el dueño del proyecto)
 
 Tener el código en `main` **no** deja el asistente funcionando. Faltan los pasos de abajo, que
-necesitan acceso al proyecto de Supabase y una llave de OpenAI. Nada de esto se ha ejecutado
-contra producción, y el asistente **nunca se ha probado con el modelo real**: todas las pruebas
-usan el proveedor simulado y datos sintéticos.
+necesitan acceso al proyecto de Supabase y una llave de DeepSeek. No se ha probado contra
+producción ni con el modelo real: las pruebas existentes usan el proveedor simulado y datos
+sintéticos.
 
 ## 0. Decisiones previas
 
-- [ ] Autorizar por escrito que OpenAI reciba el esquema de las vistas y los resultados de las
+- [ ] Autorizar por escrito que DeepSeek reciba el esquema de las vistas y los resultados de las
       consultas con datos reales (`F1-T1`, ver
       [gobernanza](arquitectura/04-gobernanza-y-seguridad.md#política-de-datos-y-proveedores-externos)).
-- [ ] Crear el proyecto y la llave en OpenAI, con presupuesto y alertas (`F1-T2`).
+- [ ] Crear el proyecto y la llave en DeepSeek; configurar un límite de gasto y revisar sus
+      términos vigentes de uso de datos.
 - [ ] Revisar D-026 (quién ve la bitácora) y D-027 (instalaciones para el asistente) en
       [decisiones.md](decisiones.md).
 - [ ] Si es posible, probar primero en un proyecto de Supabase de ensayo y no en producción.
@@ -32,8 +33,8 @@ supabase db push --include-all --dry-run
 supabase db push --include-all
 ```
 
-Deben aparecer las migraciones `20261115*`, `20261127*` y `20261128*`. Si la lista incluye otras
-que no esperas, detente.
+Deben aparecer las migraciones `20261115*`, `20261127*`, `20261128*` y `20261129170000*`. Si
+la lista incluye otras que no esperas, detente.
 
 Comprueba además que el `statement_timeout` del rol `authenticated` esté entre 1 ms y 30 s; si no,
 la consulta del asistente se niega a ejecutar (D-017):
@@ -44,20 +45,27 @@ select rolconfig from pg_roles where rolname = 'authenticated';
 
 ## 2. Función `chat`
 
+`chat` usa `verify_jwt = false` en el gateway para que el preflight `OPTIONS` del navegador
+pueda llegar a CORS. La propia función valida cada `POST` contra GoTrue y el permiso `asistente`;
+no quites esa validación. Si desarrollas desde `http://localhost:5173` contra Supabase alojado,
+configura temporalmente `ALLOWED_ORIGIN=http://localhost:5173` en ese proyecto. Para permitir
+también el sitio publicado, usa el origen real del sitio en el entorno de producción o implementa
+una lista explícita de orígenes permitidos; no uses `*`.
+
 | Secreto | Valor | Si falta |
 |---|---|---|
-| `LLM_PROVIDER` | `openai` | Responde con el proveedor **simulado** |
-| `OPENAI_API_KEY` | la llave del proyecto | La función no arranca con `openai` |
+| `LLM_PROVIDER` | `deepseek` | Responde con el proveedor **simulado** |
+| `DEEPSEEK_API_KEY` | la llave del proyecto | La función no arranca con `deepseek` |
 | `BITACORA_MODO` | `rpc` | La bitácora queda **vacía** (solo se escribe en consola) |
 | `ALLOWED_ORIGIN` | URL de la aplicación | El navegador bloquea las peticiones |
 
 No definas `CONSULTA_MODO` ni `ASISTENTE_PERMISO_MODO`: sus valores por defecto son los seguros.
 
 ```bash
-supabase secrets set LLM_PROVIDER=openai BITACORA_MODO=rpc ALLOWED_ORIGIN=<url-de-la-app>
+supabase secrets set LLM_PROVIDER=deepseek BITACORA_MODO=rpc ALLOWED_ORIGIN=<url-de-la-app>
 ```
 
-Carga `OPENAI_API_KEY` desde el panel de Supabase, para que no quede en el historial de la terminal.
+Carga `DEEPSEEK_API_KEY` desde el panel de Supabase para que no quede en el historial de la terminal.
 
 ```bash
 supabase functions deploy chat
@@ -83,12 +91,12 @@ supabase functions deploy crear-usuario
 
 1. Preguntar «¿Cuántos bienes tiene registrados el inventario en total?» y comparar con la pantalla
    de inventario.
-2. Abrir **Asistente → Bitácora del asistente**: debe aparecer la consulta, con modelo `gpt-…`,
-   proveedor `openai` y sin el aviso de proveedor simulado.
+2. Abrir **Asistente → Bitácora del asistente**: debe aparecer la consulta, con modelo
+   `deepseek-flash`, proveedor `deepseek` y sin el aviso de proveedor simulado.
 3. Repetir con un usuario regional: las cifras deben ser menores.
 4. Pedir algo prohibido (datos de personal, borrar registros): debe rechazarlo.
 
 ## Para apagarlo
 
-Quitar el permiso `asistente` a los roles en **Autorizaciones**. Para detener el gasto en OpenAI,
-volver a `LLM_PROVIDER=fake` o revocar la llave.
+Quitar el permiso `asistente` a los roles en **Autorizaciones**. Para detener el gasto, volver a
+`LLM_PROVIDER=fake` o revocar la llave de DeepSeek.

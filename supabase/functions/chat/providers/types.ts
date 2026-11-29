@@ -39,7 +39,7 @@ export interface ResultadoLLM<T> {
 }
 
 export interface LLMProvider {
-  nombre: "openai" | "fake";
+  nombre: "deepseek" | "openai" | "fake";
   generar<T extends z.ZodType>(llamada: LlamadaLLM<T>): Promise<ResultadoLLM<z.infer<T>>>;
 }
 
