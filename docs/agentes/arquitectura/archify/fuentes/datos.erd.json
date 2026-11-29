@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Vistas agentes.* y lo que nunca se expone",
+    "locale": "es",
+    "output": "docs/agentes/arquitectura/archify/datos.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 90,
+    "gapY": 40
+  },
+  "entities": [
+    {
+      "id": "inventario_bienes",
+      "label": "inventario_bienes",
+      "tag": "inventario",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "numero_inventario",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "tipo_bien",
+          "type": "text"
+        },
+        {
+          "name": "descripcion",
+          "type": "text"
+        },
+        {
+          "name": "marca",
+          "type": "text"
+        },
+        {
+          "name": "modelo",
+          "type": "text"
+        },
+        {
+          "name": "serie",
+          "type": "text"
+        },
+        {
+          "name": "valor",
+          "type": "numeric(14,2)"
+        },
+        {
+          "name": "es_fungible",
+          "type": "boolean"
+        },
+        {
+          "name": "metodo_compra",
+          "type": "text"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "fecha_ingreso",
+          "type": "date"
+        }
+      ],
+      "sublabel": "descripcion recortada a 200"
+    },
+    {
+      "id": "inventario_vales",
+      "label": "inventario_vales",
+      "tag": "inventario",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "correlativo",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "anio",
+          "type": "integer"
+        },
+        {
+          "name": "estado",
+          "type": "text"
+        },
+        {
+          "name": "fecha_traslado",
+          "type": "date"
+        },
+        {
+          "name": "fecha_recepcion_fisica",
+          "type": "date"
+        },
+        {
+          "name": "fecha_entrega_inventario",
+          "type": "date"
+        },
+        {
+          "name": "documentacion_completa",
+          "type": "boolean"
+        },
+        {
+          "name": "instalacion_origen",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region_origen",
+          "type": "text"
+        },
+        {
+          "name": "instalacion_destino",
+          "type": "text"
+        },
+        {
+          "name": "region_destino",
+          "type": "text"
+        },
+        {
+          "name": "cantidad_bienes",
+          "type": "integer"
+        }
+      ],
+      "width": 255
+    },
+    {
+      "id": "inventario_mantenimientos",
+      "label": "inventario_mantenimientos",
+      "tag": "inventario",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "numero_inventario",
+          "type": "text",
+          "key": "fk",
+          "references": "inventario_bienes.numero_inventario"
+        },
+        {
+          "name": "tipo_bien",
+          "type": "text"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "tipo",
+          "type": "text"
+        },
+        {
+          "name": "fecha_realizada",
+          "type": "date"
+        },
+        {
+          "name": "costo",
+          "type": "numeric(14,2)"
+        },
+        {
+          "name": "proveedor_taller",
+          "type": "text"
+        },
+        {
+          "name": "descripcion",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "ingresos_diarios",
+      "label": "ingresos_diarios",
+      "tag": "ingresos",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "fecha",
+          "type": "date"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "tipo_instalacion",
+          "type": "text"
+        },
+        {
+          "name": "hombres",
+          "type": "integer"
+        },
+        {
+          "name": "mujeres",
+          "type": "integer"
+        },
+        {
+          "name": "total",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "ingresos_mensuales",
+      "label": "ingresos_mensuales",
+      "tag": "ingresos",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "anio",
+          "type": "integer"
+        },
+        {
+          "name": "mes",
+          "type": "integer"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "hombres",
+          "type": "bigint"
+        },
+        {
+          "name": "mujeres",
+          "type": "bigint"
+        },
+        {
+          "name": "total",
+          "type": "bigint"
+        },
+        {
+          "name": "dias_con_registro",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "id": "eventos_registros",
+      "label": "eventos_registros",
+      "tag": "eventos",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "nombre_evento",
+          "type": "text"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date"
+        },
+        {
+          "name": "fecha_fin",
+          "type": "date"
+        },
+        {
+          "name": "hora_inicio",
+          "type": "time"
+        },
+        {
+          "name": "hora_fin",
+          "type": "time"
+        },
+        {
+          "name": "cantidad_personas",
+          "type": "integer"
+        },
+        {
+          "name": "deporte",
+          "type": "text"
+        },
+        {
+          "name": "tipo_evento",
+          "type": "text"
+        },
+        {
+          "name": "tipo_entidad",
+          "type": "text"
+        },
+        {
+          "name": "es_internacional",
+          "type": "boolean"
+        },
+        {
+          "name": "medio_solicitud",
+          "type": "text"
+        },
+        {
+          "name": "solicitud_dafa",
+          "type": "text",
+          "key": "fk",
+          "references": "eventos_solicitudes_dafa.solicitud"
+        }
+      ]
+    },
+    {
+      "id": "eventos_solicitudes_dafa",
+      "label": "eventos_solicitudes_dafa",
+      "tag": "eventos",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "solicitud",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "servicio",
+          "type": "text"
+        },
+        {
+          "name": "entidad",
+          "type": "text"
+        },
+        {
+          "name": "estado",
+          "type": "text"
+        },
+        {
+          "name": "motivo_no_factible",
+          "type": "text"
+        },
+        {
+          "name": "fecha_ingreso",
+          "type": "date"
+        },
+        {
+          "name": "fecha_estado_actual",
+          "type": "date"
+        },
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "fk",
+          "references": "instalaciones.instalacion"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date"
+        },
+        {
+          "name": "fecha_fin",
+          "type": "date"
+        },
+        {
+          "name": "tiene_evento",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "instalaciones",
+      "label": "instalaciones",
+      "tag": "común",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "instalacion",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "tipo_instalacion",
+          "type": "text"
+        },
+        {
+          "name": "municipio",
+          "type": "text"
+        },
+        {
+          "name": "departamento",
+          "type": "text"
+        },
+        {
+          "name": "es_activa",
+          "type": "boolean"
+        },
+        {
+          "name": "es_sede_regional",
+          "type": "boolean"
+        }
+      ],
+      "sublabel": "catálogo común"
+    },
+    {
+      "id": "excluido",
+      "label": "Nunca expuesto",
+      "tag": "excluido",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "rrhh.*",
+          "type": "esquema"
+        },
+        {
+          "name": "auth.*",
+          "type": "esquema"
+        },
+        {
+          "name": "autorizacion.*",
+          "type": "esquema"
+        },
+        {
+          "name": "visitas.*",
+          "type": "esquema"
+        },
+        {
+          "name": "financiero.*",
+          "type": "esquema"
+        },
+        {
+          "name": "operador_id",
+          "type": "columna"
+        },
+        {
+          "name": "responsable_id",
+          "type": "columna"
+        },
+        {
+          "name": "registrado_por",
+          "type": "columna"
+        },
+        {
+          "name": "telefonos y correos",
+          "type": "columnas"
+        },
+        {
+          "name": "observaciones libres",
+          "type": "columnas"
+        }
+      ],
+      "sublabel": "sin vista ni permiso",
+      "width": 255
+    }
+  ],
+  "relationships": [
+    {
+      "from": "inventario_bienes",
+      "to": "instalaciones",
+      "label": "instalacion",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel0"
+    },
+    {
+      "from": "inventario_vales",
+      "to": "instalaciones",
+      "label": "origen y destino",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel1"
+    },
+    {
+      "from": "inventario_mantenimientos",
+      "to": "inventario_bienes",
+      "label": "bien",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel2"
+    },
+    {
+      "from": "ingresos_diarios",
+      "to": "instalaciones",
+      "label": "instalacion",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel3"
+    },
+    {
+      "from": "ingresos_mensuales",
+      "to": "instalaciones",
+      "label": "instalacion",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel4"
+    },
+    {
+      "from": "eventos_registros",
+      "to": "instalaciones",
+      "label": "instalacion",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel5"
+    },
+    {
+      "from": "eventos_registros",
+      "to": "eventos_solicitudes_dafa",
+      "label": "solicitud",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel6"
+    },
+    {
+      "from": "eventos_solicitudes_dafa",
+      "to": "instalaciones",
+      "label": "instalacion",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "id": "rel7"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Solo ocho vistas",
+      "items": [
+        "security_invoker: la RLS usa la identidad de quien pregunta",
+        "authenticated recibe SELECT, anon no recibe nada"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Excluido",
+      "items": [
+        "rrhh, auth, autorizacion, visitas y financiero",
+        "Columnas de personas, contactos y observaciones libres"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Uniones lógicas",
+      "items": [
+        "Las vistas se unen por nombre de instalación, no por llave",
+        "La RPC acepta por dominio solo sus vistas más instalaciones"
+      ]
+    }
+  ]
+}

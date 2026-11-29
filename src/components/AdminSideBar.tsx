@@ -1,4 +1,5 @@
 import {
+  Bot,
   BriefcaseBusiness,
   BuildingIcon,
   CalendarIcon,
@@ -118,6 +119,11 @@ const menuGroups: MenuGroup[] = [
   { title: "Análisis de datos", items: [
     { name: PAGE_PERMISSIONS.apiCatalog, title: "Catálogo de APIs", url: "/home/analisis-datos", icon: Database, requiresExplicitPermission: true },
     { name: PAGE_PERMISSIONS.apiManagement, title: "Gestionar APIs", url: "/home/analisis-datos/gestion", icon: Database, requiresExplicitPermission: true },
+  ] },
+  { title: "Asistente", items: [
+    { name: PAGE_PERMISSIONS.assistant, title: "Asistente de consultas", url: "/home/asistente", icon: Bot, requiresExplicitPermission: true },
+    // No existe como página con permiso: solo la ven los roles de administración.
+    { name: "bitacora del asistente", title: "Bitácora del asistente", url: "/home/bitacora-asistente", icon: ClipboardList },
   ] },
 ];
 

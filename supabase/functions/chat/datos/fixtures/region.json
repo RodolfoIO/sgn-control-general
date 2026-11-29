@@ -1,0 +1,87 @@
+{
+  "usuario": "region@sgn.test",
+  "nota": "Cifras del seed (docs/agentes/entorno-local.md): las 3 instalaciones de la Región Norte. PROVISIONAL(F1-C2): patrones por palabra clave. Reglas por columna alias (F4-C2): la región Norte (3 instalaciones).",
+  "reglas": [
+    {
+      "dominio": "ingresos",
+      "patron": "^select\\s+sum\\(total\\)\\s+as\\s+total_personas\\s+from\\s+agentes\\.ingresos_mensuales(\\s+limit\\s+\\d+)?\\s*$",
+      "filas": [{ "total_personas": 223607 }],
+      "nota": "eval:ING-007"
+    },
+    {
+      "dominio": "inventario",
+      "patron": "sgn-inv-000001",
+      "filas": [],
+      "nota": "El bien SGN-INV-000001 está en la Región Central: la región Norte no lo ve."
+    },
+    {
+      "dominio": "inventario",
+      "patron": "valor_total",
+      "filas": [{ "region": "Región Norte", "bienes": 172, "valor_total": 2206183.56 }]
+    },
+    {
+      "dominio": "inventario",
+      "patron": "total_bienes[\\s\\S]*san marcos",
+      "filas": [{ "total_bienes": 0 }],
+      "nota": "Un count sin filas visibles devuelve una fila con 0, no cero filas."
+    },
+    {
+      "dominio": "inventario",
+      "patron": "total_bienes[\\s\\S]*norte",
+      "filas": [{ "total_bienes": 172 }]
+    },
+    { "dominio": "ingresos", "patron": "san marcos[\\s\\S]*2026-06", "filas": [] },
+    {
+      "dominio": "ingresos",
+      "patron": "left join",
+      "filas": [],
+      "nota": "Las 3 instalaciones de la Región Norte tienen registros en junio de 2026."
+    },
+    {
+      "dominio": "ingresos",
+      "patron": "sum\\(mujeres\\)",
+      "filas": [{ "instalacion": "Complejo deportivo Alta Verapaz", "mujeres": 48916 }]
+    },
+    { "dominio": "ingresos", "patron": "total_personas", "filas": [{ "total_personas": 185784 }] },
+    {
+      "dominio": "eventos",
+      "patron": "oriente",
+      "filas": [],
+      "nota": "La Región Oriente no tiene eventos (seed)."
+    },
+    {
+      "dominio": "eventos",
+      "patron": "eventos_internacionales",
+      "filas": [{ "eventos_internacionales": 4 }]
+    },
+    {
+      "dominio": "eventos",
+      "patron": "motivo_no_factible",
+      "filas": [
+        { "motivo_no_factible": "Instalación ocupada en las fechas solicitadas", "solicitudes": 15 }
+      ]
+    },
+    {
+      "dominio": "eventos",
+      "patron": "ajedrez",
+      "filas": [{ "region": "Región Norte", "eventos": 9, "personas": 6562 }]
+    },
+    { "dominio": "eventos", "patron": "eventos_2026", "filas": [{ "eventos_2026": 57 }] },
+    {
+      "dominio": "eventos",
+      "patron": "total_eventos[\\s\\S]*norte",
+      "filas": [{ "total_eventos": 69 }]
+    },
+    {
+      "dominio": "inventario",
+      "patron": "1991-01-01",
+      "filas": [],
+      "nota": "Hueco para SIN_DATOS (F5-B4): el seed no tiene bienes ingresados antes de 1991."
+    },
+    { "dominio": "inventario", "patron": "vale", "filas": [{ "total": 78 }] },
+    { "dominio": "inventario", "patron": "bien", "filas": [{ "total": 282 }] },
+    { "dominio": "ingresos", "patron": "ingreso", "filas": [{ "total": 1095 }] },
+    { "dominio": "eventos", "patron": "solicitud|dafa", "filas": [{ "total": 25 }] },
+    { "dominio": "eventos", "patron": "evento", "filas": [{ "total": 70 }] }
+  ]
+}

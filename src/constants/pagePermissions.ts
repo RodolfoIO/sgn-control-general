@@ -20,6 +20,7 @@ export const PAGE_PERMISSIONS = {
   apiManagement: "gestión de análisis de datos",
   facilityManagement: "gestión de instalaciones",
   facilityAreaManagement: "gestión de áreas de instalaciones",
+  assistant: "asistente",
 } as const;
 
 export const ADMIN_ROLE = "admin";

@@ -1,0 +1,11 @@
+# Configuración de la skill para Codex (OpenAI). Claude Code ignora este archivo.
+# Codex la encuentra en .agents/skills/ejecutar-fase (enlace simbólico a esta carpeta).
+interface:
+  display_name: "Ejecutar fase (asistente SGN)"
+  short_description: "Planea, implementa, prueba y valida una fase o tarea de docs/agentes/fases"
+  default_prompt: "Usa $ejecutar-fase para la fase 2, carril B, en modo plan."
+
+policy:
+  # Solo se ejecuta al invocarla con $ejecutar-fase o desde /skills, nunca por coincidencia
+  # implícita: crea ramas, migraciones y corre el stack de Docker.
+  allow_implicit_invocation: false

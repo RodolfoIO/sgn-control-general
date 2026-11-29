@@ -54,6 +54,9 @@ import { ApiManagementPage } from "./portal/pages/data-analysis/ApiCatalogPage";
 import FacilitiesManagementPage from "./portal/pages/directory/facilities/page/FacilitiesManagementPage";
 import FacilityAreasPage from "./portal/pages/directory/facilities/areas/page/FacilityAreasPage";
 import FacilityAreaSummaryPage from "./portal/pages/directory/facilities/areas/page/FacilityAreaSummaryPage";
+import AssistantPage from "./portal/pages/assistant/page/AssistantPage";
+import AssistantLogPage from "./portal/pages/assistant-log/page/AssistantLogPage";
+import { AdministrationRoute } from "./auth/AdministrationRoute";
 
 export const appRouter = createHashRouter([
   { path: "/", element: <PublicPage /> },
@@ -98,6 +101,8 @@ export const appRouter = createHashRouter([
       { path: "trabajos-programados", element: <PermissionRoute page={PAGE_PERMISSIONS.scheduledInfrastructureWorks}><ScheduledInfrastructureWorksPage /></PermissionRoute> },
       { path: "analisis-datos", element: <PermissionRoute page={PAGE_PERMISSIONS.apiCatalog}><ApiCatalogPage /></PermissionRoute> },
       { path: "analisis-datos/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.apiManagement}><ApiManagementPage /></PermissionRoute> },
+      { path: "asistente", element: <PermissionRoute page={PAGE_PERMISSIONS.assistant}><AssistantPage /></PermissionRoute> },
+      { path: "bitacora-asistente", element: <AdministrationRoute><AssistantLogPage /></AdministrationRoute> },
       {
         path: "personal", element: <PersonalPage />, children: [
           { path: "plazas", element: <JobPositionsPage /> },
