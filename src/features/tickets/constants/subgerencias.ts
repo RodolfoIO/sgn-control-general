@@ -6,5 +6,6 @@ export const DEPARTAMENTOS_INFRAESTRUCTURA = new Set(
     "Subgerencia de Mantenimiento de Proyectos de Infraestructura",
     "Dirección de Diseño y Planificación",
     "Subgerencia de Planificación de Proyectos de Infraestructura",
+    "Dirección Hidronsanitaria",
   ].map(d => d.trim().toLowerCase())
 );
