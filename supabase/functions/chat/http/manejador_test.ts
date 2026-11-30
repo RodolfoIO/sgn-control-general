@@ -9,7 +9,7 @@ import { crearNotificadorFake } from "../notificaciones/fake.ts";
 import { ejecutarFlujo } from "../flujo/ejecutor.ts";
 import { GRAFO_ECO } from "../flujo/grafo-eco.ts";
 import type { ClienteRPC, EjecutarFlujo, Grafo, Registrador } from "../flujo/types.ts";
-import { crearEncabezadosCors } from "./cors.ts";
+import { crearEncabezadosCors, crearEncabezadosCorsPorPeticion } from "./cors.ts";
 import { crearManejador, type DependenciasManejador, extraerBearer } from "./manejador.ts";
 
 const TRACE = "6f1c2b9e-3a4d-4e5f-8a7b-9c0d1e2f3a4b";
@@ -58,6 +58,21 @@ Deno.test("manejador: OPTIONS responde 204 con CORS", async () => {
     r.headers.get("Access-Control-Allow-Headers"),
     "authorization, x-client-info, apikey, content-type",
   );
+});
+
+Deno.test("manejador: CORS refleja solo orígenes permitidos y deja pasar el sitio publicado", async () => {
+  const { manejador } = armar({ cors: crearEncabezadosCorsPorPeticion(undefined) });
+  const preflight = await manejador(new Request("http://localhost/chat", {
+    method: "OPTIONS",
+    headers: { Origin: "https://sgn-control-general.netlify.app" },
+  }));
+  assertEquals(preflight.headers.get("Access-Control-Allow-Origin"), "https://sgn-control-general.netlify.app");
+
+  const noPermitido = await manejador(new Request("http://localhost/chat", {
+    method: "OPTIONS",
+    headers: { Origin: "https://sitio-ajeno.example" },
+  }));
+  assertEquals(noPermitido.headers.get("Access-Control-Allow-Origin"), "http://localhost:5173");
 });
 
 Deno.test("manejador: el origen CORS se configura", async () => {

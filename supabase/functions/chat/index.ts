@@ -28,7 +28,7 @@ import type { ClienteRPC, Registrador } from "./flujo/types.ts";
 import { ejecutarFlujo } from "./flujo/ejecutor.ts";
 import { GRAFO_ECO } from "./flujo/grafo-eco.ts";
 import { crearGrafoCompleto } from "./flujo/grafo-asistente.ts";
-import { crearEncabezadosCors } from "./http/cors.ts";
+import { crearEncabezadosCorsPorPeticion } from "./http/cors.ts";
 import { crearNotificador } from "./notificaciones/index.ts";
 import { crearManejador } from "./http/manejador.ts";
 import { avisosModosFake, modoConsulta, modoGrafo } from "./modos.ts";
@@ -95,5 +95,5 @@ Deno.serve(crearManejador({
   ejecutar: ejecutarFlujo,
   grafo,
   notificador,
-  cors: crearEncabezadosCors(env("ALLOWED_ORIGIN")),
+  cors: crearEncabezadosCorsPorPeticion(env("ALLOWED_ORIGIN")),
 }));

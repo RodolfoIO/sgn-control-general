@@ -46,7 +46,7 @@ export interface DependenciasManejador {
   /** Milisegundos actuales; inyectable para pruebas de duración. */
   reloj?: () => number;
   /** Encabezados CORS; por defecto los de `crearEncabezadosCors(undefined)`. */
-  cors?: EncabezadosCors;
+  cors?: EncabezadosCors | ((req: Request) => EncabezadosCors);
   /** Destino de los errores internos (por defecto console.error). */
   registrarError?: (mensaje: string, detalle: unknown) => void;
 }
@@ -106,7 +106,9 @@ export function aRespuestaChat(estado: EstadoFlujo, duracion_ms: number): ChatRe
 }
 
 export function crearManejador(deps: DependenciasManejador): (req: Request) => Promise<Response> {
-  const cors = deps.cors ?? crearEncabezadosCors(undefined);
+  const obtenerCors = typeof deps.cors === "function"
+    ? deps.cors
+    : () => deps.cors ?? crearEncabezadosCors(undefined);
   const reloj = deps.reloj ?? (() => performance.now());
   const registrarError = deps.registrarError ??
     ((mensaje: string, detalle: unknown) => console.error(mensaje, detalle));
@@ -128,6 +130,7 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
   };
 
   return async (req: Request): Promise<Response> => {
+    const cors = obtenerCors(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (req.method !== "POST") return error("METODO_NO_PERMITIDO");
 

@@ -52,6 +52,12 @@ configura temporalmente `ALLOWED_ORIGIN=http://localhost:5173` en ese proyecto. 
 también el sitio publicado, usa el origen real del sitio en el entorno de producción o implementa
 una lista explícita de orígenes permitidos; no uses `*`.
 
+El sitio actual se sirve desde `https://sgn-control-general.netlify.app`; configura el secreto
+`ALLOWED_ORIGIN` de la Edge Function exactamente con ese origen (sin `/` al final). Si se cambia
+el dominio de Netlify, actualiza el secreto al nuevo origen y vuelve a desplegar `chat`. Si el
+desarrollo local también necesita acceder al mismo proyecto, implementa una lista explícita de
+orígenes permitidos antes de sustituir el secreto por localhost.
+
 | Secreto | Valor | Si falta |
 |---|---|---|
 | `LLM_PROVIDER` | `deepseek` | Responde con el proveedor **simulado** |
