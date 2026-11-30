@@ -113,45 +113,54 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
   const registrarError = deps.registrarError ??
     ((mensaje: string, detalle: unknown) => console.error(mensaje, detalle));
 
-  const json = (cuerpo: unknown, status: number, extra: Record<string, string> = {}) =>
+  const json = (
+    cors: EncabezadosCors,
+    cuerpo: unknown,
+    status: number,
+    extra: Record<string, string> = {},
+  ) =>
     new Response(JSON.stringify(cuerpo), {
       status,
       headers: { ...cors, ...extra, "Content-Type": "application/json; charset=utf-8" },
     });
 
-  const error = (tipo: ErrorChat["error"], trace_id: string | null = null) => {
+  const error = (
+    cors: EncabezadosCors,
+    tipo: ErrorChat["error"],
+    trace_id: string | null = null,
+  ) => {
     const cuerpo: ErrorChat = { error: tipo, mensaje: MENSAJES[tipo], trace_id };
     const extra: Record<string, string> = tipo === "NO_AUTENTICADO"
       ? { "WWW-Authenticate": "Bearer" }
       : tipo === "METODO_NO_PERMITIDO"
       ? { "Allow": "POST, OPTIONS" }
       : {};
-    return json(cuerpo, ESTADO_HTTP[tipo], extra);
+    return json(cors, cuerpo, ESTADO_HTTP[tipo], extra);
   };
 
   return async (req: Request): Promise<Response> => {
     const cors = obtenerCors(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (req.method !== "POST") return error("METODO_NO_PERMITIDO");
+    if (req.method !== "POST") return error(cors, "METODO_NO_PERMITIDO");
 
     const t0 = reloj();
     let traceId: string | null = null;
     try {
       const jwt = extraerBearer(req.headers.get("Authorization"));
-      if (!jwt) return error("NO_AUTENTICADO");
+      if (!jwt) return error(cors, "NO_AUTENTICADO");
       const usuario = await deps.verificarJwt(jwt);
-      if (!usuario) return error("NO_AUTENTICADO");
+      if (!usuario) return error(cors, "NO_AUTENTICADO");
 
-      if (!(await deps.verificarPermiso(jwt, usuario.usuario_id))) return error("SIN_PERMISO");
+      if (!(await deps.verificarPermiso(jwt, usuario.usuario_id))) return error(cors, "SIN_PERMISO");
 
       let cuerpo: unknown;
       try {
         cuerpo = await req.json();
       } catch {
-        return error("PETICION_INVALIDA");
+        return error(cors, "PETICION_INVALIDA");
       }
       const peticion = chatRequestSchema.safeParse(cuerpo);
-      if (!peticion.success || excedeLimites(peticion.data)) return error("PETICION_INVALIDA");
+      if (!peticion.success || excedeLimites(peticion.data)) return error(cors, "PETICION_INVALIDA");
       traceId = peticion.data.trace_id;
 
       // El enmascarado se aplica aquí, no en el ejecutor ni solo en cada registrador: así
@@ -168,15 +177,15 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
           trace_id: traceId,
           detalle: respuesta.error.message,
         });
-        return error("ERROR_INTERNO", traceId);
+        return error(cors, "ERROR_INTERNO", traceId);
       }
-      return json(respuesta.data, 200);
+      return json(cors, respuesta.data, 200);
     } catch (e) {
       registrarError("chat: error inesperado", {
         trace_id: traceId,
         detalle: e instanceof Error ? e.message : String(e),
       });
-      return error("ERROR_INTERNO", traceId);
+      return error(cors, "ERROR_INTERNO", traceId);
     }
   };
 }
