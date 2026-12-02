@@ -192,6 +192,23 @@ export const deactivateCollaborator = async (
   }
 };
 
+export const reactivateCollaborator = async (
+  colaborador_id: string,
+  motivo: string,
+): Promise<void> => {
+  const { error } = await supabase
+    .schema("rrhh")
+    .rpc("reactivar_colaborador", {
+      p_colaborador_id: colaborador_id,
+      p_motivo: motivo,
+    });
+
+  if (error) {
+    console.error("Error al reactivar al colaborador", error);
+    throw error;
+  }
+};
+
 export const finalizeCollaboratorPosition = async (
   colaborador_plaza_id: string,
   payload: Pick<ColaboradorPlaza, "fecha_fin" | "motivo_retiro">,

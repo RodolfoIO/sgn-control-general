@@ -24,6 +24,7 @@ import EducationSection from "./sections/EducationSection";
 import { Button } from "@/components/ui/button";
 import DeactivateCollaborator from "./DeactivateCollaborator";
 import AsignCollaborator from "./AsignCollaborator";
+import ReactivateCollaborator from "./ReactivateCollaborator";
 import WorkHistorySection from "./sections/WorkHistorySection";
 import ChildrenSection from "./sections/ChildrenSection";
 import { useAuthStore } from "@/store/auth.store";
@@ -59,6 +60,7 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
   const [openDelete, setOpenDelete] = useState(false);
   const [openAsign, setOpenAsign] = useState(false);
   const [openFinalize, setOpenFinalize] = useState(false);
+  const [openReactivate, setOpenReactivate] = useState(false);
   const collaboratorPermissions = useGetPermissionsByPage("colaborador", user);
   const plazaPermissions = useGetPermissionsByPage("plazas", user);
   const canManagePlacements = Boolean(
@@ -240,6 +242,18 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
                     Dar de baja
                   </Button>
 
+                  {!collaborator.es_activo &&
+                    canDelete &&
+                    !hasActiveScheduledTermination && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setOpenReactivate(true)}
+                      >
+                        Reactivar
+                      </Button>
+                    )}
+
                   {hasActiveScheduledTermination && canDelete && (
                     <Button
                       type="button"
@@ -309,6 +323,11 @@ export default function CollaboratorProfile({ id, canEdit, canDelete }: Props) {
             collaborator={collaborator}
             open={openDelete}
             setOpen={setOpenDelete}
+          />
+          <ReactivateCollaborator
+            collaborator={collaborator}
+            open={openReactivate}
+            setOpen={setOpenReactivate}
           />
           <AsignCollaborator
             collaborator={collaborator}

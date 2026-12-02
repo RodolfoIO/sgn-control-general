@@ -7,6 +7,7 @@ import {
   deactivateCollaborator,
   finalizeCollaboratorPosition,
   getCollaborators,
+  reactivateCollaborator,
   updateContactInformation,
   updatePersonalInformation,
 } from "@/api/personal/collaborator.api";
@@ -239,6 +240,19 @@ export const useCancelScheduledTerminationMutation = (colaborador_id: string) =>
   return useMutation({
     mutationFn: (motivo: string) =>
       cancelScheduledCollaboratorTermination(colaborador_id, motivo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["job-positions"] });
+    },
+  });
+};
+
+export const useReactivateCollaboratorMutation = (colaborador_id: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (motivo: string) =>
+      reactivateCollaborator(colaborador_id, motivo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: collaboratorKeys.all });
       queryClient.invalidateQueries({ queryKey: ["job-positions"] });

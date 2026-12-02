@@ -9,6 +9,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,7 +25,8 @@ import {
 } from "@/components/ui/select";
 import type { Collaborator } from "@/interfaces/personal/collaborator.interface";
 import type { ColaboradorPlaza } from "@/interfaces/personal/jobPositionEmpoyee";
-import { toInputDate } from "@/lib/handleDate";
+import { toInputDate, toLocalInputDate } from "@/lib/handleDate";
+import { getPlazaOptionLabel } from "../helpers/plazaAvailability";
 import { useActiveFacilitiesQuery } from "@/queries/useFacilitiesQuery";
 import {
   useAvailableJobPositionsQuery,
@@ -72,36 +74,53 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
     resolver: zodResolver(schema),
     defaultValues: {
       instalacion_id: "",
-      fecha_inicio: "",
+      fecha_inicio: toLocalInputDate(),
       plaza_id: "",
       renglon_id: ""
     },
   });
   const fechaInicio = form.watch("fecha_inicio");
   const plazaSeleccionada = form.watch("plaza_id");
-  const { data: plazas = [] } = useAvailableJobPositionsQuery(
-    instalacion,
-    fechaInicio,
-  );
+  const {
+    data: plazas = [],
+    isLoading: isLoadingPlazas,
+    isError: isPlazasError,
+    error: plazasError,
+  } = useAvailableJobPositionsQuery(instalacion, fechaInicio);
 
   useEffect(() => {
-    if (!fechaInicio) return;
+    if (!open) return;
+
+    form.reset({
+      instalacion_id: "",
+      fecha_inicio: toLocalInputDate(),
+      plaza_id: "",
+      renglon_id: "",
+    });
+    setInstalacion("");
+  }, [form, open]);
+
+  useEffect(() => {
+    if (!plazaSeleccionada) return;
+
     const selectedPlaza = plazas.find(
       (item) => item.id === plazaSeleccionada,
     );
     if (selectedPlaza && !selectedPlaza.disponible) {
       form.setValue("plaza_id", "");
     }
-  }, [fechaInicio, form, plazaSeleccionada, plazas]);
+  }, [form, plazaSeleccionada, plazas]);
 
   const handleCancel = () => {
     form.reset();
+    setInstalacion("");
     setOpen(false);
   };
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
       form.reset();
+      setInstalacion("");
     }
 
     setOpen(isOpen);
@@ -196,6 +215,10 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
                         type="date"
                         {...field}
                         value={toInputDate(field.value)}
+                        onChange={(event) => {
+                          field.onChange(event);
+                          form.setValue("plaza_id", "");
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -207,12 +230,18 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
                 name="plaza_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Plazas disponibles</FormLabel>
+                    <FormLabel>Plaza</FormLabel>
                     <Select 
                     onValueChange={(value) => {
                       field.onChange(value);
                     }}
                     value={field.value}
+                    disabled={
+                      !instalacion ||
+                      !fechaInicio ||
+                      isLoadingPlazas ||
+                      isPlazasError
+                    }
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -221,18 +250,40 @@ const AsignCollaborator = ({ collaborator, open, setOpen }: Props) => {
                       </FormControl>
 
                       <SelectContent>
-                        {plazas
-                          .filter((p) => p.disponible)
-                          .map((p) => (
-                            <SelectItem key={p.id} value={p.id}>
-                              {p.puesto}
-                              {p.proxima_fecha_inicio
-                                ? ` · próxima ocupación ${p.proxima_fecha_inicio}`
-                                : ""}
-                            </SelectItem>
-                          ))}
+                        {plazas.map((p) => (
+                          <SelectItem
+                            key={p.id}
+                            value={p.id}
+                            disabled={!p.disponible}
+                          >
+                            {getPlazaOptionLabel(p)}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {!instalacion || !fechaInicio ? (
+                      <FormDescription>
+                        Seleccione la instalación y la fecha para consultar las
+                        plazas.
+                      </FormDescription>
+                    ) : isLoadingPlazas ? (
+                      <FormDescription>Cargando plazas...</FormDescription>
+                    ) : isPlazasError ? (
+                      <FormDescription className="text-destructive">
+                        {getErrorMessage(
+                          plazasError,
+                          "No fue posible consultar las plazas.",
+                        )}
+                      </FormDescription>
+                    ) : plazas.length === 0 ? (
+                      <FormDescription>
+                        No hay plazas activas en esta instalación.
+                      </FormDescription>
+                    ) : (
+                      <FormDescription>
+                        Las plazas ocupadas aparecen deshabilitadas.
+                      </FormDescription>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}

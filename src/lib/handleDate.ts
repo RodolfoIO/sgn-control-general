@@ -42,6 +42,16 @@ export const toInputDate = (date: Date | string | null | undefined) => {
   return isNaN(d.getTime()) ? "" : d.toISOString().split("T")[0];
 };
 
+// Formatea la fecha según el calendario local. `toISOString` convierte a UTC y
+// en Guatemala (UTC-6) puede devolver el día siguiente por la tarde.
+export const toLocalInputDate = (date: Date = new Date()) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
 export const getAge = (fechaNacimiento: string | Date) => {
   const nacimiento = new Date(fechaNacimiento);
   const hoy = new Date();

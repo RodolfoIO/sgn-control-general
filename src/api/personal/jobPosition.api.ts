@@ -158,7 +158,7 @@ export const createJobPositionEmployee = async ({
       "Error creating job position with employee in Supabase:",
       error,
     );
-    throw new Error("Error creating job position with employee");
+    throw error;
   }
 
   return data as ColaboradorPlaza;
