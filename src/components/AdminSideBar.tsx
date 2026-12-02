@@ -19,8 +19,8 @@ import {
   Table2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Link } from "react-router";
-import { useMemo } from "react";
+import { Link, useLocation } from "react-router";
+import { useEffect, useMemo } from "react";
 
 import {
   Sidebar,
@@ -145,9 +145,15 @@ const filterRegionalSummaryAccess = (groups: MenuGroup[], canViewSummary: boolea
 
 export const AdminSidebar = () => {
   const user = useAuthStore((state) => state.user);
-  const { open } = useSidebar();
+  const { open, isMobile, setOpenMobile } = useSidebar();
   const { permissions } = usePermissionStore((state) => state);
   const { facilitiesData } = useFacilities();
+  const { pathname } = useLocation();
+
+  // En móvil el sidebar es un Sheet: ciérralo al navegar para no tapar la página.
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [pathname, isMobile, setOpenMobile]);
 
   const allowedGroups = useMemo(() => {
     if (!user) return [];
