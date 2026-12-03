@@ -6,7 +6,7 @@
 // Sin regla que coincida: cero filas (o error, si `sinCoincidencia = "error"`).
 //
 // `datos/fixtures/<usuario>.json` trae reglas realistas por usuario de prueba con las
-// cifras del seed (docs/agentes/entorno-local.md).
+// cifras del seed (supabase/seed.sql).
 
 import { rpcEjecutarConsultaResponseSchema } from "../contract.ts";
 import type { Dominio, RpcEjecutarConsultaResponse } from "../contract.ts";
@@ -102,7 +102,7 @@ export function usuarioPruebaDeEmail(email: string | null | undefined): UsuarioP
 
 /**
  * Cliente falso según el correo del usuario autenticado (modo `CONSULTA_MODO=fake` del
- * compose). Un correo sin fixture recibe cero filas en todo: nunca ve las cifras de otro.
+ * servidor). Un correo sin fixture recibe cero filas en todo: nunca ve las cifras de otro.
  * PROVISIONAL(F4-A3): se usa mientras no exista `public.agentes_ejecutar_consulta`.
  */
 export function crearClienteRpcFakePorEmail(email: string | null | undefined): ClienteRpcFake {

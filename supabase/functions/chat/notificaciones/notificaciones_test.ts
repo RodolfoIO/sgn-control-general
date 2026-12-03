@@ -227,7 +227,7 @@ Deno.test("fábrica: apagado por defecto y con cualquier valor desconocido", () 
   }
 });
 
-Deno.test("fábrica: consola funciona sin más configuración (modo del compose)", () => {
+Deno.test("fábrica: consola funciona sin más configuración", () => {
   const r = crearNotificador(entorno({ ASISTENTE_NOTIFICAR_ESCALAMIENTO: " Consola " }));
   assertEquals(r.modo, "consola");
   assert(r.notificador);

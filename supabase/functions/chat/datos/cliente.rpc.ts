@@ -9,7 +9,7 @@
 //   - retorno `jsonb` con un arreglo de filas (`coalesce(jsonb_agg(t), '[]')`), validado con
 //     `RpcEjecutarConsultaResponse`;
 //   - errores según `datos/errores.ts` (57014 timeout, 42501 permiso, 42601/P0001/25006 SQL).
-// Si Rodolfo usa `p_dominio`/`p_sql` o devuelve `setof jsonb`, solo cambia este archivo.
+// Si la RPC usa `p_dominio`/`p_sql` o devuelve `setof jsonb`, solo cambia este archivo.
 
 import type { ClienteRPC } from "../flujo/types.ts";
 import { crearClienteSupabase } from "./supabase.ts";

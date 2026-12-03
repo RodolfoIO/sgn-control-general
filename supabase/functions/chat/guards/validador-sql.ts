@@ -25,7 +25,7 @@ import { loadModule, parseSync, scanSync } from "libpg-query";
 // El parser es WASM: se carga una sola vez al importar el módulo (≈ 5–15 ms) para que
 // `validarSql` pueda ser síncrona. La variante "lowmem-32" ocupa ≈ 36 MB frente a ≈ 138 MB
 // de la normal, que no cabe junto con openai/supabase-js en el límite de 150 MB del
-// worker (ver docs/agentes/spike-deno.md).
+// worker (medición del runtime).
 await loadModule();
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-// Interfaz propia del proveedor del modelo (D-001, 05-proveedor-openai.md).
+// Interfaz propia del proveedor del modelo (D-028, 05-proveedor-openai.md).
 // Los agentes dependen de esta interfaz, nunca del SDK de OpenAI.
 
 import type { z } from "zod";

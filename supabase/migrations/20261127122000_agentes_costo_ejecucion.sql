@@ -1,11 +1,11 @@
 -- F8-A1: costo estimado por ejecución de agente a partir de la bitácora.
 --
--- La vista `agentes.costo_ejecucion` aplica los precios de docs/agentes/arquitectura/08-costos.md
+-- La vista `agentes.costo_ejecucion` aplica los precios vigentes del proveedor
 -- (USD por millón de tokens; verificados el 2 de noviembre de 2026) a cada fila de
 -- `agentes.agent_execution_log`. Es `security_invoker`: la RLS de la bitácora (solo
 -- administración) decide qué filas ve cada persona, así que quien no es administrador la
 -- consulta vacía. Para cambiar un precio, reemplazar la vista (`create or replace view`) con una
--- migración nueva y actualizar 08-costos.md.
+-- migración nueva.
 --
 -- `tokens_entrada` incluye los tokens en caché y `tokens_salida` incluye los de razonamiento
 -- (así los reporta la Responses API): costo de entrada = (entrada - caché) * precio_entrada +
@@ -48,7 +48,7 @@ revoke all on table agentes.costo_ejecucion from public, anon, authenticated;
 grant select on table agentes.costo_ejecucion to authenticated;
 
 comment on view agentes.costo_ejecucion is
-  'Costo estimado (USD) por ejecución de agente con los precios de 08-costos.md. Solo administración ve filas (RLS de la bitácora).';
+  'Costo estimado (USD) por ejecución de agente con los precios vigentes del proveedor. Solo administración ve filas (RLS de la bitácora).';
 comment on column agentes.costo_ejecucion.id is 'Identificador de la fila de la bitácora.';
 comment on column agentes.costo_ejecucion.trace_id is 'Identificador de la consulta completa (agrupa todos sus agentes).';
 comment on column agentes.costo_ejecucion.agente is 'Agente que se ejecutó.';

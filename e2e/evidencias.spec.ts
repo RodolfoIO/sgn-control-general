@@ -6,8 +6,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { abrirAsistente, CONTRASENA, CORREO, ESTADO_SESION, pausa, respuestaConEstado, type Usuario } from "./helpers";
 import { PREGUNTAS } from "./preguntas-e2e";
 
-// Genera la carpeta de evidencias (capturas PNG en tema claro y oscuro + videos) contra el stack
-// Docker local con LLM_PROVIDER=fake. Se ejecuta con `npm run test:evidencias`; no forma parte de
+// Genera la carpeta de evidencias (capturas PNG en tema claro y oscuro + videos) contra un
+// entorno con LLM_PROVIDER=fake. Se ejecuta con `npm run test:evidencias`; no forma parte de
 // `npm run test:e2e`. Ver docs/agentes/evidencias/2026-11-27/README.md.
 
 const CARPETA = path.resolve("docs/agentes/evidencias/2026-11-27");

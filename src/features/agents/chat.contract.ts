@@ -1,7 +1,7 @@
 // Copia para el frontend del contrato de /functions/v1/chat (tarea F2-T1, congelado).
 // Fuente de verdad: supabase/functions/chat/contract.ts. El frontend no importa código de
 // Deno, así que esta copia debe mantenerse idéntica en forma; cualquier cambio del contrato
-// requiere acuerdo de los tres carriles y un PR propio (docs/agentes/arquitectura/09-equipo-y-ramas.md).
+// requiere actualizar `contract.ts` y sus pruebas (docs/agentes/arquitectura/03-agentes-y-contrato.md).
 // Solo se copian los esquemas que consume el navegador: petición, respuesta y errores HTTP.
 
 import { z } from "zod";

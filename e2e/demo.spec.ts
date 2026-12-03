@@ -6,9 +6,10 @@ import { PREGUNTAS } from "./preguntas-e2e";
 // Recorrido lento y legible del asistente, pensado para grabar video y mostrárselo a una
 // persona que quiere ver cómo funciona todo (usuario admin, backend real con LLM_PROVIDER=fake).
 //
-//   docker compose up -d --wait
 //   npm run test:demo            # video en test-results/**/video.webm y reporte HTML
 //   npx playwright test --project=demo --headed   # para verlo en vivo
+//
+// Requiere la app y Supabase en ejecución con LLM_PROVIDER=fake.
 //
 // Las pausas (~1 s) dan tiempo de leer cada pantalla; las preguntas salen de preguntas-e2e.ts.
 

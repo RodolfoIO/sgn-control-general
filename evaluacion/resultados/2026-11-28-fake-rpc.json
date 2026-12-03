@@ -8,7 +8,7 @@
     "semilla_seed": 20261028,
     "preguntas_ejecutadas": 49,
     "node": "v24.22.1",
-    "nota": "El proveedor lo fija LLM_PROVIDER en el compose; --config solo etiqueta la corrida."
+    "nota": "El proveedor lo fija LLM_PROVIDER en el servidor; --config solo etiqueta la corrida."
   },
   "resumen": {
     "total": {

@@ -2,7 +2,7 @@
 //
 //   node evaluacion/validar.ts [ruta]      (o: npx tsx evaluacion/validar.ts)
 //
-// Termina con código 1 si algo falla. No necesita Vitest ni el compose.
+// Termina con código 1 si algo falla. No necesita Vitest ni un servidor.
 
 import { resolve } from "node:path";
 import { cargarPreguntas, RUTA_PREGUNTAS } from "./cargar.ts";

@@ -1,7 +1,7 @@
 // Genera `agents/<agente>/prompt.ts` a partir de `agents/<agente>/prompt.md`.
 //
 // Por qué no `import prompt from "./prompt.md" with { type: "text" }`: funciona en Deno 2.9
-// (deno check y deno test), pero el Edge Runtime del compose (supabase/edge-runtime v1.77.4)
+// (deno check y deno test), pero el Edge Runtime de Supabase (v1.77.4)
 // y el de Supabase en la nube no garantizan las importaciones de texto, y leer el archivo con
 // Deno.readTextFile en tiempo de ejecución obligaría a empaquetarlo como archivo estático y
 // haría el nodo dependiente del sistema de archivos. Exportar el texto como string TS funciona

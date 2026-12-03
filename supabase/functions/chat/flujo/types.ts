@@ -1,9 +1,9 @@
-// Tipos del flujo con forma de grafo (D-010, tarea F2-T1).
+// Tipos del flujo con forma de grafo (D-010).
 // Fuente: docs/agentes/arquitectura/03-agentes-y-contrato.md#forma-de-los-nodos-y-del-flujo
 //
-// Base: tipos congelados por el carril A (F2-T1). El carril B los extiende de forma aditiva
-// (nodo `eco`, `motivo`, `verificacion`, `Notificador`, `Grafo` y la configuración por
-// agente); ver D-013 en docs/agentes/decisiones.md.
+// Los tipos base se extienden de forma aditiva (nodo `eco`, `motivo`, `verificacion`,
+// `Notificador`, `Grafo` y la configuración por agente); ver D-013 en
+// docs/agentes/decisiones.md.
 
 import type {
   Dominio,
@@ -84,7 +84,6 @@ export interface EstadoFlujo {
 
 /**
  * Cliente de la RPC `public.agentes_ejecutar_consulta`, que reenvía el JWT del usuario.
- * PROVISIONAL(F4-A3): firma y formato de retorno pendientes de Rodolfo.
  */
 export interface ClienteRPC {
   ejecutar(dominio: Dominio, sql: string): Promise<RpcEjecutarConsultaResponse>;
@@ -99,7 +98,7 @@ export interface Registrador {
 }
 
 /**
- * Avisa a una persona cuando el flujo termina en ESCALAR (F5-A1, carril A).
+ * Avisa a una persona cuando el flujo termina en ESCALAR.
  * Lo usa el ejecutor, no los nodos. Nunca recibe datos sensibles: solo trace_id y motivo.
  */
 export interface Notificador {

@@ -1,6 +1,6 @@
 {
   "usuario": "sinasistente@sgn.test",
-  "nota": "Cifras del seed (docs/agentes/entorno-local.md): una instalación de Oriente. En el flujo real recibe 403 antes de llegar a la RPC; el fixture sirve para probar la RLS por separado.",
+  "nota": "Cifras del seed (supabase/seed.sql): una instalación de Oriente. En el flujo real recibe 403 antes de llegar a la RPC; el fixture sirve para probar la RLS por separado.",
   "reglas": [
     { "dominio": "inventario", "patron": ".*", "filas": [] },
     { "dominio": "ingresos", "patron": "ingreso", "filas": [{ "total": 365 }] },

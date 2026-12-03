@@ -1,1 +1,0 @@
-functions-1  | [Warning] {"tipo":"escalamiento_asistente","trace_id":"b02c983f-81d8-40f6-8293-b8bbb7541145","motivo":"verificador: cifras no encontradas en las filas: #"}

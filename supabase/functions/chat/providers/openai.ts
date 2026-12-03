@@ -1,8 +1,8 @@
 // Adaptador de OpenAI (Responses API + salidas estructuradas con Zod).
 // NUNCA se llama desde pruebas: las pruebas inyectan un cliente doble.
-// Versión del SDK fijada en deno.json; verificar en el spike F2-B1 contra Edge Runtime 1.77.4.
+// Versión del SDK fijada en deno.json; comprobar el runtime de Edge antes de subirla.
 //
-// Endurecimiento (F8-B1, recomendaciones de docs/agentes/spike-deno.md):
+// Endurecimiento del adaptador:
 // - El SDK va con `maxRetries: 0`: los reintentos los decide este adaptador, que sabe qué
 //   errores vale la pena repetir y puede probarse sin dormir (`esperar` y `aleatorio` inyectables).
 // - Solo se reintenta lo transitorio: HTTP 429, HTTP 5xx y errores de red (sin status). Como
@@ -68,7 +68,7 @@ export interface RespuestaParseada {
  */
 export type TimeoutsPorAgente = Partial<Record<string, number>>;
 
-/** Valores recomendados por el spike F2-B1 (docs/agentes/spike-deno.md). */
+/** Valores recomendados por la medición del runtime. */
 export const TIMEOUTS_SPIKE: Readonly<Record<string, number>> = Object.freeze({
   comunicacion_entrada: 20_000,
   comunicacion_salida: 20_000,

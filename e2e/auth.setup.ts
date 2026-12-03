@@ -5,7 +5,7 @@ import { CONTRASENA, CORREO, ESTADO_SESION, type Usuario } from "./helpers";
 const USUARIOS: Usuario[] = ["admin", "region", "inventario", "sinasistente"];
 
 // Inicia sesión una vez por usuario de prueba y guarda el storageState (Supabase guarda la
-// sesión y la app el perfil en localStorage). Contraseña común: docs/agentes/entorno-local.md.
+// sesión y la app el perfil en localStorage). Contraseña común de los usuarios de prueba.
 for (const usuario of USUARIOS) {
   setup(`iniciar sesión como ${usuario}`, async ({ page }) => {
     await page.goto("/#/login");

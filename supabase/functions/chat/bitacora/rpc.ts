@@ -1,5 +1,5 @@
 // Registrador real: escribe en `agentes.agent_execution_log` vía
-// `public.agentes_registrar_ejecucion(...)` (migración 20261115100000, carril A).
+// `public.agentes_registrar_ejecucion(...)` (migración 20261115100000).
 //
 // La función es SECURITY DEFINER y solo `service_role` tiene EXECUTE: el cliente que recibe
 // este registrador debe llevar la llave de servicio (ver index.ts). Por eso el registrador se

@@ -11,7 +11,7 @@
 --   * La reactivación exige `colaboradores/eliminar`, valida el estado y el
 --     motivo, y no reabre la asignación cerrada por la baja.
 --
--- Se ejecuta con `npm run test:db` contra el seed sintético. Todo ocurre en una
+-- Se ejecuta con `psql` contra el seed sintético. Todo ocurre en una
 -- transacción que termina en rollback.
 
 begin;

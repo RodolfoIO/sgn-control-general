@@ -147,7 +147,7 @@ Deno.test("valida el formato versionado de escenarios del proveedor falso", () =
 });
 
 // ---------------------------------------------------------------------------
-// Extensiones del carril B (D-013)
+// Extensiones aditivas (D-013)
 // ---------------------------------------------------------------------------
 
 Deno.test("extensión B: el archivo compartido de escenarios cumple el formato congelado", () => {

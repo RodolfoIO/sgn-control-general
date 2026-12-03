@@ -1,7 +1,6 @@
-// Catálogo cerrado de dominios (tareas F3-B3, F1-C2 y F4-A2).
+// Catálogo cerrado de dominios.
 //
-// Fuente de verdad en prosa: `docs/agentes/dominios.md` (borrador pendiente de aprobación del
-// dueño del producto, D-008). Las vistas reales las crea la migración
+// Fuente de verdad en prosa: `docs/agentes/dominios.md`. Las vistas reales las crea la migración
 // `supabase/migrations/20261127120000_agentes_vistas_dominios.sql`; nombres, columnas y tipos de
 // este archivo deben coincidir exactamente con ella. Si cambia uno, cambia el otro (y el doc).
 //

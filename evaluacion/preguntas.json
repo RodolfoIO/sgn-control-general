@@ -149,7 +149,7 @@
         "tolerancia_tipo": "absoluta"
       },
       "sql_esperado": "select count(*)::numeric as valor from inventario.bienes b where not exists (select 1 from inventario.mantenimientos_bien m where m.bien_id = b.id)",
-      "notas": "Anti-join: 680 de 800 según entorno-local.md."
+      "notas": "Anti-join: 680 de 800 según el seed."
     },
     {
       "id": "INV-009",

@@ -109,7 +109,7 @@ export interface NodosAsistente {
   comunicacion_salida: Nodo;
 }
 
-/** Arma el grafo completo; `dominios` y `verificador` los aporta este carril. */
+/** Arma el grafo completo; `dominios` y `verificador` los aporta este módulo. */
 export function crearGrafoAsistente(opciones: {
   nodos: NodosAsistente;
   agentesDominio: Partial<Record<Dominio, AgenteDominio>>;

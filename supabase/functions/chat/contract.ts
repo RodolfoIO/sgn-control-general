@@ -1,10 +1,10 @@
-// Contrato del asistente multiagente (tarea F2-T1), congelado por el carril A.
+// Contrato del asistente multiagente.
 // Fuente: docs/agentes/arquitectura/03-agentes-y-contrato.md y decisión D-010.
 //
-// Las extensiones del carril B están al final, en la sección "Extensiones del carril B":
+// Las extensiones aditivas están al final, en la sección "Extensiones":
 // son aditivas (tipos derivados, campos opcionales, esquemas nuevos) y no cambian la
 // forma de lo congelado, salvo `proveedor: "ninguno"` en la bitácora. Ver
-// docs/agentes/decisiones.md (D-013) para su aprobación.
+// docs/agentes/decisiones.md (D-013).
 //
 // El frontend NO importa este archivo (es Deno); C mantiene una copia de los tipos
 // en src/features/agents/.
@@ -192,7 +192,7 @@ export type ArchivoEscenariosFake = z.infer<
 >;
 
 // ---------------------------------------------------------------------------
-// Extensiones del carril B (aditivas; D-013)
+// Extensiones aditivas (D-013)
 // ---------------------------------------------------------------------------
 
 /** Catálogo cerrado como arreglo, para iterar. */

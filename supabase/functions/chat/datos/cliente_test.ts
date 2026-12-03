@@ -191,7 +191,7 @@ Deno.test("rpc fake: las filas devueltas son copias (no alteran la regla)", asyn
   assertEquals(await c.ejecutar("inventario", "x"), [{ n: 1 }]);
 });
 
-Deno.test("fixtures: cifras del seed por usuario (entorno-local.md)", async () => {
+Deno.test("fixtures: cifras del seed por usuario (supabase/seed.sql)", async () => {
   const bienes = "select count(*) as total from agentes.bienes";
   const total = async (u: keyof typeof FIXTURES, d: Dominio, sql: string) =>
     (await crearClienteRpcFakeDe(u).ejecutar(d, sql))[0]?.total;

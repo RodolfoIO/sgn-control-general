@@ -1,21 +1,20 @@
-// Evaluación del asistente contra el compose local (tarea F8-C1).
+// Evaluación del asistente contra una instancia de Supabase en ejecución.
 //
-//   npm run eval -- --config fake
-//   npm run eval -- --config openai-inicial --repeticiones 3
+//   npm run eval -- --config fake --url http://localhost:8000
+//   npm run eval -- --config deepseek --repeticiones 3
 //
 // Requiere Node >= 22.18 (ejecuta TypeScript quitando los tipos); con versiones anteriores:
 // `npx tsx evaluacion/run.ts --config fake`. Para cada pregunta de `preguntas.json` inicia
-// sesión con el usuario indicado en GoTrue local, llama a `/functions/v1/chat`, compara
-// estado y cifras (ver `comparar.ts`), mide el tiempo y guarda
-// `evaluacion/resultados/<fecha>-<config>.json`.
+// sesión con el usuario indicado, llama a `/functions/v1/chat`, compara estado y cifras
+// (ver `comparar.ts`), mide el tiempo y guarda `evaluacion/resultados/<fecha>-<config>.json`.
 //
-// No llama a OpenAI: solo habla con el compose. Con qué proveedor responde `/chat` lo decide
-// `LLM_PROVIDER` en el compose (`fake` por defecto); `--config` solo etiqueta la corrida.
+// No llama al proveedor real directamente: con qué proveedor responde `/chat` lo decide
+// `LLM_PROVIDER` en el entorno; `--config` solo etiqueta la corrida.
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { cargarPreguntas, leerEnvArchivo, RAIZ, RUTA_PREGUNTAS } from "./cargar.ts";
+import { cargarPreguntas, RAIZ, RUTA_PREGUNTAS } from "./cargar.ts";
 import { evaluar, percentil } from "./comparar.ts";
 import type { Evaluacion } from "./comparar.ts";
 import { contarPreguntas } from "./preguntas.schema.ts";
@@ -24,7 +23,7 @@ import type { Pregunta } from "./preguntas.schema.ts";
 const AYUDA = `Uso: npm run eval -- [opciones]
 
   --config <nombre>      Etiqueta de la corrida (default: fake). Va en el nombre del archivo.
-  --url <url>            Gateway del compose (default: http://localhost:8000).
+  --url <url>            Gateway de Supabase (default: SUPABASE_URL o http://localhost:8000).
   --preguntas <ruta>     Archivo de preguntas (default: evaluacion/preguntas.json).
   --ids <ID,ID>          Solo esas preguntas.
   --categorias <c,c>     Solo esas categorías (dominio, entre_dominios, sin_respuesta, ...).
@@ -36,7 +35,7 @@ const AYUDA = `Uso: npm run eval -- [opciones]
   --validar              Solo valida preguntas.json y termina.
   --ayuda                Muestra esta ayuda.
 
-Llave anon: variable SUPABASE_ANON_KEY o la de docker/local.env.`;
+Llave anon: variable SUPABASE_ANON_KEY.`;
 
 // --------------------------------------------------------------------------- utilidades
 
@@ -293,7 +292,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  // Se valida siempre antes de hablar con el compose.
+  // Se valida siempre antes de hablar con el servidor.
   const { preguntas: todas, semilla } = cargarPreguntas(resolve(a.preguntas));
   console.log(`preguntas.json válido: ${todas.length} preguntas (semilla del seed ${semilla}).`);
   console.log(`Distribución: ${JSON.stringify(contarPreguntas(todas))}`);
@@ -311,9 +310,8 @@ async function main(): Promise<number> {
   if (!Number.isInteger(repeticiones) || repeticiones < 1) throw new Error("--repeticiones debe ser un entero >= 1");
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error("--timeout debe ser un número positivo");
 
-  const envLocal = leerEnvArchivo(join(RAIZ, "docker", "local.env"));
-  const anonKey = process.env.SUPABASE_ANON_KEY ?? envLocal.SUPABASE_ANON_KEY;
-  if (!anonKey) throw new Error("Falta SUPABASE_ANON_KEY (variable de entorno o docker/local.env).");
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!anonKey) throw new Error("Falta SUPABASE_ANON_KEY (variable de entorno).");
   const password = a.password ?? process.env.SGN_EVAL_PASSWORD ?? "sgn-local-123";
   const url = a.url.replace(/\/+$/, "");
 
@@ -350,7 +348,7 @@ async function main(): Promise<number> {
           semilla_seed: semilla,
           preguntas_ejecutadas: preguntas.length,
           node: process.version,
-          nota: "El proveedor lo fija LLM_PROVIDER en el compose; --config solo etiqueta la corrida.",
+          nota: "El proveedor lo fija LLM_PROVIDER en el servidor; --config solo etiqueta la corrida.",
         },
         resumen,
         resultados,

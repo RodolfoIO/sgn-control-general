@@ -1,12 +1,12 @@
 // Pruebas de la tabla pregunta → escenario → estado esperado (tareas F3-C1 y F4-C2).
 //
-// `providers/fake/preguntas-escenarios.json` es el contrato con la evaluación (carril C) y los
+// `providers/fake/preguntas-escenarios.json` es el contrato con la evaluación y los
 // casos de Playwright: usan EXACTAMENTE esas preguntas. Aquí se comprueba que la tabla dice la
 // verdad: cada pregunta recorre el grafo completo con los nodos reales, el validador de SQL real,
 // el proveedor falso con escenarios.json y los fixtures del seed, y termina en el estado
 // esperado y con los dominios esperados. La consulta se ejecuta de DOS maneras (cliente falso y
 // el cliente real `cliente.rpc.ts` sobre un doble de PostgREST) y ambas deben coincidir.
-// No hay Docker, base de datos ni OpenAI: LLM_PROVIDER=fake.
+// No hay base de datos ni proveedor real: LLM_PROVIDER=fake.
 
 import { assert, assertEquals, assertFalse, assertNotEquals } from "@std/assert";
 import { crearVerificadorJwtFake, crearVerificadorPermisoFake } from "./auth/permiso.fake.ts";
@@ -347,7 +347,7 @@ Deno.test("flujo: los tres dominios corren en paralelo cuando el plan los pide (
 });
 
 // ---------------------------------------------------------------------------
-// Petición HTTP completa con la RPC real (lo que hace el compose con CONSULTA_MODO=rpc)
+// Petición HTTP completa con la RPC real (CONSULTA_MODO=rpc)
 // ---------------------------------------------------------------------------
 
 Deno.test("http: LLM_PROVIDER=fake sin llave + cliente RPC real reenvía el JWT de cada usuario y responde con SUS cifras", async () => {

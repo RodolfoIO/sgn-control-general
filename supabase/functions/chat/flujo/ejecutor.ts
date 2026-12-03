@@ -178,7 +178,7 @@ export function resumir(e: Partial<EstadoFlujo>): unknown {
 // Ejecutor
 // ---------------------------------------------------------------------------
 
-/** Presupuesto global del flujo (docs/agentes/spike-deno.md): por debajo de los 150 s del router. */
+/** Presupuesto global del flujo (límite del router): por debajo de los 150 s. */
 export const PRESUPUESTO_POR_DEFECTO_MS = 120_000;
 export const MOTIVO_PRESUPUESTO_AGOTADO = "presupuesto_agotado";
 

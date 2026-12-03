@@ -78,8 +78,8 @@ Reglas:
   lo cumple se trata como `salida_invalida`, igual que con el modelo real.
 - **Tokens:** se simulan (≈ caracteres / 4) para que la bitácora y el cálculo de costo se prueben
   igual.
-- **SQL:** el SQL de `dominios.*` pasa por el validador real y, en el compose, por la RPC real con
-  RLS. Debe usar vistas del catálogo (`domains/catalogo.ts`) y columnas que existan en ellas.
+- **SQL:** el SQL de `dominios.*` pasa por el validador real y, con CONSULTA_MODO=rpc, por la RPC
+  real con RLS. Debe usar vistas del catálogo (`domains/catalogo.ts`) y columnas que existan en ellas.
   `escenarios_flujo_test.ts` comprueba que cada consulta de cada escenario pasa el validador (o, en
   las adversarias, que lo rechaza).
 
@@ -243,7 +243,7 @@ Con `CONSULTA_MODO=fake` (hoy el valor por defecto de `index.ts`, mientras no ex
 `public.agentes_ejecutar_consulta`, F4-A3) las filas salen de `datos/fixtures/<usuario>.json`,
 calculadas sobre `supabase/seed.sql`. Las reglas se evalúan en orden y gana la primera; las nuevas
 (F4-C2) van primero y se apoyan en los alias de columna del SQL del escenario (`total_personas`,
-`eventos_internacionales`, ...). Para ejercitar el cliente real sin Docker,
+`eventos_internacionales`, ...). Para ejercitar el cliente real sin base de datos,
 `datos/postgrest_doble.ts` convierte esas mismas filas en respuestas de PostgREST.
 
 ## Preguntas de la evaluación y del E2E

@@ -1,5 +1,5 @@
 // Notificador doble: acumula los avisos de escalamiento en memoria.
-// PROVISIONAL(F5-A1): el carril A lo reemplaza por el aviso real (correo o similar).
+// PROVISIONAL(F5-A1): se sustituye por el aviso real (correo o similar).
 
 import type { Notificador } from "../flujo/types.ts";
 

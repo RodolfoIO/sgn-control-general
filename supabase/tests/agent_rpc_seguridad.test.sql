@@ -1,7 +1,7 @@
 -- F4-A4: pruebas de seguridad de las vistas `agentes.*` y de la RPC
 -- `public.agentes_ejecutar_consulta` (D-007, D-011).
 --
--- Se ejecuta con `npm run test:db` contra el seed sintético (usuarios en docs/agentes/entorno-local.md).
+-- Se ejecuta con `psql` contra el seed sintético (usuarios en supabase/seed.sql).
 -- Orden: primero estructura y permisos (como postgres), luego rechazos de la RPC, luego llamadas
 -- que sí se ejecutan. Una llamada que se ejecuta deja la transacción en solo lectura
 -- (`set local transaction_read_only = on`), así que las pruebas que escriben van antes o usan

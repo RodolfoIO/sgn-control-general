@@ -2,7 +2,7 @@
 // `POST /rest/v1/rpc/agentes_ejecutar_consulta` como lo haría PostgREST, con las filas de un
 // ClienteRPC falso (fixtures del seed). Sirve para ejercitar el cliente REAL (`cliente.rpc.ts`:
 // supabase-js, JWT del usuario, validación de la respuesta, clasificación de errores) sin base
-// de datos ni Docker. Solo lo importan los *_test.ts.
+// de datos. Solo lo importan los *_test.ts.
 
 import type { ClienteRPC } from "../flujo/types.ts";
 import { ErrorConsulta, type TipoErrorConsulta } from "./errores.ts";

@@ -1,6 +1,6 @@
 {
   "usuario": "admin@sgn.test",
-  "nota": "Cifras del seed (docs/agentes/entorno-local.md): todas las instalaciones. PROVISIONAL(F1-C2): los patrones buscan palabras clave porque las vistas agentes.* aún no tienen nombre definitivo. Reglas por columna alias (F4-C2) calculadas sobre supabase/seed.sql.",
+  "nota": "Cifras del seed (supabase/seed.sql): todas las instalaciones. PROVISIONAL(F1-C2): los patrones buscan palabras clave porque las vistas agentes.* aún no tienen nombre definitivo. Reglas por columna alias (F4-C2) calculadas sobre supabase/seed.sql.",
   "reglas": [
     {
       "dominio": "ingresos",

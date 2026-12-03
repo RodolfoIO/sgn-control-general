@@ -6,9 +6,9 @@
 //
 // Patrón de envío: el mismo servicio que `enviar-vale-inventario` (POST con JSON al Apps Script
 // de Google configurado en GOOGLE_APPS_SCRIPT_URL / GOOGLE_APPS_SCRIPT_API_KEY, con `to`,
-// `subject`, `htmlBody`, `senderName`, `replyTo`). No hay SMTP en el compose local: por eso el
-// modo `correo` solo se activa por configuración explícita (ver notificaciones/index.ts) y en
-// local se usa `consola`.
+// `subject`, `htmlBody`, `senderName`, `replyTo`). No hay SMTP: por eso el
+// modo `correo` solo se activa por configuración explícita (ver notificaciones/index.ts) y por
+// defecto se usa `consola`.
 //
 // Qué NO lleva el correo, a propósito: la pregunta de la persona, su correo o su identificador,
 // el SQL, las filas ni el texto que devolvió el modelo. Solo el trace_id (un UUID) y un motivo

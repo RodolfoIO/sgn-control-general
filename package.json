@@ -13,12 +13,10 @@
     "test:e2e": "playwright test --project=chromium",
     "test:demo": "playwright test --project=demo",
     "test:evidencias": "playwright test --project=evidencias",
-    "test:all": "npm run lint:agentes && npm run build && npm run test && npm run test:functions && npm run test:db && npm run test:e2e",
+    "test:all": "npm run lint:agentes && npm run build && npm run test && npm run test:functions",
     "seed:generate": "node supabase/seed/generate.mjs",
     "eval": "node evaluacion/run.ts",
-    "test:functions": "deno test --config supabase/functions/chat/deno.json --allow-env --allow-read supabase/functions/chat",
-    "test:db": "sh docker/test/pgtap.sh",
-    "test:crear-usuario": "sh docker/test/crear-usuario.sh"
+    "test:functions": "deno test --config supabase/functions/chat/deno.json --allow-env --allow-read supabase/functions/chat"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

@@ -1,7 +1,7 @@
 // Punto de entrada de la Edge Function `chat` (tareas F2-B2 y F5-B4).
 // Único lugar que lee `Deno.env`: cablea las dependencias reales y entrega el manejador.
 //
-// Variables (en el compose vienen de docker/local.env y docker-compose.yml):
+// Variables (en el servidor vienen de los secrets de Supabase o del entorno de ejecución):
 // - SUPABASE_URL, SUPABASE_ANON_KEY: GoTrue y PostgREST como el usuario (consulta y permiso).
 // - SUPABASE_SERVICE_ROLE_KEY: solo para la bitácora en modo rpc, porque
 //   `agentes_registrar_ejecucion` es ejecutable únicamente por `service_role` (F2-A1).
@@ -9,10 +9,10 @@
 // - ALLOWED_ORIGIN: origen CORS (por defecto http://localhost:5173).
 // - ASISTENTE_PERMISO_MODO: estricto (por defecto) | permitir_autenticados (solo depuración).
 // - BITACORA_MODO: rpc | consola | memoria (por defecto consola).
-// - ASISTENTE_GRAFO: completo | eco (por defecto completo; eco mantiene el H1 de la Fase 2).
+// - ASISTENTE_GRAFO: completo | eco (por defecto completo; eco mantiene el modo de prueba).
 // - CONSULTA_MODO: rpc | fake (por defecto rpc; fake solo con valor explícito, D-025).
-// - ASISTENTE_NOTIFICAR_ESCALAMIENTO: ninguno | consola | correo (por defecto ninguno; el compose
-//   usa consola). Con `correo` ver notificaciones/index.ts (F5-A1).
+// - ASISTENTE_NOTIFICAR_ESCALAMIENTO: ninguno | consola | correo (por defecto ninguno;
+//   `consola` escribe en el log). Con `correo` ver notificaciones/index.ts (F5-A1).
 
 import { cargarConfig, type LectorEntorno } from "./config.ts";
 import { crearProveedor } from "./providers/index.ts";

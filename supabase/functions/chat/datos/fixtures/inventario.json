@@ -1,6 +1,6 @@
 {
   "usuario": "inventario@sgn.test",
-  "nota": "Cifras del seed (docs/agentes/entorno-local.md): una instalación de Occidente más el Palacio de los Deportes en inventario; sin acceso a ingresos ni eventos (la RLS de las vistas devuelve cero filas). PROVISIONAL(F1-C2, F4-A3): patrones por palabra clave y error de permiso supuesto.",
+  "nota": "Cifras del seed (supabase/seed.sql): una instalación de Occidente más el Palacio de los Deportes en inventario; sin acceso a ingresos ni eventos (la RLS de las vistas devuelve cero filas). PROVISIONAL(F1-C2, F4-A3): patrones por palabra clave y error de permiso supuesto.",
   "reglas": [
     {
       "dominio": "inventario",

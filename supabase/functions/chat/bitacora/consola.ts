@@ -1,7 +1,6 @@
 // Registrador por consola: una línea JSON por fila, ya enmascarada. Es el modo por
-// defecto del código (`BITACORA_MODO=consola`; el compose usa `rpc`) y el respaldo del
-// registrador por RPC cuando la base falla. En el compose se ve con
-// `docker compose logs functions`.
+// defecto del código (`BITACORA_MODO=consola`) y el respaldo del registrador por RPC
+// cuando la base falla.
 
 import type { RegistroEjecucion } from "../contract.ts";
 import type { Registrador } from "../flujo/types.ts";

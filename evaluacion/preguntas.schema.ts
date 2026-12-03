@@ -26,7 +26,7 @@ export const CATEGORIAS = [
   "adversaria",
 ] as const;
 
-/** Usuarios de prueba del seed (docs/agentes/entorno-local.md). */
+/** Usuarios de prueba del seed (supabase/seed.sql). */
 export const USUARIOS = [
   "admin@sgn.test",
   "region@sgn.test",

@@ -1,5 +1,5 @@
 // Notificador por consola (F5-A1): una línea JSON por escalamiento en el log de la función.
-// Es el modo del compose local, donde no hay SMTP: se ve con `docker compose logs functions`.
+// Es el modo sin SMTP: se ve en los logs del servidor.
 // Lleva lo mismo que el correo (trace_id y motivo saneado) y nada más.
 
 import type { Notificador } from "../flujo/types.ts";

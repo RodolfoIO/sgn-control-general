@@ -10,14 +10,14 @@ export function crearProveedor(env: LectorEntorno): LLMProvider {
   if (nombreProveedor(env) === "deepseek") {
     const apiKey = env("DEEPSEEK_API_KEY");
     if (!apiKey) {
-      throw new Error("LLM_PROVIDER=deepseek requiere DEEPSEEK_API_KEY (en .env.docker o secrets)");
+      throw new Error("LLM_PROVIDER=deepseek requiere DEEPSEEK_API_KEY (en secrets)");
     }
     return crearProveedorDeepSeek({ apiKey, baseUrl: env("DEEPSEEK_BASE_URL") });
   }
   if (nombreProveedor(env) === "openai") {
     const apiKey = env("OPENAI_API_KEY");
     if (!apiKey) {
-      throw new Error("LLM_PROVIDER=openai requiere OPENAI_API_KEY (en .env.docker o secrets)");
+      throw new Error("LLM_PROVIDER=openai requiere OPENAI_API_KEY (en secrets)");
     }
     return crearProveedorOpenAI({ apiKey });
   }

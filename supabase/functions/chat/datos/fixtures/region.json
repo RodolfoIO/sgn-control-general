@@ -1,6 +1,6 @@
 {
   "usuario": "region@sgn.test",
-  "nota": "Cifras del seed (docs/agentes/entorno-local.md): las 3 instalaciones de la Región Norte. PROVISIONAL(F1-C2): patrones por palabra clave. Reglas por columna alias (F4-C2): la región Norte (3 instalaciones).",
+  "nota": "Cifras del seed (supabase/seed.sql): las 3 instalaciones de la Región Norte. PROVISIONAL(F1-C2): patrones por palabra clave. Reglas por columna alias (F4-C2): la región Norte (3 instalaciones).",
   "reglas": [
     {
       "dominio": "ingresos",

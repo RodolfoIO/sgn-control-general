@@ -4,7 +4,7 @@
 // Variables:
 // - ASISTENTE_NOTIFICAR_ESCALAMIENTO: `ninguno` (por defecto) | `consola` | `correo`.
 //   Cualquier otro valor cae en `ninguno`: sin configuración explícita nunca se manda un correo
-//   (pruebas, CI y desarrollo quedan apagados). El compose local usa `consola`.
+//   (pruebas, CI y desarrollo quedan apagados). `consola` escribe en el log.
 // - Solo con `correo`:
 //   - ASISTENTE_NOTIFICAR_A: correos separados por coma que reciben el aviso.
 //   - GOOGLE_APPS_SCRIPT_URL y GOOGLE_APPS_SCRIPT_API_KEY: el mismo servicio de correo de
