@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Multiagent workflow
+- Development and review follow `.opencode/instructions/multiagent-system.md`, auto-loaded by `opencode.json`.
+- 11 read-only specialists live in `.opencode/agents/agente-01-*` through `agente-11-*`; invoke them by ID. They analyze and propose; the primary agent implements.
+- Reviews report findings as CRÍTICO/ALTO/MEDIO/BAJO with sections: Diagnóstico, Hallazgos, Recomendaciones, Implementación, Validación, Resultado.
+- Repo-specific facts in this file override the generic protocol; never claim a verification ran unless it did.
+
 ## Setup and commands
 - Use npm (`package-lock.json`). Run `npm install` first; `node_modules` is not committed and `npx` otherwise tries to hit the registry.
 - `npm run dev` — Vite dev server.
