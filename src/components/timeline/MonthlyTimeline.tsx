@@ -3,6 +3,7 @@ import "./MonthlyTimeline.css";
 
 export interface MonthlyTimelineRow {
   id: string;
+  code?: string;
   title: string;
   start: Date;
   end: Date;
@@ -59,10 +60,11 @@ export const MonthlyTimeline = <T extends MonthlyTimelineRow>({
             const startDay = Math.max(0, daysBetween(monthStart, row.start));
             const endDay = Math.min(dayCount, daysBetween(monthStart, row.end));
             const duration = Math.max(1, endDay - startDay);
+            const rowCode = row.code ?? row.id;
 
             return (
               <div className="monthly-timeline__row" key={row.id} style={{ "--timeline-row-height": `${ROW_HEIGHT}px` } as React.CSSProperties}>
-                <button type="button" className="monthly-timeline__cell-id" title={row.id} onClick={() => onSelect(row)}>{row.id}</button>
+                <button type="button" className="monthly-timeline__cell-id" title={rowCode} onClick={() => onSelect(row)}>{rowCode}</button>
                 <button type="button" className="monthly-timeline__cell-title" title={row.title} onClick={() => onSelect(row)}>{row.title}</button>
                 <div className="monthly-timeline__cell-status">
                   {renderStatus ? renderStatus(row) : <span className="monthly-timeline__status"><span style={{ backgroundColor: row.statusColor }} />{row.status}</span>}

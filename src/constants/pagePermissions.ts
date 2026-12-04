@@ -5,6 +5,8 @@ export const PAGE_PERMISSIONS = {
   personalReports: "reportes de personal",
   maintenanceReports: "reportes manuales mantenimiento funcional",
   maintenanceSchedule: "cronograma manuales mantenimiento funcional",
+  functionalMaintenanceProgramming: "programacion manuales mantenimiento funcional",
+  functionalMaintenanceCatalog: "catálogo de trabajos de mantenimiento funcional",
   travelReports: "informe de visita",
   travelSchedule: "cronograma de informes de visita",
   travelRegionalSummary: "informe regional de visita",

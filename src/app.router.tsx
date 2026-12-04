@@ -33,6 +33,8 @@ import { PAGE_PERMISSIONS } from "./constants/pagePermissions";
 import VacantPositionsReportPage from "./portal/pages/personal/reports/page/VacantPositionsReportPage";
 import JobTitlesPage from "./portal/pages/personal/puestos/page/JobTitlesPage";
 import MaintenanceSchedulePage from "./portal/pages/manuals/schedule/page/MaintenanceSchedulePage";
+import FunctionalMaintenanceProgrammingPage from "./portal/pages/manuals/functional-programming/page/FunctionalMaintenanceProgrammingPage";
+import FunctionalMaintenanceCatalogPage from "./portal/pages/manuals/functional-catalog/page/FunctionalMaintenanceCatalogPage";
 import CollaboratorsDirectoryPage from "./portal/pages/directory/collaborators/page/CollaboratorsDirectoryPage";
 import TravelReportsRegionalSummaryPage from "./portal/pages/travel/regional-summary/page/TravelReportsRegionalSummaryPage";
 import TravelRegionalSummaryRoute from "./portal/pages/travel/regional-summary/components/TravelRegionalSummaryRoute";
@@ -77,6 +79,8 @@ export const appRouter = createHashRouter([
       { path: "presupuesto/datos", element: <PermissionRoute page={PAGE_PERMISSIONS.budgetAccount}><BudgetDataPage /></PermissionRoute> },
       {
         path: "manuales", element: <ManualsPage />, children: [
+          { path: "programacion", element: <PermissionRoute page={PAGE_PERMISSIONS.functionalMaintenanceProgramming}><FunctionalMaintenanceProgrammingPage /></PermissionRoute> },
+          { path: "catalogo", element: <PermissionRoute page={PAGE_PERMISSIONS.functionalMaintenanceCatalog}><FunctionalMaintenanceCatalogPage /></PermissionRoute> },
           { path: "cronograma", element: <PermissionRoute page={PAGE_PERMISSIONS.maintenanceSchedule}><MaintenanceSchedulePage /></PermissionRoute> },
           { path: "reportes", element: <PermissionRoute page={PAGE_PERMISSIONS.maintenanceReports}><RegionResume /></PermissionRoute> },
           { path: ":region", element: <ManualsRegionPage /> },

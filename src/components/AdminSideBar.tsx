@@ -84,7 +84,8 @@ const menuGroups: MenuGroup[] = [
   ] },
   { title: "Mantenimiento", items: [
     { name: PAGE_PERMISSIONS.maintenanceReports, title: "Reportes", url: "/home/manuales/reportes", icon: NotebookIcon },
-    { name: "programacion manuales mantenimiento funcional", title: "Programación", url: "/home/manuales/programacion", icon: CalendarIcon },
+    { name: PAGE_PERMISSIONS.functionalMaintenanceProgramming, title: "Programación", url: "/home/manuales/programacion", icon: CalendarIcon, requiresExplicitPermission: true },
+    { name: PAGE_PERMISSIONS.functionalMaintenanceCatalog, title: "Catálogo de trabajos", url: "/home/manuales/catalogo", icon: Wrench, requiresExplicitPermission: true },
     { name: PAGE_PERMISSIONS.maintenanceSchedule, title: "Cronograma", url: "/home/manuales/cronograma", icon: NotebookIcon },
   ] },
   { title: "Administración", items: [
