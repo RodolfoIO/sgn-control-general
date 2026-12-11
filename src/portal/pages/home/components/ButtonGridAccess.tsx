@@ -1,25 +1,24 @@
-import { LoaderModal } from "@/components/loader";
-import { Input } from "@/components/ui/input";
-import { useAccessInfo } from "@/hooks/useAccessInfo";
-import type { AuthUser } from "@/store/auth.store";
 import { useMemo, useState } from "react";
+import { Settings2 } from "lucide-react";
+import { Link } from "react-router";
 
-interface Acceso {
-  id: string;
-  nombre: string;
-  enlace: string;
-  coordinacion: string;
-  etiquetas: string[] | null;
-  roles_autorizados: string[] | null;
-  areas_autorizadas: string[] | null;
-}
+import { LoaderModal } from "@/components/loader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { normalizeWhitespace } from "@/helpers/normalizeWhitespace";
+import { useAccessInfo } from "@/hooks/useAccessInfo";
+import type { Acceso } from "@/interfaces/buttonAccess.interface";
+import { textToCompare } from "@/lib/handleString";
+import { isSafeHttpUrl } from "@/lib/isSafeHttpUrl";
+import type { AuthUser } from "@/store/auth.store";
 
 interface Props {
-    user: AuthUser;
+  user: AuthUser;
+  canManageAccesses?: boolean;
 }
 
-const ButtonGridAccess = ({user}:Props) => {
-const { accessData, loading } = useAccessInfo();
+const ButtonGridAccess = ({ user, canManageAccesses }: Props) => {
+  const { accessData, loading } = useAccessInfo();
   const [search, setSearch] = useState("");
 
   /**
@@ -30,12 +29,16 @@ const { accessData, loading } = useAccessInfo();
   const authorizedAccess = useMemo(() => {
     if (!user) return [];
 
+    const safeAccess = accessData.filter((item) =>
+      isSafeHttpUrl(item.enlace),
+    );
+
     // Si es héroe -> acceso total
     if (user.rol === "heroe") {
-      return accessData;
+      return safeAccess;
     }
 
-    return accessData.filter((item) => {
+    return safeAccess.filter((item) => {
       const roleAuthorized =
         !item.roles_autorizados ||
         item.roles_autorizados.length === 0 ||
@@ -57,11 +60,14 @@ const { accessData, loading } = useAccessInfo();
    */
   const groupedAccess = useMemo(() => {
     return authorizedAccess.reduce<Record<string, Acceso[]>>((acc, item) => {
-      if (!acc[item.coordinacion]) {
-        acc[item.coordinacion] = [];
+      const coordinacion =
+        normalizeWhitespace(item.coordinacion) || "Sin coordinación";
+
+      if (!acc[coordinacion]) {
+        acc[coordinacion] = [];
       }
 
-      acc[item.coordinacion].push(item);
+      acc[coordinacion].push(item);
       return acc;
     }, {});
   }, [authorizedAccess]);
@@ -72,7 +78,7 @@ const { accessData, loading } = useAccessInfo();
    * ------------------------------------------------
    */
   const filteredGroups = useMemo(() => {
-    const text = search.toLowerCase().trim();
+    const text = textToCompare(search);
 
     if (!text) return groupedAccess;
 
@@ -80,12 +86,11 @@ const { accessData, loading } = useAccessInfo();
 
     Object.entries(groupedAccess).forEach(([coord, items]) => {
       const filtered = items.filter((item) => {
-        const tags = item.etiquetas?.join(" ").toLowerCase();
+        const searchable = [item.nombre, ...(item.etiquetas ?? [])]
+          .map(textToCompare)
+          .join(" ");
 
-        return (
-          item.nombre.toLowerCase().includes(text) ||
-          tags?.includes(text)
-        );
+        return searchable.includes(text);
       });
 
       if (filtered.length > 0) {
@@ -97,16 +102,28 @@ const { accessData, loading } = useAccessInfo();
   }, [groupedAccess, search]);
 
   const hasAccess = Object.keys(filteredGroups).length > 0;
+  const hasAuthorizedAccess = authorizedAccess.length > 0;
 
   return (
-    <div className="p-6">
-      <h1 className="text-center text-2xl font-bold text-[#1F3361] mb-8">
-        Accesos a controles internos de la Subgerencia de Gestión Nacional
-      </h1>
+    <div className="p-4 sm:p-6">
+      <div className="mb-8 flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <h1 className="text-center text-2xl font-bold text-primary sm:text-left">
+          Accesos a controles internos de la Subgerencia de Gestión Nacional
+        </h1>
+        {canManageAccesses && (
+          <Button asChild variant="outline">
+            <Link to="/home/accesos/gestion">
+              <Settings2 className="size-4" />
+              Gestionar accesos
+            </Link>
+          </Button>
+        )}
+      </div>
 
       <div className="flex justify-center mb-10">
         <Input
           type="text"
+          aria-label="Buscar accesos por nombre o etiquetas"
           placeholder="Buscar por nombre o etiquetas..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -114,11 +131,27 @@ const { accessData, loading } = useAccessInfo();
         />
       </div>
 
-      {!loading && !hasAccess && (
-        <div className="max-w-5xl mx-auto bg-white rounded-xl p-10 shadow-md text-center">
-          <p className="text-gray-500">
+      {!loading && !hasAuthorizedAccess && (
+        <div className="max-w-5xl mx-auto bg-card rounded-xl p-10 shadow-md text-center">
+          <p className="text-muted-foreground">
             No tienes accesos disponibles para tu rol o área.
           </p>
+        </div>
+      )}
+
+      {!loading && hasAuthorizedAccess && !hasAccess && (
+        <div className="max-w-5xl mx-auto bg-card rounded-xl p-10 shadow-md text-center">
+          <p className="text-muted-foreground">
+            No se encontraron accesos para “{search.trim()}”.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-4"
+            onClick={() => setSearch("")}
+          >
+            Limpiar búsqueda
+          </Button>
         </div>
       )}
 
@@ -126,9 +159,9 @@ const { accessData, loading } = useAccessInfo();
         {Object.entries(filteredGroups).map(([coord, items]) => (
           <div
             key={coord}
-            className="max-w-5xl mx-auto bg-white rounded-xl p-6 shadow-md"
+            className="max-w-5xl mx-auto bg-card rounded-xl p-4 shadow-md sm:p-6"
           >
-            <h2 className="text-lg font-semibold text-[#1F3361] border-b-2 border-[#1F3361] pb-2 mb-5">
+            <h2 className="text-lg font-semibold text-primary border-b-2 border-primary pb-2 mb-5">
               {coord}
             </h2>
 
@@ -139,7 +172,7 @@ const { accessData, loading } = useAccessInfo();
                   href={item.enlace}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center bg-[#1F3361] text-white p-4 rounded-lg text-center text-sm shadow-md transition-all duration-200 hover:bg-[#15264A] hover:-translate-y-1"
+                  className="flex items-center justify-center bg-primary text-primary-foreground p-4 rounded-lg text-center text-sm shadow-md transition-all duration-200 hover:bg-primary/90 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   {item.nombre}
                 </a>
@@ -154,4 +187,4 @@ const { accessData, loading } = useAccessInfo();
   )
 }
 
-export default ButtonGridAccess
+export default ButtonGridAccess;

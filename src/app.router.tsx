@@ -56,6 +56,7 @@ import { ApiManagementPage } from "./portal/pages/data-analysis/ApiCatalogPage";
 import FacilitiesManagementPage from "./portal/pages/directory/facilities/page/FacilitiesManagementPage";
 import FacilityAreasPage from "./portal/pages/directory/facilities/areas/page/FacilityAreasPage";
 import FacilityAreaSummaryPage from "./portal/pages/directory/facilities/areas/page/FacilityAreaSummaryPage";
+import AccesosManagementPage from "./portal/pages/accesses/page/AccesosManagementPage";
 import AssistantPage from "./portal/pages/assistant/page/AssistantPage";
 import AssistantLogPage from "./portal/pages/assistant-log/page/AssistantLogPage";
 import { AdministrationRoute } from "./auth/AdministrationRoute";
@@ -68,6 +69,7 @@ export const appRouter = createHashRouter([
     element: <ProtectedRoute><LayoutPage /></ProtectedRoute>,
     children: [
       { index: true, element: <HomePage /> },
+      { path: "accesos/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.accessManagement}><AccesosManagementPage /></PermissionRoute> },
       { path: "tickets", element: <TicketsPage /> },
       { path: "directorio/instalaciones", element: <PublicPage /> },
       { path: "directorio/instalaciones/gestion", element: <PermissionRoute page={PAGE_PERMISSIONS.facilityManagement}><FacilitiesManagementPage /></PermissionRoute> },

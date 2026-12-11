@@ -1,4 +1,5 @@
 export const PAGE_PERMISSIONS = {
+  accessManagement: "gestión de accesos",
   budgetAccount: "estado de cuenta",
   budgetActionDocuments: "documentos por acción presupuestaria",
   jobTitles: "puestos",

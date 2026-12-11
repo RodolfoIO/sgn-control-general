@@ -91,6 +91,7 @@ const menuGroups: MenuGroup[] = [
   { title: "Administración", items: [
     { name: "registro de usuarios", title: "Registro de Usuarios", url: "/home/registro", icon: UsersIcon },
     { name: "autorizaciones", title: "Autorizaciones", url: "/home/autorizaciones", icon: LinkIcon },
+    { name: PAGE_PERMISSIONS.accessManagement, title: "Gestión de accesos", url: "/home/accesos/gestion", icon: LinkIcon, requiresExplicitPermission: true },
   ] },
   { title: "Visitas", items: [
     { name: PAGE_PERMISSIONS.travelReports, title: "Informes de visita", url: "/home/visitas/informes", icon: BriefcaseBusiness },
