@@ -6,6 +6,11 @@
 - Reviews report findings as CRÍTICO/ALTO/MEDIO/BAJO with sections: Diagnóstico, Hallazgos, Recomendaciones, Implementación, Validación, Resultado.
 - Repo-specific facts in this file override the generic protocol; never claim a verification ran unless it did.
 
+## Knowledge base (second brain)
+- Stack best-practices reference: local Obsidian/PARA vault at `C:\Users\rdizaguirreoliveros\OneDrive - Confederación Deportiva Autónoma De Guatemala\Escritorio\web_apps\second_brain` (notes under `03 - Resources/Desarrollo Web/`).
+- Technology-to-note mapping and usage rules are in `.opencode/instructions/second-brain.md` (auto-loaded by `opencode.json`). Before implementing/reviewing a stack technology, consult the matching note when accessible.
+- The vault is guidance only; this file and existing code prevail on conflict. Do not modify the vault or store secrets there unless the user explicitly asks.
+
 ## Setup and commands
 - Use npm (`package-lock.json`). Run `npm install` first; `node_modules` is not committed and `npx` otherwise tries to hit the registry.
 - `npm run dev` — Vite dev server.
