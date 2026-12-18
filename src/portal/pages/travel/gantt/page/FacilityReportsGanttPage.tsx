@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+﻿import { useCallback, useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Clock3, ListChecks } from "lucide-react";
 import { useSearchParams } from "react-router";
 
@@ -21,7 +21,7 @@ import {
 import { useAuthStore } from "@/store/auth.store";
 import { toast } from "sonner";
 import {
-  belongsToPalacioDeLosDeportes,
+  isGlobalScopeUser,
   getFacilitiesAvailableToUser,
 } from "../helpers/facilityReportAccess";
 import ReportDetailDialog from "../components/ReportDetailDialog";
@@ -77,10 +77,7 @@ const FacilityReportsGanttPage = () => {
     [availableFacilities],
   );
 
-  const canFilterByRegion = useMemo(
-    () => belongsToPalacioDeLosDeportes(facilitiesData, user),
-    [facilitiesData, user],
-  );
+  const canFilterByRegion = useMemo(() => isGlobalScopeUser(facilitiesData, user), [facilitiesData, user]);
 
   const regionOptions = useMemo(
     () =>
@@ -274,13 +271,13 @@ const FacilityReportsGanttPage = () => {
         >
           {canFilterByRegion && (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Región</label>
+              <label className="text-sm font-medium">RegiÃ³n</label>
               <Select
                 value={selectedRegion}
                 onValueChange={handleRegionChange}
               >
                 <SelectTrigger className="w-full sm:w-44">
-                  <SelectValue placeholder="Seleccione una región" />
+                  <SelectValue placeholder="Seleccione una regiÃ³n" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas las regiones</SelectItem>
@@ -295,14 +292,14 @@ const FacilityReportsGanttPage = () => {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium">Instalación</label>
+            <label className="text-sm font-medium">InstalaciÃ³n</label>
             <Select
               value={activeFacilityId}
               onValueChange={setSelectedFacilityId}
               disabled={availableFacilities.length === 0}
             >
               <SelectTrigger className="w-full sm:w-72">
-                <SelectValue placeholder="Seleccione una instalación" />
+                <SelectValue placeholder="Seleccione una instalaciÃ³n" />
               </SelectTrigger>
               <SelectContent>
                 {facilitiesForSelectedRegion.map((facility) => (
@@ -315,7 +312,7 @@ const FacilityReportsGanttPage = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium">Año</label>
+            <label className="text-sm font-medium">AÃ±o</label>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger className="w-full sm:w-28">
                 <SelectValue />
@@ -383,7 +380,7 @@ const FacilityReportsGanttPage = () => {
         <Card className="overflow-hidden">
           <CardHeader className="border-b">
             <CardTitle className="text-base">
-              Detalle de reportes · {visibleTasks.length} reporte
+              Detalle de reportes Â· {visibleTasks.length} reporte
               {visibleTasks.length === 1 ? "" : "s"}
             </CardTitle>
           </CardHeader>
@@ -392,7 +389,7 @@ const FacilityReportsGanttPage = () => {
               rows={timelineRows}
               monthStart={monthStart}
               monthEnd={monthEnd}
-              emptyMessage="Sin reportes para esta instalación y período."
+              emptyMessage="Sin reportes para esta instalaciÃ³n y perÃ­odo."
               onSelect={openReportDetail}
               renderStatus={(task) => (
                 <select
@@ -413,7 +410,7 @@ const FacilityReportsGanttPage = () => {
                 >
                   {task.estado === "fuera de tiempo" && (
                     <option value="fuera de tiempo" disabled>
-                      Fuera de tiempo (automático)
+                      Fuera de tiempo (automÃ¡tico)
                     </option>
                   )}
                   {EDITABLE_REPORT_STATUSES.map((status) => (
@@ -467,3 +464,4 @@ const FacilityReportsGanttPage = () => {
 };
 
 export default FacilityReportsGanttPage;
+
